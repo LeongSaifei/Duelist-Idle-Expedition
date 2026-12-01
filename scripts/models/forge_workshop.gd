@@ -511,6 +511,10 @@ static func combat_modifier_entries(state: Dictionary, member_id: String, archet
 			rows.append(Modifiers.entry(&"spouse", &"hp_pct", &"add", float(spouse.combat_hp)))
 		if float(spouse.get("combat_spd", 0.0)) > 0.0:
 			rows.append(Modifiers.entry(&"spouse", &"spd_pct", &"add", float(spouse.combat_spd)))
+	var hub_block: Variant = state.get("camp_hub", {})
+	if hub_block is Dictionary and String((hub_block as Dictionary).get("decree", "harvest")) == "martial":
+		rows.append(Modifiers.entry(&"camp_decree", &"atk_pct", &"add", 0.04))
+		rows.append(Modifiers.entry(&"camp_decree", &"def_pct", &"add", 0.04))
 	return rows
 
 

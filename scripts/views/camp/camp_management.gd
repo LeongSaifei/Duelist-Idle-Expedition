@@ -2,6 +2,7 @@ extends Control
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const LobbyPresenter = preload("res://scripts/views/camp/camp_lobby_presenter.gd")
 const RoomTransitions = preload("res://scripts/views/camp/camp_room_transitions.gd")
+const InputHelper = preload("res://scripts/views/camp/camp_management_input.gd")
 ## Immersive Headquarters Courtyard & 5 Full-Bleed Skeuomorphic Interiors (1120x700):
 ## - Courtyard Overview (""): 5-tier synced procedural Storehouse / Main Hall / Tea Pavilion + Tea Veranda / Yorozuya Stall + bottom VerandaDock + visiting troupe heroes & patrolling neighbors
 ## - Main Hall ("expansion"): Courtyard spotlights HQ on left + wooden-roller washi scroll "主殿" on right
@@ -17,8 +18,10 @@ signal recruit_requested(hero_id: String)
 signal inspect_requested(hero_id: String)
 signal npc_interact_requested(npc_id: String, verb: String)
 signal npc_codex_requested(npc_id: String)
+signal keepsake_toggle_requested(keepsake_id: String)
 signal npc_welcome_acknowledged(tier: int)
 signal festival_ritual_requested(occasion_id: String)
+signal camp_decree_requested(decree_id: String)
 signal forge_smelt_requested(mat_id: String)
 signal bag_item_use_requested(item_id: String)
 signal frontier_expedition_requested
@@ -104,6 +107,10 @@ var _recruit_invite_qty := 0
 var invite_tea_btn: Button
 var swap_caption: Control
 var invite_caption: Control
+var recruit_pref_btn: Button
+var neighbor_attention_btn: Button
+var _recruit_pref := ""
+const RECRUIT_PREF_ORDER := ["", "need_mat", "knight", "warden", "ranger", "mage", "rogue", "cleric"]
 var next_badge: HBoxContainer
 var training_badge: HBoxContainer
 var result_toast: PanelContainer
@@ -173,6 +180,7 @@ var _store_slip_mat := ""
 var _store_slip_smelt_btn: Button
 var _store_slip_sell_btn: Button
 var _store_slip_shop_btn: Button
+var _store_slip_forge_btn: Button
 var post_recruit_bar: PanelContainer
 var post_recruit_label: Label
 var _last_recruited_id := ""
@@ -284,6 +292,12 @@ func _ready() -> void:
 	main_hall_stage.name = "MainHallStage"
 	main_hall_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
 	main_hall_stage.visible = false
+	main_hall_stage.blueprint_roll_clicked.connect(func():
+		open_main_hall_blueprint(not is_main_hall_blueprint_active()))
+	main_hall_stage.decree_requested.connect(func(decree_id: String):
+		camp_decree_requested.emit(decree_id))
+	main_hall_stage.sound_requested.connect(func(kind: String):
+		sound_requested.emit(kind))
 	stage.add_child(main_hall_stage)
 	stage.move_child(main_hall_stage, art.get_index())
 	_build_main_hall_wood_drawer()
@@ -553,56 +567,7 @@ func _main_hall_interactive_rect() -> Rect2:
 
 
 func _on_stage_gui_input(event: InputEvent) -> void:
-	if active_drawer.is_empty():
-		if art == null:
-			return
-		if event is InputEventMouseMotion:
-			var mm0 := event as InputEventMouseMotion
-			var over_hero: bool = courtyard_heroes != null and courtyard_heroes.visible and bool(courtyard_heroes.handle_motion(mm0.position))
-			var prop0: String = "" if over_hero else art.hit_courtyard_prop(mm0.position)
-			art.set_hovered_prop(prop0)
-			stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_hero or not prop0.is_empty()) else Control.CURSOR_ARROW
-			return
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			var mb0 := event as InputEventMouseButton
-			if courtyard_heroes != null and courtyard_heroes.visible and courtyard_heroes.handle_click(mb0.position, mb0.double_click):
-				return
-			if courtyard_heroes != null:
-				courtyard_heroes.dismiss_bubble()
-			var prop_hit: String = art.hit_courtyard_prop(mb0.position)
-			if prop_hit == "festival_ritual":
-				var hub_d: Dictionary = _full_snapshot.get("camp_hub", {})
-				var oc_id := String(hub_d.get("ritual_id", ""))
-				art.trigger_ritual_celebration(oc_id)
-				if courtyard_neighbors != null and courtyard_neighbors.visible:
-					courtyard_neighbors.celebrate_festival(String(hub_d.get("occasion_name", "")))
-				if not oc_id.is_empty() and not bool(hub_d.get("ritual_claimed", false)):
-					festival_ritual_requested.emit(oc_id)
-				elif not oc_id.is_empty():
-					sound_requested.emit("focus_tick")
-					show_notice(GameText.camp_ui("camp_management.on_stage_gui_input") % String(hub_d.get("ritual_title", GameText.camp_ui("camp_management.on_stage_gui_input_2"))))
-				return
-			if not prop_hit.is_empty():
-				art.trigger_courtyard_prop(prop_hit)
-				sound_requested.emit("water" if prop_hit == "tsukubai" else "stone_lantern")
-		return
-	if active_drawer != "expansion":
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not active_drawer.is_empty():
-			open_drawer("")
-		return
-	var has_next := _has_next_hall_tier()
-	if event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		var over_hall := _main_hall_interactive_rect().has_point(mm.position)
-		stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_hall and has_next) else Control.CURSOR_ARROW
-		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var mb := event as InputEventMouseButton
-		if _main_hall_interactive_rect().has_point(mb.position):
-			if has_next:
-				_set_hall_preview(not bool(art.blueprint_active))
-			return
-		open_drawer("")
+	InputHelper.on_stage_gui_input(self, event)
 
 
 func _trigger_water_clock_splash() -> void:
@@ -625,7 +590,6 @@ func _input(event: InputEvent) -> void:
 	var win := get_window()
 	if not is_visible_in_tree() or (win != null and not win.visible):
 		return
-	# Universal Right-Click = Contextual 1-level Back (closes courtyard QuickMenu/Hero bubble/popover/dossier or cancels transition, then returns to Courtyard!)
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
@@ -636,81 +600,11 @@ func _input(event: InputEvent) -> void:
 
 
 func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
-	var focus_owner := viewport.gui_get_focus_owner()
-	var kc := event.keycode
-	if not is_visible_in_tree() or not get_window().visible or transition_active:
-		return false
-	var confirm := kc in [KEY_ENTER, KEY_KP_ENTER] or (kc == KEY_SPACE and not focus_owner is BaseButton)
-	if active_drawer.is_empty() and kc in [KEY_UP, KEY_W, KEY_ENTER, KEY_KP_ENTER]:
-		sound_requested.emit("wood")
-		open_drawer("expansion")
-		return true
-	var step := InputActions.tab_step(event)
-	if step != 0:
-		var rooms: Array = CampContract.VALID_ROOMS
-		var target: String = rooms[posmod(rooms.find(active_drawer) + step, rooms.size())]
-		if active_drawer.is_empty():
-			target = "store" if step < 0 else "visitors"
-		sound_requested.emit("wood")
-		open_drawer(target)
-		return true
-	if active_drawer == "store" and kc in [KEY_TAB, KEY_L]:
-		set_ledger_open(not ledger_open)
-		return true
-	if active_drawer == "expansion":
-		if kc == KEY_TAB and _has_next_hall_tier():
-			_set_hall_preview(not bool(art.blueprint_active))
-			return true
-		var upgrade_btn := expansion.get_node_or_null("CampUpgrade") as Button
-		if confirm and upgrade_btn != null and upgrade_btn.visible and not upgrade_btn.disabled:
-			upgrade_btn.pressed.emit()
-			return true
-	if active_drawer == "visitors":
-		if kc == KEY_R and swap != null and swap.visible and not swap.disabled:
-			swap.pressed.emit()
-			return true
-		if confirm and recruit_drawer_open and recruit_dossier != null and not recruit_dossier._recruit_btn.disabled and not recruit_dossier.is_full_redirect():
-			recruit_dossier._recruit_btn.pressed.emit()
-			return true
-	if active_drawer == "shop" and shop_panel != null and shop_panel.handle_shortcut(event, viewport):
-		return true
-	if kc not in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
-		return false
-	var delta := -1 if kc in [KEY_LEFT, KEY_A] else 1
-	if active_drawer == "visitors" and step_teahouse_candidate(delta):
-		return true
-	if active_drawer == "neighbors" and neighbors_panel != null:
-		var stepped := neighbors_panel.step_neighbor(delta) if neighbors_panel.dossier_open else neighbors_panel.step_wing(delta)
-		if stepped:
-			return true
-	if active_drawer == "shop" and shop_panel != null:
-		return shop_panel.step_station(delta)
-	if active_drawer.is_empty():
-		sound_requested.emit("wood")
-		open_drawer("store" if delta < 0 else "visitors")
-		return true
-	var order: Array = CampContract.VALID_ROOMS
-	var idx := order.find(active_drawer)
-	if idx >= 0 and idx + delta >= 0 and idx + delta < order.size():
-		sound_requested.emit("paper")
-		open_drawer(String(order[idx + delta]))
-		return true
-	return false
+	return InputHelper.handle_shortcut(self, event, viewport)
 
 
 func step_teahouse_candidate(dir: int) -> bool:
-	if active_drawer != "visitors" or teahouse_stage == null or teahouse_stage.candidate_count() <= 0:
-		return false
-	var list: Array = teahouse_stage.candidates
-	var cur := -1
-	for i in list.size():
-		if String(list[i].id) == selected_candidate_id:
-			cur = i
-			break
-	var next_i := (0 if dir > 0 else list.size() - 1) if cur < 0 else posmod(cur + dir, list.size())
-	sound_requested.emit("wood")
-	select_candidate(String(list[next_i].id), true)
-	return true
+	return InputHelper.step_teahouse_candidate(self, dir)
 
 
 func _jump_to_storehouse_bay(res_id: String) -> void:
@@ -817,24 +711,7 @@ func _show_post_recruit_bar(hero_id: String, hero_name: String) -> void:
 
 
 func _on_veranda_dock_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
-		return
-	var mb := event as InputEventMouseButton
-	if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed or not active_drawer.is_empty():
-		return
-	var w := veranda_dock.size.x
-	if w < 720.0:
-		return
-	var tally_rect := Rect2(floorf((w - 360.0) * 0.5), 14.0, 360.0, 34.0)
-	if not tally_rect.has_point(mb.position):
-		return
-	var hub: Dictionary = _full_snapshot.get("camp_hub", {}) if _full_snapshot.get("camp_hub") is Dictionary else {}
-	if bool(hub.get("caravan_active", false)):
-		sound_requested.emit("wood")
-		open_shop_station("caravan")
-	else:
-		sound_requested.emit("paper")
-		almanac_requested.emit()
+	InputHelper.on_veranda_dock_input(self, event)
 
 
 func _show_store_bay_slip(res_id: String) -> void:
@@ -842,7 +719,8 @@ func _show_store_bay_slip(res_id: String) -> void:
 		return
 	var is_mat := res_id in ["wood", "iron", "hide", "dust", "ash", "amber"]
 	var is_gold := res_id == "gold"
-	if not is_mat and not is_gold:
+	var is_metal := res_id == "metal"
+	if not is_mat and not is_gold and not is_metal:
 		_hide_store_bay_slip()
 		return
 	_store_slip_mat = res_id
@@ -852,6 +730,8 @@ func _show_store_bay_slip(res_id: String) -> void:
 		_store_slip_sell_btn.visible = is_mat
 	if _store_slip_shop_btn != null:
 		_store_slip_shop_btn.visible = is_gold
+	if _store_slip_forge_btn != null:
+		_store_slip_forge_btn.visible = is_metal
 	store_bay_slip.visible = true
 	store_bay_slip.reset_size()
 	_layout_store_bay_slip()
@@ -1018,58 +898,7 @@ func _effective_room() -> String:
 
 
 func handle_escape() -> bool:
-	# If mid-transition into a room, cancel gracefully back to Courtyard instead of closing the window!
-	if transition_active:
-		if _transition_tween != null:
-			_transition_tween.kill()
-			_transition_tween = null
-		transition_active = false
-		_pending_room = ""
-		if transition_veil != null:
-			transition_veil.visible = false
-		stage.scale = Vector2.ONE
-		stage.pivot_offset = Vector2.ZERO
-		_apply_room_state("", active_drawer, false)
-		sound_requested.emit("paper")
-		return true
-	# Nested Esc: close Welcome Ceremony / open NPC QuickMenu / sub-popover / candidate drawer first; next Esc returns to Courtyard!
-	if active_drawer.is_empty() and welcome_ceremony != null and welcome_ceremony.visible and welcome_ceremony.handle_escape():
-		return true
-	if active_drawer.is_empty() and courtyard_neighbors != null and courtyard_neighbors.handle_escape():
-		sound_requested.emit("paper")
-		return true
-	if active_drawer.is_empty() and courtyard_heroes != null and courtyard_heroes.handle_escape():
-		sound_requested.emit("paper")
-		return true
-	if active_drawer == "store" and storehouse_neighbors != null and storehouse_neighbors.handle_escape():
-		sound_requested.emit("paper")
-		return true
-	if active_drawer == "visitors" and teahouse_neighbors != null and teahouse_neighbors.handle_escape():
-		sound_requested.emit("paper")
-		return true
-	if active_drawer == "store" and ledger_open:
-		set_ledger_open(false)
-		sound_requested.emit("paper")
-		return true
-	if active_drawer == "store" and store_bay_slip != null and store_bay_slip.visible:
-		_hide_store_bay_slip()
-		sound_requested.emit("paper")
-		return true
-	if active_drawer == "visitors" and recruit_drawer_open:
-		set_recruit_drawer_open(false, true)
-		sound_requested.emit("paper")
-		return true
-	if active_drawer == "neighbors" and neighbors_panel != null and neighbors_panel.handle_escape():
-		sound_requested.emit("paper")
-		return true
-	if active_drawer == "shop" and shop_panel != null and shop_panel.has_method("handle_escape") and shop_panel.handle_escape():
-		sound_requested.emit("paper")
-		return true
-	if not active_drawer.is_empty():
-		open_drawer("")
-		sound_requested.emit("paper")
-		return true
-	return false
+	return InputHelper.handle_escape(self)
 
 
 func toggle_drawer(tab: String) -> void:
@@ -1262,6 +1091,10 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 	swap.visible = in_tea and _visitor_count > 0
 	if invite_tea_btn != null:
 		invite_tea_btn.visible = in_tea and _visitor_count > 0 and _recruit_invite_qty > 0
+	if recruit_pref_btn != null:
+		recruit_pref_btn.visible = in_tea and _visitor_count > 0
+	if neighbor_attention_btn != null:
+		neighbor_attention_btn.visible = in_neighbors and neighbors_panel != null and not neighbors_panel.attention_neighbor_ids().is_empty()
 	preview_bar.visible = in_main
 
 	# Show exact stage/view for each room — set solo_hall_mode BEFORE resizing Art so horizon_y stays locked to floor_y()!
@@ -1297,6 +1130,8 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 		else:
 			if not _full_snapshot.is_empty():
 				neighbors_panel.present(_full_snapshot)
+			if neighbor_attention_btn != null:
+				neighbor_attention_btn.visible = in_neighbors and not neighbors_panel.attention_neighbor_ids().is_empty()
 			if not _pending_neighbor_id.is_empty():
 				var nid := _pending_neighbor_id
 				_pending_neighbor_id = ""
@@ -1570,6 +1405,10 @@ func present(snapshot: Dictionary) -> void:
 	if invite_tea_btn != null:
 		invite_caption.set_detail(GameText.camp_ui("camp_management.present.invite_tea_btn_text") % _recruit_invite_qty)
 		invite_tea_btn.visible = active_drawer == "visitors" and _visitor_count > 0 and _recruit_invite_qty > 0
+	if recruit_pref_btn != null:
+		recruit_pref_btn.visible = active_drawer == "visitors" and _visitor_count > 0
+	if neighbor_attention_btn != null:
+		neighbor_attention_btn.visible = active_drawer == "neighbors" and neighbors_panel != null and not neighbors_panel.attention_neighbor_ids().is_empty()
 	var camp: Dictionary = snapshot.camp
 	var level := int(camp.level)
 	var capped := bool(snapshot.get("camp_at_cap", false))
@@ -1630,6 +1469,10 @@ func present(snapshot: Dictionary) -> void:
 		_visitor_count = teahouse_stage.candidate_count()
 		if swap != null:
 			swap.visible = active_drawer == "visitors" and _visitor_count > 0
+		if recruit_pref_btn != null:
+			recruit_pref_btn.visible = active_drawer == "visitors" and _visitor_count > 0
+		if invite_tea_btn != null:
+			invite_tea_btn.visible = active_drawer == "visitors" and _visitor_count > 0 and _recruit_invite_qty > 0
 		# If currently selected candidate was just recruited, close the 招贤帖 drawer gracefully & surface quiet Residence link!
 		if recruit_drawer_open and not selected_candidate_id.is_empty():
 			var sel_id := selected_candidate_id
@@ -1646,6 +1489,8 @@ func present(snapshot: Dictionary) -> void:
 	_present_hub(snapshot)
 	if neighbors_panel != null:
 		neighbors_panel.present(snapshot)
+		if neighbor_attention_btn != null:
+			neighbor_attention_btn.visible = active_drawer == "neighbors" and not neighbors_panel.attention_neighbor_ids().is_empty()
 	if courtyard_neighbors != null:
 		courtyard_neighbors.present(snapshot)
 	if storehouse_neighbors != null:
@@ -1943,6 +1788,27 @@ func active_room() -> String:
 	return active_drawer
 
 
+func recruit_preference() -> String:
+	return _recruit_pref
+
+
+func cycle_recruit_preference() -> void:
+	var idx := RECRUIT_PREF_ORDER.find(_recruit_pref)
+	_recruit_pref = String(RECRUIT_PREF_ORDER[(idx + 1) % RECRUIT_PREF_ORDER.size()])
+	_sync_recruit_pref_button()
+
+
+func _sync_recruit_pref_button() -> void:
+	if recruit_pref_btn == null:
+		return
+	var label := GameText.camp_ui("camp_management_interiors.recruit_pref.any")
+	if _recruit_pref == "need_mat":
+		label = GameText.camp_ui("camp_management_interiors.recruit_pref.need_mat")
+	elif not _recruit_pref.is_empty():
+		label = Glossary.job_name(_recruit_pref)
+	UI.set_copy(recruit_pref_btn, label)
+
+
 func is_main_hall_blueprint_active() -> bool:
 	return art != null and bool(art.blueprint_active)
 
@@ -1953,6 +1819,8 @@ func is_store_bay_slip_open() -> bool:
 
 func reset_session() -> void:
 	_seen_spoils_seq = 0
+	_recruit_pref = ""
+	_sync_recruit_pref_button()
 	_acked_welcome_tiers.clear()
 	_hide_store_bay_slip()
 	_hide_post_recruit_bar()

@@ -95,6 +95,7 @@ var wish_npc_ids: Array[String] = []
 var favor_npc_ids: Array[String] = []
 var close_friend_ids: Array[String] = []
 var ungreeted_npc_ids: Array[String] = []
+var spouse_id := ""
 var _friend_bubble_cd: Dictionary = {}
 var _social_clock := 8.0
 var _rng := RandomNumberGenerator.new()
@@ -497,7 +498,7 @@ func set_wish_npcs(ids: Array) -> void:
 	queue_redraw()
 
 
-func set_npc_status_sets(wishes: Array, favors: Array, close_friends: Array, ungreeted: Array) -> void:
+func set_npc_status_sets(wishes: Array, favors: Array, close_friends: Array, ungreeted: Array, new_spouse_id := "") -> void:
 	wish_npc_ids.clear()
 	for v in wishes:
 		wish_npc_ids.append(String(v))
@@ -510,6 +511,7 @@ func set_npc_status_sets(wishes: Array, favors: Array, close_friends: Array, ung
 	ungreeted_npc_ids.clear()
 	for v in ungreeted:
 		ungreeted_npc_ids.append(String(v))
+	spouse_id = new_spouse_id
 	queue_redraw()
 
 
@@ -639,9 +641,10 @@ func trigger_hover_probe(local_pos: Vector2) -> int:
 			r["hover_cd"] = 4.2
 			r["facing"] = 1 if local_pos.x >= p.x else -1
 			var nid := CampNpcs.role_to_npc_id(String(r.get("role", "")))
-			var is_close := not nid.is_empty() and close_friend_ids.has(nid)
+			var is_spouse := not nid.is_empty() and nid == spouse_id
+			var is_close := is_spouse or (not nid.is_empty() and close_friend_ids.has(nid))
 			_spawn_hover_sparkle(p - Vector2(0.0, 11.0 if String(r.archetype) == "child" else 14.0), "pet" if is_close else String(r.archetype))
-			if is_close and (elapsed - float(_friend_bubble_cd.get(nid, -99.0))) >= 22.0:
+			if is_close and (elapsed - float(_friend_bubble_cd.get(nid, -99.0))) >= (16.0 if is_spouse else 22.0):
 				_friend_bubble_cd[nid] = elapsed
 				show_speech_bubble(nid, CampNpcs.contextual_line(nid, current_env_context(), "greet"), true)
 			triggered += 1

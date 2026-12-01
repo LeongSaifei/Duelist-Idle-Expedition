@@ -307,6 +307,12 @@ static func _build_storehouse_interior(host: Control) -> void:
 		host.sound_requested.emit("wood")
 		host.open_shop_station("daily"))
 	slip_row.add_child(host._store_slip_shop_btn)
+	host._store_slip_forge_btn = make_slip_btn.call("BayForgeBtn", GameText.camp_ui("camp_management_interiors.bay_slip.forge"), Color("9fd8f5"))
+	host._store_slip_forge_btn.pressed.connect(func():
+		host._hide_store_bay_slip()
+		host.sound_requested.emit("wood")
+		host.forge_smelt_requested.emit("metal"))
+	slip_row.add_child(host._store_slip_forge_btn)
 	host.storehouse_view.add_child(host.store_bay_slip)
 
 	# Keep old ShowOfflineButton hidden (replaced by top-left "账簿" wooden plaque popover!)
@@ -543,6 +549,8 @@ static func _build_neighbors_interior(host: Control) -> void:
 	host.neighbors_panel.visible = false
 	host.neighbors_panel.interact_requested.connect(func(npc_id: String, verb: String):
 		host.npc_interact_requested.emit(npc_id, verb))
+	host.neighbors_panel.keepsake_toggle_requested.connect(func(ks_id: String):
+		host.keepsake_toggle_requested.emit(ks_id))
 	host.neighbors_panel.codex_jump_requested.connect(func(npc_id: String):
 		host.npc_codex_requested.emit(npc_id))
 	host.neighbors_panel.sound_requested.connect(func(kind: String):
@@ -652,6 +660,24 @@ static func _build_room_top_bar(host: Control) -> void:
 		host.bag_item_use_requested.emit("recruit_invite"))
 	left_rail.add_child(host.invite_tea_btn)
 	host.invite_caption = _attach_room_plaque_caption(host.invite_tea_btn, host.motion_enabled)
+
+	host.recruit_pref_btn = _create_room_plaque(host, "RecruitPrefButton", "camp/classes",
+		GameText.camp_ui("camp_management_interiors.recruit_pref.any"),
+		GameText.camp_ui("camp_management_interiors.recruit_pref.access"))
+	host.recruit_pref_btn.hide()
+	host.recruit_pref_btn.pressed.connect(func():
+		host.sound_requested.emit("wood")
+		host.cycle_recruit_preference())
+	left_rail.add_child(host.recruit_pref_btn)
+
+	host.neighbor_attention_btn = _create_room_plaque(host, "NeighborAttentionButton", "camp/bond",
+		GameText.camp_ui("camp_management_interiors.neighbor_attention.label"),
+		GameText.camp_ui("camp_management_interiors.neighbor_attention.access"))
+	host.neighbor_attention_btn.hide()
+	host.neighbor_attention_btn.pressed.connect(func():
+		if host.neighbors_panel != null:
+			host.neighbors_panel.jump_next_attention())
+	left_rail.add_child(host.neighbor_attention_btn)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

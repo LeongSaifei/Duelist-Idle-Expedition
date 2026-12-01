@@ -56,6 +56,7 @@ var _last_progress := -1.0
 var focused_id := ""
 var stocks := {}
 var incomes := {}
+var _shortage_bays := {}
 var metal_cap := 3
 var metal_remaining := 0.0
 var _shelf_bounce := {}
@@ -203,6 +204,16 @@ func present(snapshot: Dictionary) -> void:
 		incomes[id] = int(row.get("income", 0))
 	metal_cap = maxi(1, int(snapshot.get("metal_cap", 3)))
 	metal_remaining = float(snapshot.get("metal_remaining", 0.0))
+	_shortage_bays.clear()
+	var camp_action: Dictionary = camp.get("action", {}) if camp.get("action") is Dictionary else {}
+	var action_code := String(camp_action.get("code", ""))
+	var at_cap := action_code == "camp.expansion_complete" or action_code == "camp.expansion_frontier" or bool(snapshot.get("camp_at_cap", false))
+	var upgrade: Dictionary = camp.get("upgrade", {}) if camp.get("upgrade") is Dictionary else {}
+	if not at_cap and not upgrade.is_empty():
+		for req_id in ["gold", "wood", "iron"]:
+			var need := int(upgrade.get(req_id, 0))
+			if need > int(stocks.get(req_id, 0)):
+				_shortage_bays[req_id] = need - int(stocks.get(req_id, 0))
 
 	if motion_enabled and is_visible_in_tree() and not prev_stocks.is_empty():
 		var delivered := {}
@@ -300,6 +311,10 @@ func is_bay_inactive(res_id: String) -> bool:
 	if res_id == "gold" or res_id == "wood" or res_id == "metal":
 		return false
 	return int(incomes.get(res_id, 0)) <= 0 and int(stocks.get(res_id, 0)) <= 0
+
+
+func is_bay_shortage(res_id: String) -> bool:
+	return _shortage_bays.has(res_id)
 
 
 func _refresh_backdrop_art() -> void:
@@ -499,6 +514,8 @@ func _draw_dynamic_scene() -> void:
 
 		var shelf_base := r.end.y - 10.0 * (sy / 2.0) - bounce
 		_draw_bay_props(c, id, spec, r, shelf_base, tier, inactive)
+		if _shortage_bays.has(id):
+			_draw_shortage_stamp(c, r)
 
 	# 2. Diegetic Kura Vault Doorway hover highlight & wooden exit plaque ("← 庭院")
 	if _doorway_hovered:
@@ -545,6 +562,21 @@ func _draw_dynamic_scene() -> void:
 		var tw := Typography.text_width(pop_font, text, 16)
 		Typography.draw_text(c, pop_font, Vector2(px - tw * 0.5, py + 1.5), text, 16, Color(0.08, 0.05, 0.02, a * 0.85))
 		Typography.draw_text(c, pop_font, Vector2(px - tw * 0.5, py), text, 16, col)
+
+
+func _draw_shortage_stamp(c: Control, r: Rect2) -> void:
+	var tag := GameText.camp_ui("camp_storehouse_stage.shortage_tag")
+	var f: Font = Typography.CAPTION
+	var tw := Typography.text_width(f, tag, 11)
+	var pw := floorf(tw + 12.0)
+	var ph := 18.0
+	var px := floorf(r.end.x - pw - 6.0)
+	var py := floorf(r.position.y + 6.0)
+	var tr := Rect2(px, py, pw, ph)
+	c.draw_rect(Rect2(tr.position + Vector2(0.0, 1.5), tr.size), Color(0.05, 0.02, 0.01, 0.44))
+	c.draw_rect(tr, Color("7e2820ea"))
+	c.draw_rect(Rect2(tr.position.x + 1.0, tr.position.y, tr.size.x - 2.0, 1.0), Color(0.98, 0.78, 0.62, 0.42))
+	Typography.draw_text(c, f, Vector2(px + 6.0, py + 13.0), tag, 11, Color("fdf0df"))
 
 
 func _draw_bay_props(c: Control, id: String, _spec: Dictionary, r: Rect2, base_y: float, tier: int, _inactive: bool) -> void:

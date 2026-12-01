@@ -167,5 +167,13 @@
 	"camp_neighbor_dossier.divorce.idle": "解缘",
 	"camp_neighbor_dossier.divorce.armed": "再点解缘",
 	"camp_neighbor_dossier.romance.default_title": "微澜",
-	"camp_npc_quick_menu.spouse_badge": "★伴侣"
+	"camp_npc_quick_menu.spouse_badge": "★伴侣",
+	"camp_wedding.badge.left": "[[term:SETTLEMENT_NAME]]祝言",
+	"camp_wedding.badge.right": "红线定情",
+	"camp_wedding.confirm": "铭记此约",
+	"camp_wedding.heading": "与 %s 结为[[term:SETTLEMENT_NAME]]伴侣",
+	"camp_wedding.default_bonus": "每日可在[[term:CAMP_HALLS/neighbors]]免费领取伴侣暖心手作",
+	"camp_npc_date_tray.default_title": "相约小叙",
+	"camp_neighbor_dossier.keepsake.equip": "佩带信物",
+	"camp_neighbor_dossier.keepsake.equipped": "已佩带"
 }

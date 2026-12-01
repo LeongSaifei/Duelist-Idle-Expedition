@@ -41,6 +41,24 @@ static func show_modal(view: Control, title: String, body: String, accept := "",
 						if party_visuals.size() >= 3:
 							break
 			refs.offline_receipt.set_party_context(view.character_library, party_visuals, maxi(1, int(view.presentation.get("journey_day", 1))))
+		if refs.offline_receipt.has_method("set_reunion_context"):
+			var npcs_d: Dictionary = view.presentation.get("camp_npcs", {}) if view.presentation.get("camp_npcs") is Dictionary else {}
+			var hub_d: Dictionary = view.presentation.get("camp_hub", {}) if view.presentation.get("camp_hub") is Dictionary else {}
+			var sp_id := String(npcs_d.get("spouse_id", ""))
+			var sp_name := String(npcs_d.get("spouse_name", ""))
+			var bonus_tags: Array[String] = []
+			if not sp_id.is_empty() and not sp_name.is_empty():
+				bonus_tags.append(GameText.camp_ui("offline_receipt.bonus.spouse") % sp_name)
+			var eq_ks: Array = npcs_d.get("equipped_keepsakes", [])
+			if not eq_ks.is_empty():
+				bonus_tags.append(GameText.camp_ui("offline_receipt.bonus.keepsakes") % eq_ks.size())
+			var occ_name := String(hub_d.get("occasion_name", ""))
+			if not occ_name.is_empty():
+				bonus_tags.append(GameText.camp_ui("offline_receipt.bonus.occasion") % occ_name)
+			var dec_name := String(hub_d.get("decree_name", ""))
+			if not dec_name.is_empty():
+				bonus_tags.append(GameText.camp_ui("offline_receipt.bonus.decree") % dec_name)
+			refs.offline_receipt.set_reunion_context(sp_id, bonus_tags)
 		refs.offline_receipt.present(view.offline_reward)
 	if not view.modal.visible:
 		var source_window: Window = view.management_window if view.management_window.visible else view.get_window()

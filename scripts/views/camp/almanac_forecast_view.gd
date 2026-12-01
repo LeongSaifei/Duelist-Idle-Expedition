@@ -134,7 +134,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	curve_hint_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	curve_hint_label.hide()
 	curve_hint_label.theme_type_variation = "CaptionLabel"
-	curve_hint_label.add_theme_font_size_override("font_size", 10)
+	curve_hint_label.add_theme_font_size_override("font_size", 11)
 	curve_hint_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
 	curve_head_row.add_child(curve_hint_label)
 

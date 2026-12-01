@@ -59,14 +59,15 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 	var curio_id := BagShop.roll_expedition_curio(state, region, stage, edict_used, -1, drop_bonuses)
 	var curio_known := (inv.discovered as Array).has(curio_id)
 	var keepsake_pct := float(keepsakes.get("expedition_loot", 0.0)) + float(disp_bon.get("expedition_loot", 0.0)) + float(spouse.get("expedition_loot", 0.0))
+	var decree_loot := 0.10 if String((state.get("camp_hub", {}) if state.get("camp_hub") is Dictionary else {}).get("decree", "harvest")) == "martial" else 0.0
 	var factors := Modifiers.evaluate({"gold": 1.0, "wood": 1.0}, [
 		Modifiers.entry(&"elder_bonds", &"gold", &"pct", float(factions.get("expedition_gold_bonus", 0.0))),
 		Modifiers.entry(&"sendoff_charm", &"gold", &"mul", float(charm.get("expedition_gold_mult", 1.0))),
 		Modifiers.entry(&"sendoff_charm", &"wood", &"mul", float(charm.get("expedition_wood_mult", 1.0))),
 		Modifiers.entry(&"fortune_charm", &"gold", &"mul", fortune_mult),
 		Modifiers.entry(&"fortune_charm", &"wood", &"mul", fortune_mult),
-		Modifiers.entry(&"keepsakes", &"gold", &"pct", keepsake_pct),
-		Modifiers.entry(&"keepsakes", &"wood", &"pct", keepsake_pct),
+		Modifiers.entry(&"keepsakes", &"gold", &"pct", keepsake_pct + decree_loot),
+		Modifiers.entry(&"keepsakes", &"wood", &"pct", keepsake_pct + decree_loot),
 	])
 	var g_mult: float = factors.gold
 	var w_mult: float = factors.wood

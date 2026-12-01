@@ -5,12 +5,14 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampHub = preload("res://scripts/models/camp_hub.gd")
 const Recruitment = preload("res://scripts/models/recruitment.gd")
 
 const DOMAIN := &"camp"
 const ACTIONS: Array[String] = [
 	"camp",
 	"lobby",
+	"camp_decree",
 ]
 
 
@@ -18,7 +20,7 @@ static func register(registry: ActionRegistry) -> void:
 	registry.register_actions(ACTIONS, Callable(CampActions, "availability"), Callable(CampActions, "execute"), DOMAIN)
 
 
-static func availability(model: RefCounted, action: String, _raw_id: String) -> Dictionary:
+static func availability(model: RefCounted, action: String, raw_id: String) -> Dictionary:
 	var state: Dictionary = model.state
 	var code: StringName = &""
 	var args := []
@@ -35,6 +37,9 @@ static func availability(model: RefCounted, action: String, _raw_id: String) -> 
 					args = [price - int(state.gold)]
 		"camp":
 			return _expansion_offer(model, Data.camp_upgrade_cost(int(state.camp)))
+		"camp_decree":
+			if not CampHub.is_valid_decree(raw_id):
+				code = &"action.state_changed"
 	return {"ok": code == &"", "code": code, "args": args, "cost": cost, "gold_cost": 0}
 
 
@@ -44,11 +49,13 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 		if expansion.ok:
 			model._check_achievements()
 		return expansion
+	if action == "camp_decree":
+		return CampHub.set_decree(model, raw_id)
 	var result := availability(model, action, raw_id)
 	if not result.ok:
 		return result
 	if action == "lobby":
-		result.ok = model.refresh_lobby()
+		result.ok = model.refresh_lobby(raw_id)
 	if not result.ok:
 		result.code = &"action.state_changed"
 	else:

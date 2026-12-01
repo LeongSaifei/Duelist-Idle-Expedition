@@ -41,9 +41,13 @@ static func _camp_hub_block(source: Variant) -> Dictionary:
 	var rid := String(rid_raw)
 	if not rid.is_empty() and not CampHub.RITUAL_DEFS.has(rid):
 		return {}
+	var dec_raw: Variant = source.get("decree", CampHub.DEFAULT_DECREE)
+	if not dec_raw is String or not CampHub.is_valid_decree(String(dec_raw)):
+		return {}
 	return {
 		"caravan_day": int(source.get("caravan_day", 0)),
 		"caravan_bought": bought,
 		"ritual_day": int(source.get("ritual_day", 0)),
 		"ritual_id": rid,
+		"decree": String(dec_raw),
 	}

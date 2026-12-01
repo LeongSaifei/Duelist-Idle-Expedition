@@ -163,29 +163,44 @@ static func draw_all(host: Control) -> void:
 		active_bubble_ids[bnid] = true
 		var txt := String(b.get("text", ""))
 		var anchor: Vector2 = Vector2(b.get("pos_override", Vector2.ZERO)) if b.has("pos_override") else host._npc_anchor_pos(bnid)
-		var tw := UI.Typography.text_width(font, txt, 10)
+		var tw := UI.Typography.text_width(font, txt, 11)
 		var bw := tw + 12.0
-		var bh := 16.0
+		var bh := 17.0
 		var bx := clampf(roundf(anchor.x - bw * 0.5), 6.0, maxf(6.0, host.size.x - bw - 6.0))
 		var by := clampf(roundf(anchor.y - bh - 4.0), 4.0, maxf(4.0, host.size.y - bh - 4.0))
 		host.draw_rect(Rect2(bx + 1.0, by + 2.0, bw, bh), Color(0.10, 0.07, 0.04, 0.20 * fade))
 		host.draw_rect(Rect2(bx, by, bw, bh), Color(0.96, 0.93, 0.85, 0.94 * fade))
 		host.draw_rect(Rect2(bx, by, 2.0, bh), Color(0.71, 0.24, 0.18, 0.92 * fade) if bool(b.get("heart", false)) else Color(0.78, 0.62, 0.34, 0.85 * fade))
-		UI.Typography.draw_text(host, font, Vector2(bx + 6.0, by + 11.5), txt, 10, Color(0.20, 0.16, 0.12, fade))
+		UI.Typography.draw_text(host, font, Vector2(bx + 6.0, by + 12.5), txt, 11, Color(0.20, 0.16, 0.12, fade))
+
+	# Warm crimson-gold tiny heart marker above awake spouse on the desktop strip
+	if not host.spouse_id.is_empty() and not active_bubble_ids.has(host.spouse_id) and host.hovered_npc_id != host.spouse_id:
+		var sp_anchor: Vector2 = host._npc_anchor_pos(host.spouse_id)
+		if sp_anchor.x > 8.0 and sp_anchor.x < host.size.x - 8.0:
+			var pulse_y := sin(host.elapsed * 2.8) * 1.2 if host.motion_enabled else 0.0
+			var hx := roundf(sp_anchor.x)
+			var hy := roundf(sp_anchor.y - 6.0 + pulse_y)
+			host.draw_rect(Rect2(hx - 2.0, hy - 2.0, 2.0, 2.0), Color("d9483b"))
+			host.draw_rect(Rect2(hx + 1.0, hy - 2.0, 2.0, 2.0), Color("d9483b"))
+			host.draw_rect(Rect2(hx - 1.0, hy - 1.0, 3.0, 2.0), Color("f26a5a"))
+			host.draw_rect(Rect2(hx, hy + 1.0, 1.0, 1.0), Color("d9483b"))
 
 	if font != null and not host.hovered_npc_id.is_empty() and not active_bubble_ids.has(host.hovered_npc_id):
 		var hentry := CampNpcs.npc_of(host.hovered_npc_id)
 		if not hentry.is_empty():
+			var is_sp: bool = (host.hovered_npc_id == host.spouse_id)
 			var hname := String(hentry.get("name", ""))
+			if is_sp:
+				hname = "★ " + hname
 			var hwish: bool = host.wish_npc_ids.has(host.hovered_npc_id)
 			var hfavor: bool = host.favor_npc_ids.has(host.hovered_npc_id)
 			var hungreet: bool = host.ungreeted_npc_ids.has(host.hovered_npc_id)
-			var has_dot: bool = hwish or hfavor or hungreet
-			var dot_col := Color("d99b38") if hwish else (Color("365273") if hfavor else Color("b83c2c"))
+			var has_dot: bool = hwish or hfavor or hungreet or is_sp
+			var dot_col := Color("d9483b") if is_sp else (Color("d99b38") if hwish else (Color("365273") if hfavor else Color("b83c2c")))
 			var anchor: Vector2 = host._npc_anchor_pos(host.hovered_npc_id)
-			var tw := UI.Typography.text_width(font, hname, 10)
+			var tw := UI.Typography.text_width(font, hname, 11)
 			var bw := tw + (16.0 if has_dot else 12.0)
-			var bh := 15.0
+			var bh := 17.0
 			var bx := clampf(roundf(anchor.x - bw * 0.5), 6.0, maxf(6.0, host.size.x - bw - 6.0))
 			var by := clampf(roundf(anchor.y - bh - 3.0), 4.0, maxf(4.0, host.size.y - bh - 4.0))
 			host.draw_rect(Rect2(bx + 1.0, by + 1.5, bw, bh), Color(0.08, 0.05, 0.03, 0.22))
@@ -195,7 +210,7 @@ static func draw_all(host: Control) -> void:
 			if has_dot:
 				host.draw_circle(Vector2(bx + 7.5, by + bh * 0.5), 2.0, dot_col)
 				tx = bx + 11.5
-			UI.Typography.draw_text(host, font, Vector2(tx, by + 11.0), hname, 10, Color("2e2218"))
+			UI.Typography.draw_text(host, font, Vector2(tx, by + 12.5), hname, 11, Color("2e2218"))
 
 
 static func _draw_mini_snowman(host: Control, foot: Vector2) -> void:

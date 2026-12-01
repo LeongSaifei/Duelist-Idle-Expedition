@@ -156,12 +156,14 @@ func set_camp_upgrade_ready(ready: bool) -> void:
 
 var _neighbor_wish_ready := false
 var _achievement_claim_ready := false
+var _hub_event_ready := false
 
-func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievement_ready: bool) -> void:
-	var changed := camp_upgrade_ready != camp_upgrade or _neighbor_wish_ready != neighbor_wish or _achievement_claim_ready != achievement_ready
+func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievement_ready: bool, hub_event_ready := false) -> void:
+	var changed := camp_upgrade_ready != camp_upgrade or _neighbor_wish_ready != neighbor_wish or _achievement_claim_ready != achievement_ready or _hub_event_ready != hub_event_ready
 	camp_upgrade_ready = camp_upgrade
 	_neighbor_wish_ready = neighbor_wish
 	_achievement_claim_ready = achievement_ready
+	_hub_event_ready = hub_event_ready
 	if changed:
 		_sync_facility_attentions_visuals()
 		queue_redraw()
@@ -170,7 +172,7 @@ func _sync_facility_attentions_visuals() -> void:
 	if nav.has("camp") and nav.camp.has_method("set_attention"):
 		if camp_upgrade_ready:
 			nav.camp.set_attention(true, Color("e66248"))
-		elif _neighbor_wish_ready:
+		elif _neighbor_wish_ready or _hub_event_ready:
 			nav.camp.set_attention(true, Color("e8b95a"))
 		else:
 			nav.camp.set_attention(false)
@@ -1443,9 +1445,27 @@ func resource_amounts(snapshot: Dictionary) -> Dictionary:
 	return amounts
 
 func present_resources(snapshot: Dictionary) -> void:
-	if is_instance_valid(villagers) and villagers.has_method("set_wish_npcs"):
-		var wish_ids: Array = snapshot.get("camp_npcs", {}).get("wish_ids", [])
-		villagers.set_wish_npcs(wish_ids)
+	if is_instance_valid(villagers):
+		var npcs_snap: Dictionary = snapshot.get("camp_npcs", {}) if snapshot.get("camp_npcs") is Dictionary else {}
+		var wish_ids: Array = npcs_snap.get("wish_ids", [])
+		if villagers.has_method("set_npc_status_sets"):
+			var favor_ids: Array = []
+			var close_ids: Array = []
+			var ungreet_ids: Array = []
+			var by_id: Dictionary = npcs_snap.get("by_id", {}) if npcs_snap.get("by_id") is Dictionary else {}
+			for nid in by_id:
+				var info: Dictionary = by_id[nid]
+				if not bool(info.get("unlocked", false)):
+					continue
+				if bool(info.get("favor_available", false)) and not bool(info.get("favor_done_today", false)):
+					favor_ids.append(String(nid))
+				if int(info.get("level", 0)) >= 3:
+					close_ids.append(String(nid))
+				if not bool(info.get("greeted_today", false)):
+					ungreet_ids.append(String(nid))
+			villagers.set_npc_status_sets(wish_ids, favor_ids, close_ids, ungreet_ids, String(npcs_snap.get("spouse_id", "")))
+		elif villagers.has_method("set_wish_npcs"):
+			villagers.set_wish_npcs(wish_ids)
 	var amounts := resource_amounts(snapshot)
 	_materials_stocked_count = 0
 	_materials_mithril_full = false

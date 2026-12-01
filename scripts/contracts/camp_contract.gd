@@ -32,9 +32,11 @@ const INTERIOR_STAGE_METHODS := [
 ## Model actions accepted by GameModel.availability() / GameModel.execute() for Camp Hub.
 const ACTION_CARAVAN_BUY := "camp_caravan_buy"
 const ACTION_FESTIVAL_RITUAL := "camp_festival_ritual"
+const ACTION_DECREE := "camp_decree"
 const VALID_HUB_ACTIONS := [
 	ACTION_CARAVAN_BUY,
 	ACTION_FESTIVAL_RITUAL,
+	ACTION_DECREE,
 ]
 
 ## Procedural camp audio event kinds emitted via CampPage.sound_requested -> UiAudio.play_camp().

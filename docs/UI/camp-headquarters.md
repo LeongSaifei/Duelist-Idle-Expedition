@@ -22,9 +22,9 @@
   - 进入任意子厅后隐藏檐廊与窗口关闭钮，显示左右两组室内顶栏木牌。左侧由庭院和当前厅的操作组成，右侧访问库房、主殿、招贤馆、茶亭与商铺。再次点击当前厅可返回庭院。
   - 五处建筑牌匾只显示名称。节庆祈福器物仅在悬停时显示与邻里同款的姓名签。
 - **单层物理壳层（「去套娃」原则）**：
-  - **主殿「2× 实景议事堂 · 营造案台 + 出头木轴和纸扩建卷轴」（`CampMainHallStage` + `396px` 卷轴）**：560×350 离线 2× 像素实景（格栅书院窗穿透实时昼夜气候、`行灯` 暖光、杉木营造案台托起 5 档本阵缩尺建筑模型与靛青扩建蓝图，案台下嵌下阶营造里程碑木签，动态预告下次邻里入住与居所楼层解锁）；右侧卷轴直接绘制上下出头胡桃木圆轴、黄铜轴先与暖米和纸面（`#f4ecd9`），页眉以 `23px` 显示等级与扩建前后变化。规模格的图标、名称和数值共用纵向中轴，深墨色显示当前上限，暖金色显示本次扩建提高的前后上限。满境态点击 `前往远征` 自动滚动定位至推进上限所需的前沿关卡。页眉与印章直接落纸面，高度随内容自适应紧贴并垂直居中，严禁底部大片空纸。
-  - **招贤「漆木折帖」（`332px` 宽） / 库房「库房账簿」（`328px` 宽）**：外层单幅深胡桃木裱板（`wood_drawer`），页眉与底栏按钮直接落木面，中段嵌单张暖米和纸页（`washi_inlay`），**禁止**在深木壳内再嵌套第二层深木盒。
-  - **茶亭「三进实景障子茶亭 + 底部素面漆木茶案」（`CampNeighborsStage` + `CampNeighborDossier`）**：取消顶梁切换按钮，改为左右实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）与底部升起素面胡桃木漆案，左置越前素和纸名刺与线装《邻里卷》，右置 3–5 件非矩形物理器物（`CampTeaArtifacts`，悬停仅示越前和纸代价签、零角标剧透），详见 [营地邻里、活态小人与挚友信物](../gameplay/CAMP_NPCS.md)。
+  - **主殿「2× 实景议事堂 · 营造案台 + 出头木轴和纸扩建卷轴」（`CampMainHallStage` + `396px` 卷轴）**：560×350 离线 2× 像素实景（格栅书院窗穿透实时昼夜气候、`行灯` 暖光、杉木营造案台托起 5 档本阵缩尺建筑模型与靛青扩建蓝图，案台下嵌下阶营造里程碑木签，动态预告下次邻里入住与居所楼层解锁）；案台与床间内置 5 处可交互器物（左侧木制「炉火施策」令牌与 3 签内嵌架、`行灯` 点击火光微涨、案底蓝图卷筒点击翻蓝图、右侧朱肉印盒点击印圈微闪、床间青瓷瓶随四季呈现樱/竹/枫/梅插花并可点击落瓣，床间左上挂轴随本阵 5 档形态递进升级）；右侧卷轴直接绘制上下出头胡桃木圆轴、黄铜轴先与暖米和纸面（`#f4ecd9`），页眉以 `23px` 显示等级与扩建前后变化。规模格的图标、名称和数值共用纵向中轴，深墨色显示当前上限，暖金色显示本次扩建提高的前后上限。满境态点击 `前往远征` 自动滚动定位至推进上限所需的前沿关卡。页眉与印章直接落纸面，高度随内容自适应紧贴并垂直居中，严禁底部大片空纸。
+  - **招贤「漆木折帖」（`332px` 宽） / 库房「库房账簿」（`328px` 宽）**：外层单幅深胡桃木裱板（`wood_drawer`），页眉与底栏按钮直接落木面，中段嵌单张暖米和纸页（`washi_inlay`），**禁止**在深木壳内再嵌套第二层深木盒。库房各扩建所需缺口货位右上角自动浮现克制的朱漆木印「扩建缺」，点击秘银货位提供直达锻造坊刻铭工位的 `去锻造坊 ›` 木签。
+  - **茶亭「三进实景障子茶亭 + 底部素面漆木茶案」（`CampNeighborsStage` + `CampNeighborDossier`）**：取消顶梁切换按钮，改为左右实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）与底部升起素面胡桃木漆案，顶栏在存在待办邻里时显示「寻访」木札可跨三进一键巡访；名刺底栏支持对已领 Lv 5 信物直接切换「佩带信物 / 已佩带」；约会折帖内嵌 3× `NEAREST` 实时立绘，成婚祝言呈现伴侣 3× 立绘、红金水引结纹与飘樱金箔粒子（严格遵循减少动态），详见 [营地邻里、活态小人与挚友信物](../gameplay/CAMP_NPCS.md)。
   - **商铺「第 5 实景商铺子厅」（`ShopPage`，`set_embedded_in_camp(true)`）**：复用本阵统一 `RoomTopBar`、障子转场与 `Esc`/`Q`/`E` 契约，顶沿双麻绳垂挂精简二字木额（`特惠 · 百货 · 寄售 · 行商`），算盘柜台后立 3× 整数倍 `NEAREST` 掌柜铃子并复用 `CampNpcQuickMenu` 漆木小茶托（顶栏嵌 `购−X% 售+X%` 角标、互动台词走头顶和纸气泡），详见 [行囊与商铺](bag-and-shop.md)。
 
 #### 主殿扩建卷轴
@@ -37,7 +37,9 @@
 
 验收时对照资材充足和不足两种状态，悬停缺材项检查差额与浮注样式。用同一张图对照上限有变化和无变化的格子，检查对齐并确认资材数量与规模数字的底部完整可见。
 
-招贤折帖标题沿用角色正式名，副标题结合 `Glossary.job_name()` / 作战定位与旅团同职业已招人数展示（不再与标题重复，例如 `远程支援  已招 1 名` 或 `弓侍  旅团未收录`）。折帖高度随当前内容调整，换人或换批时原位更新三行天赋；招募成功后在招贤馆顶部短暂浮现静谧直达条 `去居所整备 ›`。
+招贤折帖标题沿用角色正式名，副标题结合 `Glossary.job_name()` / 作战定位、角色绝技名（来自 `data/characters.json`）与旅团同职业已招人数展示（不再与标题重复，例如 `中距游斗  魔力倾泻  旅团未收录`）。顶栏提供循环「偏好」木札（`不限 / 缺材 / 六职业`），换批时由模型按当前偏好倾向抽取未解锁空槽；折帖高度随当前内容调整，换人或换批时原位更新三行天赋；招募成功后在招贤馆顶部短暂浮现静谧直达条 `去居所整备 ›`。
+
+桌面营地条与离线「归营围炉」收成牌同步本阵状态：桌面营地条的活态小人同步接收伴侣与邻里待办状态（伴侣带暖朱桃心与悬停星标），并在存在集市或未领岁时祈福时轻亮营地微提示；离线收成牌的篝火庭院在主殿门前呈现迎候的伴侣立绘，底栏一行汇聚生效加成来源（伴侣守营、佩带信物、岁时节庆与当前炉火施策）。
 
 ### 1.2 字体、字号角色矩阵、字典与等级排版规范
 
@@ -174,8 +176,8 @@ flowchart LR
 | 信号 | `recruit_requested(hero_id: String)` | 招贤折帖点击招募主印发出 |
 | 信号 | `inspect_requested(hero_id: String)` | 庭院双击串门队员或招贤成功后点击 `去居所整备 ›` 跳转居所详情 |
 | 信号 | `npc_interact_requested(npc_id: String, verb: String)` | 邻里茶亭/全建筑互动请求（含 `date_open / marry / spouse_gift / divorce / bag_gift:* / all@tea_party / all@dilemma:*`） |
-| 信号 | `npc_codex_requested(npc_id: String)` | 邻里茶札点击「邻里卷 ›」跳转图鉴 |
-| 信号 | `festival_ritual_requested(occasion_id: String)` | 庭院节庆祈福道具首次点击发出（领奖 + 满院粒子庆典 + 邻里欢呼） |
+| 信号 | `npc_codex_requested(npc_id: String)`、`keepsake_toggle_requested(keepsake_id: String)` | 邻里茶札点击「邻里卷 ›」跳转图鉴，或点击名刺底栏直接佩卸已领 Lv 5 信物（`bag_equip_keepsake`） |
+| 信号 | `festival_ritual_requested(occasion_id: String)`、`camp_decree_requested(decree_id: String)` | 庭院节庆祈福道具首次点击发出；主殿「炉火施策」三签架免费切换营地方针（`harvest / martial / talent`） |
 | 信号 | `forge_smelt_requested(mat_id)`、`frontier_expedition_requested`、`bag_requested`、`almanac_requested` | 库房/账簿直达熔炉与行囊、主殿满境直达远征前沿关卡、檐廊中段木牌直达历书 |
 | 信号 | `sound_requested(kind: String)` | 请求 `UiAudio.play_camp()` 播放程序化微音效（严格遵守 `CampContract.VALID_SOUNDS`） |
 | 绑定 | `set_character_library(source: RefCounted)`、`bind_backdrop(node: Control)`、`bind_window_chrome(close_btn: Control)`、`bind_shop_panel(panel: Control)` | 注入角色动画库、院落天幕、窗口关闭钮与商铺子厅实例 |
@@ -196,13 +198,13 @@ flowchart LR
 
 | 模块 | 信号 | 对外方法 |
 | --- | --- | --- |
-| `CampMainHallStage`（`camp_main_hall_stage.gd`） | — | `present(snapshot)`、`set_environment(daylight, season, lvl)`、`set_blueprint_active(active)`、`is_blueprint_active() -> bool`、`trigger_upgrade_flash()`、`set_motion_enabled(enabled)`、`clear_hover_state()`、`reset_session()`、`milestone_text() -> String` |
-| `CampStorehouseStage`（`camp_storehouse_stage.gd`） | `shelf_selected(res_id)`、`empty_clicked`、`bay_hovered(res_id)`、`cart_interacted`、`doorway_exit_requested` | `present(snapshot)`、`update_progress(frac)`、`set_environment(daylight, season, lvl)`、`set_motion_enabled(enabled)`、`set_focused_resource(res_id)`、`trigger_delivery_popup(res_id, amount)`、`trigger_expedition_spoils(spoils)`、`jostle_bay(res_id)`、`jostle_cart()`、`clear_hover_state()`、`reset_session()`、`bay_rect(res_id) / plaque_rect(res_id) / doorway_rect() / handcart_rect() / is_bay_inactive(res_id)` |
+| `CampMainHallStage`（`camp_main_hall_stage.gd`） | `blueprint_roll_clicked`、`decree_requested(decree_id)`、`sound_requested(kind)` | `present(snapshot)`、`set_environment(daylight, season, lvl)`、`set_blueprint_active(active)`、`is_blueprint_active() -> bool`、`trigger_upgrade_flash()`、`handle_hover(pos)`、`handle_click(pos)`、`handle_escape() -> bool`、`prop_rect(id)`、`decree_slip_rect(idx)`、`is_decree_rack_open()`、`active_decree_id()`、`set_motion_enabled(enabled)`、`clear_hover_state()`、`reset_session()`、`milestone_text() -> String` |
+| `CampStorehouseStage`（`camp_storehouse_stage.gd`） | `shelf_selected(res_id)`、`empty_clicked`、`bay_hovered(res_id)`、`cart_interacted`、`doorway_exit_requested` | `present(snapshot)`、`update_progress(frac)`、`set_environment(daylight, season, lvl)`、`set_motion_enabled(enabled)`、`set_focused_resource(res_id)`、`trigger_delivery_popup(res_id, amount)`、`trigger_expedition_spoils(spoils)`、`jostle_bay(res_id)`、`jostle_cart()`、`clear_hover_state()`、`reset_session()`、`bay_rect(res_id) / plaque_rect(res_id) / doorway_rect() / handcart_rect() / is_bay_inactive(res_id) / is_bay_shortage(res_id)` |
 | `ShopPage`（`shop_page.gd`，嵌入为商铺第 5 子厅） | `shop_action_requested(act, payload)`、`bag_requested`、`npc_interact_requested(npc_id, verb)`、`npc_codex_requested(npc_id)`、`sound_requested(kind)` | `set_embedded_in_camp(embedded)`、`present(snapshot)`、`open_station(key)`（`daily / staples / sell / caravan`）、`close_station()`、`step_station(dir)`、`handle_escape()`、`has_caravan_station()`、`set_environment(...)`、`set_npc_environment(dl, env, season)`、`set_motion_enabled(enabled)`、`reset_session()`、`apply_npc_feedback(result)` |
 | `RecruitTeahouseStage`（`recruit_teahouse_stage.gd`） | `candidate_clicked(hero_id)`、`empty_clicked`、`prop_interacted(kind)`、`doorway_exit_requested` | `set_character_library(source)`、`present_candidates(snapshot, selected)`、`set_selected_candidate(hero_id, trigger_reaction)`、`set_drawer_transition(t, width, is_open)`、`set_environment(daylight, season, lvl)`、`set_motion_enabled(enabled)`、`play_recruit_celebration(hero_id, name)`、`play_refresh_sway()`、`clear_hover_state()`、`reset_session()`、`candidate_hit_rect(hero_id) / candidate_count() / doorway_rect() / has_active_celebration()` |
 | `CampRecruitDossier`（`camp_recruit_dossier.gd`） | `recruit_requested(hero_id)`、`expansion_requested`、`material_requested(res_id)`、`cycle_requested(dir)`、`close_requested` | `set_character_library(source)`、`set_motion_enabled(enabled)`、`present_candidate(snapshot, hero_id)`、`is_full_redirect() -> bool` |
-| `CampNpcPanel`（`camp_npc_panel.gd`） | `interact_requested(npc_id, verb)`、`codex_jump_requested(npc_id)`、`sound_requested(kind)` | `present(snapshot)`、`set_environment(daylight, env, season)`、`set_motion_enabled(enabled)`、`select_npc(npc_id, animate)`、`set_dossier_open(open, animate)`、`step_neighbor(dir) -> bool`、`handle_escape() -> bool`、`clear_hover_state()`、`reset_session()`、`apply_interaction_feedback(result)` |
-| `CampNeighborDossier`（`camp_neighbor_dossier.gd`） | `interact_requested(npc_id, verb)`、`codex_jump_requested(npc_id)`、`cycle_requested(dir)`、`close_requested` | `present_neighbor(snapshot, npc_id, env)` |
+| `CampNpcPanel`（`camp_npc_panel.gd`） | `interact_requested(npc_id, verb)`、`keepsake_toggle_requested(ks_id)`、`codex_jump_requested(npc_id)`、`sound_requested(kind)` | `present(snapshot)`、`set_environment(daylight, env, season)`、`set_motion_enabled(enabled)`、`select_npc(npc_id, animate)`、`set_dossier_open(open, animate)`、`step_neighbor(dir) -> bool`、`attention_neighbor_ids() -> Array[String]`、`jump_next_attention() -> bool`、`handle_escape() -> bool`、`clear_hover_state()`、`reset_session()`、`apply_interaction_feedback(result)` |
+| `CampNeighborDossier`（`camp_neighbor_dossier.gd`） | `interact_requested(npc_id, verb)`、`keepsake_toggle_requested(ks_id)`、`codex_jump_requested(npc_id)`、`cycle_requested(dir)`、`close_requested` | `present_neighbor(snapshot, npc_id, env)` |
 
 ### 3.5 本阵消费的只读快照结构
 

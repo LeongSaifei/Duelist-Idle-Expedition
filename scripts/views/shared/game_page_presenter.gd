@@ -11,11 +11,13 @@ static func refresh_status(view: Control) -> void:
 	var snapshot: Dictionary = view.presentation
 	var upgrade_ready := bool(snapshot.camp.action.get("available", false))
 	var neighbors: Dictionary = snapshot.get("camp_npcs", {})
+	var hub: Dictionary = snapshot.get("camp_hub", {}) if snapshot.get("camp_hub") is Dictionary else {}
 	var pending_rewards := int(snapshot.get("achievements", {}).get("pending_count", 0))
 	if is_instance_valid(view.camp_dock):
 		var wish_ready := not Array(neighbors.get("wish_ids", [])).is_empty()
+		var hub_event_ready := bool(hub.get("caravan_active", false)) or (bool(hub.get("ritual_active", false)) and not bool(hub.get("ritual_claimed", false)))
 		if view.camp_dock.has_method("set_facility_attentions"):
-			view.camp_dock.set_facility_attentions(upgrade_ready, wish_ready, pending_rewards > 0)
+			view.camp_dock.set_facility_attentions(upgrade_ready, wish_ready, pending_rewards > 0, hub_event_ready)
 		elif view.camp_dock.has_method("set_camp_upgrade_ready"):
 			view.camp_dock.set_camp_upgrade_ready(upgrade_ready)
 	view._refresh_floating_reminders()

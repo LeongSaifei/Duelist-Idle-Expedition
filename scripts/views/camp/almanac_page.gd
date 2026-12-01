@@ -440,7 +440,7 @@ func _build_vista_window() -> void:
 	vista_scrub_badge.add_theme_stylebox_override("panel", scrub_sb)
 	vista_scrub_badge_label = Label.new()
 	vista_scrub_badge_label.theme_type_variation = "CaptionLabel"
-	vista_scrub_badge_label.add_theme_font_size_override("font_size", 10)
+	vista_scrub_badge_label.add_theme_font_size_override("font_size", 11)
 	vista_scrub_badge_label.add_theme_color_override("font_color", Color("faf2df"))
 	vista_scrub_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vista_scrub_badge.add_child(vista_scrub_badge_label)

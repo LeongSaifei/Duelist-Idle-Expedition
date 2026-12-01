@@ -16,6 +16,7 @@ signal cycle_requested(direction: int)
 signal close_requested
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CharacterNames = preload("res://scripts/models/character_names.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
@@ -327,8 +328,14 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var role_pos := GameText.camp_ui("camp_recruit_dossier.role.ranged") if rng_val >= 3 else (GameText.camp_ui("camp_recruit_dossier.role.mid") if rng_val == 2 else GameText.camp_ui("camp_recruit_dossier.role.melee"))
 	var role_head := h_job if h_job != h_name else role_pos
 	var own_tag := (GameText.camp_ui("camp_recruit_dossier.owned.count") % same_job_owned) if same_job_owned > 0 else GameText.camp_ui("camp_recruit_dossier.owned.none")
+	var vid := String(hero.get("visual_id", ""))
+	var prof: Dictionary = CharacterNames.profiles().get(vid, {}) if not vid.is_empty() else {}
+	var skill_name := String(prof.get("skill_name", ""))
 	UI.set_copy(_name_label, h_name)
-	UI.set_copy(_role_label, CopyFormat.meta(role_head, own_tag))
+	if not skill_name.is_empty():
+		UI.set_copy(_role_label, CopyFormat.join_meta([role_head, skill_name, own_tag]))
+	else:
+		UI.set_copy(_role_label, CopyFormat.meta(role_head, own_tag))
 
 	var mat_id := String(data.get("material", "wood"))
 	var mat_name := String(data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name")))

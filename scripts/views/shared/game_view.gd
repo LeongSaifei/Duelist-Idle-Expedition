@@ -379,7 +379,9 @@ func _bind_scene() -> void:
 	refs = Bindings.collect(self, "game_ref")
 	pages = Bindings.collect(self, "game_page")
 	camp_dock = $CampDock
-	pages.camp.lobby_refresh_requested.connect(func(): action_requested.emit("lobby", ""))
+	pages.camp.lobby_refresh_requested.connect(func():
+		var pref: String = pages.camp.recruit_preference() if pages.camp.has_method("recruit_preference") else ""
+		action_requested.emit("lobby", pref))
 	pages.camp.recruit_requested.connect(func(id: String): action_requested.emit("recruit", id))
 	pages.camp.inspect_requested.connect(_inspect_lobby_candidate)
 	if pages.camp.has_signal("npc_interact_requested"):
@@ -390,15 +392,24 @@ func _bind_scene() -> void:
 	if pages.camp.has_signal("npc_codex_requested"):
 		pages.camp.npc_codex_requested.connect(func(npc_id: String):
 			open_codex_entry("neighbors", npc_id))
+	if pages.camp.has_signal("keepsake_toggle_requested"):
+		pages.camp.keepsake_toggle_requested.connect(func(ks_id: String):
+			action_requested.emit("bag_equip_keepsake", ks_id))
 	if pages.camp.has_signal("npc_welcome_acknowledged"):
 		pages.camp.npc_welcome_acknowledged.connect(func(tier: int):
 			action_requested.emit("npc_welcome_ack", str(tier)))
 	if pages.camp.has_signal("festival_ritual_requested"):
 		pages.camp.festival_ritual_requested.connect(func(occasion_id: String):
 			action_requested.emit("camp_festival_ritual", occasion_id))
+	if pages.camp.has_signal("camp_decree_requested"):
+		pages.camp.camp_decree_requested.connect(func(decree_id: String):
+			action_requested.emit("camp_decree", decree_id))
 	if pages.camp.has_signal("forge_smelt_requested"):
 		pages.camp.forge_smelt_requested.connect(func(mat_id: String):
-			_open_forge_station("smelt", "", mat_id))
+			if mat_id == "metal":
+				_open_forge_station("inscriptions")
+			else:
+				_open_forge_station("smelt", "", mat_id))
 	if pages.camp.has_signal("frontier_expedition_requested"):
 		pages.camp.frontier_expedition_requested.connect(func():
 			if expedition != null and expedition.has_method("_jump_to_frontier"):

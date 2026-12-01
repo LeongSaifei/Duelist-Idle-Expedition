@@ -4,6 +4,7 @@ const Modifiers = preload("res://scripts/models/modifier_pipeline.gd")
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampHub = preload("res://scripts/models/camp_hub.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
@@ -50,7 +51,7 @@ class Clock:
 	func update_modifiers(state: Dictionary, climate: Dictionary, day: int) -> void:
 		var bonds: Dictionary = state.get("npc_bonds", {})
 		var inputs := [bonds.get("entries"), bonds.get("keepsakes"), bonds.get("equipped_keepsakes"),
-			bonds.get("charm_day"), bonds.get("charm_npc_id"), bonds.get("spouse_id"), climate.get("metal_mult", 1.0), day]
+			bonds.get("charm_day"), bonds.get("charm_npc_id"), bonds.get("spouse_id"), CampHub.active_decree(state), climate.get("metal_mult", 1.0), day]
 		if inputs == production_inputs:
 			return
 		factions = CampNpcs.faction_blessings(state)
@@ -126,18 +127,21 @@ static func production_factors(state: Dictionary, climate: Dictionary, factions:
 		keepsakes: Dictionary) -> Dictionary:
 	var curios: Dictionary = BagShop.curio_display_bonuses(state).bonuses
 	var spouse := CampNpcs.Romance.spouse_bonuses(state)
+	var decree := CampHub.decree_bonuses(state)
 	var factors := Modifiers.evaluate({"coins": 1.0, "specialty": 1.0, "material": 1.0}, [
 		Modifiers.entry(&"neighbor_bonds", &"coins", &"add", CampNpcs.bond_blessing_bonus(state, factions)),
 		Modifiers.entry(&"sendoff_charm", &"coins", &"add", float(charm.get("camp_prod_bonus", 0.0))),
 		Modifiers.entry(&"keepsakes", &"coins", &"add", float(keepsakes.get("camp_prod", 0.0))),
 		Modifiers.entry(&"displayed_curios", &"coins", &"add", float(curios.get("camp_prod", 0.0))),
 		Modifiers.entry(&"spouse", &"coins", &"add", float(spouse.get("camp_prod", 0.0))),
+		Modifiers.entry(&"camp_decree", &"coins", &"add", float(decree.get("camp_prod", 0.0))),
 		Modifiers.entry(&"climate", &"material", &"mul", maxf(1.0, float(climate.get("material_mult", 1.0)))),
 		ForgeWorkshop.specialty_material_modifier(state),
 		Modifiers.entry(&"craft_bonds", &"specialty", &"add", float(factions.get("mat_bonus", 0.0))),
 		Modifiers.entry(&"keepsakes", &"specialty", &"add", float(keepsakes.get("mat_prod", 0.0))),
 		Modifiers.entry(&"displayed_curios", &"specialty", &"add", float(curios.get("mat_prod", 0.0))),
 		Modifiers.entry(&"spouse", &"specialty", &"add", float(spouse.get("mat_prod", 0.0))),
+		Modifiers.entry(&"camp_decree", &"specialty", &"add", float(decree.get("mat_prod", 0.0))),
 	])
 	return {
 		"gold": maxf(1.0, float(climate.get("gold_mult", 1.0))) * float(factors.coins),

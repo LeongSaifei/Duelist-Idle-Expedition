@@ -13,6 +13,7 @@ extends Control
 ## - Hovering any artifact floats a crisp handmade washi inspection slip directly above the object!
 
 signal interact_requested(npc_id: String, verb: String)
+signal keepsake_toggle_requested(keepsake_id: String)
 signal codex_jump_requested(npc_id: String)
 signal cycle_requested(direction: int)
 signal close_requested
@@ -63,6 +64,8 @@ var _seals_canvas: Control
 var _bond_title_label: LevelBadge
 var _bond_rank_sub: Label
 var _footer_hint: Label
+var _keepsake_toggle_btn: Button
+var _current_keepsake_id := ""
 var _divorce_btn: Button
 var _divorce_armed := false
 var _beads_hit: Control
@@ -218,6 +221,23 @@ func _ready() -> void:
 	_footer_hint.add_theme_font_size_override("font_size", 11)
 	_footer_hint.add_theme_color_override("font_color", Color("85725c"))
 	foot_row.add_child(_footer_hint)
+
+	_keepsake_toggle_btn = Button.new()
+	_keepsake_toggle_btn.name = "KeepsakeToggleAction"
+	_keepsake_toggle_btn.flat = true
+	_keepsake_toggle_btn.focus_mode = Control.FOCUS_NONE
+	_keepsake_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_keepsake_toggle_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	Typography.apply(_keepsake_toggle_btn, &"caption")
+	_keepsake_toggle_btn.add_theme_font_size_override("font_size", 11)
+	_keepsake_toggle_btn.add_theme_color_override("font_color", Color("7a5828"))
+	_keepsake_toggle_btn.add_theme_color_override("font_hover_color", Color("a87228"))
+	_keepsake_toggle_btn.add_theme_color_override("font_pressed_color", Color("61441e"))
+	_keepsake_toggle_btn.hide()
+	_keepsake_toggle_btn.pressed.connect(func():
+		if not _current_keepsake_id.is_empty():
+			keepsake_toggle_requested.emit(_current_keepsake_id))
+	foot_row.add_child(_keepsake_toggle_btn)
 
 	_divorce_btn = Button.new()
 	_divorce_btn.name = "DivorceAction"
@@ -734,10 +754,19 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	var footer_text := (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act])
 	var is_sp := bool(info.get("is_spouse", false))
 	if is_sp:
-		footer_text = CopyFormat.meta("★伴侣", footer_text)
+		footer_text = CopyFormat.meta(GameText.npc_interactions("camp_npc_quick_menu.spouse_badge"), footer_text)
 	elif bool(info.get("romance_unlocked", false)):
 		footer_text = CopyFormat.join_meta([String(info.get("romance_title", GameText.npc_interactions("camp_neighbor_dossier.romance.default_title"))), v_lbl])
 	UI.set_copy(_footer_hint, footer_text)
+	var ks_id := String(info.get("keepsake_id", ""))
+	var ks_claimed := bool(info.get("keepsake_claimed", false))
+	var ks_equipped := bool(info.get("keepsake_equipped", false))
+	_current_keepsake_id = ks_id if ks_claimed else ""
+	if _keepsake_toggle_btn != null:
+		_keepsake_toggle_btn.visible = ks_claimed and not ks_id.is_empty()
+		if _keepsake_toggle_btn.visible:
+			UI.set_copy(_keepsake_toggle_btn, GameText.npc_interactions("camp_neighbor_dossier.keepsake.equipped") if ks_equipped else GameText.npc_interactions("camp_neighbor_dossier.keepsake.equip"))
+			_keepsake_toggle_btn.add_theme_color_override("font_color", Color("a66b1e") if ks_equipped else Color("6e5a42"))
 	_divorce_armed = false
 	if _divorce_btn != null:
 		_divorce_btn.visible = is_sp

@@ -9,6 +9,7 @@ uniform float elapsed = 0.0;
 uniform float motion_enabled = 1.0;
 uniform float blueprint_mode : hint_range(0.0, 1.0) = 0.0;
 uniform float upgrade_flash : hint_range(0.0, 1.0) = 0.0;
+uniform float lantern_flare : hint_range(0.0, 1.0) = 0.0;
 
 float hash2(vec2 p) {
 	vec3 n = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
@@ -56,8 +57,8 @@ void fragment() {
 
 	// 2. Warm flickering Andon desk lantern (行灯) on the left corner of the architect's table
 	float flick = 0.93 + 0.07 * sin(t * 3.1 + 0.4);
-	float lamp_power = mix(0.18, 0.40, max(night, twilight * 0.62)) * (1.0 + min(tier, 4.0) * 0.025);
-	float lamp_pool = radial_pool(q_uv, vec2(0.132, 0.695), vec2(0.16, 0.24)) * flick;
+	float lamp_power = mix(0.18, 0.40, max(night, twilight * 0.62)) * (1.0 + min(tier, 4.0) * 0.025) + lantern_flare * 0.36;
+	float lamp_pool = radial_pool(q_uv, vec2(0.132, 0.695), vec2(0.16 + lantern_flare * 0.04, 0.24 + lantern_flare * 0.04)) * flick;
 	color += vec3(1.00, 0.76, 0.36) * lamp_pool * lamp_power;
 
 	// 3. Soft warm spotlight centered on the architectural scale model / drafting tabletop
