@@ -1,8 +1,13 @@
 """Unit tests for export budget and content pipeline QA gates."""
+import sys
+from pathlib import Path
 import unittest
 
 import check_content_pipeline
 import check_export_budget
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "fonts"))
+import subset_runtime_fonts
 
 
 class ExportBudgetTests(unittest.TestCase):
@@ -15,6 +20,14 @@ class ExportBudgetTests(unittest.TestCase):
 
     def test_repo_passes_export_budget(self):
         self.assertEqual(check_export_budget.main(), 0)
+
+    def test_font_subset_harvester_covers_repo_and_gb2312(self):
+        harvest = subset_runtime_fonts.harvest_repo_chars()
+        self.assertGreater(harvest["files_scanned"], 400)
+        self.assertGreater(harvest["repo_unique_chars"], 2000)
+        self.assertGreater(harvest["total_subset_chars"], 4500)
+        self.assertIn("远", harvest["chars"])
+        self.assertIn("征", harvest["chars"])
 
 
 class ContentPipelineTests(unittest.TestCase):

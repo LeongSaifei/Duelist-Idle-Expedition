@@ -122,7 +122,9 @@
   - `WorkerService`（`scripts/services/worker_service.gd`）：托管 Godot 4 `WorkerThreadPool` 后台任务，负责主线程延迟回传与退出排空（如 `UIAudio.warm_common_cues_async()`）；
   - `AudioService`（`scripts/services/audio_service.gd`）：统一管理 5 轨总线及原生 `AudioEffectLimiter / AudioEffectLowPassFilter / AudioEffectReverb` 实时 DSP；
   - `AppServices.engine_metrics()`：接入 Godot `Performance.get_monitor()` 与静态内存指标并输出至诊断包；
-  - `GameCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`check_engineering_standards.py` 以 `views_model_preload_max` 与 `views_deep_node_path_max` 棘轮防止越层直连与脆路径回潮。
+  - `GameCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`check_engineering_standards.py` 以 `views_model_preload_max` 与 `views_deep_node_path_max` 棘轮防止越层直连与脆路径回潮；
+  - `ParticleBatch2D`（`scripts/views/shared/particle_batch_2d.gd`）与 `CanvasBatchUtils`（`scripts/views/shared/canvas_batch_utils.gd`）：提供 Godot 4.7 `MultiMeshInstance2D` 2D 粒子合批、`CanvasGroup` 叠层淡入与 `SubViewport` `UPDATE_ONCE` 静态纹理缓存；
+  - `InputActions` 与 `GameText`：统一键鼠与手柄（`InputEventJoypadButton`）语义动作，并为 `GameText` 接入 `TranslationServer` 多语言叠加回退桥接；发布期可通过 `tools/fonts/subset_runtime_fonts.py` 做字库子集化，并由 `export/convert_text_resources_to_binary=true` 导出二进制资源。
 - **`CampVillagers`（`scripts/views/camp/camp_villagers.gd`）**：
   - `CampVillagersSpecs`（`scripts/views/camp/camp_villagers_specs.gd`）：调色板、常驻/过路小人人口规格表与节庆穿戴覆写；
   - `CampVillagersSim`（`scripts/views/camp/camp_villagers_sim.gd`）：常驻居民、过路行人、宠物、巡夜人与环境粒子的帧步进模拟；

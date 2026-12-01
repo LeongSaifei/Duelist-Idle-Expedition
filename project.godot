@@ -41,7 +41,7 @@ window/per_pixel_transparency/allowed=true
 
 [editor]
 
-export/convert_text_resources_to_binary=false
+export/convert_text_resources_to_binary=true
 
 [editor_plugins]
 

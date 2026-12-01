@@ -5,6 +5,7 @@ extends Control
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UIAudio = preload("res://scripts/views/shared/ui_audio.gd")
+const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
 
 const INK := Color("1f1713")
 const GOLD := Color("d9af57")
@@ -18,6 +19,7 @@ var _particles: Array[Dictionary] = []
 var _flashes: Array[Dictionary] = []
 var _lanterns: Array[Dictionary] = []
 var _meteors: Array[Dictionary] = []
+var _particle_batch: MultiMeshInstance2D
 var _redraw_clock := MotionGuard.RedrawClock.new(1.0 / 30.0)
 var _rng := RandomNumberGenerator.new()
 
@@ -26,6 +28,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_particle_batch = ParticleBatch2DScript.new(MAX_PARTICLES * 4)
+	_particle_batch.name = "ParticleBatch"
+	add_child(_particle_batch)
 	_rng.randomize()
 	set_process(false)
 
@@ -37,6 +42,8 @@ func set_motion_enabled(enabled: bool) -> void:
 		_flashes.clear()
 		_lanterns.clear()
 		_meteors.clear()
+		if is_instance_valid(_particle_batch):
+			_particle_batch.clear_instances()
 		set_process(false)
 		queue_redraw()
 
@@ -520,6 +527,9 @@ func _draw() -> void:
 			draw_circle(head, 4.5, Color(col.r, col.g, col.b, a * 0.35))
 			draw_rect(Rect2(roundf(head.x - 1.0), roundf(head.y - 1.0), 2.2, 2.2), Color(1.0, 0.99, 0.92, a))
 
+	var use_batch := is_instance_valid(_particle_batch)
+	if use_batch:
+		_particle_batch.begin()
 	for p: Dictionary in _particles:
 		var pos: Vector2 = p.pos
 		if pos.y < SKY_SAFE_TOP:
@@ -531,15 +541,26 @@ func _draw() -> void:
 		if bool(p.get("heart", false)):
 			var hx := roundf(pos.x)
 			var hy := roundf(pos.y)
-			draw_rect(Rect2(hx - 2.0, hy - 1.0, 2.0, 2.0), c)
-			draw_rect(Rect2(hx + 1.0, hy - 1.0, 2.0, 2.0), c)
-			draw_rect(Rect2(hx - 1.0, hy, 3.0, 2.0), c)
-			draw_rect(Rect2(hx, hy + 2.0, 1.0, 1.0), c)
+			if use_batch:
+				_particle_batch.push_quad(Vector2(hx - 1.0, hy), Vector2(2.0, 2.0), c)
+				_particle_batch.push_quad(Vector2(hx + 2.0, hy), Vector2(2.0, 2.0), c)
+				_particle_batch.push_quad(Vector2(hx + 0.5, hy + 1.0), Vector2(3.0, 2.0), c)
+				_particle_batch.push_quad(Vector2(hx + 0.5, hy + 2.5), Vector2(1.0, 1.0), c)
+			else:
+				draw_rect(Rect2(hx - 2.0, hy - 1.0, 2.0, 2.0), c)
+				draw_rect(Rect2(hx + 1.0, hy - 1.0, 2.0, 2.0), c)
+				draw_rect(Rect2(hx - 1.0, hy, 3.0, 2.0), c)
+				draw_rect(Rect2(hx, hy + 2.0, 1.0, 1.0), c)
 			continue
 		var sz := float(p.size)
 		if bool(p.get("glow", false)):
 			draw_circle(pos, sz * 2.2, Color(col.r, col.g, col.b, a * 0.24))
-		draw_rect(Rect2(roundf(pos.x), roundf(pos.y), sz, sz), c)
+		if use_batch:
+			_particle_batch.push_quad(Vector2(roundf(pos.x) + sz * 0.5, roundf(pos.y) + sz * 0.5), Vector2(sz, sz), c)
+		else:
+			draw_rect(Rect2(roundf(pos.x), roundf(pos.y), sz, sz), c)
+	if use_batch:
+		_particle_batch.commit()
 
 
 # ---------------------------------------------------------------------------

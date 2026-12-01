@@ -4,6 +4,7 @@ extends RefCounted
 ## Eliminates scattered raw KEY_* checks for global navigation, modal/drawer escape, and page stepping.
 
 const NAV_BACK := &"nav_back"
+const NAV_CONFIRM := &"nav_confirm"
 const NAV_TAB_PREV := &"nav_tab_prev"
 const NAV_TAB_NEXT := &"nav_tab_next"
 const NAV_LEFT := &"nav_left"
@@ -31,6 +32,7 @@ const PAGE_BY_ACTION := {
 
 const DEFAULT_BINDINGS := {
 	&"nav_back": [KEY_ESCAPE],
+	&"nav_confirm": [KEY_ENTER, KEY_KP_ENTER],
 	&"nav_tab_prev": [KEY_Q],
 	&"nav_tab_next": [KEY_E],
 	&"nav_left": [KEY_LEFT, KEY_A],
@@ -50,6 +52,18 @@ const DEFAULT_BINDINGS := {
 	&"nav_page_9": [KEY_9],
 	&"battle_pause": [KEY_SPACE],
 	&"toggle_mute": [KEY_M],
+}
+
+const DEFAULT_JOYPAD_BINDINGS := {
+	&"nav_back": [JOY_BUTTON_B],
+	&"nav_confirm": [JOY_BUTTON_A],
+	&"nav_tab_prev": [JOY_BUTTON_LEFT_SHOULDER],
+	&"nav_tab_next": [JOY_BUTTON_RIGHT_SHOULDER],
+	&"nav_left": [JOY_BUTTON_DPAD_LEFT],
+	&"nav_right": [JOY_BUTTON_DPAD_RIGHT],
+	&"nav_up": [JOY_BUTTON_DPAD_UP],
+	&"nav_down": [JOY_BUTTON_DPAD_DOWN],
+	&"battle_pause": [JOY_BUTTON_START],
 }
 
 static var _custom_overrides: Dictionary = {}
@@ -100,7 +114,13 @@ static func apply_overrides(overrides: Dictionary) -> void:
 
 
 static func matches(event: InputEvent, action_name: StringName) -> bool:
-	if not event is InputEventKey or not event.pressed or event.echo:
+	if event is InputEventKey:
+		if not event.pressed or event.echo:
+			return false
+	elif event is InputEventJoypadButton:
+		if not event.pressed:
+			return false
+	else:
 		return false
 	if not InputMap.has_action(action_name):
 		ensure_registered()
@@ -132,6 +152,11 @@ static func _apply_keys(action_name: StringName, keycodes: Array) -> void:
 		var ev := InputEventKey.new()
 		ev.keycode = int(kc)
 		InputMap.action_add_event(action_name, ev)
+	var joy_buttons: Array = DEFAULT_JOYPAD_BINDINGS.get(action_name, [])
+	for jb in joy_buttons:
+		var jev := InputEventJoypadButton.new()
+		jev.button_index = int(jb) as JoyButton
+		InputMap.action_add_event(action_name, jev)
 
 
 static func display_label(action_name: StringName) -> String:
