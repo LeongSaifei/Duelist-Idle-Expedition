@@ -978,37 +978,7 @@ func show_notice(text: String) -> void:
 
 
 func _maybe_trigger_storehouse_spoils() -> void:
-	if active_drawer != "store" or storehouse_stage == null:
-		return
-	var hub: Dictionary = _full_snapshot.get("camp_hub", {})
-	var seq := int(hub.get("last_spoils_seq", 0))
-	if seq > _seen_spoils_seq:
-		_seen_spoils_seq = seq
-		var spoils: Dictionary = hub.get("last_spoils", {})
-		if not spoils.is_empty():
-			storehouse_stage.trigger_expedition_spoils(spoils)
-			sound_requested.emit("chime")
-
-
-func _maybe_trigger_feast() -> void:
-	if not active_drawer.is_empty() or not is_visible_in_tree():
-		return
-	var hub: Dictionary = _full_snapshot.get("camp_hub", {})
-	var seq := int(hub.get("last_feast_seq", 0))
-	if seq <= _seen_feast_seq:
-		return
-	_seen_feast_seq = seq
-	var feast: Dictionary = hub.get("last_feast", {})
-	if feast.is_empty():
-		return
-	if art != null:
-		art.trigger_ritual_celebration(String(feast.get("occasion_id", "")))
-	show_notice(GameText.interface("expedition_supplies.feast_notice") % String(feast.get("occasion_name", "")))
-	if courtyard_neighbors != null:
-		for person_raw in feast.get("participants", []):
-			var person: Dictionary = person_raw
-			courtyard_neighbors.show_bubble(String(person.get("id", "")), String(person.get("line", "")), false)
-	sound_requested.emit("chime")
+	CampManagementPresenter.maybe_trigger_storehouse_spoils(self)
 
 
 func set_recruit_drawer_open(open: bool, animate := true) -> void:
@@ -1669,7 +1639,7 @@ func present(snapshot: Dictionary) -> void:
 		neighbors_panel.present(snapshot)
 	if courtyard_neighbors != null:
 		courtyard_neighbors.present(snapshot)
-		_maybe_trigger_feast()
+		CampManagementPresenter.maybe_trigger_feast(self)
 	if storehouse_neighbors != null:
 		storehouse_neighbors.present(snapshot)
 	if teahouse_neighbors != null:

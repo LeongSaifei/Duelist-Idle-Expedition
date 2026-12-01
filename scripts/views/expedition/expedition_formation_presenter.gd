@@ -118,18 +118,14 @@ static func _build_team_picker(host: Control) -> void:
 	host._supply_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._supply_sep)
 	var supply_caption := GameText.interface("expedition_supplies.button")
-	var supply_pack := _make_artifact_slot("TeamSupplyButton", "shogi_redeploy", "normal", supply_caption, supply_caption, UIIcons.item_at("wind_reading_feather", PILL_ICON_SIZE))
+	var supply_pack := _make_artifact_slot("TeamSupplyButton", "supply_satchel", "normal", supply_caption, supply_caption, UIIcons.item_at("wind_reading_feather", PILL_ICON_SIZE))
 	host.supply_prep_button = supply_pack.button
-	host.supply_prep_button.custom_minimum_size = Vector2(48, 62)
+	host.supply_prep_button.custom_minimum_size = Vector2(52, 62)
 	host._supply_pill_icon = supply_pack.icon
 	host._supply_pill_label = supply_pack.label
 	host.supply_prep_button.visible = false
 	host.supply_prep_button.pressed.connect(host._open_supply_menu)
 	host.team_picker.add_child(host.supply_prep_button)
-	host.supply_prep_popup = PopupMenu.new()
-	host.supply_prep_popup.name = "TeamSupplyMenu"
-	host.supply_prep_popup.id_pressed.connect(host._on_supply_menu_selected)
-	host.add_child(host.supply_prep_popup)
 
 	_on_team_card_pressed(host, 0)
 	host._team_picker_initialized = true
@@ -142,8 +138,17 @@ static func _supplies_for_selected_team(host: Control) -> Dictionary:
 	return supplies if supplies is Dictionary else {}
 
 
+static func close_supply_slip(host: Control) -> void:
+	if host.supply_slip != null and host.supply_slip.visible:
+		host.supply_slip.close()
+
+
 static func _open_supply_menu(host: Control) -> void:
-	if host.supply_prep_popup == null or host.supply_prep_button == null:
+	if host.supply_slip == null or host.supply_prep_button == null:
+		return
+	if host.supply_slip.visible:
+		close_supply_slip(host)
+		host.sound_requested.emit("paper", -18.0)
 		return
 	var supplies := _supplies_for_selected_team(host)
 	var stage_id := String(supplies.get("stage_id", ""))
@@ -151,64 +156,18 @@ static func _open_supply_menu(host: Control) -> void:
 		return
 	host.close_dual_roster()
 	close_oil_slip(host)
-	host.sound_requested.emit("paper", -17.0)
-	host.supply_prep_popup.clear()
-	var defs := [
-		{"id": "wind_reading_feather", "field": "scout"},
-		{"id": "field_medkit", "field": "medkit"},
-		{"id": "hanami_bento", "field": "bento"},
-	]
-	var owned: Dictionary = supplies.get("owned", {})
-	for i in defs.size():
-		var item_id := String(defs[i].id)
-		var active := bool(supplies.get(String(defs[i].field), false))
-		var qty := int(owned.get(item_id, 0))
-		var caption := GameText.interface("expedition_supplies.menu_cancel") % String(Glossary.ITEMS.get(item_id, item_id)) if active else GameText.interface("expedition_supplies.menu_prepare") % [String(Glossary.ITEMS.get(item_id, item_id)), qty]
-		host.supply_prep_popup.add_item(caption, i)
-		var target := "%d:%s%s" % [host.selected_team, stage_id, ":cancel" if active else ""]
-		host.supply_prep_popup.set_item_metadata(i, "%s@%s" % [item_id, target])
-		var festival_blocked := item_id == "hanami_bento" and not active and not bool(supplies.get("festival", false))
-		host.supply_prep_popup.set_item_disabled(i, (not active and qty <= 0) or festival_blocked)
-	if bool(supplies.get("scout", false)):
-		host.supply_prep_popup.add_separator()
-		var entry_id := 20
-		for wave_raw in supplies.get("scout_waves", []):
-			var wave: Dictionary = wave_raw
-			host.supply_prep_popup.add_item(GameText.interface("expedition_supplies.scout_wave") % int(wave.get("wave", 0)), entry_id)
-			host.supply_prep_popup.set_item_disabled(host.supply_prep_popup.item_count - 1, true)
-			entry_id += 1
-			for enemy_raw in wave.get("enemies", []):
-				var enemy: Dictionary = enemy_raw
-				var cells: Array[String] = []
-				for cell in enemy.get("cells", []):
-					cells.append("(%d,%d)" % [int(cell.x), int(cell.y)])
-				var text := GameText.interface("expedition_supplies.scout_enemy") % [String(enemy.get("name", "")), int(enemy.get("quantity", 0)), "、".join(cells)]
-				host.supply_prep_popup.add_item(text, entry_id)
-				host.supply_prep_popup.set_item_disabled(host.supply_prep_popup.item_count - 1, true)
-				entry_id += 1
-	host.supply_prep_popup.reset_size()
-	var anchor: Rect2 = host.supply_prep_button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, host.supply_prep_button.size)
-	var bounds := host.get_viewport().get_visible_rect()
-	if not host.supply_prep_popup.is_embedded():
-		var viewport_to_screen := host.get_screen_transform() * host.get_global_transform_with_canvas().affine_inverse()
-		anchor = viewport_to_screen * anchor
-		var window := host.get_window()
-		bounds = Rect2(Vector2(window.position), Vector2(window.size))
-	var popup_position := HoverPlacement.place(anchor, Vector2(host.supply_prep_popup.size), bounds.grow(-HoverPlacement.MARGIN), 4.0)
-	host.supply_prep_popup.position = Vector2i(popup_position)
-	host.supply_prep_popup.popup()
+	host.close_formation()
+	if host.chapter_popup != null and host.chapter_popup.visible:
+		host.chapter_popup.hide()
+	if host.supply_prep_button is ArtifactBtn:
+		(host.supply_prep_button as ArtifactBtn).trigger_impact(Color("d99842"))
+	host.sound_requested.emit("paper", -16.0)
+	var locked: bool = not host.provider_available or host._departing or host._selected_team_locked()
+	host.supply_slip.open_above(host.supply_prep_button, supplies, host.selected_team, locked)
 
 
-static func _on_supply_menu_selected(host: Control, id: int) -> void:
-	if host.supply_prep_popup == null or id >= 20:
-		return
-	var index: int = host.supply_prep_popup.get_item_index(id)
-	if index < 0:
-		return
-	var target := String(host.supply_prep_popup.get_item_metadata(index))
-	if not target.is_empty():
-		host.sound_requested.emit("seal", -14.0)
-		host.bag_item_use_requested.emit(target)
+static func _on_supply_menu_selected(_host: Control, _id: int) -> void:
+	pass
 
 
 static func _refresh_team_supply_button(host: Control) -> void:
@@ -218,11 +177,14 @@ static func _refresh_team_supply_button(host: Control) -> void:
 	var owned: Dictionary = supplies.get("owned", {})
 	var owned_total := int(owned.get("wind_reading_feather", 0)) + int(owned.get("field_medkit", 0)) + int(owned.get("hanami_bento", 0))
 	var active_count := int(bool(supplies.get("scout", false))) + int(bool(supplies.get("medkit", false))) + int(bool(supplies.get("bento", false)))
-	var show_button := not String(supplies.get("stage_id", "")).is_empty() and (owned_total > 0 or active_count > 0)
+	var scouted := bool(supplies.get("scouted", false))
+	var show_button := not String(supplies.get("stage_id", "")).is_empty() and (owned_total > 0 or active_count > 0 or scouted)
 	host.supply_prep_button.visible = show_button
 	host._supply_sep.visible = false
-	host.supply_prep_button.disabled = not host.provider_available or host._departing or host._selected_team_locked()
+	var locked: bool = not host.provider_available or host._departing or host._selected_team_locked()
+	host.supply_prep_button.disabled = locked
 	if not show_button:
+		close_supply_slip(host)
 		return
 	var t: Dictionary = host._active_ui_theme()
 	var dark := bool(t.get("dark", false))
@@ -234,9 +196,12 @@ static func _refresh_team_supply_button(host: Control) -> void:
 	host.supply_prep_button.accessibility_name = host._supply_pill_label.text
 	if host.supply_prep_button is ArtifactBtn:
 		var ab := host.supply_prep_button as ArtifactBtn
+		ab.set_variant("active" if (active_count > 0 or scouted) else "normal")
 		ab.whisper_text = host._supply_pill_label.text
 		ab.set_ambient(dark, Color(t.accent))
 		ab.set_pips(active_count, 3 if active_count > 0 else 0, Color("f0cc74") if dark else UI.SEAL)
+	if host.supply_slip != null and host.supply_slip.visible:
+		host.supply_slip.refresh(supplies, host.selected_team, locked)
 
 
 static func _make_artifact_slot(node_name: String, kind: String, variant: String, whisper: String, caption: String, icon_tex: Texture2D) -> Dictionary:
@@ -275,6 +240,7 @@ static func _toggle_oil_slip(host: Control) -> void:
 		close_oil_slip(host)
 		return
 	host.close_dual_roster()
+	close_supply_slip(host)
 	host.close_formation()
 	if host.chapter_popup != null and host.chapter_popup.visible:
 		host.chapter_popup.hide()

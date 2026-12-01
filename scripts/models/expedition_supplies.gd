@@ -99,23 +99,28 @@ static func _parse_team_stage(target: String) -> Dictionary:
 
 
 static func gate(model: RefCounted, item_id: String, target: String) -> Dictionary:
+	var state: Dictionary = model.state if model != null else {}
 	if item_id == ORDER:
 		if target == "cancel":
 			return {}
 		if not ORDER_CATEGORIES.has(target):
 			return {"reason": GameText.interface("expedition_supplies.order_target")}
+		if order_for(state).is_empty() and available_qty(state, ORDER) <= 0:
+			return {"reason": GameText.interface("expedition_supplies.already_reserved")}
 		return {}
 	var parsed := _parse_team_stage(target)
 	if parsed.is_empty():
 		return {"reason": GameText.interface("expedition_supplies.stage_target")}
 	if bool(parsed.cancel):
 		return {}
+	if not SUPPLY_IDS.has(item_id):
+		return {"reason": GameText.interface("expedition_supplies.stage_target")}
 	if item_id == BENTO:
 		var ctx := _context(model)
 		if String(ctx.get("occasion_kind", "")) != "festival" or String(ctx.get("occasion_id", "")).is_empty():
 			return {"reason": GameText.interface("expedition_supplies.festival_required")}
-	elif not SUPPLY_IDS.has(item_id):
-		return {"reason": GameText.interface("expedition_supplies.stage_target")}
+	if available_qty(state, item_id, int(parsed.team)) <= 0:
+		return {"reason": GameText.interface("expedition_supplies.already_reserved")}
 	return {}
 
 
@@ -200,10 +205,13 @@ static func consume_bento(state: Dictionary, team: int, stage_id: String, occasi
 	return true
 
 
-static func reserved_qty(state: Dictionary, item_id: String) -> int:
+static func reserved_qty(state: Dictionary, item_id: String, ignore_team := -1) -> int:
 	var inv := ensure_state(state)
 	var reserved := 0
-	for raw in inv.expedition_prep:
+	for i in inv.expedition_prep.size():
+		if i == ignore_team:
+			continue
+		var raw: Variant = inv.expedition_prep[i]
 		if not raw is Dictionary:
 			continue
 		if item_id == SCOUT and bool(raw.get("scout", false)):
@@ -215,6 +223,10 @@ static func reserved_qty(state: Dictionary, item_id: String) -> int:
 	if item_id == ORDER and not order_for(state).is_empty():
 		reserved += 1
 	return reserved
+
+
+static func available_qty(state: Dictionary, item_id: String, ignore_team := -1) -> int:
+	return maxi(0, _qty(state, item_id) - reserved_qty(state, item_id, ignore_team))
 
 
 static func order_for(state: Dictionary) -> Dictionary:
@@ -262,18 +274,24 @@ static func scout_preview(stage_id: String) -> Array[Dictionary]:
 	return out
 
 
-static func preparation_snapshot(model: RefCounted, team: int, stage_id: String) -> Dictionary:
+static func preparation_snapshot(model: RefCounted, team: int, stage_id: String, scouted_stage := "") -> Dictionary:
 	var state: Dictionary = model.state
 	var row := prep_for(state, team, stage_id)
 	var scout := bool(row.get("scout", false))
+	var scouted := not stage_id.is_empty() and scouted_stage == stage_id
 	var ctx := _context(model)
 	var festival := String(ctx.get("occasion_kind", "")) == "festival" and not String(ctx.get("occasion_id", "")).is_empty()
 	return {
 		"team": team, "stage_id": stage_id,
-		"scout": scout, "medkit": bool(row.get("medkit", false)),
+		"scout": scout, "scouted": scouted, "medkit": bool(row.get("medkit", false)),
 		"bento": not String(row.get("bento", "")).is_empty(),
 		"bento_occasion": String(row.get("bento", "")),
 		"festival": festival, "occasion_name": String(ctx.get("occasion_name", "")),
-		"scout_waves": scout_preview(stage_id) if scout else [],
+		"scout_waves": scout_preview(stage_id) if scouted else [],
 		"owned": {SCOUT: _qty(state, SCOUT), MEDKIT: _qty(state, MEDKIT), BENTO: _qty(state, BENTO)},
+		"available": {
+			SCOUT: available_qty(state, SCOUT, team),
+			MEDKIT: available_qty(state, MEDKIT, team),
+			BENTO: available_qty(state, BENTO, team),
+		},
 	}

@@ -41,9 +41,10 @@ func _test_scout(check: Callable) -> void:
 	var stage_id := Expedition.stage_id_at(0)
 	BagShop.add_item(model.state, Supplies.SCOUT, 2)
 	var prepared: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id)
+	var snap_prepared := Supplies.preparation_snapshot(model, 0, stage_id)
 	check.call(bool(prepared.get("ok", false)) and BagShop.item_qty(model.state, Supplies.SCOUT) == 2
-		and bool(Supplies.preparation_snapshot(model, 0, stage_id).scout),
-		"expedition supplies: scout preparation reserves without consuming inventory")
+		and bool(snap_prepared.scout) and not bool(snap_prepared.scouted) and (snap_prepared.scout_waves as Array).is_empty(),
+		"expedition supplies: scout preparation reserves without consuming inventory or leaking waves before battle")
 	var preview: Array = Supplies.scout_preview(stage_id)
 	var template := Expedition.template_of(0)
 	var matches := preview.size() == (template.get("waves", []) as Array).size()
@@ -77,10 +78,21 @@ func _test_scout(check: Callable) -> void:
 		"expedition supplies: rejected battle start does not consume scout")
 	model.state.party = original_party
 	provider.request_start()
+	var after_start: Dictionary = provider.preparation().get("supplies", {})
 	check.call(provider.run.active() and BagShop.item_qty(model.state, Supplies.SCOUT) == 1
-		and not bool(Supplies.preparation_snapshot(model, 0, stage_id).scout),
-		"expedition supplies: successful run.begin consumes exactly one scout")
+		and not bool(after_start.get("scout", false)) and bool(after_start.get("scouted", false))
+		and not (after_start.get("scout_waves", []) as Array).is_empty(),
+		"expedition supplies: successful run.begin consumes one scout and reveals stage deployment")
 	provider.abort_run()
+	# Single remaining feather cannot be simultaneously reserved by both teams
+	var team0_prep: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id)
+	var team1_blocked: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@1:" + stage_id)
+	check.call(bool(team0_prep.get("ok", false)) and not bool(team1_blocked.get("ok", true)),
+		"expedition supplies: single owned supply cannot be reserved by two teams simultaneously")
+	model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id + ":cancel")
+	var team1_ok: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@1:" + stage_id)
+	check.call(bool(team1_ok.get("ok", false)),
+		"expedition supplies: cancelling team 0 releases reservation for team 1")
 
 
 func _test_medkit(check: Callable) -> void:

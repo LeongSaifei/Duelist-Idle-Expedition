@@ -506,3 +506,39 @@ static func present_courtyard_visitors(host: Control, rows: Array) -> void:
 		sprite.set_motion_enabled(host.motion_enabled)
 		sprite.actor.flip_h = true
 	host._layout_stage_objects()
+
+
+static func maybe_trigger_storehouse_spoils(host: Control) -> void:
+	if host.active_drawer != "store" or host.storehouse_stage == null:
+		return
+	var hub: Dictionary = host._full_snapshot.get("camp_hub", {})
+	var seq := int(hub.get("last_spoils_seq", 0))
+	if seq > host._seen_spoils_seq:
+		host._seen_spoils_seq = seq
+		var spoils: Dictionary = hub.get("last_spoils", {})
+		if not spoils.is_empty():
+			host.storehouse_stage.trigger_expedition_spoils(spoils)
+			host.sound_requested.emit("chime")
+
+
+static func maybe_trigger_feast(host: Control) -> void:
+	if not host.active_drawer.is_empty() or not host.is_visible_in_tree():
+		return
+	var hub: Dictionary = host._full_snapshot.get("camp_hub", {})
+	var seq := int(hub.get("last_feast_seq", 0))
+	if seq <= host._seen_feast_seq:
+		return
+	host._seen_feast_seq = seq
+	var feast: Dictionary = hub.get("last_feast", {})
+	if feast.is_empty():
+		return
+	if host.art != null:
+		host.art.trigger_ritual_celebration(String(feast.get("occasion_id", "")))
+	host.show_notice(GameText.interface("expedition_supplies.feast_notice") % String(feast.get("occasion_name", "")))
+	if host.courtyard_neighbors != null:
+		for person_raw in feast.get("participants", []):
+			var person: Dictionary = person_raw
+			var line := String(person.get("line", "")).strip_edges()
+			if not line.is_empty():
+				host.courtyard_neighbors.show_bubble(String(person.get("id", "")), line, false)
+	host.sound_requested.emit("chime")

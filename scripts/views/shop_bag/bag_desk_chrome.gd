@@ -519,6 +519,8 @@ static func append_provenance_rows(washi_back: VBoxContainer, bag: Dictionary, s
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_4")
 	elif cat == "curios":
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_5")
+	elif cat == "spoils":
+		source_txt = GameText.interface("expedition_supplies.spoil_source")
 	elif cat == "trinkets":
 		var fname := String(slot.get("festival_name", ""))
 		var gname := String(slot.get("giver_name", ""))
@@ -852,7 +854,7 @@ class ChestDrawerTab extends MotionGuard.HoverButton:
 	var has_unseen := false
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(74, 30)
+		custom_minimum_size = Vector2(58, 30)
 		BagDeskChrome.style_transparent_button(self)
 
 	func _hover_target() -> float:
@@ -873,7 +875,7 @@ class ChestDrawerTab extends MotionGuard.HoverButton:
 			draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 2.5), Color("d9b266", 0.92))
 			draw_rect(Rect2(r.position.x + 1.0, r.position.y + 3.0, r.size.x - 2.0, 1.0), Color("f2dfb2", 0.35))
 			# Tiny brass thumb-pull rivet
-			draw_circle(Vector2(r.position.x + 8.0, r.position.y + tab_h * 0.52), 2.0, Color("d9b266"))
+			draw_circle(Vector2(r.position.x + 6.0, r.position.y + tab_h * 0.52), 1.8, Color("d9b266"))
 		else:
 			var bg := Color("271a12").lerp(Color("342318"), _hover_t * 0.85)
 			draw_rect(r, bg)
@@ -883,14 +885,14 @@ class ChestDrawerTab extends MotionGuard.HoverButton:
 		var fh: Font = Typography.HEADING if is_active else Typography.CAPTION
 		if fh != null:
 			var col := Color("f8ebd2") if is_active else Color("bfa98c").lerp(Color("ebd8b8"), _hover_t)
-			var fsz := 12
+			var fsz := 11 if text.length() >= 3 else 12
 			var tsz := Typography.text_size(fh, text, fsz)
-			var tx := (w - tsz.x) * 0.5 + (3.0 if is_active else 0.0)
+			var tx := (w - tsz.x) * 0.5 + (2.0 if is_active else 0.0)
 			Typography.draw_text(self, fh, Vector2(tx, top_y + tab_h * 0.64), text, fsz, col)
 		if has_unseen:
-			var dc := Vector2(w - 9.0, top_y + 8.0)
-			draw_circle(dc, 2.8, Color("d84934"))
-			draw_circle(dc - Vector2(0.6, 0.6), 1.0, Color("fce2b0"))
+			var dc := Vector2(w - 7.0, top_y + 7.5)
+			draw_circle(dc, 2.4, Color("d84934"))
+			draw_circle(dc - Vector2(0.5, 0.5), 0.9, Color("fce2b0"))
 
 
 ## ── 3. 实体黄铜锁扣（嵌于鉴物绒垫右上角，替代文字「锁定」按钮）───────────────────

@@ -57,6 +57,7 @@ var _deploying := false
 var _deploy_cells: Dictionary = {}
 var _run_codex_seen: Array[String] = []
 var _run_codex_defeated: Array[String] = []
+var _scouted_stage_id := ""
 
 
 func _init(game_model: RefCounted, team_index := 0, logger: GameLogger = null) -> void:
@@ -149,7 +150,8 @@ func is_available() -> bool:
 
 func preparation() -> Dictionary:
 	var team_text := _team_text()
-	var supplies := Supplies.preparation_snapshot(model, team, Expedition.stage_id_at(stage_index) if stage_index >= 0 else "")
+	var current_stage_id := Expedition.stage_id_at(stage_index) if stage_index >= 0 else ""
+	var supplies := Supplies.preparation_snapshot(model, team, current_stage_id, _scouted_stage_id)
 	if stage_index < 0:
 		return {"stage": GameText.battle_ui("expedition_module.preparation.stage"), "team": team_text, "valid": false,
 			"reason": GameText.battle_ui("expedition_provider.preparation.reason"), "supplies": supplies}
@@ -310,6 +312,7 @@ func request_stage(id: String) -> void:
 		_emit_preparation()
 		return
 	if stage_index != index:
+		_scouted_stage_id = ""
 		Supplies.bind_stage(model.state, team, Expedition.stage_id_at(index))
 	stage_index = index
 	_result_text = ""
@@ -635,6 +638,7 @@ func _start_with_placements(placements: Dictionary) -> void:
 		_emit_preparation()
 		return
 	if Supplies.consume_scout(model.state, team, stage_id):
+		_scouted_stage_id = stage_id
 		model.notify_changed()
 	if _logger != null:
 		_logger.info(&"expedition", "Battle started", {
@@ -849,6 +853,7 @@ func settle_next() -> void:
 	if next < 0 or next >= Expedition.total_stages() or not bool(_stage_gate(next).get("ok", false)):
 		return_to_map()
 		return
+	_scouted_stage_id = ""
 	Supplies.bind_stage(model.state, team, Expedition.stage_id_at(next))
 	stage_index = next
 	_result_text = ""
@@ -1046,6 +1051,10 @@ func _decorate(snap: Dictionary) -> void:
 	snap["dual_active"] = _dual_active()
 	snap["roster_line"] = _combat_roster.duplicate(true)
 	snap["active_oil"] = ForgeWorkshop.team_oil_state(model.state, team) if model != null else {}
+	var sid := Expedition.stage_id_at(stage_index) if stage_index >= 0 else ""
+	var scouted := not sid.is_empty() and _scouted_stage_id == sid
+	snap["scouted"] = scouted
+	snap["scout_waves"] = Supplies.scout_preview(sid) if scouted else []
 
 
 func _team_text() -> String:

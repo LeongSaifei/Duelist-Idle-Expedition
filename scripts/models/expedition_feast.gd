@@ -31,11 +31,14 @@ static func settle(model: RefCounted, team: int, stage_id: String) -> Dictionary
 		var npc_id := String(person.get("id", ""))
 		# 只取现有对白文本。active_moment_for 同时返回的 reward 明确不进入结算。
 		var moment := CampNpcs.active_moment_for(npc_id, env)
+		var line := String(moment.get("line", "")).strip_edges()
+		if line.is_empty():
+			line = String(person.get("line", "")).strip_edges()
 		participants.append({
 			"id": npc_id,
 			"name": String(person.get("name", npc_id)),
 			"title": String(person.get("title", "")),
-			"line": String(moment.get("line", "")),
+			"line": line,
 		})
 	var record := {
 		"day": day,

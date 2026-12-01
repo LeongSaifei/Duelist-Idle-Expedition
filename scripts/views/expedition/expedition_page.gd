@@ -18,6 +18,7 @@ const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const Formation = preload("res://scripts/views/expedition/expedition_formation.gd")
 const DualRoster = preload("res://scripts/views/expedition/expedition_dual_roster.gd")
 const OilPopover = preload("res://scripts/views/expedition/expedition_oil_popover.gd")
+const SupplyPopover = preload("res://scripts/views/expedition/expedition_supply_popover.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
@@ -93,6 +94,7 @@ var _charm_sep: ColorRect
 var supply_prep_button: Button
 var _supply_pill_icon: TextureRect
 var _supply_pill_label: Label
+var supply_slip: PanelContainer
 var supply_prep_popup: PopupMenu
 var _supply_sep: ColorRect
 var start_button: Button
@@ -200,6 +202,7 @@ func _ready() -> void:
 		if chapter_popup != null and chapter_popup.visible:
 			chapter_popup.hide()
 		close_oil_slip()
+		close_supply_slip()
 		close_formation()
 		if war_letter != null and war_letter.visible and not _war_letter_folded:
 			_set_war_letter_folded(true, true))
@@ -239,6 +242,13 @@ func _ready() -> void:
 	oil_slip.sound_requested.connect(func(kind: String, vol: float):
 		sound_requested.emit(kind, vol))
 	arena_host.add_child(oil_slip)
+	supply_slip = SupplyPopover.new()
+	supply_slip.z_index = MAP_OVERLAY_Z + 3
+	supply_slip.supply_use_requested.connect(func(payload: String):
+		bag_item_use_requested.emit(payload))
+	supply_slip.sound_requested.connect(func(kind: String, vol: float):
+		sound_requested.emit(kind, vol))
+	arena_host.add_child(supply_slip)
 	_build_active_charm_badge()
 	_ambient_audio = ExpeditionAmbientAudio.new()
 	_ambient_audio.name = "ExpeditionAmbientAudio"
@@ -437,6 +447,10 @@ func _refresh_team_charm_button() -> void:
 
 func _open_supply_menu() -> void:
 	FormationPresenter._open_supply_menu(self)
+
+
+func close_supply_slip() -> void:
+	FormationPresenter.close_supply_slip(self)
 
 
 func _on_supply_menu_selected(id: int) -> void:
@@ -714,6 +728,7 @@ func open_dual_roster(hint := "") -> void:
 	if chapter_popup != null and chapter_popup.visible:
 		chapter_popup.hide()
 	close_oil_slip()
+	close_supply_slip()
 	close_formation()
 	sound_requested.emit("paper", -16.0)
 	for team in Data.EXPEDITION_TEAMS:
@@ -752,6 +767,10 @@ func handle_back() -> bool:
 		if battle_layer != null and battle_layer.has_method("disarm_retreat_if_armed") and battle_layer.disarm_retreat_if_armed():
 			return true
 		return false
+	if supply_slip != null and supply_slip.visible:
+		close_supply_slip()
+		sound_requested.emit("paper", -18.0)
+		return true
 	if oil_slip != null and oil_slip.visible:
 		close_oil_slip()
 		sound_requested.emit("paper", -18.0)
@@ -807,6 +826,10 @@ func _input(event: InputEvent) -> void:
 		var at_oil: Vector2 = event.position
 		if not oil_slip.get_global_rect().has_point(at_oil) and (oil_button == null or not oil_button.get_global_rect().has_point(at_oil)):
 			close_oil_slip()
+	if supply_slip != null and supply_slip.visible and event is InputEventMouseButton and event.pressed:
+		var at_sup: Vector2 = event.position
+		if not supply_slip.get_global_rect().has_point(at_sup) and (supply_prep_button == null or not supply_prep_button.get_global_rect().has_point(at_sup)):
+			close_supply_slip()
 	if not formation.visible or not event is InputEventMouseButton:
 		return
 	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -943,6 +966,7 @@ func _render_view() -> void:
 		close_formation()
 		close_dual_roster()
 		close_oil_slip()
+		close_supply_slip()
 		map_view.hide()
 	else:
 		map_view.visible = not (maintenance_mode and not provider_available)
@@ -975,6 +999,7 @@ func set_provider_available(value: bool, _team_index := 0) -> void:
 		close_formation()
 		close_dual_roster()
 		close_oil_slip()
+		close_supply_slip()
 		_cancel_departure()
 		for team in team_snaps.keys():
 			team_status_changed.emit(int(team), {})
@@ -1018,6 +1043,8 @@ func set_motion_enabled(value: bool) -> void:
 		dual_roster.set_motion_enabled(value)
 	if oil_slip != null:
 		oil_slip.set_motion_enabled(value)
+	if supply_slip != null:
+		supply_slip.set_motion_enabled(value)
 	for card in party_cards:card.set_motion_enabled(value)
 	if enemy_strip != null:
 		for slot in enemy_strip.get_children():

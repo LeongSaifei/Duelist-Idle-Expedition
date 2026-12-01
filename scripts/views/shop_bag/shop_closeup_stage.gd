@@ -15,6 +15,7 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const CampNpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const ShopCloseupDraw = preload("res://scripts/views/shop_bag/shop_closeup_draw.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
@@ -58,6 +59,9 @@ var _note_rect := Rect2()
 var _coinbox_rect := Rect2()
 var _osuzu_rect := Rect2()
 var _bell_rect := Rect2()
+var _order_tag_rect := Rect2()
+var _order_popover: PanelContainer
+var _order_popover_list: VBoxContainer
 var _scale_left_pan_rect := Rect2()
 var _scale_right_pan_rect := Rect2()
 var _curio_pouch_rect := Rect2()
@@ -242,6 +246,22 @@ func _build_washi_note() -> void:
 	_note_seal_btn.pressed.connect(execute_primary)
 	foot.add_child(_note_seal_btn)
 
+	# Hand-copied washi popover for Merchant Order Tag (daily stall)
+	_order_popover = PanelContainer.new()
+	_order_popover.name = "MerchantOrderSlip"
+	_order_popover.visible = false
+	_order_popover.z_index = 25
+	_order_popover.add_theme_stylebox_override("panel", UI.padded_ornament("f6eedc", "c9b896", 12.0, 10.0, "panel", false, "washi_inlay"))
+	_order_popover.draw.connect(func():
+		var s := _order_popover.size
+		if s.x > 16.0 and s.y > 16.0:
+			UI.draw_washi_grain(_order_popover, Rect2(Vector2.ZERO, s), 0.24, Color(1.0, 0.98, 0.92))
+			_order_popover.draw_rect(Rect2(0.0, 0.0, s.x, 3.0), Color("8c3626")))
+	add_child(_order_popover)
+	_order_popover_list = VBoxContainer.new()
+	_order_popover_list.add_theme_constant_override("separation", 6)
+	_order_popover.add_child(_order_popover_list)
+
 
 func _draw_note_surface() -> void:
 	var s := _note_panel.size
@@ -310,6 +330,7 @@ func open_station(next_station: String, snapshot: Dictionary, caravan_active: bo
 	_shop = snapshot.get("shop", {})
 	_camp_hub = snapshot.get("camp_hub", {})
 	_clear_curios_armed = false
+	_close_order_popover()
 	_cancel_drag()
 	if changed:
 		_has_picked_item = true
@@ -340,6 +361,7 @@ func close_stage() -> void:
 	visible = false
 	_cancel_drag()
 	_clear_curios_armed = false
+	_close_order_popover()
 	_note_panel.visible = false
 	_sync_motion()
 
@@ -701,6 +723,7 @@ func _relayout() -> void:
 	_note_rect = Rect2(502.0, 514.0, 376.0, 134.0)
 	_coinbox_rect = Rect2(906.0, 524.0, 110.0, 116.0)
 	_bell_rect = Rect2(918.0, 82.0, 106.0, 292.0)
+	_order_tag_rect = Rect2(914.0, 386.0, 108.0, 76.0)
 	_scale_left_pan_rect = Rect2(598.0, 224.0, 156.0, 150.0)
 	_scale_right_pan_rect = Rect2(818.0, 224.0, 156.0, 150.0)
 	_curio_pouch_rect = Rect2(914.0, 366.0, 92.0, 84.0)
@@ -1295,6 +1318,8 @@ func _hit_zone(pos: Vector2) -> String:
 		return "peek_right"
 	if station == "daily" and _bell_rect.has_point(pos):
 		return "bell"
+	if station == "daily" and _has_order_tag() and _order_tag_rect.has_point(pos):
+		return "order_tag"
 	if station == "sell":
 		if (int(_shop.get("dup_curio_count", 0)) + int(_shop.get("dup_trinket_count", 0))) > 0 and _curio_pouch_rect.has_point(pos):
 			return "curio_pouch"
@@ -1392,6 +1417,8 @@ func _gui_input(event: InputEvent) -> void:
 			if _dragging:
 				_cancel_drag()
 				_queue_redraw_all()
+			elif _order_popover != null and _order_popover.visible:
+				_close_order_popover()
 			elif _clear_curios_armed:
 				_clear_curios_armed = false
 				_queue_redraw_all()
@@ -1402,6 +1429,8 @@ func _gui_input(event: InputEvent) -> void:
 
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
+				if _order_popover != null and _order_popover.visible and not _order_popover.get_rect().has_point(pos) and not _order_tag_rect.has_point(pos):
+					_close_order_popover()
 				_press_pos = pos
 				_press_active = true
 				_press_slot_idx = _hit_slot(pos)
@@ -1567,6 +1596,89 @@ func _handle_zone_click(zone: String) -> void:
 				_clear_curios_armed = true
 				sound_requested.emit("abacus_clack")
 				_queue_redraw_all()
+		"order_tag":
+			toggle_order_popover()
+
+
+func _has_order_tag() -> bool:
+	var order: Dictionary = _shop.get("order", {})
+	return int(_shop.get("order_owned", 0)) > 0 or not order.is_empty()
+
+
+func _close_order_popover() -> void:
+	if _order_popover != null:
+		_order_popover.visible = false
+
+
+func is_order_popover_open() -> bool:
+	return _order_popover != null and _order_popover.visible
+
+
+func toggle_order_popover() -> void:
+	if _order_popover == null or not _has_order_tag():
+		return
+	if _order_popover.visible:
+		_close_order_popover()
+		sound_requested.emit("paper")
+		return
+	_rebuild_order_popover()
+	_order_popover.reset_size()
+	var sz := _order_popover.get_combined_minimum_size()
+	var bounds := Rect2(Vector2.ZERO, size if size.x > 100.0 else Vector2(1120.0, 700.0))
+	var pos := HoverPlacement.place(_order_tag_rect, sz, bounds.grow(-HoverPlacement.MARGIN), 8.0)
+	_order_popover.position = pos
+	_order_popover.size = sz
+	_order_popover.visible = true
+	sound_requested.emit("paper")
+
+
+func _rebuild_order_popover() -> void:
+	for child in _order_popover_list.get_children():
+		_order_popover_list.remove_child(child)
+		child.queue_free()
+	var order: Dictionary = _shop.get("order", {})
+	var current := String(order.get("category", ""))
+	var owned := int(_shop.get("order_owned", 0))
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 6)
+	hdr.add_child(UI.icon_rect(ItemIcons.id_for("merchant_order_tag"), 18))
+	var title := Label.new()
+	UI.set_copy(title, GameText.interface("expedition_supplies.order_button_active") if not current.is_empty() else GameText.interface("expedition_supplies.order_button"))
+	Typography.apply(title, &"heading", 13)
+	title.add_theme_color_override("font_color", UI.INK)
+	hdr.add_child(title)
+	_order_popover_list.add_child(hdr)
+	for cat: String in ["supplies", "gifts"]:
+		var btn := Button.new()
+		btn.name = "OrderOption_" + cat
+		btn.custom_minimum_size = Vector2(188, 30)
+		UI.style_cedar_slip_button(btn, 10.0, 4.0)
+		var opt_label := GameText.interface("expedition_supplies.order_menu_supplies") if cat == "supplies" else GameText.interface("expedition_supplies.order_menu_gifts")
+		UI.set_copy(btn, opt_label % owned)
+		btn.disabled = owned <= 0 or current == cat
+		var pick := cat
+		btn.pressed.connect(func():
+			_close_order_popover()
+			_trigger_stamp(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"), _order_tag_rect.get_center())
+			sound_requested.emit("seal")
+			shop_action_requested.emit("bag_use", "merchant_order_tag@" + pick))
+		_order_popover_list.add_child(btn)
+	if not current.is_empty():
+		var cancel_btn := Button.new()
+		cancel_btn.name = "OrderOption_cancel"
+		cancel_btn.custom_minimum_size = Vector2(188, 28)
+		UI.style_cedar_slip_button(cancel_btn, 10.0, 4.0)
+		UI.set_copy(cancel_btn, GameText.interface("expedition_supplies.order_menu_cancel"))
+		cancel_btn.pressed.connect(func():
+			_close_order_popover()
+			sound_requested.emit("wood")
+			shop_action_requested.emit("bag_use", "merchant_order_tag@cancel"))
+		_order_popover_list.add_child(cancel_btn)
+	var note := Label.new()
+	UI.set_copy(note, GameText.interface("expedition_supplies.order_menu_note"))
+	Typography.apply(note, &"caption", 11)
+	note.add_theme_color_override("font_color", UI.MUTED)
+	_order_popover_list.add_child(note)
 
 
 ## ── Master Diegetic Renderer (delegated to shop_closeup_draw.gd) ────────────
