@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://w1jb52hnd6o1"
+path="res://.godot/imported/009.png-b8d97903afad954d8d52111a19cb2378.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DreadKnight/Attack1/009.png"
+dest_files=["res://.godot/imported/009.png-b8d97903afad954d8d52111a19cb2378.res"]
+
+[params]
+
+process/fix_alpha_border=true

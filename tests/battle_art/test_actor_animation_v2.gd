@@ -70,6 +70,25 @@ func _test_motion_contract(lib: Library) -> void:
 	check(guard_n == 5, "5 tank/shield roles map a valid guard clip (got %d)" % guard_n)
 	check(dash_n == 16, "16 agile/dash roles map a valid dash clip (got %d)" % dash_n)
 	check(skill_n >= 50, "50+ signature skill clips cataloged (got %d)" % skill_n)
+	# Phase 3 Option C v6 flagship verification (10 Region Bosses + 10 Core Humans)
+	var v6_count := 0
+	for vid: String in roles.keys():
+		var rec: Dictionary = roles[vid]
+		if not rec.has("v6"):
+			continue
+		v6_count += 1
+		var v6: Dictionary = rec["v6"]
+		var exp_frames := int(v6.get("attack_frames", 0))
+		var contacts: Dictionary = v6.get("contacts", {})
+		var frames: SpriteFrames = lib.frames(vid)
+		check(exp_frames in [8, 10], "v6 flagship %s uses 8f or 10f budget (got %d)" % [vid, exp_frames])
+		check(contacts.size() >= 2, "v6 flagship %s has >= 2 alternating combo attacks" % vid)
+		for act_name: String in contacts.keys():
+			var sn := StringName(act_name)
+			var cf := int(contacts[act_name])
+			check(frames != null and frames.has_animation(sn) and frames.get_frame_count(sn) == exp_frames and cf > 0 and cf < exp_frames,
+				"v6 flagship %s:%s has %df and valid contact_frame=%d" % [vid, act_name, exp_frames, cf])
+	check(v6_count == 20, "all 20 Phase 3 flagship units carry validated v6 metadata (got %d)" % v6_count)
 	var fallback := MotionContract.profile("Unknown/Fake/Role")
 	check(String(fallback.get("archetype", "")) == "caster_ranged", "unknown role falls back safely")
 

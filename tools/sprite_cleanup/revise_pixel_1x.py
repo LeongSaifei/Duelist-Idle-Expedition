@@ -242,7 +242,8 @@ def publish_unit_1x(
                 rel_uri = f"res://assets/characters/{character_path(rid)}/{anim['folder']}/{fr['file']}"
                 dst_p = ROOT / rel_uri.removeprefix("res://")
                 dst_p.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(src_p, dst_p)
+                if not (dst_p.exists() and src_p.resolve() == dst_p.resolve()):
+                    shutil.copyfile(src_p, dst_p)
                 digest = sha(dst_p)
                 new_images[rel_uri] = {
                     "sha256": digest,
@@ -296,11 +297,13 @@ def publish_unit_1x(
     # 6. Update gallery_catalog.json and asset_manifest.json
     catalog["roles"] = [updated_map.get(r["id"], r) for r in catalog["roles"]]
     catalog["animation_count"] = sum(len(r["animations"]) for r in catalog["roles"])
-    for key in old_textures:
-        inventory["images"].pop(key, None)
-    inventory["images"].update(new_images)
+    if isinstance(inventory.get("images"), dict):
+        for key in old_textures:
+            inventory["images"].pop(key, None)
+        inventory["images"].update(new_images)
     inventory["roles"].update(signatures)
-    inventory["animation_count"] = catalog["animation_count"]
+    if "animation_count" in inventory:
+        inventory["animation_count"] = catalog["animation_count"]
     dump_json(catalog_path, catalog)
     dump_json(inventory_path, inventory)
 

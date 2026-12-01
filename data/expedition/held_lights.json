@@ -1,33 +1,380 @@
 {
-  "Humans/Monk/ZenMaster": {"attack": [1, 1, 0.40, -0.57]},
-  "Humans/Warlock/Chronomancer": {"attack": [1, 1, 0.43, -0.63]},
-  "Humans/Warlock/Archon": {"attack": [0, 1, 0.33, -0.62, 0.38, -0.61], "idle": [0, 7, 0.30, -0.64]},
-  "Humans/Warlock/Sorcerer": {"attack2": [3, 4, 0.36, -0.69]},
-  "Humans/Warlock/Pyromancer": {"attack": [0, 1, 0.39, -0.94], "idle": [0, 5, 0.39, -0.94]},
-  "Humans/Warlock/Warlock": {"attack": [0, 0, 0.42, -0.52]},
-  "Humans/Warlock/Evoker": {"attack": [0, 7, 0.28, -0.96, 0.43, -0.88], "idle": [0, 5, 0.34, -0.94]},
-  "Humans/Warlock/Necromancer": {"attack1": [1, 2, 0.42, -0.62], "attack2": [2, 3, 0.45, -0.66]},
-  "Humans/Warlock/Electromancer": {"attack": [1, 1, 0.44, -0.67]},
-  "Humans/Alchemist/Pyromaniac": {"attack": [0, 1, 0.50, -0.62], "fire_wave": [0, 1, 0.50, -0.62]},
-  "Humans/Knight/Paladin": {"attack1": [1, 2, 0.42, -0.62], "attack2": [1, 2, 0.46, -0.58]},
-  "Humans/Knight/Inquisitor": {"attack": [1, 1, 0.44, -0.60]},
-  "Humans/Samurai/Spellblade": {"attack1": [1, 1, 0.46, -0.56], "attack2": [1, 1, 0.46, -0.56]},
-  "Monsters/Clockwork/TeslaCore": {"attack": [1, 1, 0.46, -0.59], "idle": [0, 7, 0.08, -0.54]},
-  "Monsters/Clockwork/ShieldDrone": {"attack": [0, 1, 0.48, -0.58]},
-  "Monsters/Clockwork/ClockworkKing": {"attack": [0, 1, 0.43, -0.57], "idle": [0, 7, 0.22, -0.68]},
-  "Monsters/Clockwork/FlameAutomaton": {"attack": [0, 1, 0.40, -0.52], "idle": [0, 7, 0.14, -0.52]},
-  "Monsters/Abyssal/AnglerCultist": {"attack": [1, 1, 0.42, -0.65], "idle": [0, 7, 0.36, -0.82]},
-  "Monsters/Undead/Lich": {"attack": [0, 1, 0.48, -0.82], "frost_cast": [0, 1, 0.48, -0.82]},
-  "Monsters/Undead/Wraith": {"attack": [0, 1, 0.42, -0.56]},
-  "Monsters/Undead/Banshee": {"attack1": [0, 1, 0.42, -0.58], "attack2": [0, 1, 0.42, -0.58]},
-  "Monsters/Void/VoidMage": {"attack": [1, 2, 0.44, -0.58]},
-  "Monsters/Void/CosmicWeaver": {"attack": [0, 1, 0.48, -0.42], "gravity_net": [0, 1, 0.48, -0.42]},
-  "Monsters/Void/RiftColossus": {"attack": [0, 1, 0.34, -0.62]},
-  "Monsters/Void/VoidBehemoth": {"attack": [0, 1, 0.36, -0.58]},
-  "Monsters/Inferno/FireImp": {"attack": [1, 1, 0.38, -0.67]},
-  "Monsters/Inferno/FlameDancer": {"attack": [0, 1, 0.48, -0.56]},
-  "Monsters/Inferno/Hellhound": {"attack": [0, 1, 0.56, -0.44]},
-  "Monsters/Inferno/BrimstoneDemon": {"attack1": [0, 1, 0.46, -0.58], "attack2": [0, 1, 0.46, -0.58]},
-  "Monsters/Inferno/MagmaColossus": {"attack": [0, 1, 0.42, -0.58], "idle": [0, 7, 0.06, -0.58]},
-  "Monsters/Inferno/PitLord": {"attack": [0, 1, 0.46, -0.62], "idle": [0, 7, 0.12, -0.64]}
+  "Humans/Monk/ZenMaster": {
+    "attack": [
+      1,
+      1,
+      0.4,
+      -0.57
+    ]
+  },
+  "Humans/Warlock/Chronomancer": {
+    "attack": [
+      1,
+      1,
+      0.43,
+      -0.63
+    ]
+  },
+  "Humans/Warlock/Archon": {
+    "attack": [
+      0,
+      1,
+      0.33,
+      -0.62,
+      0.38,
+      -0.61
+    ],
+    "idle": [
+      0,
+      7,
+      0.3,
+      -0.64
+    ]
+  },
+  "Humans/Warlock/Sorcerer": {
+    "attack2": [
+      3,
+      4,
+      0.36,
+      -0.69
+    ]
+  },
+  "Humans/Warlock/Pyromancer": {
+    "attack": [
+      0,
+      2,
+      0.39,
+      -0.94
+    ],
+    "idle": [
+      0,
+      5,
+      0.39,
+      -0.94
+    ],
+    "attack2": [
+      0,
+      2,
+      0.39,
+      -0.94
+    ]
+  },
+  "Humans/Warlock/Warlock": {
+    "attack": [
+      0,
+      0,
+      0.42,
+      -0.52
+    ]
+  },
+  "Humans/Warlock/Evoker": {
+    "attack": [
+      0,
+      7,
+      0.28,
+      -0.96,
+      0.43,
+      -0.88
+    ],
+    "idle": [
+      0,
+      5,
+      0.34,
+      -0.94
+    ]
+  },
+  "Humans/Warlock/Necromancer": {
+    "attack1": [
+      1,
+      2,
+      0.42,
+      -0.62
+    ],
+    "attack2": [
+      2,
+      3,
+      0.45,
+      -0.66
+    ]
+  },
+  "Humans/Warlock/Electromancer": {
+    "attack": [
+      1,
+      1,
+      0.44,
+      -0.67
+    ]
+  },
+  "Humans/Alchemist/Pyromaniac": {
+    "attack": [
+      0,
+      1,
+      0.5,
+      -0.62
+    ],
+    "fire_wave": [
+      0,
+      1,
+      0.5,
+      -0.62
+    ]
+  },
+  "Humans/Knight/Paladin": {
+    "attack1": [
+      1,
+      2,
+      0.42,
+      -0.62
+    ],
+    "attack2": [
+      1,
+      2,
+      0.46,
+      -0.58
+    ]
+  },
+  "Humans/Knight/Inquisitor": {
+    "attack": [
+      1,
+      1,
+      0.44,
+      -0.6
+    ]
+  },
+  "Humans/Samurai/Spellblade": {
+    "attack1": [
+      1,
+      1,
+      0.46,
+      -0.56
+    ],
+    "attack2": [
+      1,
+      1,
+      0.46,
+      -0.56
+    ]
+  },
+  "Monsters/Clockwork/TeslaCore": {
+    "attack": [
+      1,
+      1,
+      0.46,
+      -0.59
+    ],
+    "idle": [
+      0,
+      7,
+      0.08,
+      -0.54
+    ]
+  },
+  "Monsters/Clockwork/ShieldDrone": {
+    "attack": [
+      0,
+      1,
+      0.48,
+      -0.58
+    ]
+  },
+  "Monsters/Clockwork/ClockworkKing": {
+    "attack": [
+      0,
+      1,
+      0.43,
+      -0.57
+    ],
+    "idle": [
+      0,
+      7,
+      0.22,
+      -0.68
+    ]
+  },
+  "Monsters/Clockwork/FlameAutomaton": {
+    "attack": [
+      0,
+      1,
+      0.4,
+      -0.52
+    ],
+    "idle": [
+      0,
+      7,
+      0.14,
+      -0.52
+    ]
+  },
+  "Monsters/Abyssal/AnglerCultist": {
+    "attack": [
+      1,
+      1,
+      0.42,
+      -0.65
+    ],
+    "idle": [
+      0,
+      7,
+      0.36,
+      -0.82
+    ]
+  },
+  "Monsters/Undead/Lich": {
+    "attack": [
+      0,
+      1,
+      0.48,
+      -0.82
+    ],
+    "frost_cast": [
+      0,
+      1,
+      0.48,
+      -0.82
+    ]
+  },
+  "Monsters/Undead/Wraith": {
+    "attack": [
+      0,
+      1,
+      0.42,
+      -0.56
+    ]
+  },
+  "Monsters/Undead/Banshee": {
+    "attack1": [
+      0,
+      2,
+      0.42,
+      -0.58
+    ],
+    "attack2": [
+      0,
+      2,
+      0.42,
+      -0.58
+    ]
+  },
+  "Monsters/Void/VoidMage": {
+    "attack": [
+      1,
+      2,
+      0.44,
+      -0.58
+    ]
+  },
+  "Monsters/Void/CosmicWeaver": {
+    "attack": [
+      0,
+      1,
+      0.48,
+      -0.42
+    ],
+    "gravity_net": [
+      0,
+      1,
+      0.48,
+      -0.42
+    ]
+  },
+  "Monsters/Void/RiftColossus": {
+    "attack": [
+      0,
+      4,
+      0.34,
+      -0.62
+    ],
+    "attack2": [
+      0,
+      4,
+      0.34,
+      -0.62
+    ]
+  },
+  "Monsters/Void/VoidBehemoth": {
+    "attack": [
+      0,
+      1,
+      0.36,
+      -0.58
+    ]
+  },
+  "Monsters/Inferno/FireImp": {
+    "attack": [
+      1,
+      1,
+      0.38,
+      -0.67
+    ]
+  },
+  "Monsters/Inferno/FlameDancer": {
+    "attack": [
+      0,
+      1,
+      0.48,
+      -0.56
+    ]
+  },
+  "Monsters/Inferno/Hellhound": {
+    "attack": [
+      0,
+      1,
+      0.56,
+      -0.44
+    ]
+  },
+  "Monsters/Inferno/BrimstoneDemon": {
+    "attack1": [
+      0,
+      1,
+      0.46,
+      -0.58
+    ],
+    "attack2": [
+      0,
+      1,
+      0.46,
+      -0.58
+    ]
+  },
+  "Monsters/Inferno/MagmaColossus": {
+    "attack": [
+      0,
+      4,
+      0.42,
+      -0.58
+    ],
+    "idle": [
+      0,
+      7,
+      0.06,
+      -0.58
+    ],
+    "attack2": [
+      0,
+      4,
+      0.42,
+      -0.58
+    ]
+  },
+  "Monsters/Inferno/PitLord": {
+    "attack": [
+      0,
+      4,
+      0.46,
+      -0.62
+    ],
+    "idle": [
+      0,
+      7,
+      0.12,
+      -0.64
+    ],
+    "attack2": [
+      0,
+      4,
+      0.46,
+      -0.62
+    ]
+  }
 }

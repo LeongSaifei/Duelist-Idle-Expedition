@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://yyu3uni330n4"
+path="res://.godot/imported/006.png-a6cab8f5a446bed41b493dd1c2969459.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Banneret/Attack2/006.png"
+dest_files=["res://.godot/imported/006.png-a6cab8f5a446bed41b493dd1c2969459.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -30,7 +30,8 @@ const SWING_ANGLES := {
 	"Humans/Samurai/Ronin": {&"attack1":0.0,&"attack2":-.62},
 	"Humans/Assassin/Assassin": {&"attack1":-.70,&"attack2":.86},
 	"Humans/Assassin/Duelist": {&"attack1":-.52,&"attack2":0.0},
-	"Humans/Assassin/Shinobi": {&"attack1":-.66},
+	"Humans/Assassin/Shinobi": {&"attack1":-.66,&"attack2":.74},
+	"Humans/Knight/Banneret": {&"attack1":0.0,&"attack2":-.48},
 	"Humans/Assassin/Rogue": {&"attack3":.80},
 	"Humans/Assassin/ShadowBlade": {&"attack1":0.0,&"attack2":-.63},
 	"Humans/Assassin/Nightstalker": {&"attack1":-.72,&"attack2":.78},
@@ -46,7 +47,9 @@ const SWING_ANGLES := {
 	"Monsters/Clockwork/SawbladeScamp": {&"attack":.42},
 	"Monsters/Abyssal/DrownedCaptain": {&"attack":-.52},
 	"Monsters/Inferno/BrimstoneDemon": {&"attack1":.84,&"attack2":-.54},
-	"Monsters/Inferno/PitLord": {&"attack":.72}
+	"Monsters/Inferno/PitLord": {&"attack":.72,&"attack2":-.42},
+	"Monsters/Void/RiftColossus": {&"attack":.86,&"attack2":-.68},
+	"Monsters/Swamp/FungalGiant": {&"attack":.88,&"attack2":-.36}
 }
 
 

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://csfdw4wdrtjhy"
+path="res://.godot/imported/006.png-89d30ef74df9ddd815be5257e019d134.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FungalGiant/Attack/006.png"
+dest_files=["res://.godot/imported/006.png-89d30ef74df9ddd815be5257e019d134.res"]
+
+[params]
+
+process/fix_alpha_border=true
