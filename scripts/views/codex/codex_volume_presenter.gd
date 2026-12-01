@@ -30,7 +30,7 @@ static func _load_catalogs(host: Control) -> void:
 		if not m_play.has(id):
 			m_up.append(id)
 	m_up.sort()
-	host.playable_order["monsters"] = m_play
+	host.playable_order["monsters"] = m_play.duplicate()
 	host.upcoming_order["monsters"] = m_up
 	host.volume_order["monsters"] = m_play + m_up
 
@@ -41,14 +41,14 @@ static func _load_catalogs(host: Control) -> void:
 		if not h_play.has(id):
 			h_up.append(id)
 	h_up.sort()
-	host.playable_order["humans"] = h_play
+	host.playable_order["humans"] = h_play.duplicate()
 	host.upcoming_order["humans"] = h_up
 	host.volume_order["humans"] = h_play + h_up
 
 	var n_play  := CampNpcs.all_ids()
-	host.playable_order["neighbors"] = n_play
+	host.playable_order["neighbors"] = n_play.duplicate()
 	host.upcoming_order["neighbors"] = []
-	host.volume_order["neighbors"] = n_play
+	host.volume_order["neighbors"] = n_play.duplicate()
 
 
 static func _available_lineages(host: Control, volume: String, include_upcoming: bool) -> Array[String]:
@@ -253,7 +253,7 @@ static func _refresh_cards(host: Control) -> void:
 			var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
 			var met  = state == "recruited"
 			var blv  := int(ninfo.get("bond_level", 0))
-			var btag := "伴侣" if (met and bool(ninfo.get("is_spouse", false))) else (CampNpcs.bond_title(blv) if met and blv >= 3 else "")
+			var btag := GameText.codex_ui("codex_v10.romance.spouse") if (met and bool(ninfo.get("is_spouse", false))) else (CampNpcs.bond_title(blv) if met and blv >= 3 else "")
 			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, serial, btag)
 			card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 			continue
@@ -265,6 +265,14 @@ static func _refresh_cards(host: Control) -> void:
 
 
 static func _matches_entry(host: Control, id: String) -> bool:
+	var cf := String(host.collection_filter)
+	if cf != CodexContract.FILTER_ALL:
+		var st := _entry_state(host, host.active_volume, id)
+		var is_col := st in [CodexContract.STATE_DEFEATED, CodexContract.STATE_RECRUITED]
+		if cf == CodexContract.FILTER_COLLECTED and not is_col:
+			return false
+		if cf == CodexContract.FILTER_UNCOLLECTED and is_col:
+			return false
 	if host.active_lineage.is_empty():
 		return true
 	if host.active_volume == CodexContract.VOLUME_NEIGHBORS:

@@ -23,6 +23,7 @@ const LENS_RADIUS := 52.0
 var lantern_lit := true
 var loupe_active := false
 var motion_enabled := true
+var season_idx := 0
 var loupe_pos := Vector2(780.0, 220.0)
 var loupe_inspect_fn: Callable = Callable()
 
@@ -349,6 +350,14 @@ func set_motion_enabled(enabled: bool) -> void:
 	queue_redraw()
 
 
+func set_season(idx: int) -> void:
+	var s := posmod(idx, 4)
+	if season_idx == s:
+		return
+	season_idx = s
+	queue_redraw()
+
+
 func _sync_process() -> void:
 	var need := is_visible_in_tree() and ((motion_enabled and lantern_lit) or loupe_active)
 	set_process(need)
@@ -530,7 +539,20 @@ func _draw() -> void:
 			var tex := DeskArt.get_resting_loupe_texture()
 			draw_texture_rect(tex, Rect2(Vector2(roundf(pr.position.x), roundf(pr.position.y + lift)), Vector2(46.0, 112.0)), false)
 
-	# 2b. Subtle hover shimmer & vermilion dip pulse on bottom-right porcelain seal box.
+	# 2b. Seasonal walnut still-life token resting on right desk margin (2× NEAREST).
+	var sx := size.x / DeskArt.LOGICAL_W if size.x > 10.0 else 1.0
+	var sy := size.y / DeskArt.LOGICAL_H if size.y > 10.0 else 1.0
+	var st_tex := DeskArt.get_season_token_texture(season_idx)
+	if st_tex != null:
+		var tr := Rect2(
+			roundf(DeskArt.SEASON_TOKEN_RECT.position.x * sx),
+			roundf(DeskArt.SEASON_TOKEN_RECT.position.y * sy),
+			roundf(DeskArt.SEASON_TOKEN_RECT.size.x * sx),
+			roundf(DeskArt.SEASON_TOKEN_RECT.size.y * sy)
+		)
+		draw_texture_rect(st_tex, tr, false)
+
+	# 2c. Subtle hover shimmer & vermilion dip pulse on bottom-right porcelain seal box.
 	var sr := _seal_box_btn.get_rect()
 	if sr.size.x > 10.0 and (_seal_box_hovered or _seal_dip_t > 0.02):
 		var sc := Vector2(sr.position.x + sr.size.x * 0.54, sr.position.y + sr.size.y * 0.54)
