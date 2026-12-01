@@ -5179,6 +5179,105 @@
         "wood": 18,
         "gold": 14
       }
+    },
+    "rime": {
+      "label": "赏晶莹雾凇",
+      "ema_variant": "light_snow",
+      "line": "满树雾凇像雕出的玉枝，快趁日出前瞧瞧！",
+      "reward": {
+        "iron": 1,
+        "gold": 16
+      }
+    },
+    "breezy": {
+      "label": "迎晴风放纸鸢",
+      "ema_variant": "rainbow",
+      "line": "这风不急不躁正适合放纸鸢，帮我拉一下线轴！",
+      "reward": {
+        "gold": 18,
+        "wood": 12
+      }
+    },
+    "heatwave": {
+      "label": "树荫摇扇纳凉",
+      "ema_variant": "summer_sun",
+      "line": "日头太毒啦，快躲树荫下分半块凉瓜！",
+      "reward": {
+        "gold": 16,
+        "amber": 1
+      }
+    },
+    "freezing_rain": {
+      "label": "敲檐冰暖热茶",
+      "ema_variant": "rain",
+      "line": "雨落屋檐直接冻成冰溜子啦，进屋端杯热茶暖手！",
+      "reward": {
+        "wood": 16,
+        "gold": 14
+      }
+    },
+    "dust_haze": {
+      "label": "掩窗掸尘品茗",
+      "ema_variant": "fog",
+      "line": "外头浮尘漫天，先把门窗遮严实，喝口清茶润润喉！",
+      "reward": {
+        "gold": 16,
+        "dust": 1
+      }
+    },
+    "blizzard": {
+      "label": "暴雪围炉温酒",
+      "ema_variant": "light_snow",
+      "line": "风雪把山路都吹白啦，快凑炉火边温一壶热酒！",
+      "reward": {
+        "iron": 1,
+        "wood": 18
+      }
+    },
+    "misty_rain": {
+      "label": "烟雨共撑油伞",
+      "ema_variant": "rain",
+      "line": "细雨如烟笼着山腰，共撑一把油纸伞慢慢走吧。",
+      "reward": {
+        "wood": 16,
+        "gold": 16
+      }
+    },
+    "graupel": {
+      "label": "檐下接玉霰",
+      "ema_variant": "light_snow",
+      "line": "白豆子似的玉霰落瓦噼啪响，伸手接几粒瞧瞧！",
+      "reward": {
+        "iron": 1,
+        "gold": 14
+      }
+    },
+    "sun_mist": {
+      "label": "晴岚凭栏品茗",
+      "ema_variant": "fog",
+      "line": "暖融融的金岚漫过林梢，正适合泡盏清茶凭栏远眺！",
+      "reward": {
+        "gold": 20,
+        "wood": 14
+      }
+    },
+    "thundersnow": {
+      "label": "雪夜听闷雷",
+      "ema_variant": "light_snow",
+      "line": "下着大雪竟打起沉闷冬雷，稀罕极了，快并肩瞧瞧！",
+      "reward": {
+        "iron": 1,
+        "dust": 1
+      }
+    },
+    "sultry": {
+      "label": "摇扇候夏雷",
+      "ema_variant": "summer_sun",
+      "line": "空气闷得纹风不动，准要变天啦，先摇会儿扇等雷雨！",
+      "reward": {
+        "gold": 16,
+        "iron": 1
+      }
     }
   },
   "wake_grumbles": {

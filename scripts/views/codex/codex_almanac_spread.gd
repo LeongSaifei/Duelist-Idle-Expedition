@@ -13,6 +13,7 @@ signal item_codex_requested(item_id: String)
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 signal spread_flipped(dir: int)
+signal showcase_requested(entry: Dictionary)
 
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
 const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
@@ -53,6 +54,7 @@ var stage: AlmanacArtHelper.AlmanacShowcaseStage
 var rubbing_overlay: Control
 var name_label: Label
 var hanko_seal: Control
+var showcase_btn: Button
 var summary_bar: Control
 var margin_slip: MarginSlip
 var colophon_box: VBoxContainer
@@ -180,18 +182,18 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	# 四个专属零滚动印谱容器
 	phenomena_grid = GridContainer.new()
 	phenomena_grid.name = "PhenomenaGrid"
-	phenomena_grid.columns = 3
+	phenomena_grid.columns = 4
 	phenomena_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	phenomena_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	phenomena_grid.add_theme_constant_override("h_separation", 10)
-	phenomena_grid.add_theme_constant_override("v_separation", 10)
+	phenomena_grid.add_theme_constant_override("h_separation", 8)
+	phenomena_grid.add_theme_constant_override("v_separation", 8)
 	gallery_host.add_child(phenomena_grid)
 
 	spells_list = VBoxContainer.new()
 	spells_list.name = "SpellsList"
 	spells_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spells_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spells_list.add_theme_constant_override("separation", 9)
+	spells_list.add_theme_constant_override("separation", 5)
 	spells_list.hide()
 	gallery_host.add_child(spells_list)
 
@@ -284,6 +286,33 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	hanko_seal = MarginSlip.HankoSeal.new()
 	hanko_seal.name = "AlmanacHankoSeal"
 	head_row.add_child(hanko_seal)
+
+	var head_sp := Control.new()
+	head_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head_row.add_child(head_sp)
+
+	showcase_btn = Button.new()
+	showcase_btn.name = "AlmanacShowcaseBtn"
+	UI.set_copy(showcase_btn, GameText.codex_ui("codex_almanac_spread.showcase_btn"))
+	showcase_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	showcase_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Typography.apply(showcase_btn, &"caption")
+	showcase_btn.add_theme_font_size_override("font_size", 11)
+	showcase_btn.add_theme_color_override("font_color", UI.SEAL)
+	showcase_btn.add_theme_color_override("font_hover_color", Color("7a2417"))
+	showcase_btn.add_theme_color_override("font_pressed_color", Color("5e1a10"))
+	showcase_btn.add_theme_stylebox_override("normal", UI.make_box(Color(0.62, 0.24, 0.18, 0.08), Color.TRANSPARENT, 3, 0, 8.0, 3.0))
+	showcase_btn.add_theme_stylebox_override("hover", UI.make_box(Color(0.62, 0.24, 0.18, 0.16), Color.TRANSPARENT, 3, 0, 8.0, 3.0))
+	showcase_btn.add_theme_stylebox_override("pressed", UI.make_box(Color(0.62, 0.24, 0.18, 0.22), Color.TRANSPARENT, 3, 0, 8.0, 3.0))
+	showcase_btn.add_theme_stylebox_override("focus", _focus_ring_fn.call(3))
+	showcase_btn.pressed.connect(func():
+		var ent := _active_entry()
+		if not ent.is_empty():
+			sound_requested.emit("seal")
+			showcase_requested.emit(ent))
+	showcase_btn.hide()
+	head_row.add_child(showcase_btn)
 
 	summary_bar = MarginSlip.IconSummaryBar.new()
 	summary_bar.name = "AlmanacSummaryBar"
@@ -683,7 +712,7 @@ func _rebuild_left_gallery() -> void:
 	match active_category:
 		AlmanacCatalog.CAT_PHENOMENA:
 			for ent in _cat_entries:
-				var tile := _build_square_stamp_tile(ent, 48, 108)
+				var tile := _build_square_stamp_tile(ent, 48, 86)
 				phenomena_grid.add_child(tile)
 				_tile_buttons[String(ent.key)] = tile
 		AlmanacCatalog.CAT_SPELLS:
@@ -906,11 +935,11 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 	tile.add_child(hb)
 
 	var stamp := TextureRect.new()
-	stamp.texture = AlmanacArtHelper.entry_stamp_texture(ent)
+	stamp.texture = AlmanacArtHelper.entry_stamp_texture(ent, 24)
 	stamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	stamp.custom_minimum_size = Vector2(48, 48)
+	stamp.custom_minimum_size = Vector2(24, 24)
 	stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp.modulate = Color.WHITE if lit else Color(0.86, 0.78, 0.66, 0.62)
@@ -1020,6 +1049,8 @@ func _refresh_detail() -> void:
 	if hanko_seal != null:
 		var seal_tone := "gold" if is_active else ("seal" if lit else "muted")
 		hanko_seal.set_seal(GameText.codex_ui(status_key), seal_tone)
+	if showcase_btn != null:
+		showcase_btn.visible = lit and category in [AlmanacCatalog.CAT_PHENOMENA, AlmanacCatalog.CAT_SPELLS, AlmanacCatalog.CAT_OCCASIONS]
 	if summary_bar != null:
 		var a_items: Array = []
 		var f1 := String(ent.fact_1_val).strip_edges()

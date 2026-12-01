@@ -56,7 +56,7 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 		return _cache[key]
 
 	var img := Image.create(STAGE_W, STAGE_H, false, Image.FORMAT_RGBA8)
-	var is_night := mood in ["fireflies", "meteors", "blood_moon", "full_moon", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "new_years_eve", "lantern_night", "starlight_watch"]
+	var is_night := mood in ["fireflies", "meteors", "blood_moon", "full_moon", "aurora", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "new_years_eve", "lantern_night", "starlight_watch"]
 
 	var sky_top := Color("ece4d0")
 	var sky_mid := Color("e4dac2")
@@ -110,18 +110,28 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 					sky_hor = Color("e6eaee")
 					hill_far = Color("7b8e9e")
 					hill_near = Color("566878")
-			if mood in ["plum_rain", "thunder", "typhoon_transit", "dense_fog", "sleet"]:
-				var storm_tint := Color("6e7e88") if mood in ["thunder", "typhoon_transit"] else Color("98a6a4")
+			if mood in ["plum_rain", "thunder", "typhoon_transit", "dense_fog", "sleet", "sultry_thunder"]:
+				var storm_tint := Color("6e7e88") if mood in ["thunder", "typhoon_transit"] else (Color("7a6c5d") if mood == "sultry_thunder" else Color("98a6a4"))
 				sky_top = sky_top.lerp(storm_tint, 0.56)
 				sky_mid = sky_mid.lerp(storm_tint.lightened(0.12), 0.50)
 				sky_hor = sky_hor.lerp(Color("d6deda"), 0.45)
+			elif mood == "afterglow":
+				sky_top = Color("5d3a5c")
+				sky_mid = Color("bd5a48")
+				sky_hor = Color("f4a664")
+				hill_far = Color("5f3e48")
+				hill_near = Color("3c2832")
+			elif mood == "spring_mist":
+				sky_top = Color("8aa8b0")
+				sky_mid = Color("d8cfc0")
+				sky_hor = Color("f6d9b8")
 			elif mood in ["sakura_blizzard", "hanami"]:
 				sky_mid = Color("e6cfd4")
 				sky_hor = Color("f8e9e2")
 			elif mood in ["bonfire_feast", "autumn_chill"]:
 				sky_hor = Color("ecc9a0")
-			elif mood in ["frost", "winter_blizzard", "snow", "christmas"]:
-				hill_near = hill_near.lerp(Color("d8e2ea"), 0.35)
+			elif mood in ["frost", "winter_blizzard", "snow", "christmas", "rime_freeze"]:
+				hill_near = hill_near.lerp(Color("d8e2ea"), 0.42)
 
 	# 1. Bokashi 天空渐变 + 柔和和纸纹理抖动
 	for y in STAGE_H:
@@ -150,7 +160,7 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 			PixelPainter.blend_disc(img, 184.0, 24.0, 15.0, Color(0.86, 0.30, 0.22, 0.18))
 			PixelPainter.blend_disc(img, 184.0, 24.0, 8.5, Color("c44230"))
 			PixelPainter.blend_disc(img, 182.5, 22.5, 5.5, Color("e86b4e"))
-		elif mood == "rainbow" or mood == "sunshower":
+		elif mood == "rainbow" or mood == "sunshower" or mood == "double_rainbow":
 			var rb_cols := [Color("e26658"), Color("e8a654"), Color("e8d66b"), Color("6fb57d"), Color("6297c7")]
 			for b_i in rb_cols.size():
 				var rad := 68.0 - float(b_i) * 1.8
@@ -162,6 +172,36 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 					var ry := roundi(78.0 - sin(ang) * rad * 0.78)
 					if ry >= 5 and ry < 76:
 						PixelPainter.blend_pixel(img, rx, ry, rc)
+			if mood == "double_rainbow":
+				for b_i in rb_cols.size():
+					var rad2 := 79.0 - float(b_i) * 1.4
+					var rc2: Color = rb_cols[rb_cols.size() - 1 - b_i]
+					rc2.a = 0.24
+					for deg_i in range(18, 162):
+						var ang := deg_to_rad(float(deg_i))
+						var rx := roundi(112.0 - cos(ang) * rad2)
+						var ry := roundi(78.0 - sin(ang) * rad2 * 0.78)
+						if ry >= 4 and ry < 76:
+							PixelPainter.blend_pixel(img, rx, ry, rc2)
+		elif mood == "aurora":
+			for x in range(14, STAGE_W - 14):
+				var wave := sin(float(x) * 0.055) * 8.0 + cos(float(x) * 0.11) * 4.0
+				var top_y := roundi(14.0 + wave)
+				var h_curtain := 24 + roundi(sin(float(x) * 0.09) * 6.0)
+				for dy in h_curtain:
+					var f := 1.0 - float(dy) / float(maxi(1, h_curtain))
+					var ac := Color(0.32, 0.92, 0.72, 0.34 * f).lerp(Color(0.56, 0.42, 0.94, 0.22 * f), 1.0 - f)
+					PixelPainter.blend_pixel(img, x, top_y + dy, ac)
+		elif mood == "halo":
+			PixelPainter.blend_disc(img, 180.0, 26.0, 6.0, Color("fff6d4"))
+			for deg_i in range(0, 360, 3):
+				var ang := deg_to_rad(float(deg_i))
+				var hx := roundi(180.0 + cos(ang) * 18.0)
+				var hy := roundi(26.0 + sin(ang) * 18.0)
+				PixelPainter.blend_pixel(img, hx, hy, Color(1.0, 0.94, 0.78, 0.42))
+				var hx2 := roundi(180.0 + cos(ang) * 19.5)
+				var hy2 := roundi(26.0 + sin(ang) * 19.5)
+				PixelPainter.blend_pixel(img, hx2, hy2, Color(0.76, 0.88, 0.98, 0.28))
 		elif mood == "meteors":
 			for m_spec in [[42, 16, 14], [164, 14, 18], [148, 28, 10]]:
 				var mx := int(m_spec[0])

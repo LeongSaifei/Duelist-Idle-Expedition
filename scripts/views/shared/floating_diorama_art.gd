@@ -4,6 +4,7 @@ extends RefCounted
 ## companion ("案头微景漆木匣", 360x176). Zero RefCounted back-references.
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 
 const LACQUER_OUTER := Color("2b2019")
 const LACQUER_MID := Color("3b2c22")
@@ -97,22 +98,67 @@ static func draw_diorama(
 
 	var daylight: Vector3 = env.get("daylight", Vector3.ZERO)
 	var season: int = clampi(int(env.get("season", 0)), 0, 3)
-	var weather: int = maxi(0, int(env.get("weather", 0)))
+	var weather: int = clampi(int(env.get("weather", 0)), 0, Calendar.WEATHERS.size() - 1)
 	var snow_depth: float = clampf(float(env.get("snow_depth", 0.0)), 0.0, 1.0)
 	var camp_level: int = maxi(1, int(env.get("camp_level", 1)))
+	var phen: Vector4 = Vector4(env.get("phenomena", Vector4.ZERO))
+	var phen_ext: Vector4 = Vector4(env.get("phenomena_ext", Vector4.ZERO))
+	var wind: float = clampf(float(env.get("wind", 0.0)), -1.0, 1.0)
+	var w_spec: Dictionary = Calendar.WEATHERS[weather]
+	var atmo: Dictionary = Calendar.vista_atmosphere(weather)
 
 	var dark := clampf(daylight.x, 0.0, 1.0)
 	var dusk := clampf(daylight.y, 0.0, 1.0)
-	var snow := clampf(snow_depth + (0.38 if season == 3 else 0.0), 0.0, 1.0)
-	var overcast := 0.35 if weather >= 2 else (0.16 if weather == 1 else 0.0)
+	var rain_lv := clampf(float(atmo.get("rain", 0.0)), 0.0, 1.0)
+	var snow_lv := clampf(float(atmo.get("snow", 0.0)), 0.0, 1.0)
+	var hail_lv := clampf(float(atmo.get("hail", 0.0)), 0.0, 1.0)
+	var mist_lv := clampf(float(atmo.get("mist", 0.0)), 0.0, 1.0)
+	var frost_lv := maxf(clampf(float(env.get("frost", 0.0)), 0.0, 1.0), clampf(float(atmo.get("frost", 0.0)), 0.0, 1.0))
+	var storm_v: Vector3 = w_spec.get("storm", Vector3.ZERO)
+	var lightning_lv := clampf(storm_v.z, 0.0, 1.0)
+	var is_blizzard := weather == 22
+	var is_misty_rain := weather == 23
+	var is_graupel := weather == 24
+	var is_sun_mist := weather == 25
+	var is_thundersnow := weather == 26
+	var is_sultry := weather == 27
+	var is_dust := weather == 21
+	var is_heatwave := weather == 19
+	var is_freezing_rain := weather == 20
+	var snow := clampf(snow_depth + (0.38 if season == 3 else 0.0) + snow_lv * 0.28, 0.0, 1.0)
+	var overcast := clampf(float((w_spec.get("sky", Vector3.ZERO) as Vector3).x) * 0.56 + (0.18 if is_sultry else 0.0), 0.0, 0.85)
 
-	# 1. 8-band atmospheric circadian/seasonal sky
+	# 1. 8-band atmospheric circadian/seasonal/microclimate sky
 	var sky_tops: Array[Color] = [Color("59868c"), Color("3c7288"), Color("6c635f"), Color("51687c")]
 	var sky_bots: Array[Color] = [Color("cdd0b8"), Color("a8c6b5"), Color("dbb98d"), Color("bcc7cc")]
 	var top_c: Color = sky_tops[season].lerp(Color("4c5664"), overcast)
 	var bot_c: Color = sky_bots[season].lerp(Color("8a939a"), overcast)
+	if is_sun_mist:
+		top_c = top_c.lerp(Color("8ea4a2"), 0.28)
+		bot_c = bot_c.lerp(Color("f2cca0"), 0.58)
+	elif is_sultry:
+		top_c = top_c.lerp(Color("484952"), 0.58)
+		bot_c = bot_c.lerp(Color("8e7e68"), 0.54)
+	elif is_dust:
+		top_c = top_c.lerp(Color("9a8662"), 0.48)
+		bot_c = bot_c.lerp(Color("d6be8c"), 0.62)
+	elif is_heatwave:
+		top_c = top_c.lerp(Color("3f7ea6"), 0.26)
+		bot_c = bot_c.lerp(Color("f3d8a0"), 0.34)
+	elif is_blizzard or is_thundersnow:
+		top_c = top_c.lerp(Color("3e4d60"), 0.52)
+		bot_c = bot_c.lerp(Color("8e9eaa"), 0.44)
 	top_c = top_c.lerp(Color("3f4162"), dusk * 0.85).lerp(Color("151f37"), dark * 0.94)
 	bot_c = bot_c.lerp(Color("df8b50"), dusk * 0.86).lerp(Color("2c4160"), dark * 0.88)
+	# Dynamic phenomena sky washes (afterglow, blood moon, aurora)
+	if phen_ext.x > 0.12 and dark < 0.72:
+		var ag := clampf(phen_ext.x, 0.0, 1.0)
+		top_c = top_c.lerp(Color("5d334c"), ag * 0.45)
+		bot_c = bot_c.lerp(Color("eb7744"), ag * 0.68)
+	if phen.z > 0.15 and dark >= 0.38:
+		var bm := clampf(phen.z, 0.0, 1.0)
+		top_c = top_c.lerp(Color("3a1922"), bm * 0.65)
+		bot_c = bot_c.lerp(Color("7d2d30"), bm * 0.55)
 	if has_defeat:
 		top_c = top_c.lerp(Color("4c2426"), 0.36)
 		bot_c = bot_c.lerp(Color("b65342"), 0.28)
@@ -126,16 +172,58 @@ static func draw_diorama(
 		var tb := float(b) / float(bands - 1)
 		canvas.draw_rect(Rect2(x0, y0 + float(b) * bh, w, ceilf(bh) + 0.5), top_c.lerp(bot_c, tb))
 
-	# 2. Celestial body (twinkling stars & crescent moon at night, warm sun & soft clouds by day)
+	# 1b. Miniature Aurora Borealis curtain & Rainbow / Double Rainbow arches
+	if phen_ext.w > 0.15 and dark >= 0.42:
+		var au := clampf(phen_ext.w, 0.0, 1.0) * smoothstep(0.42, 0.75, dark)
+		var ax := 8.0
+		while ax < w - 8.0:
+			var u := ax / maxf(w, 1.0)
+			var env_x := sin(u * PI)
+			var wave := sin(u * 9.5 + anim_t * 0.85) * 4.5 + cos(u * 17.0 - anim_t * 0.55) * 2.2
+			var ay := y0 + 5.0 + clampf(wave, -3.0, 7.0)
+			var col_h := clampf(10.0 + sin(u * 13.0 + anim_t * 0.7) * 4.0, 6.0, 18.0) * env_x
+			if col_h >= 2.0:
+				var px := x0 + floorf(ax / 2.0) * 2.0
+				var py := floorf(ay / 2.0) * 2.0
+				canvas.draw_rect(Rect2(px, py, 2.0, col_h * 0.35), Color(0.52, 0.42, 0.92, 0.18 * au * env_x))
+				canvas.draw_rect(Rect2(px, py + col_h * 0.25, 2.0, col_h * 0.50), Color(0.32, 0.92, 0.72, 0.26 * au * env_x))
+				canvas.draw_rect(Rect2(px, py + col_h * 0.65, 2.0, col_h * 0.35), Color(0.58, 1.0, 0.84, 0.16 * au * env_x))
+			ax += 2.0
+	if phen.x > 0.15 and dark < 0.45:
+		var rb_a := clampf(phen.x, 0.0, 1.0) * (1.0 - smoothstep(0.20, 0.45, dark)) * 0.42
+		var rb_cols := [Color("e66a5c"), Color("ebb255"), Color("78bd7e"), Color("5e98cc")]
+		var cx_rb := x0 + w * 0.50
+		var cy_rb := y0 + h - 4.0
+		for ri in rb_cols.size():
+			var rad := 42.0 - float(ri) * 2.0
+			var rc: Color = rb_cols[ri]
+			rc.a = rb_a
+			for s_i in range(0, 18):
+				var ang := PI * (0.16 + float(s_i) / 17.0 * 0.68)
+				var px := floorf((cx_rb - cos(ang) * rad) / 2.0) * 2.0
+				var py := floorf((cy_rb - sin(ang) * rad * 0.72) / 2.0) * 2.0
+				if py >= y0 + 2.0 and py < y0 + h - 6.0:
+					canvas.draw_rect(Rect2(px, py, 2.0, 2.0), rc)
+		if phen_ext.z > 0.15:
+			var sec_a := rb_a * 0.45 * clampf(phen_ext.z, 0.0, 1.0)
+			for s_i in range(0, 18):
+				var ang := PI * (0.12 + float(s_i) / 17.0 * 0.76)
+				var px := floorf((cx_rb - cos(ang) * 49.0) / 2.0) * 2.0
+				var py := floorf((cy_rb - sin(ang) * 49.0 * 0.72) / 2.0) * 2.0
+				if py >= y0 + 2.0 and py < y0 + h - 6.0:
+					canvas.draw_rect(Rect2(px, py, 2.0, 2.0), Color(0.88, 0.74, 0.94, sec_a))
+
+	# 2. Celestial body (twinkling stars & moon at night, warm sun & soft clouds by day)
 	if dark >= 0.42:
-		var sa := smoothstep(0.42, 0.82, dark) * 0.92
+		var sa := smoothstep(0.42, 0.82, dark) * 0.92 * (1.0 - overcast * 0.55)
 		var mx := x0 + floorf((w * 0.44) / 2.0) * 2.0
 		var my := y0 + 11.0
-		canvas.draw_circle(Vector2(mx + 2.0, my + 2.0), 11.0, Color(0.96, 0.93, 0.78, sa * 0.11))
-		canvas.draw_circle(Vector2(mx + 2.0, my + 2.0), 6.0, Color(0.98, 0.95, 0.82, sa * 0.20))
-		canvas.draw_rect(Rect2(mx, my, 6.0, 6.0), Color(0.99, 0.96, 0.84, sa))
-		# Soft crescent bite
-		canvas.draw_rect(Rect2(mx + 3.0, my, 3.0, 3.0), top_c.lerp(bot_c, 0.22))
+		var moon_c := Color(0.99, 0.96, 0.84, sa) if phen.z <= 0.15 else Color(0.94, 0.36, 0.28, sa)
+		canvas.draw_circle(Vector2(mx + 2.0, my + 2.0), 11.0, Color(moon_c.r, moon_c.g, moon_c.b, sa * 0.13))
+		canvas.draw_circle(Vector2(mx + 2.0, my + 2.0), 6.0, Color(moon_c.r, moon_c.g, moon_c.b, sa * 0.24))
+		canvas.draw_rect(Rect2(mx, my, 6.0, 6.0), moon_c)
+		if phen.z <= 0.15:
+			canvas.draw_rect(Rect2(mx + 3.0, my, 3.0, 3.0), top_c.lerp(bot_c, 0.22))
 		var stars := [
 			Vector3(0.30, 7.0, 0.0), Vector3(0.38, 16.0, 1.4), Vector3(0.52, 8.0, 2.3),
 			Vector3(0.60, 14.0, 0.7), Vector3(0.67, 6.0, 3.1), Vector3(0.75, 12.0, 1.9),
@@ -145,14 +233,24 @@ static func draw_diorama(
 			var twinkle := 0.48 + 0.52 * sin(anim_t * 2.1 + st.z)
 			var sx := x0 + floorf((w * st.x) / 2.0) * 2.0
 			canvas.draw_rect(Rect2(sx, y0 + st.y, 2.0, 2.0), Color(0.97, 0.96, 0.88, sa * twinkle))
+		if phen.y > 0.15:
+			var mp := fposmod(anim_t * 0.42, 1.0)
+			if mp < 0.28:
+				var m_t := mp / 0.28
+				var mx0 := x0 + w * 0.78 - m_t * 44.0
+				var my0 := y0 + 6.0 + m_t * 16.0
+				canvas.draw_line(Vector2(mx0, my0), Vector2(mx0 + 10.0, my0 - 4.0), Color(1.0, 0.97, 0.86, (1.0 - m_t) * 0.88), 1.5)
 	else:
 		var sx := x0 + floorf((w * 0.44) / 2.0) * 2.0
 		var sy := y0 + 13.0 + dusk * 6.0
 		var sun_c := Color(1.0, 0.96, 0.84).lerp(Color(1.0, 0.72, 0.40), dusk)
-		var sun_a := (1.0 - overcast * 0.55)
-		canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 12.0, Color(sun_c.r, sun_c.g, sun_c.b, 0.12 * sun_a))
-		canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 6.5, Color(sun_c.r, sun_c.g, sun_c.b, 0.24 * sun_a))
-		canvas.draw_rect(Rect2(sx, sy, 4.0, 4.0), Color(sun_c.r, sun_c.g, sun_c.b, 0.90 * sun_a))
+		var sun_a := maxf(0.0, 1.0 - overcast * 0.92)
+		if sun_a > 0.05:
+			canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 12.0, Color(sun_c.r, sun_c.g, sun_c.b, 0.12 * sun_a))
+			canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 6.5, Color(sun_c.r, sun_c.g, sun_c.b, 0.24 * sun_a))
+			canvas.draw_rect(Rect2(sx, sy, 4.0, 4.0), Color(sun_c.r, sun_c.g, sun_c.b, 0.90 * sun_a))
+			if phen_ext.y > 0.15:
+				canvas.draw_arc(Vector2(sx + 2.0, sy + 2.0), 11.0, 0.0, TAU, 16, Color(1.0, 0.95, 0.82, 0.26 * clampf(phen_ext.y, 0.0, 1.0)), 1.0)
 
 	# Slow drifting ukiyo-e cloud wisps
 	var cloud_col := bot_c.lerp(Color("f7f0e2"), 0.48).darkened(dark * 0.58)
@@ -261,8 +359,9 @@ static func draw_diorama(
 	canvas.draw_rect(Rect2(hq_x - 18.0, ground_y - 12.0, 36.0, 2.0), tile_c)
 	canvas.draw_rect(Rect2(hq_x - 16.0, ground_y - 14.0, 32.0, 2.0), tile_c)
 	canvas.draw_rect(Rect2(hq_x - 14.0, ground_y - 14.0, 28.0, 1.0), tile_hi)
-	if snow > 0.35:
-		canvas.draw_rect(Rect2(hq_x - 16.0, ground_y - 14.0, 32.0, 1.0), Color(0.95, 0.98, 1.0, 0.85))
+	if snow > 0.35 or frost_lv > 0.32:
+		var eave_c := Color(0.95, 0.98, 1.0, 0.85) if snow > 0.35 else Color(0.84, 0.94, 0.99, 0.72 * frost_lv)
+		canvas.draw_rect(Rect2(hq_x - 16.0, ground_y - 14.0, 32.0, 1.0), eave_c)
 	# Tier 2 (Lv 10+)
 	if camp_level >= 10:
 		canvas.draw_rect(Rect2(hq_x - 9.0, ground_y - 20.0, 18.0, 6.0), wall_c)
@@ -285,44 +384,74 @@ static func draw_diorama(
 		canvas.draw_rect(Rect2(flag_x + 1.5, ground_y - 14.0, 5.0, 3.0), flag_c)
 		canvas.draw_rect(Rect2(flag_x + 5.5, ground_y - 14.0 + wave, 3.0, 2.0), Color("e6b85c"))
 
-	# 7. Live weather & seasonal drifting particles
-	if weather >= 2 and snow < 0.45:
-		# Crisp diagonal rain streaks
-		var rain_c := Color(0.82, 0.90, 0.98, 0.42 if dark > 0.4 else 0.34)
-		for ri in 10:
-			var prog := fposmod(anim_t * 1.9 + float(ri) * 0.17, 1.0)
-			var rx_p := x0 + fposmod(float(ri) * 37.0 - prog * 18.0, w - 8.0) + 4.0
+	# 7. Live weather & seasonal drifting particles (accurate across all 28 official weathers)
+	if mist_lv > 0.22:
+		var mist_col := Color(0.98, 0.85, 0.68, 0.26 * mist_lv) if is_sun_mist else Color(0.88, 0.92, 0.94, (0.28 if dark < 0.5 else 0.16) * mist_lv)
+		for mi in 2:
+			var my := ground_y - 8.0 - float(mi) * 9.0
+			var shift := sin(anim_t * 0.35 + float(mi) * 2.0) * 10.0
+			var m_l := clampf(x0 + shift, x0, x0 + w)
+			var m_r := clampf(x0 + w + shift, x0, x0 + w)
+			if m_r > m_l:
+				canvas.draw_rect(Rect2(m_l, my, m_r - m_l, 5.0), mist_col)
+	if is_dust:
+		var dust_c := Color(0.88, 0.76, 0.52, 0.38)
+		for di in 7:
+			var prog := fposmod(anim_t * 0.55 + float(di) * 0.17, 1.0)
+			var dx := x0 + prog * (w - 8.0) + 4.0
+			var dy := y0 + 6.0 + fposmod(float(di) * 11.0, h - 14.0)
+			canvas.draw_rect(Rect2(floorf(dx), floorf(dy), 3.0, 1.0), dust_c)
+	if rain_lv > 0.05:
+		var rain_count := 14 if rain_lv >= 0.65 else (11 if is_misty_rain else 8)
+		var slant := clampf(wind * 4.0, -4.5, 4.5) + (-1.8 if not is_misty_rain else -1.0)
+		var rain_c := Color(0.76, 0.92, 0.98, 0.48) if is_freezing_rain else (Color(0.86, 0.92, 0.95, 0.30) if is_misty_rain else Color(0.82, 0.90, 0.98, 0.42 if dark > 0.4 else 0.34))
+		for ri in rain_count:
+			var prog := fposmod(anim_t * (2.2 if rain_lv >= 0.6 else 1.5) + float(ri) * 0.13, 1.0)
+			var rx_p := x0 + fposmod(float(ri) * 29.0 + prog * slant * 6.0, w - 8.0) + 4.0
 			var ry_p := y0 + prog * (h - 6.0)
-			canvas.draw_line(Vector2(rx_p, ry_p), Vector2(rx_p - 2.0, ry_p + 5.0), rain_c, 1.0)
-	elif snow > 0.25 or weather == 4:
-		var snow_c := Color(0.97, 0.99, 1.0, 0.80)
-		for si in 8:
-			var prog := fposmod(anim_t * 0.22 + float(si) * 0.19, 1.0)
-			var px := x0 + fposmod(float(si) * 44.0 + sin(anim_t * 1.4 + float(si)) * 6.0, w - 8.0) + 4.0
+			canvas.draw_line(Vector2(rx_p, ry_p), Vector2(rx_p + slant * 0.7, ry_p + (6.0 if rain_lv >= 0.6 else 4.5)), rain_c, 1.0)
+	if snow_lv > 0.05:
+		var snow_count := 16 if is_blizzard else (12 if snow_lv >= 0.6 else 8)
+		var snow_c := Color(0.97, 0.99, 1.0, 0.86 if is_blizzard else 0.80)
+		var h_drift := (42.0 if is_blizzard else 12.0) * (1.0 if wind >= 0.0 else -1.0)
+		for si in snow_count:
+			var prog := fposmod(anim_t * (0.68 if is_blizzard else 0.24) + float(si) * 0.17, 1.0)
+			var px := x0 + fposmod(float(si) * 27.0 + prog * h_drift + sin(anim_t * 1.4 + float(si)) * 4.0, w - 8.0) + 4.0
 			var py := y0 + 2.0 + prog * (h - 8.0)
-			canvas.draw_rect(Rect2(floorf(px), floorf(py), 2.0, 2.0), snow_c)
-	elif season == 0:
-		# Drifting sakura petals
-		for pi in 6:
-			var prog := fposmod(anim_t * 0.18 + float(pi) * 0.23, 1.0)
-			var px := x0 + fposmod(float(pi) * 58.0 + prog * 28.0 + sin(anim_t * 1.8 + float(pi)) * 4.0, w - 10.0) + 5.0
-			var py := y0 + 4.0 + prog * (h - 10.0)
-			canvas.draw_rect(Rect2(floorf(px), floorf(py), 2.0, 1.5), Color(0.98, 0.78, 0.84, 0.80))
-	elif season == 1 and dark > 0.35:
-		# Summer night fireflies
-		for fi in 4:
-			var pulse := 0.25 + 0.75 * maxf(0.0, sin(anim_t * 2.4 + float(fi) * 1.7))
-			var px := x0 + w * (0.28 + float(fi) * 0.16) + sin(anim_t * 0.9 + float(fi)) * 6.0
-			var py := ground_y - 6.0 - float(fi % 2) * 7.0 + cos(anim_t * 1.2 + float(fi)) * 3.0
-			canvas.draw_circle(Vector2(px, py), 3.0, Color(0.84, 0.98, 0.56, 0.18 * pulse))
-			canvas.draw_rect(Rect2(floorf(px), floorf(py), 1.5, 1.5), Color(0.92, 1.0, 0.66, 0.90 * pulse))
-	elif season == 2:
-		# Drifting autumn maple flecks
-		for ai in 5:
-			var prog := fposmod(anim_t * 0.20 + float(ai) * 0.27, 1.0)
-			var px := x0 + fposmod(float(ai) * 66.0 + prog * 24.0, w - 10.0) + 5.0
-			var py := y0 + 5.0 + prog * (h - 11.0)
-			canvas.draw_rect(Rect2(floorf(px), floorf(py), 2.0, 1.5), Color(0.88, 0.44, 0.24, 0.76))
+			canvas.draw_rect(Rect2(floorf(px), floorf(py), 3.0 if is_blizzard else 2.0, 1.5 if is_blizzard else 2.0), snow_c)
+	if hail_lv > 0.05:
+		var pel_c := Color(0.96, 0.98, 1.0, 0.90) if is_graupel else Color(0.76, 0.92, 1.0, 0.88)
+		for hi in 8:
+			var prog := fposmod(anim_t * 1.55 + float(hi) * 0.19, 1.0)
+			var px := x0 + fposmod(float(hi) * 41.0 - prog * 14.0, w - 8.0) + 4.0
+			var py := y0 + 2.0 + prog * (h - 8.0)
+			canvas.draw_rect(Rect2(floorf(px), floorf(py), 2.0, 2.0), pel_c)
+	if lightning_lv > 0.35 or is_sultry:
+		var pulse_cyc := fposmod(anim_t * (0.26 if is_sultry else 0.38), 1.0)
+		if pulse_cyc < 0.05:
+			var fa := (1.0 - pulse_cyc / 0.05) * (0.16 if is_sultry else 0.28)
+			var flash_c := Color(0.68, 0.82, 1.0, fa) if is_thundersnow else (Color(1.0, 0.84, 0.62, fa) if is_sultry else Color(0.94, 0.96, 1.0, fa))
+			canvas.draw_rect(Rect2(x0, y0, w, h * (0.45 if is_sultry else 0.85)), flash_c)
+	if rain_lv <= 0.05 and snow_lv <= 0.05 and hail_lv <= 0.05 and not is_dust:
+		if season == 0:
+			for pi in 6:
+				var prog := fposmod(anim_t * 0.18 + float(pi) * 0.23, 1.0)
+				var px := x0 + fposmod(float(pi) * 58.0 + prog * 28.0 + sin(anim_t * 1.8 + float(pi)) * 4.0, w - 10.0) + 5.0
+				var py := y0 + 4.0 + prog * (h - 10.0)
+				canvas.draw_rect(Rect2(floorf(px), floorf(py), 2.0, 1.5), Color(0.98, 0.78, 0.84, 0.80))
+		elif season == 1 and dark > 0.35:
+			for fi in 4:
+				var pulse := 0.25 + 0.75 * maxf(0.0, sin(anim_t * 2.4 + float(fi) * 1.7))
+				var px := x0 + w * (0.28 + float(fi) * 0.16) + sin(anim_t * 0.9 + float(fi)) * 6.0
+				var py := ground_y - 6.0 - float(fi % 2) * 7.0 + cos(anim_t * 1.2 + float(fi)) * 3.0
+				canvas.draw_circle(Vector2(px, py), 3.0, Color(0.84, 0.98, 0.56, 0.18 * pulse))
+				canvas.draw_rect(Rect2(floorf(px), floorf(py), 1.5, 1.5), Color(0.92, 1.0, 0.66, 0.90 * pulse))
+		elif season == 2:
+			for ai in 5:
+				var prog := fposmod(anim_t * 0.20 + float(ai) * 0.27, 1.0)
+				var px := x0 + fposmod(float(ai) * 66.0 + prog * 24.0, w - 10.0) + 5.0
+				var py := y0 + 5.0 + prog * (h - 11.0)
+				canvas.draw_rect(Rect2(floorf(px), floorf(py), 2.0, 1.5), Color(0.88, 0.44, 0.24, 0.76))
 
 	# 7b. Miniature Festival & Special-Event Spectacle inside the desk-box diorama
 	var occ := String(env.get("occasion", ""))

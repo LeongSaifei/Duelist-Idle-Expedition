@@ -529,9 +529,12 @@ func refresh_left_folio() -> void:
 			curve[hr] = Calendar.temperature_at(s_idx, m_hr, dn, w_idx, hr_wind)
 
 	var windows := Calendar.daily_phenomenon_windows(dn, s_idx, w_idx)
+	var arc := Calendar.intraday_weather_arc(dn, w_idx, s_idx) if (not is_td or calendar.weather_override < 0) else {}
 	thermal_curve.set_is_today(is_td)
 	thermal_curve.set_data(curve, float(sun.sunrise), float(sun.sunset), float(hero_minute), live_temp, sunrise_txt, sunset_txt)
 	thermal_curve.set_phenomena_windows(windows)
+	if thermal_curve.has_method("set_weather_arc"):
+		thermal_curve.set_weather_arc(arc)
 
 	apply_moment()
 
@@ -565,6 +568,8 @@ func apply_moment() -> void:
 	var previewing := (not is_td) or scrubbing
 
 	var pm := float(thermal_curve.scrub_minute) if scrubbing else float(hero_minute)
+	if (not is_td) or (scrubbing and calendar.weather_override < 0):
+		w_idx = Calendar.intraday_weather_at(dn, w_idx, s_idx, pm)
 	var temp := live_temp if (is_td and not scrubbing) else thermal_curve.sample_temp_at_minute(pm)
 	var wind := live_wind if (is_td and not scrubbing) else calendar.wind_at(dn, pm, is_td)
 	var dl := live_daylight if (is_td and not scrubbing) else Calendar.daylight_at_minute(pm, float(sun.sunrise), float(sun.sunset))
@@ -745,6 +750,10 @@ func refresh_all() -> void:
 		if bool(t_info.is_first_day):
 			date_marks.append({"id": "solar_%02d" % int(t_info.index), "text": String(t_info.name), "color": Chrome.SEASON_INKS[s_idx]})
 		var sub_lbl := "%s %d/%d" % [spell_short, spell_day, spell_dur] if not spell_id.is_empty() and spell_dur > 0 else ""
+		if sub_lbl.is_empty():
+			var d_arc := Calendar.intraday_weather_arc(dn, wid, s_idx)
+			if bool(d_arc.get("has_arc", false)):
+				sub_lbl = String(d_arc.get("summary", ""))
 
 		var entry := {
 			"day_num": dn,
@@ -777,7 +786,21 @@ func refresh_all() -> void:
 	for i in mini(rows.size(), row_entries.size()):
 		rows[i].set_row_data(row_entries[i], week_min, week_max)
 
-	# 3. Upcoming Major Festival Countdown
+	# 3. Upcoming Major Festival Countdown + 7-Day Rare Sky Phenomenon Window
+	var sky_win_txt := ""
+	for look_sky in range(0, FORECAST_DAYS + 1):
+		var sdn := today_day_num + look_sky
+		var scond: Dictionary = state if look_sky == 0 else calendar.conditions(sdn, false)
+		var sw := int(scond.get("weather", 0))
+		var ss := int(scond.get("season", 0))
+		if Calendar.is_blood_moon_day(sdn) and (sw in [0, 1, 3, 14, 17, 18, 19, 25]):
+			var bm_name := GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag")
+			sky_win_txt = (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_today") % bm_name) if look_sky == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_soon") % [look_sky, bm_name])
+			break
+		if ss == 3 and Calendar.is_aurora_day(sdn) and (sw in [0, 14, 17, 18]):
+			var au_name := GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_9")
+			sky_win_txt = (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_today") % au_name) if look_sky == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_soon") % [look_sky, au_name])
+			break
 	var next_fest_id := ""
 	var next_fest_name := ""
 	var next_fest_days := -1
@@ -793,14 +816,18 @@ func refresh_all() -> void:
 	if not next_fest_id.is_empty():
 		countdown_icon.texture = AlmanacArt.calendar_icon_texture(next_fest_id, 14)
 		countdown_icon.visible = true
-		if next_fest_days == 0:
-			UI.set_copy(countdown_label, GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name)
-			countdown_label.add_theme_color_override("font_color", Chrome.VERMILION)
-		else:
-			UI.set_copy(countdown_label, GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text_2") % [next_fest_name, next_fest_days])
-			countdown_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
+		var fest_txt := (GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name) if next_fest_days == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text_2") % [next_fest_name, next_fest_days])
+		var full_txt := CopyFormat.meta(fest_txt, sky_win_txt) if not sky_win_txt.is_empty() else fest_txt
+		UI.set_copy(countdown_label, full_txt)
+		countdown_label.add_theme_color_override("font_color", Chrome.VERMILION if next_fest_days == 0 else Chrome.INK_MUTED)
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	elif not sky_win_txt.is_empty():
+		countdown_icon.visible = false
+		UI.set_copy(countdown_label, sky_win_txt)
+		countdown_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
+		if countdown_hit != null:
+			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	else:
 		countdown_icon.visible = false
 		UI.set_copy(countdown_label, "")

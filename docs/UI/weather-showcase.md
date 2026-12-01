@@ -131,6 +131,14 @@ flowchart LR
 - **草木物候与微环境同步**（`camp_pixel_trees.gd`、`camp_falling_leaves.gd`、`camp_building_fx.gd`、`interior_window.gdshaderinc`）：
   - 四棵地标树按 `season_progress` 连续演变（初春含苞→仲春满樱→暮春叶樱；早秋渐染→仲秋丹枫金杏→晚秋疏叶→隆冬枯枝覆雪挂凇），并接入雨湿变暗、枝头滴水、寒霜雾凇、闪电与赤月受光；
   - 落花落叶响应晴风/暴雨/冰雹打落，锻造坊炊烟随风倾倒并在低温呈现白雾，各室内窗角在严寒结霜、雨天滑落细水珠。
+- **多端视图与岁时图鉴闭环**（`floating_diorama_art.gd`、`codex_almanac_catalog.gd`、`codex_almanac_spread.gd`、`assets/icons/almanac/stamps.png`）：
+  - 案头微景小悬浮窗按 `Calendar.vista_atmosphere()` 与 `WEATHERS[0..27]` 精准绘制全部 28 种天气（晴岚金桃霞雾、暑闷低压热闪、暴风雪斜雪、雷雪冷闪、浮尘、雾凇等）及火烧云、双虹、寒夜极光与赤月。
+  - 岁时卷扩展至 **60 枚印录**（16 天象奇观 · 8 多日锋面 · 24 节气 · 12 节庆），已收录条目支持在图鉴右页点击「赏景」一键唤起居中浮世绘立绘重温。
+- **全感官程序化声景与自适应编曲**（`camp_ambient_audio.gd`、`camp_thunder.gd`、`camp_music.gd`）：
+  - 新增暴风雪/狂风穿檐风啸（`howl`）、冰雹/冻雨/霰雪叩瓦脆响（`ice_patter`）与三态雷声（清脆夏雷 / 冬雪闷雷 / 暑闷远雷），室内自动空间衰减；BGM 依天候自动调节织体密度与天象泛音。
+- **日内天气演变、微生态与顺天时互动**（`camp_calendar_model.gd`、`almanac_forecast_view.gd`、`camp_living_fx.gd`、`expedition_page.gd`）：
+  - `intraday_weather_arc()` 为典型变天日提供确定性三段式日内天气演变（22s 平滑过渡，历书温度曲线标注转折节点并支持拖动实时预览变景），七日预报页脚同步提示未来 7 日罕见天象窗口；
+  - `CampLivingFx` 新增低飞雨燕/彩蝶/红蜻蜓微生态与敲檐落雪、点水涟漪、拂风生花桌面微互动；邻里 `weather_moments` 与远征出征天时浮签完整覆盖全部 28 种天气与新增天象。
 - **`WindowMode.sync_showcase()`**（`scripts/views/shared/window_mode.gd`）：独立更新告知窗位置与缩放，绝不打断玩家手动拖拽的管理窗或营地条位置。
 
 ---

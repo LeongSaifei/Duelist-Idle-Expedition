@@ -125,6 +125,10 @@ static func update_floating(view: Control) -> void:
 			"term_name": String(dock.conditions.get("solar_term_name", "")),
 			"festival_id": String(dock.active_festival_id),
 			"event_id": String(dock.active_event_id),
+			"phenomena_vec": dock.phenomena_vec,
+			"phenomena_ext": dock.phenomena_ext,
+			"wind": dock.wind,
+			"frost": dock.weather.frost,
 		})
 	view.floating_status.set_camp_status(
 		GameText.interface("game_window_shell.update_floating") % [ResourceText.compact_amount(int(view.presentation.gold)), ResourceText.compact_amount(int(view.presentation.wood))],

@@ -672,6 +672,76 @@ atlas = ExtResource("1_atlas")
 region = Rect2(120, 192, 24, 24)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="Stamp_134"]
+atlas = ExtResource("1_atlas")
+region = Rect2(144, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_135"]
+atlas = ExtResource("1_atlas")
+region = Rect2(168, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_136"]
+atlas = ExtResource("1_atlas")
+region = Rect2(192, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_137"]
+atlas = ExtResource("1_atlas")
+region = Rect2(216, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_138"]
+atlas = ExtResource("1_atlas")
+region = Rect2(240, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_139"]
+atlas = ExtResource("1_atlas")
+region = Rect2(264, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_140"]
+atlas = ExtResource("1_atlas")
+region = Rect2(288, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_141"]
+atlas = ExtResource("1_atlas")
+region = Rect2(312, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_142"]
+atlas = ExtResource("1_atlas")
+region = Rect2(336, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_143"]
+atlas = ExtResource("1_atlas")
+region = Rect2(360, 192, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_144"]
+atlas = ExtResource("1_atlas")
+region = Rect2(0, 216, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_145"]
+atlas = ExtResource("1_atlas")
+region = Rect2(24, 216, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_146"]
+atlas = ExtResource("1_atlas")
+region = Rect2(48, 216, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Stamp_147"]
+atlas = ExtResource("1_atlas")
+region = Rect2(72, 216, 24, 24)
+filter_clip = true
+
 [resource]
 metadata/textures = {
 "phenomena:rainbow/unseen": SubResource("Stamp_0"),
@@ -698,124 +768,144 @@ metadata/textures = {
 "phenomena:sunshower/collected": SubResource("Stamp_21"),
 "phenomena:sleet/unseen": SubResource("Stamp_22"),
 "phenomena:sleet/collected": SubResource("Stamp_23"),
-"spells:sakura_blizzard/unseen": SubResource("Stamp_24"),
-"spells:sakura_blizzard/collected": SubResource("Stamp_25"),
-"slip_spells:sakura_blizzard/unseen": SubResource("Stamp_24"),
-"slip_spells:sakura_blizzard/collected": SubResource("Stamp_25"),
-"spells:plum_rain/unseen": SubResource("Stamp_26"),
-"spells:plum_rain/collected": SubResource("Stamp_27"),
-"slip_spells:plum_rain/unseen": SubResource("Stamp_26"),
-"slip_spells:plum_rain/collected": SubResource("Stamp_27"),
-"spells:typhoon_transit/unseen": SubResource("Stamp_28"),
-"spells:typhoon_transit/collected": SubResource("Stamp_29"),
-"slip_spells:typhoon_transit/unseen": SubResource("Stamp_28"),
-"slip_spells:typhoon_transit/collected": SubResource("Stamp_29"),
-"spells:autumn_chill/unseen": SubResource("Stamp_30"),
-"spells:autumn_chill/collected": SubResource("Stamp_31"),
-"slip_spells:autumn_chill/unseen": SubResource("Stamp_30"),
-"slip_spells:autumn_chill/collected": SubResource("Stamp_31"),
-"spells:winter_blizzard/unseen": SubResource("Stamp_32"),
-"spells:winter_blizzard/collected": SubResource("Stamp_33"),
-"slip_spells:winter_blizzard/unseen": SubResource("Stamp_32"),
-"slip_spells:winter_blizzard/collected": SubResource("Stamp_33"),
-"terms:0/unseen": SubResource("Stamp_34"),
-"terms:0/collected": SubResource("Stamp_35"),
-"terms:0/current": SubResource("Stamp_36"),
-"terms:1/unseen": SubResource("Stamp_37"),
-"terms:1/collected": SubResource("Stamp_38"),
-"terms:1/current": SubResource("Stamp_39"),
-"terms:2/unseen": SubResource("Stamp_40"),
-"terms:2/collected": SubResource("Stamp_41"),
-"terms:2/current": SubResource("Stamp_42"),
-"terms:3/unseen": SubResource("Stamp_43"),
-"terms:3/collected": SubResource("Stamp_44"),
-"terms:3/current": SubResource("Stamp_45"),
-"terms:4/unseen": SubResource("Stamp_46"),
-"terms:4/collected": SubResource("Stamp_47"),
-"terms:4/current": SubResource("Stamp_48"),
-"terms:5/unseen": SubResource("Stamp_49"),
-"terms:5/collected": SubResource("Stamp_50"),
-"terms:5/current": SubResource("Stamp_51"),
-"terms:6/unseen": SubResource("Stamp_52"),
-"terms:6/collected": SubResource("Stamp_53"),
-"terms:6/current": SubResource("Stamp_54"),
-"terms:7/unseen": SubResource("Stamp_55"),
-"terms:7/collected": SubResource("Stamp_56"),
-"terms:7/current": SubResource("Stamp_57"),
-"terms:8/unseen": SubResource("Stamp_58"),
-"terms:8/collected": SubResource("Stamp_59"),
-"terms:8/current": SubResource("Stamp_60"),
-"terms:9/unseen": SubResource("Stamp_61"),
-"terms:9/collected": SubResource("Stamp_62"),
-"terms:9/current": SubResource("Stamp_63"),
-"terms:10/unseen": SubResource("Stamp_64"),
-"terms:10/collected": SubResource("Stamp_65"),
-"terms:10/current": SubResource("Stamp_66"),
-"terms:11/unseen": SubResource("Stamp_67"),
-"terms:11/collected": SubResource("Stamp_68"),
-"terms:11/current": SubResource("Stamp_69"),
-"terms:12/unseen": SubResource("Stamp_70"),
-"terms:12/collected": SubResource("Stamp_71"),
-"terms:12/current": SubResource("Stamp_72"),
-"terms:13/unseen": SubResource("Stamp_73"),
-"terms:13/collected": SubResource("Stamp_74"),
-"terms:13/current": SubResource("Stamp_75"),
-"terms:14/unseen": SubResource("Stamp_76"),
-"terms:14/collected": SubResource("Stamp_77"),
-"terms:14/current": SubResource("Stamp_78"),
-"terms:15/unseen": SubResource("Stamp_79"),
-"terms:15/collected": SubResource("Stamp_80"),
-"terms:15/current": SubResource("Stamp_81"),
-"terms:16/unseen": SubResource("Stamp_82"),
-"terms:16/collected": SubResource("Stamp_83"),
-"terms:16/current": SubResource("Stamp_84"),
-"terms:17/unseen": SubResource("Stamp_85"),
-"terms:17/collected": SubResource("Stamp_86"),
-"terms:17/current": SubResource("Stamp_87"),
-"terms:18/unseen": SubResource("Stamp_88"),
-"terms:18/collected": SubResource("Stamp_89"),
-"terms:18/current": SubResource("Stamp_90"),
-"terms:19/unseen": SubResource("Stamp_91"),
-"terms:19/collected": SubResource("Stamp_92"),
-"terms:19/current": SubResource("Stamp_93"),
-"terms:20/unseen": SubResource("Stamp_94"),
-"terms:20/collected": SubResource("Stamp_95"),
-"terms:20/current": SubResource("Stamp_96"),
-"terms:21/unseen": SubResource("Stamp_97"),
-"terms:21/collected": SubResource("Stamp_98"),
-"terms:21/current": SubResource("Stamp_99"),
-"terms:22/unseen": SubResource("Stamp_100"),
-"terms:22/collected": SubResource("Stamp_101"),
-"terms:22/current": SubResource("Stamp_102"),
-"terms:23/unseen": SubResource("Stamp_103"),
-"terms:23/collected": SubResource("Stamp_104"),
-"terms:23/current": SubResource("Stamp_105"),
-"occasions:new_year/unseen": SubResource("Stamp_106"),
-"occasions:new_year/collected": SubResource("Stamp_107"),
-"occasions:hanami/unseen": SubResource("Stamp_108"),
-"occasions:hanami/collected": SubResource("Stamp_109"),
-"occasions:tanabata/unseen": SubResource("Stamp_110"),
-"occasions:tanabata/collected": SubResource("Stamp_111"),
-"occasions:summer_matsuri/unseen": SubResource("Stamp_112"),
-"occasions:summer_matsuri/collected": SubResource("Stamp_113"),
-"occasions:mid_autumn/unseen": SubResource("Stamp_114"),
-"occasions:mid_autumn/collected": SubResource("Stamp_115"),
-"occasions:halloween/unseen": SubResource("Stamp_116"),
-"occasions:halloween/collected": SubResource("Stamp_117"),
-"occasions:christmas/unseen": SubResource("Stamp_118"),
-"occasions:christmas/collected": SubResource("Stamp_119"),
-"occasions:new_years_eve/unseen": SubResource("Stamp_120"),
-"occasions:new_years_eve/collected": SubResource("Stamp_121"),
-"occasions:caravan_market/unseen": SubResource("Stamp_122"),
-"occasions:caravan_market/collected": SubResource("Stamp_123"),
-"occasions:lantern_night/unseen": SubResource("Stamp_124"),
-"occasions:lantern_night/collected": SubResource("Stamp_125"),
-"occasions:bonfire_feast/unseen": SubResource("Stamp_126"),
-"occasions:bonfire_feast/collected": SubResource("Stamp_127"),
-"occasions:starlight_watch/unseen": SubResource("Stamp_128"),
-"occasions:starlight_watch/collected": SubResource("Stamp_129"),
-"season:0": SubResource("Stamp_130"),
-"season:1": SubResource("Stamp_131"),
-"season:2": SubResource("Stamp_132"),
-"season:3": SubResource("Stamp_133"),
+"phenomena:afterglow/unseen": SubResource("Stamp_24"),
+"phenomena:afterglow/collected": SubResource("Stamp_25"),
+"phenomena:halo/unseen": SubResource("Stamp_26"),
+"phenomena:halo/collected": SubResource("Stamp_27"),
+"phenomena:double_rainbow/unseen": SubResource("Stamp_28"),
+"phenomena:double_rainbow/collected": SubResource("Stamp_29"),
+"phenomena:aurora/unseen": SubResource("Stamp_30"),
+"phenomena:aurora/collected": SubResource("Stamp_31"),
+"spells:sakura_blizzard/unseen": SubResource("Stamp_32"),
+"spells:sakura_blizzard/collected": SubResource("Stamp_33"),
+"slip_spells:sakura_blizzard/unseen": SubResource("Stamp_32"),
+"slip_spells:sakura_blizzard/collected": SubResource("Stamp_33"),
+"spells:spring_mist/unseen": SubResource("Stamp_34"),
+"spells:spring_mist/collected": SubResource("Stamp_35"),
+"slip_spells:spring_mist/unseen": SubResource("Stamp_34"),
+"slip_spells:spring_mist/collected": SubResource("Stamp_35"),
+"spells:plum_rain/unseen": SubResource("Stamp_36"),
+"spells:plum_rain/collected": SubResource("Stamp_37"),
+"slip_spells:plum_rain/unseen": SubResource("Stamp_36"),
+"slip_spells:plum_rain/collected": SubResource("Stamp_37"),
+"spells:sultry_thunder/unseen": SubResource("Stamp_38"),
+"spells:sultry_thunder/collected": SubResource("Stamp_39"),
+"slip_spells:sultry_thunder/unseen": SubResource("Stamp_38"),
+"slip_spells:sultry_thunder/collected": SubResource("Stamp_39"),
+"spells:typhoon_transit/unseen": SubResource("Stamp_40"),
+"spells:typhoon_transit/collected": SubResource("Stamp_41"),
+"slip_spells:typhoon_transit/unseen": SubResource("Stamp_40"),
+"slip_spells:typhoon_transit/collected": SubResource("Stamp_41"),
+"spells:autumn_chill/unseen": SubResource("Stamp_42"),
+"spells:autumn_chill/collected": SubResource("Stamp_43"),
+"slip_spells:autumn_chill/unseen": SubResource("Stamp_42"),
+"slip_spells:autumn_chill/collected": SubResource("Stamp_43"),
+"spells:winter_blizzard/unseen": SubResource("Stamp_44"),
+"spells:winter_blizzard/collected": SubResource("Stamp_45"),
+"slip_spells:winter_blizzard/unseen": SubResource("Stamp_44"),
+"slip_spells:winter_blizzard/collected": SubResource("Stamp_45"),
+"spells:rime_freeze/unseen": SubResource("Stamp_46"),
+"spells:rime_freeze/collected": SubResource("Stamp_47"),
+"slip_spells:rime_freeze/unseen": SubResource("Stamp_46"),
+"slip_spells:rime_freeze/collected": SubResource("Stamp_47"),
+"terms:0/unseen": SubResource("Stamp_48"),
+"terms:0/collected": SubResource("Stamp_49"),
+"terms:0/current": SubResource("Stamp_50"),
+"terms:1/unseen": SubResource("Stamp_51"),
+"terms:1/collected": SubResource("Stamp_52"),
+"terms:1/current": SubResource("Stamp_53"),
+"terms:2/unseen": SubResource("Stamp_54"),
+"terms:2/collected": SubResource("Stamp_55"),
+"terms:2/current": SubResource("Stamp_56"),
+"terms:3/unseen": SubResource("Stamp_57"),
+"terms:3/collected": SubResource("Stamp_58"),
+"terms:3/current": SubResource("Stamp_59"),
+"terms:4/unseen": SubResource("Stamp_60"),
+"terms:4/collected": SubResource("Stamp_61"),
+"terms:4/current": SubResource("Stamp_62"),
+"terms:5/unseen": SubResource("Stamp_63"),
+"terms:5/collected": SubResource("Stamp_64"),
+"terms:5/current": SubResource("Stamp_65"),
+"terms:6/unseen": SubResource("Stamp_66"),
+"terms:6/collected": SubResource("Stamp_67"),
+"terms:6/current": SubResource("Stamp_68"),
+"terms:7/unseen": SubResource("Stamp_69"),
+"terms:7/collected": SubResource("Stamp_70"),
+"terms:7/current": SubResource("Stamp_71"),
+"terms:8/unseen": SubResource("Stamp_72"),
+"terms:8/collected": SubResource("Stamp_73"),
+"terms:8/current": SubResource("Stamp_74"),
+"terms:9/unseen": SubResource("Stamp_75"),
+"terms:9/collected": SubResource("Stamp_76"),
+"terms:9/current": SubResource("Stamp_77"),
+"terms:10/unseen": SubResource("Stamp_78"),
+"terms:10/collected": SubResource("Stamp_79"),
+"terms:10/current": SubResource("Stamp_80"),
+"terms:11/unseen": SubResource("Stamp_81"),
+"terms:11/collected": SubResource("Stamp_82"),
+"terms:11/current": SubResource("Stamp_83"),
+"terms:12/unseen": SubResource("Stamp_84"),
+"terms:12/collected": SubResource("Stamp_85"),
+"terms:12/current": SubResource("Stamp_86"),
+"terms:13/unseen": SubResource("Stamp_87"),
+"terms:13/collected": SubResource("Stamp_88"),
+"terms:13/current": SubResource("Stamp_89"),
+"terms:14/unseen": SubResource("Stamp_90"),
+"terms:14/collected": SubResource("Stamp_91"),
+"terms:14/current": SubResource("Stamp_92"),
+"terms:15/unseen": SubResource("Stamp_93"),
+"terms:15/collected": SubResource("Stamp_94"),
+"terms:15/current": SubResource("Stamp_95"),
+"terms:16/unseen": SubResource("Stamp_96"),
+"terms:16/collected": SubResource("Stamp_97"),
+"terms:16/current": SubResource("Stamp_98"),
+"terms:17/unseen": SubResource("Stamp_99"),
+"terms:17/collected": SubResource("Stamp_100"),
+"terms:17/current": SubResource("Stamp_101"),
+"terms:18/unseen": SubResource("Stamp_102"),
+"terms:18/collected": SubResource("Stamp_103"),
+"terms:18/current": SubResource("Stamp_104"),
+"terms:19/unseen": SubResource("Stamp_105"),
+"terms:19/collected": SubResource("Stamp_106"),
+"terms:19/current": SubResource("Stamp_107"),
+"terms:20/unseen": SubResource("Stamp_108"),
+"terms:20/collected": SubResource("Stamp_109"),
+"terms:20/current": SubResource("Stamp_110"),
+"terms:21/unseen": SubResource("Stamp_111"),
+"terms:21/collected": SubResource("Stamp_112"),
+"terms:21/current": SubResource("Stamp_113"),
+"terms:22/unseen": SubResource("Stamp_114"),
+"terms:22/collected": SubResource("Stamp_115"),
+"terms:22/current": SubResource("Stamp_116"),
+"terms:23/unseen": SubResource("Stamp_117"),
+"terms:23/collected": SubResource("Stamp_118"),
+"terms:23/current": SubResource("Stamp_119"),
+"occasions:new_year/unseen": SubResource("Stamp_120"),
+"occasions:new_year/collected": SubResource("Stamp_121"),
+"occasions:hanami/unseen": SubResource("Stamp_122"),
+"occasions:hanami/collected": SubResource("Stamp_123"),
+"occasions:tanabata/unseen": SubResource("Stamp_124"),
+"occasions:tanabata/collected": SubResource("Stamp_125"),
+"occasions:summer_matsuri/unseen": SubResource("Stamp_126"),
+"occasions:summer_matsuri/collected": SubResource("Stamp_127"),
+"occasions:mid_autumn/unseen": SubResource("Stamp_128"),
+"occasions:mid_autumn/collected": SubResource("Stamp_129"),
+"occasions:halloween/unseen": SubResource("Stamp_130"),
+"occasions:halloween/collected": SubResource("Stamp_131"),
+"occasions:christmas/unseen": SubResource("Stamp_132"),
+"occasions:christmas/collected": SubResource("Stamp_133"),
+"occasions:new_years_eve/unseen": SubResource("Stamp_134"),
+"occasions:new_years_eve/collected": SubResource("Stamp_135"),
+"occasions:caravan_market/unseen": SubResource("Stamp_136"),
+"occasions:caravan_market/collected": SubResource("Stamp_137"),
+"occasions:lantern_night/unseen": SubResource("Stamp_138"),
+"occasions:lantern_night/collected": SubResource("Stamp_139"),
+"occasions:bonfire_feast/unseen": SubResource("Stamp_140"),
+"occasions:bonfire_feast/collected": SubResource("Stamp_141"),
+"occasions:starlight_watch/unseen": SubResource("Stamp_142"),
+"occasions:starlight_watch/collected": SubResource("Stamp_143"),
+"season:0": SubResource("Stamp_144"),
+"season:1": SubResource("Stamp_145"),
+"season:2": SubResource("Stamp_146"),
+"season:3": SubResource("Stamp_147"),
 }

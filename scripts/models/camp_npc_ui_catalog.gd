@@ -196,6 +196,12 @@ static func active_moment_for(id: String, env := {}) -> Dictionary:
 				return {"key": "blood_moon", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_4"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_4"), "ema_variant": "blood_moon"}
 			"meteors":
 				return {"key": "meteors", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_5"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_5"), "ema_variant": "meteors"}
+			"aurora":
+				return {"key": "aurora", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_aurora"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_aurora"), "ema_variant": "meteors", "reward": {"iron": 1, "gold": 22}}
+			"afterglow":
+				return {"key": "afterglow", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_afterglow"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_afterglow"), "ema_variant": "rainbow", "reward": {"gold": 18, "wood": 12}}
+			"double_rainbow":
+				return {"key": "double_rainbow", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_double_rainbow"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_double_rainbow"), "ema_variant": "rainbow", "reward": {"gold": 22, "amber": 1}}
 	var wkey := String(env.get("weather_key", ""))
 	if not wkey.is_empty() and Ext.WEATHER_MOMENTS.has(wkey):
 		var wm: Dictionary = Ext.WEATHER_MOMENTS[wkey]

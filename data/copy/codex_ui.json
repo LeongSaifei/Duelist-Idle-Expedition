@@ -296,5 +296,6 @@
 	"codex_v10.colophon.signature_trinket": "签名小物",
 	"codex_v10.colophon.keepsake": "挚友信物",
 	"codex_v10.colophon.relations": "[[term:SETTLEMENT_NAME]]故交",
-	"codex_v10.colophon.regions": "出没地志"
+	"codex_v10.colophon.regions": "出没地志",
+	"codex_almanac_spread.showcase_btn": "赏景"
 }

@@ -78,6 +78,7 @@ var snow_depth := 0.0
 var wetness := 0.0
 var temperature := 12.0
 var phenomena := Vector4.ZERO # x=rainbow, y=meteors, z=blood_moon, w=fireflies
+var phenomena_ext := Vector4.ZERO # x=afterglow, y=halo, z=double_rainbow, w=aurora
 var moon_illumination := 0.5
 var festival_id := ""
 var event_id := ""
@@ -196,13 +197,16 @@ func set_environment(
 	new_phenomena := Vector4(-1, -1, -1, -1),
 	new_moon_illumination := -1.0,
 	new_cloud_cover := -1.0,
-	new_mist := -1.0
+	new_mist := -1.0,
+	new_phenomena_ext := Vector4(-1, -1, -1, -1)
 ) -> void:
 	var prev_minute := minute
 	daylight = new_daylight
 	wind = new_wind
 	if new_phenomena.x >= 0.0:
 		phenomena = new_phenomena
+	if new_phenomena_ext.x >= 0.0:
+		phenomena_ext = new_phenomena_ext
 	if new_moon_illumination >= 0.0:
 		moon_illumination = clampf(new_moon_illumination, 0.0, 1.0)
 	if new_minute >= 0.0:
@@ -289,6 +293,12 @@ func has_phenomenon(name: String) -> bool:
 			return phenomena.w >= 0.20 and daylight.x >= 0.35
 		"full_moon":
 			return moon_illumination >= 0.90 and daylight.x >= 0.45 and mode in ["clear", "fog"]
+		"aurora":
+			return phenomena_ext.w >= 0.22 and daylight.x >= 0.45
+		"double_rainbow":
+			return phenomena_ext.z >= 0.35 and daylight.x < 0.58
+		"afterglow":
+			return phenomena_ext.x >= 0.42 and daylight.y >= 0.25 and daylight.x < 0.65
 	return false
 
 
@@ -302,13 +312,26 @@ func active_phenomenon() -> String:
 		return "blood_moon"
 	if has_phenomenon("fireflies") and minute < 1230.0:
 		return "fireflies"
-	if has_phenomenon("meteors"):
+	if has_phenomenon("aurora") or has_phenomenon("meteors"):
 		return "meteors"
 	if has_phenomenon("fireflies"):
 		return "fireflies"
 	if has_phenomenon("full_moon"):
 		return "full_moon"
 	return ""
+
+
+func moment_phenomenon() -> String:
+	var mode := weather_mode()
+	if mode == "severe":
+		return ""
+	if has_phenomenon("aurora"):
+		return "aurora"
+	if has_phenomenon("double_rainbow"):
+		return "double_rainbow"
+	if has_phenomenon("afterglow"):
+		return "afterglow"
+	return active_phenomenon()
 
 
 ## True on bright warm summer daytime (or hot sunny day >= 26°C) when sun parasols come out.
@@ -532,13 +555,27 @@ func weather_key() -> String:
 		16:
 			return "sleet"
 		17:
-			return "hoarfrost"
+			return "rime"
+		18:
+			return "breezy"
+		19:
+			return "heatwave"
 		20:
-			return "sleet"
-		22, 26:
-			return "thunderstorm"
+			return "freezing_rain"
+		21:
+			return "dust_haze"
+		22:
+			return "blizzard"
 		23:
-			return "sunshower"
+			return "misty_rain"
+		24:
+			return "graupel"
+		25:
+			return "sun_mist"
+		26:
+			return "thundersnow"
+		27:
+			return "sultry"
 	return ""
 
 
@@ -547,7 +584,7 @@ func current_env_context() -> Dictionary:
 		"weather_mode": weather_mode(),
 		"weather_key": weather_key(),
 		"phase": time_phase(),
-		"phenomenon": active_phenomenon(),
+		"phenomenon": moment_phenomenon(),
 		"summer_sun": is_summer_sun(),
 		"occasion": active_occasion(),
 		"minute": minute,

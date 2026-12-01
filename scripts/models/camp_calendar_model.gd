@@ -61,11 +61,25 @@ static var SYNOPTIC_SPELLS := [
 		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short"), "gold_mult": 1.12, "wood_mult": 1.08, "metal_mult": 1.0, "material_mult": 1.0},
 	},
 	{
+		"id": "spring_mist", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.spring_mist.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.spring_mist.short"), "season": 0, "start_day": 5,
+		"weathers": [25, 23, 18], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.spring_mist"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.spring_mist_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.spring_mist_3")],
+		"color": "b8835a",
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.spring_mist.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_6"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_6"), "gold_mult": 1.12, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.0},
+	},
+	{
 		"id": "plum_rain", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain.short"), "season": 1, "start_day": 11,
-		"weathers": [3, 2, 7, 15], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_3"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_4")],
+		"weathers": [23, 2, 7, 15], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_3"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_4")],
 		"color": "4a7d6c",
 		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain.desc"),
 		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_2"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_2"), "gold_mult": 1.0, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.08},
+	},
+	{
+		"id": "sultry_thunder", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.sultry_thunder.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.sultry_thunder.short"), "season": 1, "start_day": 19,
+		"weathers": [27, 19, 5], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.sultry_thunder"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.sultry_thunder_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.sultry_thunder_3")],
+		"color": "a45e32",
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.sultry_thunder.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_7"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_7"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.16, "material_mult": 1.12},
 	},
 	{
 		"id": "typhoon_transit", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit.short"), "season": 1, "start_day": 25,
@@ -83,10 +97,17 @@ static var SYNOPTIC_SPELLS := [
 	},
 	{
 		"id": "winter_blizzard", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard.short"), "season": 3, "start_day": 11,
-		"weathers": [12, 4, 11, 0], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_3"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_4")],
+		"weathers": [12, 22, 26, 0], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_3"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_4")],
 		"color": "4a6e8a",
 		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard.desc"),
 		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_5"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_5"), "gold_mult": 1.0, "wood_mult": 1.10, "metal_mult": 1.0, "material_mult": 1.16},
+	},
+	{
+		"id": "rime_freeze", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.rime_freeze.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.rime_freeze.short"), "season": 3, "start_day": 20,
+		"weathers": [13, 17, 24], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.rime_freeze"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.rime_freeze_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.rime_freeze_3")],
+		"color": "5c8ca6",
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.rime_freeze.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_8"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_8"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.14},
 	},
 ]
 
@@ -699,6 +720,97 @@ static func _natural_weather_at(day_num: int) -> int:
 
 
 ## 日内微气候演进（每 20 分钟营历日内的 4 时段动态演变：晨雾午晴 / 午后阵雨 / 雨霁见虹 / 夜寒凝霜，配湿度与气压）。
+## 确定性三段式日内天气演变弧线（晨 00:00–10:00 / 昼 10:00–16:30 / 暮夜 16:30–24:00）。
+## 保持当日主天气 ID 稳定不变（兼容图鉴、账本与多日锋面），同时让真实营地与历书预报自然演绎变天节奏。
+static func intraday_weather_arc(day_num: int, base_weather: int, season: int) -> Dictionary:
+	var safe_day := maxi(1, day_num)
+	var s := clampi(season, 0, SEASONS_PER_YEAR - 1)
+	var w := clampi(base_weather, 0, WEATHERS.size() - 1)
+	var roll := float(posmod(hash(Vector3i(safe_day, s, 8821)), 100)) / 100.0
+	var morning := w
+	var midday := w
+	var evening := w
+	var shifts: Array[Dictionary] = []
+
+	if w == 25 and (s == 0 or s == 2):
+		# 晴岚：晨起金桃山岚 → 午间晴朗 → 傍晚复起薄岚映晚霞
+		morning = 25
+		midday = 0
+		evening = 25 if roll < 0.55 else 0
+		shifts.append({"minute": 600.0, "weather": midday, "name": String(WEATHERS[midday].name)})
+		if evening != midday:
+			shifts.append({"minute": 1020.0, "weather": evening, "name": String(WEATHERS[evening].name)})
+	elif w == 27 and s == 1 and roll < 0.62:
+		# 暑闷：晨间多云 → 午间暑闷压云 → 傍晚雷阵雨解暑
+		morning = 1
+		midday = 27
+		evening = 5
+		shifts.append({"minute": 630.0, "weather": midday, "name": String(WEATHERS[midday].name)})
+		shifts.append({"minute": 990.0, "weather": evening, "name": String(WEATHERS[evening].name)})
+	elif w == 19 and s == 1 and roll < 0.40:
+		# 酷暑：晨晴 → 午酷暑 → 午后太阳雨（生虹）
+		morning = 0
+		midday = 19
+		evening = 15
+		shifts.append({"minute": 630.0, "weather": midday, "name": String(WEATHERS[midday].name)})
+		shifts.append({"minute": 960.0, "weather": evening, "name": String(WEATHERS[evening].name)})
+	elif w == 13 and (s == 2 or s == 3) and roll < 0.48:
+		# 大雾：晨浓雾 → 午后转雾凇（冬）或薄雾（秋）→ 晚晴
+		morning = 13
+		midday = 17 if s == 3 else 3
+		evening = 0
+		shifts.append({"minute": 600.0, "weather": midday, "name": String(WEATHERS[midday].name)})
+		shifts.append({"minute": 1020.0, "weather": evening, "name": String(WEATHERS[evening].name)})
+	elif w == 4 and s == 3 and roll < 0.38:
+		# 小雪：晨小雪 → 午霰雪 → 入夜大雪
+		morning = 4
+		midday = 24
+		evening = 11
+		shifts.append({"minute": 660.0, "weather": midday, "name": String(WEATHERS[midday].name)})
+		shifts.append({"minute": 1080.0, "weather": evening, "name": String(WEATHERS[evening].name)})
+	elif w == 23 and (s == 0 or s == 1) and roll < 0.44:
+		# 烟雨：晨烟雨 → 午细雨 → 暮薄雾
+		morning = 23
+		midday = 2
+		evening = 3
+		shifts.append({"minute": 660.0, "weather": midday, "name": String(WEATHERS[midday].name)})
+		shifts.append({"minute": 1050.0, "weather": evening, "name": String(WEATHERS[evening].name)})
+	elif w == 1 and (s == 0 or s == 2) and roll < 0.30:
+		# 多云：晨薄雾 → 昼多云 → 午后太阳雨
+		morning = 3
+		midday = 1
+		evening = 15
+		shifts.append({"minute": 570.0, "weather": midday, "name": String(WEATHERS[midday].name)})
+		shifts.append({"minute": 960.0, "weather": evening, "name": String(WEATHERS[evening].name)})
+
+	var has_arc := not shifts.is_empty()
+	var chain: Array[String] = [String(WEATHERS[morning].name)]
+	if midday != morning:
+		chain.append(String(WEATHERS[midday].name))
+	if evening != midday:
+		chain.append(String(WEATHERS[evening].name))
+	return {
+		"has_arc": has_arc,
+		"morning": morning,
+		"midday": midday,
+		"evening": evening,
+		"shifts": shifts,
+		"summary": " → ".join(PackedStringArray(chain)) if has_arc else String(WEATHERS[w].name),
+	}
+
+
+static func intraday_weather_at(day_num: int, base_weather: int, season: int, minute: float) -> int:
+	var arc := intraday_weather_arc(day_num, base_weather, season)
+	if not bool(arc.has_arc):
+		return clampi(base_weather, 0, WEATHERS.size() - 1)
+	var m := fposmod(minute, 1440.0)
+	var cur := int(arc.morning)
+	for sh: Dictionary in arc.shifts:
+		if m >= float(sh.minute):
+			cur = int(sh.weather)
+	return cur
+
+
 static func intraday_profile(day_num: int, base_weather: int, season: int, minute: float) -> Dictionary:
 	var safe_day := maxi(1, day_num)
 	var m := fposmod(minute, 1440.0)
@@ -893,6 +1005,12 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		active_ids.append("meteors")
 	if blood_moon >= 0.20:
 		active_ids.append("blood_moon")
+	if afterglow >= 0.35:
+		active_ids.append("afterglow")
+	if halo >= 0.35:
+		active_ids.append("halo")
+	if double_rainbow >= 0.35:
+		active_ids.append("double_rainbow")
 	if aurora >= 0.22:
 		active_ids.append("aurora")
 	if int(moon.id) == 4 and dark >= 0.45 and (w in [0, 1, 3, 14, 17, 18, 19, 25]):

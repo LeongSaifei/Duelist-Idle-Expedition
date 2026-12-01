@@ -215,7 +215,7 @@ static func check_seasonal_arrival_slips(view) -> void:
 		view._last_slip_spell = ""
 
 	# Priority 3: Rare visual phenomenon first arrival on this day
-	const RARE_PHENOMS := ["blood_moon", "aurora", "rainbow", "meteors", "first_snow", "sunshower", "fireflies"]
+	const RARE_PHENOMS := ["blood_moon", "aurora", "double_rainbow", "rainbow", "meteors", "first_snow", "sunshower", "afterglow", "fireflies"]
 	for pid: String in RARE_PHENOMS:
 		if active_ids.has(pid):
 			var dedup_key := "%d:%s" % [day_num, pid]
@@ -223,23 +223,19 @@ static func check_seasonal_arrival_slips(view) -> void:
 				view._seen_phenom_slips[dedup_key] = true
 				var p_name := ""
 				var p_hint := ""
-				if pid == "aurora":
-					p_name = GameText.camp_ui("camp_calendar_model.phenomena_at.aurora_name")
-					p_hint = GameText.camp_ui("camp_calendar_model.phenomena_at.aurora_hint")
-				else:
-					for spec: Dictionary in view.camp_dock.Calendar.PHENOMENA_CATALOG:
-						if String(spec.id) == pid:
-							p_name = String(spec.name)
-							p_hint = String(spec.hint)
-							break
+				for spec: Dictionary in view.camp_dock.Calendar.PHENOMENA_CATALOG:
+					if String(spec.id) == pid:
+						p_name = String(spec.name)
+						p_hint = String(spec.hint)
+						break
 				if not p_name.is_empty():
-					var p_col := Color("9c3e2e") if pid == "blood_moon" else (Color("2b7a68") if pid == "aurora" else (Color("43684a") if pid == "fireflies" else Color("3d6278")))
-					var p_min := 22.5 * 60.0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15.5 * 60.0 if pid in ["rainbow", "sunshower"] else 16.5 * 60.0)
-					var p_w := 0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15 if pid in ["rainbow", "sunshower"] else 4)
-					var p_fx := "aurora" if pid == "aurora" else ("meteors" if pid == "meteors" else ("blood_moon" if pid == "blood_moon" else ("fireflies" if pid == "fireflies" else ("rainbow" if pid in ["rainbow", "sunshower"] else "snow"))))
+					var p_col := Color("9c3e2e") if pid == "blood_moon" else (Color("2b7a68") if pid == "aurora" else (Color("b55c32") if pid == "afterglow" else (Color("43684a") if pid == "fireflies" else Color("3d6278"))))
+					var p_min := 22.5 * 60.0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (17.8 * 60.0 if pid == "afterglow" else (15.5 * 60.0 if pid in ["rainbow", "double_rainbow", "sunshower"] else 16.5 * 60.0))
+					var p_w := 0 if pid in ["meteors", "blood_moon", "fireflies", "aurora", "afterglow"] else (15 if pid in ["rainbow", "double_rainbow", "sunshower"] else 4)
+					var p_fx := "aurora" if pid == "aurora" else ("meteors" if pid == "meteors" else ("blood_moon" if pid == "blood_moon" else ("fireflies" if pid == "fireflies" else ("rainbow" if pid in ["rainbow", "double_rainbow", "sunshower"] else ("default" if pid == "afterglow" else "snow")))))
 					var bl_short = String(view.camp_dock.climate_blessing.get("short", ""))
 					var scene_st := build_showcase_scene_state(view, day_num, 3 if pid == "aurora" else s_idx, p_w, p_min, "", "", term_decor, pid)
-					var stamp_tex := AlmanacArt.phenomenon_stamp_texture("meteors" if pid == "aurora" else pid, true, stamp_size)
+					var stamp_tex := AlmanacArt.phenomenon_stamp_texture(pid, true, stamp_size)
 					view.show_seasonal_slip(p_name, p_hint, stamp_tex, p_col, 5.5, {
 						"category": GameText.interface("seasonal_slip_toast.category.phenomenon"),
 						"blessing": bl_short,

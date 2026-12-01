@@ -16,6 +16,7 @@ signal forge_requested(station: String)
 signal expedition_requested()
 signal camp_neighbor_requested(npc_id: String)
 signal favorites_changed(favs: Dictionary)
+signal almanac_showcase_requested(entry: Dictionary)
 signal sound_requested(kind: String)
 
 const Canvas = preload("res://scripts/views/codex/codex_page_canvas.gd")
@@ -980,6 +981,7 @@ func _build_almanac_goshuincho() -> void:
 	almanac_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	almanac_spread.item_codex_requested.connect(_cross_jump_to_item)
 	almanac_spread.page_flipped.connect(_on_spread_page_flipped.bind(almanac_spread))
+	almanac_spread.showcase_requested.connect(func(entry: Dictionary): almanac_showcase_requested.emit(entry))
 	almanac_view = almanac_spread
 	almanac_left_page = almanac_spread.left_page
 	almanac_right_page = almanac_spread.right_page
