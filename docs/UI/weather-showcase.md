@@ -80,7 +80,7 @@
 
 1. **单源注册与多尺寸索引**：
    - 物品图标统一登记于 `assets/icons/items/item_icons_atlas.png`（`256 × 224`，`32 × 32` 网格共 **54 枚**，含第 6 行新增的 8 枚「观天风物」图标）与 [pack.json](../../assets/icons/items/pack.json)，变更后运行 `python3 tools/icons/build_icon_index.py --rebuild-sizes` 生成全套多尺寸图集与索引。
-   - 历书与告知卡印章统一经 `UIIcons.texture_at()` 代理：`14 × 14` 日历/预报小徽（`AlmanacArt.calendar_icon_texture`）、`26 × 26` 告知卡印章（`SeasonalSlipToast.stamp_size()`）、`10 / 12 / 13 px` 月相、`12 / 14 px` 晴天娃娃（`UIIcons.moon_phase` / `UIIcons.teru_bozu`）以及 `almanac/weather_0` 至 `almanac/weather_21` 共 **22 种** 天气像素图标（含雾凇、晴风、酷暑、冻雨、浮尘）。
+   - 历书与告知卡印章统一经 `UIIcons.texture_at()` 代理：`14 × 14` 日历/预报小徽（`AlmanacArt.calendar_icon_texture`）、`26 × 26` 告知卡印章（`SeasonalSlipToast.stamp_size()`）、`10 / 12 / 13 px` 月相、`12 / 14 px` 晴天娃娃（`UIIcons.moon_phase` / `UIIcons.teru_bozu`）以及 `almanac/weather_0` 至 `almanac/weather_27` 共 **28 种** 天气像素图标（含雾凇、晴风、酷暑、冻雨、浮尘、暴风雪、烟雨、霰雪、晴岚、雷雪、暑闷）。
 2. **近邻采样与按钮图文间距**：
    - 全站像素图标、画窗与印章严格启用 `TEXTURE_FILTER_NEAREST` 并按整数倍或已登记精确尺寸绘制。
    - 按钮内图标宽度 `<= 16 px` 时水平图文间距统一为 **`6 px`**（如天气预报顶栏 `晴天娃娃` 按钮）；`>= 18 px` 时为 `8 px`。
@@ -123,8 +123,8 @@ flowchart LR
 
 - **`CampCalendarModel` 玩法气候单源入口**（`scripts/models/camp_calendar_model.gd`）：
   - `context_of(model)`：统一安全读取 `model.camp_calendar_context`，消除跨模块重复判断。
-  - `weather_category_for(weather_idx)` / `is_quench_weather(ctx)` / `weather_resonance_matched(ctx, resonance)`：统一祈材线香、锻造淬火与 8 件观天风物的天气判定（覆盖 22 种天气，含雾凇/酷暑/冻雨淬火与寒夜极光共鸣）。
-  - `expedition_weather_bonus(ctx)`：统一远征「天时战利」纯正向金币/木材倍率（覆盖雨雪风霜、雾凇、晴风、酷暑、冻雨、浮尘、夜战、锋面、祈福、满月、赤月与极光，常规晴昼日保持基础结算）。
+  - `weather_category_for(weather_idx)` / `is_quench_weather(ctx)` / `weather_resonance_matched(ctx, resonance)`：统一祈材线香、锻造淬火与 8 件观天风物的天气判定（覆盖 28 种天气，含雾凇/酷暑/冻雨/暴风雪/烟雨/霰雪/雷雪/暑闷淬火与寒夜极光共鸣）。
+  - `expedition_weather_bonus(ctx)`：统一远征「天时战利」纯正向金币/木材倍率（覆盖雨雪风霜、雾凇、晴风、酷暑、冻雨、浮尘、暴风雪、烟雨、霰雪、晴岚、雷雪、暑闷、夜战、锋面、祈福、满月、赤月与极光，常规晴昼日保持基础结算）。
   - `vista_atmosphere(weather_idx, intraday)`：统一派生 `{rain, snow, hail, mist, frost, heat_haze, dust_haze, rime_glaze, wind_floor}`，供历书预报、告知卡与场景构建共用。
   - `season_progress_at(day_num, minute)` 与 `phenomena_at(...)`：驱动全局着色器 `camp_phenomena_ext`（`火烧云 / 日月晕 / 双虹 / 寒夜极光`）与 `camp_microclimate`（`季内物候进度 / 酷暑入道云热浪 / 浮尘沙霾 / 雾凇冻雨冰挂`）。其中极罕见「寒夜极光」接入居中浮世绘告知窗，其余三项天象静默入画。
   - `daily_conditions_light(day_num)`：零分配静态单日气候查询，供商铺特惠摊按当候加权。
