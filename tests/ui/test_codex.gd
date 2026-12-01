@@ -24,13 +24,21 @@ func _test_audio_synthesis(check: Callable) -> void:
 		"volume_turn": UiAudio._build_volume_turn(),
 		"page_flip": UiAudio._build_page_flip(),
 		"ink_brush": UiAudio._build_ink_brush(),
+		"lantern_flick": UiAudio._build_lantern_flick(),
+		"loupe_pick": UiAudio._build_loupe_pick(),
+		"loupe_put": UiAudio._build_loupe_put(),
+		"page_drag": UiAudio._build_page_drag(),
+		"ribbon_pull": UiAudio._build_ribbon_pull(),
+		"rubbing_dust": UiAudio._build_rubbing_dust(),
+		"slip_slide": UiAudio._build_slip_slide(),
+		"seal_dip": UiAudio._build_seal_dip(),
 	}
 	var all_valid := true
 	for k in samples:
 		var wav: AudioStreamWAV = samples[k]
 		if wav == null or wav.data.is_empty():
 			all_valid = false
-	check.call(all_valid, "codex audio: procedural book_open/volume_turn/page_flip/ink_brush WAVs synthesize cleanly")
+	check.call(all_valid, "codex audio: all 12 procedural study-room Foley WAVs synthesize cleanly")
 	var roster: Dictionary = preload("res://scripts/models/character_names.gd").profiles()
 	for id in roster:
 		check.call(CodexContract.is_valid_sound(UiAudio.CharacterFoley.cue(id, "attack")), "codex: playable attack voice for " + id)
@@ -197,17 +205,21 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		"codex ui: seen-only monster reveals sketch habitat, action chips and unboxed stats while sealing lore")
 
 	page.open_entry("monsters", "Monsters/Swamp/Infiltrator")
+	page.detail_margin_slip.set_open(true, false)
+	await tree.process_frame
 	await tree.process_frame
 	var fact_grid := page.detail_stats_block.get_node("FactGrid") as GridContainer
 	var first_fact := fact_grid.get_child(0) as Control
 	var next_row_fact := fact_grid.get_child(fact_grid.columns) as Control if fact_grid.get_child_count() > fact_grid.columns else null
 	check.call(next_row_fact != null and next_row_fact.position.y - first_fact.get_rect().end.y >= 18.0,
-		"codex ui: multi-row facts leave space for a horizontal rule")
+		"codex ui: multi-row facts inside pullable washi slip leave space for a horizontal rule")
 	var bottom_rule := page.detail_stats_block.get_node_or_null("BottomRule") as ColorRect
 	check.call(bottom_rule != null and bottom_rule.get_index() == page.detail_stats_block.get_child_count() - 1
 		and is_equal_approx(bottom_rule.size.x, fact_grid.size.x)
-		and page.detail_story.get_global_rect().position.y > bottom_rule.get_global_rect().end.y,
-		"codex ui: a full-width rule separates the fact table from the story")
+		and page.detail_margin_slip.is_open,
+		"codex ui: a full-width rule frames the fact table cleanly inside the translucent margin slip")
+	page.detail_margin_slip.set_open(false, false)
+	await tree.process_frame
 	var infiltrator: Dictionary = preload("res://data/characters.json").data["Monsters/Swamp/Infiltrator"].profile
 	check.call(page.detail_story.visible and page.detail_story.text == String(infiltrator.story)
 		and _fact(page.detail_stats_block, "kills") == "1" and _fact(page.detail_stats_block, "role").is_empty()
@@ -428,12 +440,12 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(page.active_volume == CodexContract.VOLUME_ALMANAC and page.almanac_spread.visible
 		and page.almanac_spread.category_buttons.size() == 4
-		and page.almanac_spread.category_buttons["spells"].text == "季候天气"
+		and String(page.almanac_spread.category_buttons["spells"].get_meta("seal_whisper", "")) == "季候天气"
 		and page.almanac_spread.category_active_dots.is_empty()
 		and page.almanac_spread.find_child("JumpCurrentTerm", true, false) == null
 		and page.almanac_spread.phenomena_grid.get_child_count() == 12
 		and page.almanac_spread.tally_label.text == "7 / 53",
-		"codex almanac 8.1: opens cleanly in restrained 4-category layout with 季候天气 tab, pure 7 / 53 tally, and no redundant red dots")
+		"codex almanac 9.0: opens cleanly in restrained 4-seal layout with 季候天气 whisper, pure 7 / 53 tally, and no redundant red dots")
 	check.call(_fact(page.almanac_spread.detail_facts, "status") == "当前"
 		and not _fact(page.almanac_spread.detail_facts, "blessing").is_empty()
 		and _fact(page.almanac_spread.detail_facts, "description").is_empty()
@@ -682,10 +694,122 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(page.gallery_scroll.get_h_scroll_bar().max_value <= page.gallery_scroll.get_h_scroll_bar().page,
 		"codex ui: 1120x700 specimen case stays cleanly within viewport width without horizontal overflow")
+
+	# ── Codex 9.0「书斋博物志」案台材质、隐式拟物交互与零系统 Tooltip 全套核验 ──
+	page.open_entry("monsters", "Monsters/Swamp/Infiltrator")
+	await tree.process_frame
+	check.call(page.desk_backdrop != null and page.desk_backdrop.texture != null
+		and page.desk_backdrop.texture.get_size() == Vector2(560, 350)
+		and page.desk_backdrop.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+		and page._desk_mat != null and page.detail_hanko_seal.visible and page.detail_summary_bar.visible,
+		"codex v9: 560x350 NEAREST study desk shader, carved hanko seal, and iconic summary bar render cleanly")
+
+	# 1) Desk Andon Lantern toggle + shader transition + lantern_flick audio
+	var lit_before: bool = page.lantern_lit
+	page.interactive_layer.toggle_lantern(true)
+	check.call(page.lantern_lit != lit_before and heard_sounds.has("lantern_flick"),
+		"codex v9: clicking upper-left desk andon lantern toggles candlelight mode with lantern_flick cue")
+	page.interactive_layer.toggle_lantern(false)
+
+	# 2) Brass Magnifying Loupe pickup, 4x specimen inspection (stage + left card + neighbor), and Escape put-down priority
+	page.interactive_layer.set_loupe_active(true, true)
+	var stage_center: Vector2 = page.stage_frame.get_global_rect().get_center() - page.global_position
+	var loupe_info: Dictionary = page._inspect_under_loupe(stage_center)
+	var card_center: Vector2 = page.cards["Monsters/Swamp/Infiltrator"].get_global_rect().get_center() - page.global_position
+	var card_loupe_info: Dictionary = page._inspect_under_loupe(card_center)
+	check.call(page.interactive_layer.loupe_active and heard_sounds.has("loupe_pick")
+		and loupe_info.has("texture") and loupe_info["texture"] != null
+		and card_loupe_info.has("texture") and card_loupe_info["texture"] != null,
+		"codex v9: brass magnifying loupe resolves 4x NEAREST texture over both right stage and left-page cards")
+	check.call(page.handle_escape() and not page.interactive_layer.loupe_active and heard_sounds.has("loupe_put"),
+		"codex v9: Escape puts down the active brass loupe with loupe_put cue before closing the window")
+
+	# 2b) Interactive bottom-right porcelain vermilion seal-paste box
+	page.interactive_layer.trigger_seal_dip(true)
+	check.call(heard_sounds.has("seal_dip"),
+		"codex v9: tapping bottom-right porcelain vermilion seal box emits seal_dip cue and blooms hanko seal")
+
+	# 2c) Neighbor 5-tier silk bond beads & 4x neighbor portrait loupe inspection
+	page.open_entry("neighbors", "pet_mikan")
+	await tree.process_frame
+	var npc_stage_ctr: Vector2 = page.stage_frame.get_global_rect().get_center() - page.global_position
+	var npc_loupe: Dictionary = page._inspect_under_loupe(npc_stage_ctr)
+	check.call(page.neighbor_bond_bar.visible and npc_loupe.has("texture") and npc_loupe["texture"] != null,
+		"codex v9: met neighbor shows 5-tier silk bond beads and resolves crisp 4x portrait texture under brass loupe")
+	page.open_entry("monsters", "Monsters/Swamp/Infiltrator")
+	await tree.process_frame
+	check.call(not page.neighbor_bond_bar.visible,
+		"codex v9: non-neighbor volumes hide the neighbor bond bead bar cleanly")
+
+	# 3) Pullable translucent washi margin slip open, audio, Escape tuck, and page-turn auto-tuck
+	page.detail_margin_slip.set_open(true, true)
+	check.call(page.detail_margin_slip.is_open and heard_sounds.has("slip_slide"),
+		"codex v9: pulling washi margin slip opens fact sheet smoothly with slip_slide cue")
+	check.call(page.handle_escape() and not page.detail_margin_slip.is_open,
+		"codex v9: Escape tucks an open margin slip before yielding to window close")
+	page.detail_margin_slip.set_open(true, false)
+	page.open_entry("monsters", "Monsters/Swamp/FungalGiant")
+	await tree.process_frame
+	check.call(not page.detail_margin_slip.is_open,
+		"codex v9: turning the folio page automatically tucks any open margin slip")
+
+	# 4) Unseen stone-rubbing ink dust reveal
+	check.call(page.rubbing_overlay != null and page.rubbing_overlay.masked,
+		"codex v9: unseen specimen activates stone-rubbing overlay on stage")
+	page.rubbing_overlay.trigger_rub_burst(Vector2(140.0, 100.0), true)
+	check.call(page.rubbing_overlay.reveal_level > 0.3 and heard_sounds.has("rubbing_dust"),
+		"codex v9: brushing an unseen stone rubbing lifts ink-powder veil and emits rubbing_dust cue")
+
+	# 5) Pullable crimson silk ribbon jump to featured entry
+	var before_ribbon_id: String = page.active_detail_id
+	page.interactive_layer.trigger_ribbon_pull(true)
+	await tree.process_frame
+	check.call(heard_sounds.has("ribbon_pull") and page.active_detail_id != before_ribbon_id,
+		"codex v9: pulling the hanging crimson silk ribbon emits ribbon_pull and jumps to a featured entry")
+
+	# 6) Zero native OS tooltips across entire CodexPage subtree
+	var has_os_tooltip := false
+	var stack: Array[Node] = [page]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is Control and not String((cur as Control).tooltip_text).is_empty():
+			has_os_tooltip = true
+			break
+		for ch in cur.get_children():
+			stack.append(ch)
+	check.call(not has_os_tooltip,
+		"codex v9: entire CodexPage subtree uses whisper-soft ink hover with zero native OS tooltip_text")
+
+	# 7) Unified CodexContract.SPREAD_METHODS parity across all 3 dedicated spreads + CacheRegistry + ui_custom_feedback
+	var spread_errs: Array[String] = []
+	for sp: Control in page._all_spreads():
+		spread_errs.append_array(CodexContract.validate_spread_interface(sp))
+	check.call(page._all_spreads().size() == 3 and spread_errs.is_empty(),
+		"codex v9: items, regions, and almanac spreads implement full CodexContract.SPREAD_METHODS (%s)" % str(spread_errs))
+	var custom_fb_ok := (
+		bool(page.curl_prev_btn.get_meta("ui_custom_feedback", false))
+		and bool(page.curl_next_btn.get_meta("ui_custom_feedback", false))
+		and bool(page.detail_margin_slip._ear_btn.get_meta("ui_custom_feedback", false))
+		and bool(page.interactive_layer._lantern_btn.get_meta("ui_custom_feedback", false))
+		and bool(page.interactive_layer._loupe_btn.get_meta("ui_custom_feedback", false))
+		and bool(page.interactive_layer._seal_box_btn.get_meta("ui_custom_feedback", false))
+	)
+	check.call(custom_fb_ok and page._focus_ring() is StyleBox,
+		"codex v9: custom-drawn buttons opt into ui_custom_feedback and use canonical UI.focus_ring()")
+	var cache_reg := preload("res://scripts/services/cache_registry.gd")
+	var desk_art_cls := preload("res://scripts/views/codex/codex_desk_art.gd")
+	var codex_icons_cls := preload("res://scripts/views/codex/codex_icons.gd")
+	cache_reg.clear_all()
+	var rebuilt_desk: Texture2D = desk_art_cls.get_base_texture()
+	var rebuilt_icon: Texture2D = codex_icons_cls.get_icon_16("all", Color("2c231b"))
+	check.call(rebuilt_desk != null and rebuilt_desk.get_size() == Vector2(560, 350) and rebuilt_icon != null,
+		"codex v9: CacheRegistry.clear_all safely clears and rebuilds desk art & seal icon caches")
+
 	game.refs.motion.set_pressed(true)
-	check.call(not page.motion_enabled and is_zero_approx(page._ribbon_angle) and is_zero_approx(page._ribbon_vel)
+	check.call(not page.motion_enabled and not page.is_processing() and not page.interactive_layer.is_processing()
+		and is_zero_approx(page._ribbon_angle) and is_zero_approx(page._ribbon_vel)
 		and is_equal_approx(page._turn_progress, 1.0),
-		"codex ui: reduce motion preference propagates to codex page and settles ribbon and page-turn physics")
+		"codex ui: reduce motion preference propagates to codex page, stops idle processing, and settles ribbon/page physics")
 
 	game.queue_free()
 	await tree.process_frame

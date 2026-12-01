@@ -18,6 +18,9 @@ const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
+const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
+const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
+const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const RegionArt = preload("res://scripts/views/codex/codex_region_art.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
@@ -25,6 +28,7 @@ const Library = preload("res://scripts/views/shared/character_library.gd")
 const WHEEL_COOLDOWN_MS := 220
 
 var left_page: VBoxContainer
+var right_host: Control
 var right_page: VBoxContainer
 var tally_label: Label
 var plates_grid: GridContainer
@@ -34,13 +38,18 @@ var prev_btn: Button
 var next_btn: Button
 var stage_frame: Control
 var region_art: RegionArt
+var rubbing_overlay: Control
 var stage_mount_overlay: Control
 var name_label: Label
+var hanko_seal: Control
+var margin_slip: MarginSlip
 var expedition_btn: Button
 var stage_beads: Control
 var quote_label: Label
 var ecology_box: VBoxContainer
 var ecology_row: HFlowContainer
+var whisper_show: Callable = Callable()
+var whisper_hide: Callable = Callable()
 
 var active_region := 0
 var presentation: Dictionary = {}
@@ -123,15 +132,22 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 		plates_grid.add_child(plate)
 		plate_buttons.append(plate)
 
-	# ── 右页：全幅名所版画 + 题铭 + 五关踏破珠轨 + 栖息魔物落款 ──
+	# ── 右页：全幅名所版画 + 题铭方印 + 五关踏破珠轨 + 诗意题跋 + 可拉出考据夹签 ──
+	right_host = Control.new()
+	right_host.name = "RegionsRightHost"
+	right_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(right_host)
+
 	right_page = VBoxContainer.new()
 	right_page.name = "RegionsRightPage"
+	right_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	right_page.add_theme_constant_override("separation", 10)
 	right_page.gui_input.connect(_on_right_wheel)
-	add_child(right_page)
+	right_host.add_child(right_page)
 
 	var head_bar := HBoxContainer.new()
 	head_bar.add_theme_constant_override("separation", 4)
+	head_bar.hide()
 	right_page.add_child(head_bar)
 
 	var hsp := Control.new()
@@ -194,6 +210,11 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	region_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stage_frame.add_child(region_art)
 
+	rubbing_overlay = InteractiveLayer.CodexRubbingOverlay.new()
+	rubbing_overlay.motion_enabled = motion_enabled
+	rubbing_overlay.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
+	stage_frame.add_child(rubbing_overlay)
+
 	stage_mount_overlay = Control.new()
 	stage_mount_overlay.name = "RegionStageMount"
 	stage_mount_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -206,13 +227,13 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 				stage_mount_overlay.draw_rect(Rect2(14.0, 0.0, s.x - 28.0, 1.5), Color(1.0, 0.97, 0.88, 0.42)))
 	stage_frame.add_child(stage_mount_overlay)
 
-	# 题铭行：地域正名 + 手刻朱泥方印 + 远征 →
+	# 题铭行：地域正名 + 手刻朱泥方印 + 卷角远征木印
 	var title_block := VBoxContainer.new()
 	title_block.add_theme_constant_override("separation", 4)
 	right_page.add_child(title_block)
 
 	var head_row := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 10)
+	head_row.add_theme_constant_override("separation", 8)
 	title_block.add_child(head_row)
 
 	name_label = Label.new()
@@ -221,6 +242,9 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	name_label.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(name_label)
 
+	hanko_seal = MarginSlip.HankoSeal.new()
+	hanko_seal.name = "RegionHankoSeal"
+	head_row.add_child(hanko_seal)
 
 	var nsp := Control.new()
 	nsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -229,17 +253,13 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 
 	expedition_btn = Button.new()
 	expedition_btn.name = "JumpRegionExpedition"
-	UI.set_copy(expedition_btn, GameText.codex_ui("codex_regions_spread.build.expedition_btn_text"))
 	expedition_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	expedition_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(expedition_btn, &"caption")
-	apply_ink_tab_skin.call(expedition_btn, true)
-	expedition_btn.add_theme_color_override("font_color", Color("736350"))
-	expedition_btn.add_theme_color_override("font_hover_color", UI.SEAL)
+	CodexIcons.configure_wooden_stamp_button(
+		expedition_btn, "expedition",
+		GameText.codex_ui("codex_regions_spread.build.expedition_btn_text"),
+		whisper_show, whisper_hide)
 	expedition_btn.pressed.connect(_jump_to_region_expedition)
 	head_row.add_child(expedition_btn)
-
-	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
 
 	# 五关踏破珠轨（一关一珠 + 第五关朱金星印，支持悬停预览与点击定位该关）
 	stage_beads = Control.new()
@@ -256,36 +276,47 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 			stage_beads.queue_redraw())
 	right_page.add_child(stage_beads)
 
-	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.14)))
-
 	var details := Facts.scroll_body(right_page)
-	detail_facts = Facts.new()
-	details.add_child(detail_facts)
 	quote_label = Label.new()
 	quote_label.name = "RegionStory"
 	Facts.style_story(quote_label)
 	details.add_child(quote_label)
 
-	# 页底落款：该域栖息魔物与镇守首领（点击直跳魔物卷）
+	# 可拉出半透明宣纸考据夹签（承载地域进度事实 + 栖息魔物直跳名录）
+	margin_slip = MarginSlip.new()
+	margin_slip.name = "RegionsMarginSlip"
+	margin_slip.set_motion_enabled(motion_enabled)
+	margin_slip.whisper_show = whisper_show
+	margin_slip.whisper_hide = whisper_hide
+	margin_slip.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
+	right_host.add_child(margin_slip)
+
+	var slip_box := margin_slip.get_content_box()
+	var slip_head := Label.new()
+	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.regions"))
+	Typography.apply(slip_head, &"section")
+	slip_head.add_theme_font_size_override("font_size", 12)
+	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	slip_box.add_child(slip_head)
+	slip_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.18)))
+
+	detail_facts = Facts.new()
+	slip_box.add_child(detail_facts)
+
 	ecology_box = VBoxContainer.new()
 	ecology_box.name = "RegionEcologyColophon"
 	ecology_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ecology_box.add_theme_constant_override("separation", 6)
-	right_page.add_child(ecology_box)
+	slip_box.add_child(ecology_box)
 
 	ecology_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
-
-	var eco_pad := MarginContainer.new()
-	eco_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	eco_pad.add_theme_constant_override("margin_right", 34)
-	ecology_box.add_child(eco_pad)
 
 	ecology_row = HFlowContainer.new()
 	ecology_row.name = "RegionEcologyRow"
 	ecology_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ecology_row.add_theme_constant_override("h_separation", 10)
+	ecology_row.add_theme_constant_override("h_separation", 8)
 	ecology_row.add_theme_constant_override("v_separation", 4)
-	eco_pad.add_child(ecology_row)
+	ecology_box.add_child(ecology_row)
 
 
 func _create_region_plate(idx: int) -> Button:
@@ -381,13 +412,93 @@ func _draw_plate_craft(overlay: Control, idx: int) -> void:
 		overlay.draw_rect(Rect2(14.0, s.y - 2.5, maxf(4.0, s.x - 28.0), 2.5), UI.SEAL)
 
 
+func bind_whisper(show_fn: Callable, hide_fn: Callable) -> void:
+	whisper_show = show_fn
+	whisper_hide = hide_fn
+	if margin_slip != null:
+		margin_slip.whisper_show = show_fn
+		margin_slip.whisper_hide = hide_fn
+
+
 func layout_pages(lp: Rect2, rp: Rect2) -> void:
 	if left_page != null:
 		left_page.position = lp.position
 		left_page.size = lp.size
-	if right_page != null:
-		right_page.position = rp.position
-		right_page.size = rp.size
+	if right_host != null:
+		right_host.position = rp.position
+		right_host.size = rp.size
+
+
+func get_right_page() -> Control:
+	return right_page
+
+
+func play_hanko_stamp(animated := true) -> void:
+	if hanko_seal != null:
+		hanko_seal.play_stamp_in(animated)
+
+
+func tuck_margin_slip(emit_audio := false) -> bool:
+	if margin_slip != null and margin_slip.is_open:
+		margin_slip.set_open(false, emit_audio)
+		return true
+	return false
+
+
+func close_margin_slip_if_open() -> bool:
+	return tuck_margin_slip(true)
+
+
+func focus_featured() -> void:
+	# Jump to current frontier visited region, else highest cleared region.
+	for i in range(Codex.Data.REGIONS.size() - 1, -1, -1):
+		if i != active_region and _region_state(i) == CodexContract.STATE_VISITED:
+			select_region(i, true)
+			return
+	for i in range(Codex.Data.REGIONS.size() - 1, -1, -1):
+		if i != active_region and _region_state(i) == CodexContract.STATE_CLEARED:
+			select_region(i, true)
+			return
+
+
+func focus_featured_region() -> void:
+	focus_featured()
+
+
+func loupe_inspect(global_pos: Vector2) -> Dictionary:
+	if stage_frame != null:
+		var sr := stage_frame.get_global_rect()
+		if sr.has_point(global_pos):
+			var st := _region_state(active_region)
+			var tex := RegionArt.card_texture(active_region, st)
+			var clue := String(rubbing_overlay.clue_text) if (st == CodexContract.STATE_UNVISITED and rubbing_overlay != null) else ""
+			return {
+				"texture": tex,
+				"region": Rect2(Vector2.ZERO, tex.get_size()) if tex != null else Rect2(),
+				"stage_rect": Rect2(sr.position - global_position, sr.size),
+				"zoom": 3.5,
+				"modulate": Color.WHITE,
+				"clue": clue,
+				"bg_color": Color("ebe2cf"),
+			}
+	for i in plate_buttons.size():
+		var btn := plate_buttons[i]
+		if not is_instance_valid(btn) or not btn.visible:
+			continue
+		var br := btn.get_global_rect()
+		if br.has_point(global_pos):
+			var st := _region_state(i)
+			var tex := RegionArt.card_texture(i, st)
+			return {
+				"texture": tex,
+				"region": Rect2(Vector2.ZERO, tex.get_size()) if tex != null else Rect2(),
+				"stage_rect": Rect2(br.position - global_position, br.size),
+				"zoom": 2.4,
+				"modulate": Color.WHITE,
+				"clue": String(Codex.Data.REGIONS[i].name) if st != CodexContract.STATE_UNVISITED else GameText.codex_ui("codex_v9.whisper.unvisited_region"),
+				"bg_color": Color("f3ead7"),
+			}
+	return {}
 
 
 func set_daylight(value: Vector3) -> void:
@@ -398,6 +509,10 @@ func set_daylight(value: Vector3) -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	if margin_slip != null:
+		margin_slip.set_motion_enabled(enabled)
+	if rubbing_overlay != null:
+		rubbing_overlay.motion_enabled = enabled
 	if region_art != null:
 		region_art.set_motion_enabled(enabled)
 
@@ -425,7 +540,7 @@ func _compute_render_sig() -> String:
 	return "%d|%s|%s" % [active_region, ",".join(cleared_keys), ",".join(m_known)]
 
 
-func pulse_active_region() -> void:
+func pulse_active() -> void:
 	if _region_state(active_region) != CodexContract.STATE_UNVISITED:
 		if region_art != null:
 			region_art.pulse_breeze()
@@ -434,10 +549,15 @@ func pulse_active_region() -> void:
 		sound_requested.emit(CodexContract.SOUND_BLIND_TAP)
 
 
+func pulse_active_region() -> void:
+	pulse_active()
+
+
 func select_region(idx: int, animated := true) -> void:
 	var target := clampi(idx, 0, Codex.Data.REGIONS.size() - 1)
 	var dir := 1 if target >= active_region else -1
 	active_region = target
+	tuck_margin_slip()
 	_hover_stage_idx = -1
 	_last_render_sig = _compute_render_sig()
 	_refresh_all()
@@ -447,17 +567,22 @@ func select_region(idx: int, animated := true) -> void:
 		page_flipped.emit(dir)
 
 
-func step_region(delta: int) -> void:
+func step_entry(delta: int) -> void:
 	var n := Codex.Data.REGIONS.size()
 	var next_idx := posmod(active_region + delta, n)
 	var dir := 1 if delta >= 0 else -1
 	active_region = next_idx
+	tuck_margin_slip()
 	_hover_stage_idx = -1
 	_last_render_sig = _compute_render_sig()
 	_refresh_all()
 	var st := _region_state(active_region)
 	sound_requested.emit(CodexContract.SOUND_BLIND_TAP if st == CodexContract.STATE_UNVISITED else CodexContract.SOUND_PAGE_FLIP)
 	page_flipped.emit(dir)
+
+
+func step_region(delta: int) -> void:
+	step_entry(delta)
 
 
 func _cleared_set() -> Dictionary:
@@ -574,10 +699,23 @@ func _refresh_detail() -> void:
 		var clue := GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text") % String(Codex.Data.REGIONS[idx - 1].name) if prev_known else GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text_2")
 		notes.append(["clue", GameText.codex_ui("fact.conditions"), clue])
 	detail_facts.set_facts(facts, notes)
+	if hanko_seal != null:
+		var seal_tone := "gold" if st == CodexContract.STATE_CLEARED else ("moss" if st == CodexContract.STATE_VISITED else "muted")
+		hanko_seal.set_seal(GameText.codex_ui(status_key), seal_tone)
+	if rubbing_overlay != null:
+		var rub_clue := String(notes[0][2]) if not notes.is_empty() else ""
+		rubbing_overlay.configure(unvisited, rub_clue)
 	stage_beads.visible = not unvisited
 	stage_beads.queue_redraw()
-	quote_label.visible = not unvisited
-	UI.set_copy(quote_label, "%s\n%s" % [String(lore.note), CopyFormat.quote(String(lore.quote))] if not unvisited else "")
+	if unvisited:
+		var clue_txt := String(notes[0][2]) if not notes.is_empty() else ""
+		quote_label.visible = not clue_txt.is_empty()
+		UI.set_copy(quote_label, clue_txt)
+		quote_label.add_theme_color_override("font_color", Color("7a6c59"))
+	else:
+		quote_label.visible = true
+		UI.set_copy(quote_label, "%s\n%s" % [String(lore.note), CopyFormat.quote(String(lore.quote))])
+		quote_label.add_theme_color_override("font_color", Color("3f3326"))
 
 	_refresh_ecology(idx, unvisited)
 
@@ -644,8 +782,8 @@ func _draw_stage_beads() -> void:
 	_stage_bead_rects.clear()
 	var cleared := _cleared_set()
 	var font := Typography.CAPTION
-	var fsize := 10
-	var y_mid := 12.0
+	var fsize := 11
+	var y_mid := 11.0
 	var labels: Array[String] = [GameText.codex_ui("codex_regions_spread.draw_stage_beads"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_2"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_3"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_4"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_5")]
 	var step := minf(84.0, (s.x - 24.0) / 5.0)
 	var start_x := 14.0
@@ -685,8 +823,6 @@ func _on_stage_beads_input(event: InputEvent) -> void:
 				break
 		if next_idx != _hover_stage_idx:
 			_hover_stage_idx = next_idx
-			if _hover_stage_idx >= 0:
-				var st_idx := active_region * Codex.Data.STAGES_PER_REGION + _hover_stage_idx
 			stage_beads.queue_redraw()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var mb := event as InputEventMouseButton

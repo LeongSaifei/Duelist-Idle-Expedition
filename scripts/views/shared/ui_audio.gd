@@ -47,6 +47,14 @@ const KIND_COOLDOWN_MS := {
 	"volume_turn": 95,
 	"page_flip": 45,
 	"ink_brush": 40,
+	"lantern_flick": 120,
+	"loupe_pick": 75,
+	"loupe_put": 75,
+	"page_drag": 90,
+	"ribbon_pull": 110,
+	"rubbing_dust": 140,
+	"slip_slide": 80,
+	"seal_dip": 110,
 	"bolt_on": 28,
 	"bolt_off": 28,
 	"brass_latch": 55,
@@ -109,6 +117,14 @@ const CODEX_VOLUME_DB := {
 	"arrow_hit": -22.5,
 	"heavy_hit": -22.5,
 	"fireball_boom": -22.5,
+	"lantern_flick": -16.5,
+	"loupe_pick": -17.0,
+	"loupe_put": -16.5,
+	"page_drag": -20.0,
+	"ribbon_pull": -17.5,
+	"rubbing_dust": -21.0,
+	"slip_slide": -18.5,
+	"seal_dip": -16.0,
 }
 const CAMP_VOLUME_DB := {
 	"shoji_slide": -19.0, "shoji_settle": -21.0, "ledger_open": -17.0, "tea_served": -17.0,
@@ -188,6 +204,7 @@ const SHOP_VOLUME_DB := {
 const KNOWN_KINDS := [
 	"wood", "paper", "water", "seal", "chime",
 	"book_open", "volume_turn", "page_flip", "ink_brush",
+	"lantern_flick", "loupe_pick", "loupe_put", "page_drag", "ribbon_pull", "rubbing_dust", "slip_slide", "seal_dip",
 	"bolt_on", "bolt_off", "brass_latch", "vernier_tick",
 	"ema_hover", "ema_tap", "ema_blind_tap", "focus_tick",
 	"claim_celebrate", "claim_secret", "milestone_chime", "locked_thud",
@@ -272,6 +289,14 @@ static func _build_cue(kind: String) -> AudioStreamWAV:
 		"book_open": return _build_book_open()
 		"volume_turn": return _build_volume_turn()
 		"ink_brush": return _build_ink_brush()
+		"lantern_flick": return _build_lantern_flick()
+		"loupe_pick": return _build_loupe_pick()
+		"loupe_put": return _build_loupe_put()
+		"page_drag": return _build_page_drag()
+		"ribbon_pull": return _build_ribbon_pull()
+		"rubbing_dust": return _build_rubbing_dust()
+		"slip_slide": return _build_slip_slide()
+		"seal_dip": return _build_seal_dip()
 		"bolt_on": return _build_wood_bolt(true)
 		"bolt_off": return _build_wood_bolt(false)
 		"brass_latch": return _build_brass_latch()
@@ -1305,6 +1330,191 @@ static func _build_chest_latch() -> AudioStreamWAV:
 			thud = (sin(TAU * 210.0 * t2) * 0.65 + noise * 0.18) * exp(-t2 * 75.0) * minf(1.0, t2 * 1600.0)
 		buf[i] = clampf(brass * 0.28 + thud * 0.36, -1.0, 1.0)
 	return _make_wav(buf)
+
+
+## Wooden andon desk lantern cedar latch + gentle wick flare/puff toggle (110ms).
+static func _build_lantern_flick() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.110)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var hp := 0.0
+	var seed_val := 8231
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		var u := float(i) / float(count)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var white := (float(seed_val) / 1073741824.0) - 1.0
+		var cut := lerpf(0.18, 0.42, sin(PI * u))
+		lp = lp * (1.0 - cut) + white * cut
+		var bp := lp - hp * 0.78
+		hp = lp
+		var wood_tick := (sin(TAU * 365.0 * t) * 0.65 + sin(TAU * 790.0 * t) * 0.25) * exp(-t * 165.0) * minf(1.0, t * 2600.0) * 0.30
+		var flame_whoosh := bp * sin(PI * u) * exp(-u * 0.78) * 0.44
+		var spark := 0.0
+		if t >= 0.014:
+			var ts := t - 0.014
+			spark = (sin(TAU * 1920.0 * ts) * 0.6 + sin(TAU * 3140.0 * ts) * 0.4) * exp(-ts * 195.0) * 0.14
+		buf[i] = clampf(wood_tick + flame_whoosh + spark, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
+
+
+## Light antique brass magnifying loupe lifted from leather desk mat (72ms).
+static func _build_loupe_pick() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.072)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var seed_val := 3917
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val) / 1073741824.0) - 1.0
+		lp = lp * 0.62 + noise * 0.38
+		var leather := lp * exp(-t * 145.0) * minf(1.0, t * 900.0) * 0.16
+		var rim := (
+			sin(TAU * 1620.0 * t) * 0.44
+			+ sin(TAU * 2790.0 * t) * exp(-t * 48.0) * 0.32
+			+ sin(TAU * 4180.0 * t) * exp(-t * 82.0) * 0.18
+		) * exp(-t * 44.0) * minf(1.0, t * 2400.0) * 0.34
+		buf[i] = clampf(rim + leather, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
+
+
+## Brass loupe gently set down on desk felt & walnut wood (84ms).
+static func _build_loupe_put() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.084)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var seed_val := 4153
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val) / 1073741824.0) - 1.0
+		lp = lp * 0.68 + noise * 0.32
+		var thud := sin(TAU * lerpf(232.0, 126.0, minf(1.0, t * 34.0)) * t) * exp(-t * 82.0) * minf(1.0, t * 2100.0) * 0.38
+		var brass := 0.0
+		if t >= 0.009:
+			var tb := t - 0.009
+			brass = (sin(TAU * 1460.0 * tb) * 0.46 + sin(TAU * 2540.0 * tb) * 0.26 + sin(TAU * 3720.0 * tb) * 0.14) * exp(-tb * 70.0) * minf(1.0, tb * 2200.0) * 0.25
+		buf[i] = clampf(thud + brass + lp * exp(-t * 360.0) * 0.14, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
+
+
+## Soft handmade washi corner friction while dragging page edge (84ms).
+static func _build_page_drag() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.084)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var hp := 0.0
+	var seed_val := 6073
+	for i in count:
+		var u := float(i) / float(count)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var white := (float(seed_val) / 1073741824.0) - 1.0
+		var cut := lerpf(0.36, 0.56, sin(PI * u))
+		lp = lp * (1.0 - cut) + white * cut
+		var bp := lp - hp * 0.84
+		hp = lp
+		buf[i] = clampf(bp * sin(PI * u) * 0.36, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
+
+
+## Silk bookmark ribbon pull & gentle taut snap-back against book spine (120ms).
+static func _build_ribbon_pull() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.120)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var hp := 0.0
+	var seed_val := 9311
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		var u := float(i) / float(count)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var white := (float(seed_val) / 1073741824.0) - 1.0
+		lp = lp * 0.48 + white * 0.52
+		var silk := (lp - hp * 0.87) * sin(PI * u) * 0.32
+		hp = lp
+		var snap := 0.0
+		if t >= 0.050:
+			var ts := t - 0.050
+			snap = (sin(TAU * lerpf(520.0, 310.0, minf(1.0, ts * 24.0)) * ts) * 0.72 + sin(TAU * 980.0 * ts) * exp(-ts * 120.0) * 0.28) * exp(-ts * 68.0) * minf(1.0, ts * 2000.0) * 0.25
+		buf[i] = clampf(silk + snap, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
+
+
+## Multi-grain dry charcoal & ink-rubbing dust brush over stone specimen print (145ms).
+static func _build_rubbing_dust() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.145)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var hp := 0.0
+	var seed_val := 5519
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		var u := float(i) / float(count)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var white := (float(seed_val) / 1073741824.0) - 1.0
+		lp = lp * 0.42 + white * 0.58
+		var grains := 0.65 + 0.22 * sin(TAU * 31.0 * t) + 0.13 * cos(TAU * 53.0 * t + 0.9)
+		var grit := (lp - hp * 0.72) * sin(PI * u) * grains * 0.32
+		hp = lp
+		buf[i] = clampf(grit, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
+
+
+## Crisp translucent mulberry-washi margin slip gliding out with delicate fold settle (105ms).
+static func _build_slip_slide() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.105)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var hp := 0.0
+	var seed_val := 7817
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		var u := float(i) / float(count)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var white := (float(seed_val) / 1073741824.0) - 1.0
+		var cutoff := lerpf(0.28, 0.60, sin(PI * u))
+		lp = lp * (1.0 - cutoff) + white * cutoff
+		var paper := (lp - hp * 0.85) * sin(PI * u) * 0.39
+		hp = lp
+		var crease := sin(TAU * 760.0 * t) * exp(-t * 155.0) * 0.12 if t < 0.024 else 0.0
+		var settle := 0.0
+		if t >= 0.068:
+			var ts := t - 0.068
+			settle = sin(TAU * 510.0 * ts) * exp(-ts * 170.0) * 0.10
+		buf[i] = clampf(paper + crease + settle, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
+
+
+## Antique celadon porcelain vermilion paste dip + crisp boxwood hanko chop press (118ms).
+static func _build_seal_dip() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.118)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var lp := 0.0
+	var seed_val := 6197
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var white := (float(seed_val) / 1073741824.0) - 1.0
+		lp = lp * 0.64 + white * 0.36
+		# Soft porcelain rim clink + paste press at 0ms.
+		var clink := (sin(TAU * 1340.0 * t) * 0.42 + sin(TAU * 2680.0 * t) * 0.24) * exp(-t * 95.0) * minf(1.0, t * 2400.0) * 0.26
+		# Weighted wooden hanko stamp thud onto washi paper at 34ms.
+		var stamp := 0.0
+		if t >= 0.034:
+			var ts := t - 0.034
+			var freq := lerpf(212.0, 108.0, minf(1.0, ts * 28.0))
+			stamp = (sin(TAU * freq * ts) * 0.72 + sin(TAU * 465.0 * ts) * exp(-ts * 140.0) * 0.24 + lp * exp(-ts * 420.0) * 0.22) * exp(-ts * 68.0) * minf(1.0, ts * 2000.0) * 0.48
+		buf[i] = clampf(clink + stamp, -1.0, 1.0)
+	return _make_wav(_smooth_edges(buf))
 
 ## Cache two subtle stereo positions on each source sample so eviction follows the mono sample.
 static func _side_sample(source: AudioStreamWAV, side: int) -> AudioStreamWAV:
