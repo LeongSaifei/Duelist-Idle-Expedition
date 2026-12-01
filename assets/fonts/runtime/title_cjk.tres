@@ -7,3 +7,4 @@
 resource_name = "CJK Title / FZFW ZhuZi A Old Mincho D"
 base_font = ExtResource("mincho")
 fallbacks = Array[Font]([ExtResource("bundled")])
+spacing_bottom = -2

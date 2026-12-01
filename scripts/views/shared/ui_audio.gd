@@ -57,6 +57,13 @@ const KIND_COOLDOWN_MS := {
 	"abacus_clack": 36,
 	"lucky_bell": 95,
 	"chest_latch": 70,
+	"shop_pick": 32,
+	"shop_place": 36,
+	"shop_scale_tip": 55,
+	"shop_coin_cascade": 70,
+	"shop_bell_brush": 90,
+	"shop_wrap_cloth": 55,
+	"shop_shortage_knock": 80,
 	"ritual_bells": 350,
 	"cart_roll": 155,
 	"stone_lantern": 85,
@@ -179,6 +186,13 @@ const SHOP_VOLUME_DB := {
 	"abacus_clack": -16.5,
 	"lucky_bell": -15.5,
 	"chest_latch": -16.0,
+	"shop_pick": -18.0,
+	"shop_place": -16.5,
+	"shop_scale_tip": -17.0,
+	"shop_coin_cascade": -14.5,
+	"shop_bell_brush": -21.0,
+	"shop_wrap_cloth": -17.5,
+	"shop_shortage_knock": -16.5,
 	"paper": -17.5,
 	"wood": -16.5,
 	"seal": -14.5,
@@ -193,6 +207,7 @@ const KNOWN_KINDS := [
 	"claim_celebrate", "claim_secret", "milestone_chime", "locked_thud",
 	"hall_hover", "drawer_open", "drawer_close", "level_up", "forge_anvil", "anvil_tink", "furnace_bellows", "oil_brew", "recruit_seal",
 	"abacus_clack", "lucky_bell", "chest_latch",
+	"shop_pick", "shop_place", "shop_scale_tip", "shop_coin_cascade", "shop_bell_brush", "shop_wrap_cloth", "shop_shortage_knock",
 	"stair_up", "stair_down", "lantern_sway", "hearth_crackle", "blade_ring", "incense_chime",
 	"blade_hit", "heavy_hit", "arrow_hit", "fireball_boom",
 	"unit_down", "wave_drum", "victory_stamp", "defeat_drum",
@@ -282,6 +297,13 @@ static func _build_cue(kind: String) -> AudioStreamWAV:
 		"abacus_clack": return _build_abacus_clack()
 		"lucky_bell": return _build_lucky_bell()
 		"chest_latch": return _build_chest_latch()
+		"shop_pick": return _build_shop_pick()
+		"shop_place": return _build_shop_place()
+		"shop_scale_tip": return _build_shop_scale_tip()
+		"shop_coin_cascade": return _build_shop_coin_cascade()
+		"shop_bell_brush": return _build_shop_bell_brush()
+		"shop_wrap_cloth": return _build_shop_wrap_cloth()
+		"shop_shortage_knock": return _build_shop_shortage_knock()
 	return null
 
 func set_enabled(value: bool) -> void:
@@ -540,6 +562,10 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 		player.pitch_scale = float(HOVER_GLIDE_PITCHES[_hover_streak]) * randf_range(0.99, 1.01)
 	elif kind in ["milestone_chime", "recruit_seal", "stair_up", "stair_down", "incense_chime"]:
 		player.pitch_scale = 1.0
+	elif kind in ["shop_pick", "shop_place", "shop_coin_cascade", "shop_wrap_cloth", "shop_shortage_knock", "abacus_clack"]:
+		player.pitch_scale = randf_range(0.955, 1.045)
+	elif kind in ["shop_scale_tip", "shop_bell_brush", "lucky_bell"]:
+		player.pitch_scale = randf_range(0.985, 1.018)
 	else:
 		player.pitch_scale = randf_range(0.97, 1.03)
 	player.play()
@@ -1304,6 +1330,166 @@ static func _build_chest_latch() -> AudioStreamWAV:
 			var t2 := t - 0.018
 			thud = (sin(TAU * 210.0 * t2) * 0.65 + noise * 0.18) * exp(-t2 * 75.0) * minf(1.0, t2 * 1600.0)
 		buf[i] = clampf(brass * 0.28 + thud * 0.36, -1.0, 1.0)
+	return _make_wav(buf)
+
+
+## Multi-layer ceramic/wood pickup tap when lifting a shop item off a cedar shelf (56ms).
+static func _build_shop_pick() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.056)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var seed_val := 3141
+	var lp := 0.0
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val) / 1073741824.0) - 1.0
+		lp = lp * 0.62 + noise * 0.38
+		var env := minf(1.0, t * 3600.0)
+		var wood_cavity := sin(TAU * (310.0 - 45.0 * t) * t) * exp(-t * 115.0) * 0.34
+		var ceramic := (sin(TAU * 890.0 * t) * 0.44 + sin(TAU * 1510.0 * t) * 0.24 + sin(TAU * 2340.0 * t) * 0.14) * exp(-t * 135.0)
+		var brush := (noise - lp) * exp(-t * 190.0) * 0.18
+		buf[i] = clampf((wood_cavity + ceramic + brush) * env * 0.44, -1.0, 1.0)
+	return _make_wav(buf)
+
+
+## Tactile velvet-lined urushi lacquer tray settle with subtle secondary micro-settle (82ms).
+static func _build_shop_place() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.082)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var seed_val := 6283
+	var lp := 0.0
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val) / 1073741824.0) - 1.0
+		lp = lp * 0.78 + noise * 0.22
+		var cavity := (sin(TAU * (168.0 - 30.0 * t) * t) * 0.62 + sin(TAU * 318.0 * t) * 0.26 + sin(TAU * 610.0 * t) * 0.12) * exp(-t * 74.0) * minf(1.0, t * 2600.0)
+		var felt := lp * exp(-t * 110.0) * 0.22
+		var settle := 0.0
+		if t >= 0.022:
+			var t2 := t - 0.022
+			settle = (sin(TAU * 245.0 * t2) * 0.34 + sin(TAU * 520.0 * t2) * 0.14) * exp(-t2 * 130.0) * minf(1.0, t2 * 2400.0)
+		buf[i] = clampf((cavity + felt + settle * 0.55) * 0.48, -1.0, 1.0)
+	return _make_wav(buf)
+
+
+## Brass balance scale fulcrum ping & twin delicate hanging chain settles (165ms).
+static func _build_shop_scale_tip() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.165)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		var beat := 0.88 + 0.12 * sin(TAU * 9.0 * t)
+		var p1 := (sin(TAU * 1820.0 * t) * 0.42 + sin(TAU * 2895.0 * t) * 0.28 + sin(TAU * 4420.0 * t) * 0.16) * beat * exp(-t * 32.0) * minf(1.0, t * 2400.0)
+		var p2 := 0.0
+		if t >= 0.028:
+			var t2 := t - 0.028
+			p2 = (sin(TAU * 3140.0 * t2) * 0.36 + sin(TAU * 4710.0 * t2) * 0.20) * exp(-t2 * 38.0) * minf(1.0, t2 * 2600.0)
+		var p3 := 0.0
+		if t >= 0.064:
+			var t3 := t - 0.064
+			p3 = (sin(TAU * 2460.0 * t3) * 0.26 + sin(TAU * 3920.0 * t3) * 0.15) * exp(-t3 * 30.0) * minf(1.0, t3 * 2200.0)
+		buf[i] = clampf((p1 * 0.30 + p2 * 0.22 + p3 * 0.18), -1.0, 1.0)
+	return _make_wav(buf)
+
+
+## Six staggered antique koban gold coins tumbling into a hollow cedar Zenibako (290ms).
+static func _build_shop_coin_cascade() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.290)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var strikes := [
+		[0.000, 2610.0, 0.32],
+		[0.028, 2940.0, 0.29],
+		[0.058, 3290.0, 0.27],
+		[0.094, 2760.0, 0.25],
+		[0.136, 3480.0, 0.22],
+		[0.178, 3110.0, 0.19],
+	]
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		var s := 0.0
+		for st in strikes:
+			var dt := t - float(st[0])
+			if dt >= 0.0:
+				var f1 := float(st[1])
+				var amp := float(st[2])
+				var env := minf(1.0, dt * 3200.0)
+				# Inharmonic brass/gold disc partials + hollow wooden box landing thump
+				var metal := (
+					sin(TAU * f1 * dt) * 0.48
+					+ sin(TAU * (f1 * 1.48) * dt) * 0.28
+					+ sin(TAU * (f1 * 2.13) * dt) * 0.16
+					+ sin(TAU * (f1 * 2.89) * dt) * 0.08
+				) * exp(-dt * 28.0)
+				var box_thump := sin(TAU * 212.0 * dt) * exp(-dt * 120.0) * 0.22
+				s += (metal + box_thump) * env * amp
+		buf[i] = clampf(s, -1.0, 1.0)
+	return _make_wav(buf)
+
+
+## Whisper-soft spherical bronze Suzu bell shimmer with natural beating decay (185ms).
+static func _build_shop_bell_brush() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.185)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var seed_val := 5501
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val) / 1073741824.0) - 1.0
+		var beat := 0.84 + 0.16 * sin(TAU * 5.6 * t)
+		var chime := (
+			sin(TAU * 2420.0 * t) * 0.42
+			+ sin(TAU * 3690.0 * t) * 0.28
+			+ sin(TAU * 5210.0 * t) * 0.18
+			+ sin(TAU * 6840.0 * t) * 0.10
+		) * beat * exp(-t * 19.0) * minf(1.0, t * 1800.0)
+		var silk := noise * exp(-t * 85.0) * 0.05
+		buf[i] = clampf(chime * 0.28 + silk, -1.0, 1.0)
+	return _make_wav(buf)
+
+
+## Dual-phase indigo cotton furoshiki cloth rustle for wrapping deals or turning bundle pages (155ms).
+static func _build_shop_wrap_cloth() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.155)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var seed_val := 9173
+	var lp1 := 0.0
+	var lp2 := 0.0
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val) / 1073741824.0) - 1.0
+		lp1 = lp1 * 0.65 + noise * 0.35
+		lp2 = lp2 * 0.86 + lp1 * 0.14
+		var bp := lp1 - lp2
+		var p1 := sin(PI * clampf(t / 0.088, 0.0, 1.0)) * exp(-t * 10.0) if t < 0.088 else 0.0
+		var p2 := sin(PI * clampf((t - 0.062) / 0.093, 0.0, 1.0)) * exp(-(t - 0.062) * 14.0) * 0.78 if t >= 0.062 else 0.0
+		buf[i] = clampf(bp * (p1 + p2) * 0.56, -1.0, 1.0)
+	return _make_wav(buf)
+
+
+## Hollow cedar Zenibako double knuckle-knock with subtle iron latch rattle (125ms).
+static func _build_shop_shortage_knock() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.125)
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var seed_val := 7717
+	for i in count:
+		var t := float(i) / float(SAMPLE_RATE)
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val) / 1073741824.0) - 1.0
+		var k1 := (sin(TAU * 228.0 * t) * 0.58 + sin(TAU * 452.0 * t) * 0.26 + sin(TAU * 780.0 * t) * 0.10 + noise * 0.08) * exp(-t * 78.0) * minf(1.0, t * 2800.0)
+		var k2 := 0.0
+		if t >= 0.046:
+			var t2 := t - 0.046
+			k2 = (sin(TAU * 204.0 * t2) * 0.56 + sin(TAU * 418.0 * t2) * 0.24 + sin(TAU * 710.0 * t2) * 0.10) * exp(-t2 * 76.0) * minf(1.0, t2 * 2800.0)
+		buf[i] = clampf((k1 * 0.44 + k2 * 0.38), -1.0, 1.0)
 	return _make_wav(buf)
 
 ## Cache two subtle stereo positions on each source sample so eviction follows the mono sample.
