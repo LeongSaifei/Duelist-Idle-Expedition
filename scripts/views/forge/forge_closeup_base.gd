@@ -9,6 +9,7 @@ extends Control
 ##   - get_salvage_control() -> Button
 ##   - set_daylight(dl: Vector3)
 ##   - set_motion_enabled(enabled: bool)
+##   - has_blocking_overlay() -> bool
 ##   - handle_escape() -> bool
 ##   - reset_transient_state()
 
@@ -22,8 +23,17 @@ const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const CLOSEUP_SHADER: Shader = preload("res://assets/forge/shaders/forge_closeup.gdshader")
 
 const COST_SHORTAGE_COLOR := Color("ff8a77")
+const COST_SHORTAGE_INK := Color("9e2418")
 const COST_TEXT_COLOR := Color("f3e5cb")
 const COST_INK_COLOR := Color("2b1e14")
+const BACKDROP_OVERSCAN := 6.0
+
+
+static func inscription_icon_id(recipe_id: String) -> String:
+	var key := "ins_" + recipe_id
+	if ItemIcons.has_icon(key):
+		return key
+	return "ins_ironwall"
 
 var station_key := "smelt"
 var shader_mode := 0
@@ -46,12 +56,37 @@ var _shake_t := 0.0
 var _shake_amp := 0.0
 var _particles: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
+var _callouts: Array[Dictionary] = []
+var _seals: Array[Dictionary] = []
 var _pointer_uv := Vector2(-1.0, -1.0)
 var _pointer_active := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
 ## ── 共享静态器物构建辅助 ───────────────────────────────────────────────────────
+static func clamp_text_width(font: Font, text: String, font_size: int, max_width: float) -> String:
+	if font == null or text.is_empty() or max_width <= 8.0:
+		return text
+	if Typography.text_size(font, text, font_size).x <= max_width:
+		return text
+	var ell := "…"
+	var ell_w := Typography.text_size(font, ell, font_size).x
+	var out := text
+	while out.length() > 1 and Typography.text_size(font, out, font_size).x + ell_w > max_width:
+		out = out.left(out.length() - 1)
+	return out + ell
+
+
+func step_hover_map(map: Dictionary, key: Variant, target_on: bool, dt: float, speed := 14.0) -> bool:
+	var target := 1.0 if target_on else 0.0
+	var cur := float(map.get(key, 0.0))
+	var nxt := target if not motion_enabled else move_toward(cur, target, dt * speed)
+	if absf(nxt - cur) > 0.001:
+		map[key] = nxt
+		return true
+	if not map.has(key):
+		map[key] = target
+	return false
 static func prep_hit_button(btn: Button) -> void:
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.flat = true
@@ -96,7 +131,7 @@ static func fill_cost_row(row: HBoxContainer, costs: Dictionary, stock: Dictiona
 		cost.add_theme_color_override("default_color", COST_TEXT_COLOR if dark else COST_INK_COLOR)
 		row.add_child(cost)
 		cost.add_theme_font_size_override("normal_font_size", 12)
-		cost.set_costs({id: costs[id]}, stock, COST_SHORTAGE_COLOR, amount_first)
+		cost.set_costs({id: costs[id]}, stock, COST_SHORTAGE_COLOR if dark else COST_SHORTAGE_INK, amount_first)
 	row.visible = row.get_child_count() > 0
 
 
@@ -154,6 +189,10 @@ func get_salvage_control() -> Button:
 	return null
 
 
+func has_blocking_overlay() -> bool:
+	return false
+
+
 func handle_escape() -> bool:
 	return false
 
@@ -185,6 +224,10 @@ func _setup_stage(p_station: String, p_mode: int) -> void:
 	_backdrop = TextureRect.new()
 	_backdrop.name = "CloseupBackdrop"
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backdrop.offset_left = -BACKDROP_OVERSCAN
+	_backdrop.offset_top = -BACKDROP_OVERSCAN
+	_backdrop.offset_right = BACKDROP_OVERSCAN
+	_backdrop.offset_bottom = BACKDROP_OVERSCAN
 	_backdrop.texture = InteriorArt.closeup_texture(p_station)
 	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -252,6 +295,34 @@ func spawn_ring(center: Vector2, max_radius: float, col: Color, duration := 0.36
 	set_process(true)
 
 
+func spawn_callout(origin: Vector2, text: String, col := Color("fff2c4"), duration := 0.88) -> void:
+	if not motion_enabled or text.is_empty():
+		return
+	_callouts.append({
+		"x": origin.x,
+		"y": origin.y,
+		"text": text,
+		"color": col,
+		"life": 0.0,
+		"max_life": duration,
+	})
+	set_process(true)
+
+
+func spawn_seal_bloom(center: Vector2, glyph: String, tint := Color("c43b28"), duration := 0.62) -> void:
+	if not motion_enabled or glyph.is_empty():
+		return
+	_seals.append({
+		"x": center.x,
+		"y": center.y,
+		"glyph": glyph,
+		"color": tint,
+		"life": 0.0,
+		"max_life": duration,
+	})
+	set_process(true)
+
+
 func _sync_motion() -> void:
 	if _shader_mat != null:
 		_shader_mat.set_shader_parameter("motion_enabled", 1.0 if motion_enabled else 0.0)
@@ -263,9 +334,11 @@ func _sync_motion() -> void:
 		_pointer_active = 0.0
 		_particles.clear()
 		_rings.clear()
+		_callouts.clear()
+		_seals.clear()
 		if _backdrop != null:
-			_backdrop.position = Vector2.ZERO
-	var active := MotionGuard.visible(self) and (motion_enabled or not _particles.is_empty() or not _rings.is_empty())
+			_backdrop.position = Vector2(-BACKDROP_OVERSCAN, -BACKDROP_OVERSCAN)
+	var active := MotionGuard.visible(self) and (motion_enabled or not _particles.is_empty() or not _rings.is_empty() or not _callouts.is_empty() or not _seals.is_empty())
 	set_process(active)
 
 
@@ -285,13 +358,15 @@ func _process(delta: float) -> void:
 			_pointer_active = move_toward(_pointer_active, 0.0, dt * 4.0)
 	if _action_flare > 0.0:
 		_action_flare = maxf(0.0, _action_flare - dt * 1.45)
+	var rest_pos := Vector2(-BACKDROP_OVERSCAN, -BACKDROP_OVERSCAN)
 	if _shake_t > 0.0:
 		_shake_t = maxf(0.0, _shake_t - dt)
 		if _backdrop != null:
 			var f := _shake_t / 0.16
-			_backdrop.position = Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * (_shake_amp * f)
-	elif _backdrop != null and _backdrop.position != Vector2.ZERO:
-		_backdrop.position = Vector2.ZERO
+			var amp := minf(_shake_amp * f, BACKDROP_OVERSCAN)
+			_backdrop.position = rest_pos + Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * amp
+	elif _backdrop != null and _backdrop.position != rest_pos:
+		_backdrop.position = rest_pos
 	if not _particles.is_empty():
 		var alive: Array[Dictionary] = []
 		for p in _particles:
@@ -309,6 +384,20 @@ func _process(delta: float) -> void:
 			if float(r.life) < float(r.max_life):
 				alive_r.append(r)
 		_rings = alive_r
+	if not _callouts.is_empty():
+		var alive_c: Array[Dictionary] = []
+		for c in _callouts:
+			c.life = float(c.life) + dt
+			if float(c.life) < float(c.max_life):
+				alive_c.append(c)
+		_callouts = alive_c
+	if not _seals.is_empty():
+		var alive_s: Array[Dictionary] = []
+		for s in _seals:
+			s.life = float(s.life) + dt
+			if float(s.life) < float(s.max_life):
+				alive_s.append(s)
+		_seals = alive_s
 	if _shader_mat != null:
 		_shader_mat.set_shader_parameter("elapsed", _clock)
 		_shader_mat.set_shader_parameter("action_flare", _action_flare)
@@ -341,6 +430,32 @@ func _draw_fx() -> void:
 		var s := maxf(2.0, float(p.size) * (1.0 - frac * 0.35))
 		_fx_layer.draw_rect(Rect2(floorf(float(p.x) - s * 0.5), floorf(float(p.y) - s * 0.5), s, s), c)
 	_draw_table_fx(_fx_layer)
+	var fh := Typography.HEADING
+	if fh != null:
+		for s in _seals:
+			var sf := clampf(float(s.life) / maxf(0.01, float(s.max_life)), 0.0, 1.0)
+			var alpha := minf(1.0, (1.0 - sf) * 2.2) * minf(1.0, sf * 12.0 + 0.35)
+			var sc := 1.0 + maxf(0.0, (0.24 - sf) * 1.65)
+			var rad := 20.0 * sc
+			var pos := Vector2(float(s.x), float(s.y))
+			var col: Color = s.color
+			_fx_layer.draw_circle(pos, rad * 1.32, Color(col.r, col.g, col.b, 0.14 * alpha))
+			_fx_layer.draw_circle(pos, rad, Color(col.r, col.g, col.b, 0.86 * alpha))
+			var g := String(s.glyph)
+			var fsz := int(roundf(16.0 * sc))
+			var gsz := Typography.text_size(fh, g, fsz)
+			Typography.draw_text(_fx_layer, fh, Vector2(roundf(pos.x - gsz.x * 0.5), roundf(pos.y + float(fsz) * 0.36)), g, fsz, Color(1.0, 0.96, 0.86, 0.96 * alpha))
+		for c in _callouts:
+			var cf := clampf(float(c.life) / maxf(0.01, float(c.max_life)), 0.0, 1.0)
+			var alpha := minf(1.0, (1.0 - cf) * 2.4) * minf(1.0, cf * 10.0 + 0.25)
+			var rise := (1.0 - pow(1.0 - cf, 2.2)) * 28.0
+			var txt := String(c.text)
+			var tsz := Typography.text_size(fh, txt, 14)
+			var pt := Vector2(roundf(float(c.x) - tsz.x * 0.5), roundf(float(c.y) - rise))
+			var col: Color = c.color
+			col.a *= alpha
+			Typography.draw_text(_fx_layer, fh, pt + Vector2(1.0, 1.5), txt, 14, Color(0.06, 0.03, 0.02, 0.78 * alpha))
+			Typography.draw_text(_fx_layer, fh, pt, txt, 14, col)
 
 
 func _draw_table_fx(_canvas: Control) -> void:

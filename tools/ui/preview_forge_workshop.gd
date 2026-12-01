@@ -75,6 +75,7 @@ func _run() -> void:
 	await _settle()
 
 	# 1. Pure panoramic daylight smithy (Camp Lv.8 with sacred Shimenawa + real Genzo sprite)
+	RenderingServer.global_shader_parameter_set("camp_daylight", Vector4(0.05, 0.08, 0.20, 0.0))
 	ui.pages.forge.set_environment(Vector3(0.05, 0.08, 0.2), 0, 0.5)
 	ui.management_window.grab_focus()
 	await create_timer(0.35).timeout
@@ -82,11 +83,13 @@ func _run() -> void:
 	await _snap(ui.management_window, folder + "01_forge_panorama_day.png")
 
 	# 2. Moonlit evening smithy (roaring Tatara firelight & warm Chochin lantern glow)
-	ui.pages.forge.set_environment(Vector3(0.88, 0.10, 0.85), 2, 0.48)
+	RenderingServer.global_shader_parameter_set("camp_daylight", Vector4(0.90, 0.10, 0.85, 0.0))
+	ui.pages.forge.set_environment(Vector3(0.90, 0.10, 0.85), 2, 0.48)
 	await _settle()
 	await _snap(ui.management_window, folder + "02_forge_panorama_night.png")
 
 	# Restore crisp daytime lighting for craft folios
+	RenderingServer.global_shader_parameter_set("camp_daylight", Vector4(0.05, 0.08, 0.20, 0.0))
 	ui.pages.forge.set_environment(Vector3(0.05, 0.08, 0.2), 0, 0.5)
 
 	# 3. Inscriptions Rack tab (medallion grid + 3 rivets + 1-click hero name slips + single Temper seal)
@@ -96,11 +99,17 @@ func _run() -> void:
 	await _settle()
 	await _snap(ui.management_window, folder + "03_forge_inscriptions_rack.png")
 
-	# 4. Inscriptions Craft tab (2x3 medallion catalog + single Craft seal)
+	# 4. Inscriptions Craft tab (6-pattern catalog + 3-stage Tier I/II/III growth showcase + Quench Weather tag)
+	m.camp_calendar_context["weather"] = 2
+	m.camp_calendar_context["quench_weather"] = true
+	ui.render(m.snapshot())
 	ui.pages.forge._ins_tab = 1
 	ui.pages.forge._rebuild_folio()
 	await _settle()
 	await _snap(ui.management_window, folder + "04_forge_inscriptions_craft.png")
+	m.camp_calendar_context["weather"] = 0
+	m.camp_calendar_context["quench_weather"] = false
+	ui.render(m.snapshot())
 
 	# 5. Smelter folio (Left Crucible <-> Right Ingot Mold + single 6-cell cedar tray + bamboo notches)
 	ui.pages.forge.open_station("smelt")
@@ -129,7 +138,7 @@ func _run() -> void:
 	await _settle()
 	await _snap(ui.management_window, folder + "09_expedition_oil_pill.png")
 
-	# 10. 50-Hero Late-Game Inscription Point-Roster Folio ("悬纸点将簿")
+	# 10. 50-Hero Late-Game Armory Nameplate Wall ("兵阁悬札名牌墙")
 	ui._navigate("forge")
 	ui.pages.forge.open_station("inscriptions")
 	ui.pages.forge._ins_tab = 0
@@ -137,17 +146,24 @@ func _run() -> void:
 	var demo_targets: Array = []
 	var jobs := ["knight", "ranger", "cleric", "mage", "rogue", "warden"]
 	var titles := ["重卫", "弓侍", "祈师", "术师", "暗忍", "统帅"]
+	var visuals: Array[String] = Data.all_human_visuals()
 	for i in range(50):
+		var j_id: String = jobs[i % jobs.size()]
+		var v_id: String = visuals[i % visuals.size()] if not visuals.is_empty() else ""
+		var ins_lbl := "铁壁铭Ⅰ" if i == 0 else ("穿云铭Ⅰ" if i == 3 else ("炎纹铭Ⅱ" if i == 11 else ("疾风铭Ⅰ" if i == 14 else "")))
+		var ins_kind := "ironwall" if i == 0 else ("farshot" if i == 3 else ("ember" if i == 11 else ("gale" if i == 14 else "")))
 		demo_targets.append({
-			"id": "demo_%02d" % i,
+			"id": "knight" if i == 0 else ("demo_%02d" % i),
 			"name": "%s%02d" % [titles[i % 6], i + 1],
-			"job": jobs[i % jobs.size()],
+			"job": j_id,
+			"visual_id": v_id,
 			"level": 12 + (i % 38),
 			"gear": 6,
 			"team": 0 if i < 5 else (1 if i < 10 else -1),
 			"locked": i == 7,
-			"inscription_uid": 1 if i == 0 else 0,
-			"inscription_label": "铁壁铭Ⅰ" if i == 0 else ("穿云铭Ⅰ" if i == 3 else ""),
+			"inscription_uid": 1 if i == 0 else (2 if not ins_lbl.is_empty() else 0),
+			"inscription_kind": ins_kind,
+			"inscription_label": ins_lbl,
 		})
 	ui.pages.forge.anvil_table.set_equip_targets_preview(demo_targets)
 	ui.pages.forge.anvil_table.open_roster_book()

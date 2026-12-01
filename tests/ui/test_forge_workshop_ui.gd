@@ -7,6 +7,7 @@ const Controller = preload("res://scripts/controllers/game_controller.gd")
 const ForgeContract = preload("res://scripts/contracts/forge_contract.gd")
 const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
+const ForgeRosterWall = preload("res://scripts/views/forge/forge_roster_wall.gd")
 
 
 class MemorySaves extends RefCounted:
@@ -259,6 +260,12 @@ func _check_closeup_tables(tree: SceneTree, forge: Control, check: Callable) -> 
 	for p in pairs:
 		var st_key: String = p[0]
 		var tbl: Control = p[1]
+		var methods_ok := true
+		for mname: String in ForgeContract.TABLE_INTERFACE_METHODS:
+			if not tbl.has_method(mname):
+				methods_ok = false
+				break
+		check.call(methods_ok, "forge contract: tabletop %s implements unified ForgeCloseupBase interface" % st_key)
 		forge.open_station(st_key)
 		await tree.process_frame
 		check.call(tbl.visible and forge.closeup_host.visible, "forge close-up: activates dedicated tabletop for " + st_key)
@@ -297,8 +304,13 @@ func _check_closeup_tables(tree: SceneTree, forge: Control, check: Callable) -> 
 		"forge 50-hero: exposes Roster Book clasp when roster exceeds 6 heroes")
 	anvil.open_roster_book()
 	await tree.process_frame
-	check.call(anvil.is_roster_book_open() and int(anvil.get_crest_rail_state().book_grid_count) == 50,
-		"forge 50-hero: Washi Roster Book renders all 50 heroes in 5-column grid")
+	check.call(anvil.is_roster_book_open() and anvil.has_blocking_overlay() and int(anvil.get_crest_rail_state().book_grid_count) == 50,
+		"forge 50-hero: Armory Nameplate Wall renders all 50 heroes in 4-column hanging plaque wall and reports blocking overlay")
+	check.call(not forge.step_station(1),
+		"forge 50-hero: step_station yields while Armory Nameplate Wall blocking overlay is open")
+	check.call(anvil.find_child("RosterWallSignboard", true, false) != null
+		and not ForgeRosterWall.hero_portrait("", "knight").is_empty(),
+		"forge 50-hero: Armory Nameplate Wall displays inscription signboard and resolves 16-bit hero sprite portraits")
 	anvil.set_roster_book_filter("team0")
 	check.call(int(anvil.get_crest_rail_state().book_grid_count) == 5,
 		"forge 50-hero: squad filter narrows Roster Book to Team 1 (5 heroes)")
@@ -316,4 +328,117 @@ func _check_closeup_tables(tree: SceneTree, forge: Control, check: Callable) -> 
 	check.call(forge.handle_escape() and not anvil.is_roster_book_open() and forge.is_drawer_open(),
 		"forge 50-hero: Escape closes Roster Book first while staying on Anvil close-up")
 	anvil.set_roster_book_filter("all")
+
+	# Verify craft-mode 3-stage progression cards, quench_weather indicator, single-fire craft audio,
+	# newest-crafted auto-selection, and veranda_jump signal parity.
+	forge._ins_tab = 1
+	forge._rebuild_folio()
+	await tree.process_frame
+	check.call(anvil.find_child("CraftTierCard_1", true, false) != null
+		and anvil.find_child("CraftTierCard_2", true, false) != null
+		and anvil.find_child("CraftTierCard_3", true, false) != null,
+		"forge craft preview: displays 3-stage Tier I/II/III growth cards inside bottom walnut rail")
+
+	var before_rack_n: int = (forge._forge.get("rack", []) as Array).size()
+	var fired_sounds: Array[String] = []
+	var sound_cb := func(k: String): fired_sounds.append(k)
+	forge.sound_requested.connect(sound_cb)
+	forge.handle_confirm()
+	await tree.process_frame
+	forge.sound_requested.disconnect(sound_cb)
+	var after_rack: Array = forge._forge.get("rack", [])
+	check.call(after_rack.size() == before_rack_n + 1 and forge._selected_ins_uid == int(after_rack.back().uid),
+		"forge craft ux: crafting a new inscription auto-selects the newly forged item")
+	check.call(fired_sounds.count("forge_anvil") == 1,
+		"forge audio: crafting fires forge_anvil exactly once (zero double emission)")
+
+	var veranda_ids: Array[String] = []
+	var veranda_cb := func(nid: String): veranda_ids.append(nid)
+	forge.npc_veranda_requested.connect(veranda_cb)
+	forge.quick_menu.veranda_jump_requested.emit("blacksmith_genzo")
+	forge.npc_veranda_requested.disconnect(veranda_cb)
+	check.call(veranda_ids == ["blacksmith_genzo"],
+		"forge npc: Genzo quick menu veranda_jump_requested forwards through npc_veranda_requested")
+
+	# Verify locked station renders full-rect click-blocking backdrop at Camp Lv 1
+	var saved_camp := int(forge._forge.get("camp", 6))
+	forge._forge["unlocks"]["doctrines"] = false
+	forge.open_station("doctrines")
+	await tree.process_frame
+	check.call(forge.locked_backdrop != null and forge.locked_backdrop.visible and forge.locked_backdrop.mouse_filter == Control.MOUSE_FILTER_STOP,
+		"forge locked: locked station covers dimmed tabletop with full-rect click-blocking backdrop")
+	forge._forge["unlocks"]["doctrines"] = (saved_camp >= 3)
+
+	# Verify station-signature enter sounds, backdrop anti-shake overscan, reduced-motion bellows guard,
+	# temper-sand zero-qty disabled guard, and long hero name clamping.
+	var enter_sounds := {}
+	var es_cb := func(k: String): enter_sounds[forge.active_station] = k
+	forge.sound_requested.connect(es_cb)
+	for st_k: String in ["smelt", "inscriptions", "doctrines", "oils"]:
+		forge.open_station(st_k)
+	forge.sound_requested.disconnect(es_cb)
+	check.call(
+		enter_sounds.get("smelt") == "hearth_crackle"
+		and enter_sounds.get("inscriptions") == "anvil_tink"
+		and enter_sounds.get("doctrines") == "paper"
+		and enter_sounds.get("oils") == "cork_pop",
+		"forge audio: each station plays its bespoke material enter cue")
+
+	var bd: Control = forge.smelt_table.find_child("CloseupBackdrop", true, false) as Control
+	check.call(bd != null and bd.offset_left <= -4.0 and bd.offset_top <= -4.0 and bd.offset_right >= 4.0 and bd.offset_bottom >= 4.0,
+		"forge motion: closeup backdrop overscans >= 4px to prevent black edges during impact shake")
+
+	forge.set_motion_enabled(false)
+	forge.open_station("smelt")
+	await tree.process_frame
+	forge.smelt_table.get_primary_control().button_down.emit()
+	check.call(not forge.smelt_table.is_processing(),
+		"forge motion: pressing bellows in reduced-motion mode never restarts _process loop")
+
+	forge.open_station("inscriptions")
+	forge._ins_tab = 1
+	var snap_sand: Dictionary = forge._snapshot.duplicate(true)
+	if not snap_sand.has("bag"):
+		snap_sand["bag"] = {}
+	snap_sand["bag"]["charms"] = {"temper_ready": 1}
+	snap_sand["bag"]["slots"] = []
+	forge.present(snap_sand)
+	await tree.process_frame
+	var sand_btn := anvil.find_child("SprinkleTemperSandButton", true, false) as Button
+	var sand_emits := 0
+	var sand_cb := func(_id: String): sand_emits += 1
+	forge.bag_item_use_requested.connect(sand_cb)
+	if sand_btn != null:
+		sand_btn.pressed.emit()
+	forge.bag_item_use_requested.disconnect(sand_cb)
+	check.call(sand_btn != null and sand_btn.visible and sand_btn.disabled and sand_emits == 0,
+		"forge ui: active temper_ready with 0 sand pouches shows disabled status without firing item use")
+
+	var clamped := ForgeCloseupBase.clamp_text_width(Typography.HEADING, "极长武士测试名称超出牌宽展示", 14, 96.0)
+	check.call(clamped.ends_with("…") and Typography.text_size(Typography.HEADING, clamped, 14).x <= 96.5,
+		"forge ui: clamp_text_width safely ellipsizes long hero names within crest plaque bounds")
+
+	var rack_scroll_left := anvil.find_child("RackScrollLeftButton", true, false) as Button
+	var rack_scroll_right := anvil.find_child("RackScrollRightButton", true, false) as Button
+	check.call(rack_scroll_left != null and rack_scroll_right != null,
+		"forge 50-inscription: rack exposes left/right brass scroll buttons for large collections")
+	check.call(forge.scroll_table.find_child("ScrollBlueprintFold", true, false) != null,
+		"forge doctrines: ScrollTable renders right-hand illustrated blueprint fold & 5-stage hanko track")
+	forge.open_station("doctrines")
+	for did: String in ["tempering", "smelting", "engraving", "provisions"]:
+		forge._selected_doctrine_id = did
+		forge._rebuild_folio()
+		await tree.process_frame
+	check.call(forge.scroll_table.visible and forge._selected_doctrine_id == "provisions",
+		"forge doctrines: cycling all 4 illustrated blueprints renders cleanly with registered icons")
+
+	var audio_probe := UiAudio.new()
+	var all_wavs_ok := true
+	for snd_k: String in ForgeContract.VALID_SOUNDS:
+		var stream: AudioStream = audio_probe._stream_for(snd_k)
+		if not (stream is AudioStreamWAV) or (stream as AudioStreamWAV).data.is_empty():
+			all_wavs_ok = false
+			break
+	audio_probe.free()
+	check.call(all_wavs_ok, "forge audio: all 20 ForgeContract WAV buffers synthesize cleanly with non-empty PCM")
 	forge.close_drawer()

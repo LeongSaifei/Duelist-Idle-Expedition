@@ -510,6 +510,8 @@ func _bind_scene() -> void:
 	pages.camp.room_changed.connect(_sync_audio_context)
 	if pages.has("forge") and pages.forge.has_signal("station_changed"):
 		pages.forge.station_changed.connect(func(_st: String): _sync_audio_context())
+	if pages.has("forge") and pages.forge.has_signal("npc_veranda_requested"):
+		pages.forge.npc_veranda_requested.connect(_open_neighbor_from_dock)
 	expedition.settlement_state_changed.connect(func(_waiting: bool): _sync_audio_context())
 	refs.compact_dock.pressed.connect(_set_compact.bind(true))
 	refs.hide_dock.pressed.connect(_set_concealed.bind(true))

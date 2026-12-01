@@ -340,6 +340,8 @@ func _schedule_points(delta: float) -> void:
 	if _point_wait > 0.0 or _point.playing or _preview.playing:
 		return
 	var choices: Array = ROOM_POINTS.get(_space, []).duplicate()
+	if _space == "forge" and _forge_station in ["doctrines", "oils"]:
+		choices.clear()
 	if _space in OUTDOOR:
 		if float(_levels.bird) > 0.05:
 			choices.append("bird_call")

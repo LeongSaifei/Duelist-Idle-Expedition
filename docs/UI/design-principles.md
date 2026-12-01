@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | **本阵** | 全屏活态和风庭院 + 底部檐廊控制条 + 五间拟物室内厅与按需悬浮抽屉 | [本阵设计与接口](camp-headquarters.md) |
 | **居所** | `560×350×2×` 多楼层町家大厅（2.5D 受光地影与木廊巡游邻人）+ 右侧 `396 px` 单层胡桃木卷宗 | [居所设计与接口](roster-preparation.md) |
-| **锻造坊** | 全景铁匠铺 ⇄ 镜头推近 4 座 `1120×700` 近景器物台面（熔炉 / 铁砧与 50 人点将簿 / 宣纸长卷 / 药油铜釜） | [锻造坊](forge-workshop.md) |
+| **锻造坊** | 全景铁匠铺 ⇄ 镜头推近 4 座 `1120×700` 近景器物台面（熔炉 / 铁砧与 50 人兵阁悬札名牌墙 / 双折百炼秘传器谱 / 药油铜釜） | [锻造坊](forge-workshop.md) |
 | **行囊 / 商铺** | 俯视旅人案几与桐木百宝箱（三大微缩实景舞台 + 流苏袱纱） / `560×350×2×` 商铺室内与实景特写案台 | [行囊与商铺](bag-and-shop.md) · [行囊规范](bag-immersion.md) · [商铺规范](shop-immersion-spec.md) |
 | **远征与战斗** | 全幅通铺浮世绘军略卷轴 + 独立案台器物 + 无边框柔雾战报顶栏与双器物收拢抽屉 | [远征整备](expedition-preparation.md) · [远征与战斗界面规范](expedition-battle-ui.md) |
 | **历书 / 图鉴 / 设置** | 胡桃木书案上的 `1120×700` 线装双开和纸书册（月历⇄七日预报 / 书斋博物志六卷 / 像素书斋手记） | [历书](almanac.md) · [图鉴](codex-system-design.md) · [图鉴规范](codex-layout-and-design-spec.md) · [设置](settings.md) |
@@ -131,7 +131,8 @@
 ### 2. 全像素统一图标规范
 
 - **统一网格与近邻采样**：通用图标（76 枚）为 `24×24` 整数网格 `crispEdges` 像素原画（`[1..22]` 有效区 + `1 px` 安全透明边）配 22 色和风矿彩与 `#2e231b` 暖墨轮廓，严禁现代办公/电子符号；气象（17 种）与季节（4 种）图标按 `16×16` 网格绘制。全站所有图标严格使用 **`TEXTURE_FILTER_NEAREST`**。
-- **偶数尺寸阶梯**：通用图标注册 **`12 / 14 / 16 / 18 / 20 / 22 / 24 px`**（物品图集按 `sizes.gd` 登记档位）。独立图标走 `UIIcons.texture_at(id, size_px, surface, variant)`，同行内联图文走 `UIIcons.text_texture()`（尺寸等于字号），按钮图文间距由 `UI.button_icon()` 统一收口（`<= 16 px` 为 `6 px`，`>= 18 px` 为 `8 px`）。
+- **偶数尺寸阶梯与 1:1 近邻绘制**：通用图标注册 **`12 / 14 / 16 / 18 / 20 / 22 / 24 px`**（物品图集按 `assets/icons/_generated/sizes.gd` 登记档位，如 `18 / 24 / 26 / 28 / 32 / 36 / 38 / 48 / 50`）。独立图标走 `UIIcons.texture_at(id, size_px, surface, variant)` 或 `UIIcons.item_at(id, size_px)`，**绘制目标矩形必须严格等于所请求的登记尺寸（1:1）或整倍像素缩放**，严禁非整数拉伸或引用未登记 ID；同行内联图文走 `UIIcons.text_texture()`（尺寸等于字号），按钮图文间距由 `UI.button_icon()` 统一收口（`<= 16 px` 为 `6 px`，`>= 18 px` 为 `8 px`）。
+- **文案与词典单源（SSOT）**：所有玩家可见文案模板集中维护于 `data/copy/*.json`，通过 `[[term:...]]` 与 `[[level:%d]]` 引用术语词典并经 `GameText.*()` 读取，禁止在视图层散落硬编码业务术语或虚构素材键。
 - **单源四态深浅面适配（`icon_surface.gd`）**：严禁磁盘复制两套深浅图标，深色变体由运行时缓存派生：
   - `&"light"`（默认）：浅和纸/浅桧木透传原图；
   - `&"dark_ivory"`：暗木顶栏/HUD 上的系统与操控符号（4 阶象牙蒔絵浮雕）；
@@ -153,8 +154,8 @@
 当列表规模可达 20–50+ 项（如后期 50 名角色或 50 枚刀铭）时，严禁无限挤压横排或堆出巨型表单，统一采用 **「高频直选槽 + 可展开全量名册」** 两级结构：
 
 - **一级高频槽**：智能置顶排序（当前归属者 → 甲队 → 乙队 → 高等级候补）；数据量 `<= 6` 时隐藏翻页与展开钮保持极简，超出后自动露出速筛标签（`全部 / 出阵 / 未铭` 或 `只看未装`）、固定 6 卡翻页与滚轮步进。
-- **二级全量名册**：点击铜扣（或拖放器物至铜扣）展开 5 列悬纸名册簿，一屏同显 20–25 项、平滑滚动覆盖 50+ 项，内置分队/状态速筛、全职业芯片与即时搜索框，点选一步完成并自动收起。
-- **输入焦点与层级返回铁律**：搜索框（`LineEdit` / `TextEdit`）获焦或全量名册展开时，页面 `handle_shortcut()` 与 `step_station()` 必须直接让行，杜绝 `Q / E / Enter` 误切工位；`Esc` 严格按「浮层/茶托/全量名册 → 二段确认 → 子图谱 → 退回全景」逐层关闭。
+- **二级全量名册**：点击铜扣（或拖放器物至铜扣）展开炭木铜角「兵阁悬札名牌墙」（4 列悬绳木札内嵌真实 16-bit 角色像素立绘、军旗挂签与六职棱纹牌），一屏同显 16 项、平滑滚动覆盖 50+ 项，内置分队/状态速筛、全职业纹牌与即时搜索框，点选一步完成并自动收起。
+- **输入焦点与层级返回铁律**：搜索框（`LineEdit` / `TextEdit`）获焦或任一台面 `has_blocking_overlay() == true` 时，页面 `handle_shortcut()`、`step_station()` 与滚轮选单必须直接让行，杜绝 `Q / E / Enter` 或滚轮误切底层状态；`Esc` 严格按「浮层/茶托/全量名册 → 二段确认 → 子图谱 → 退回全景」逐层关闭。
 
 ### 3. 光影、动效与程序化音频
 
@@ -166,7 +167,7 @@
 
 ## 六、接口封装与验收门禁
 
-- **封装与规模纪律**：严禁跨类访问 `_private` 字段（近景台面统一继承 `ForgeCloseupBase` 公开契约：`present_state / get_primary_control / get_cost_row / get_output_label / get_salvage_control / set_daylight / set_motion_enabled / handle_escape / reset_transient_state`）；单脚本严格控制在 `<= 2000` 行；切工位或关闭面板时调用 `reset_transient_state()` 清理拖拽与临时态。
+- **封装与规模纪律**：严禁跨类访问 `_private` 字段（近景台面统一继承 `ForgeCloseupBase` 公开契约：`present_state / get_primary_control / get_cost_row / get_output_label / get_salvage_control / set_daylight / set_motion_enabled / has_blocking_overlay / handle_escape / reset_transient_state`）；单脚本严格控制在 `<= 2000` 行；切工位或关闭面板时调用 `reset_transient_state()` 清理拖拽与临时态。
 - **素材纪律**：新增或移动图片素材先遵循 [素材整理规范](../ASSET_ORGANIZATION.md)；重绘通用像素图标运行 `generate_samurai_icons.py` → `build_samurai_icon_animations.py` → `compile_pixel_icons.gd` → `--import`。
 - **提交前必过门禁与实机核验**：
 

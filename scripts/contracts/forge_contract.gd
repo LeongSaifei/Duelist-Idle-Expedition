@@ -100,6 +100,7 @@ const SNAPSHOT_KEYS := [
 	"materials",
 	"material_list",
 	"equip_targets",
+	"quench_weather",
 	"stats",
 ]
 
@@ -120,6 +121,54 @@ const GENZO_KEYS := [
 	"bond_title",
 	"discount_pct",
 	"discount",
+]
+
+const SMELT_RATIO_KEYS := [
+	"spec_to_spec",
+	"wood_to_spec",
+	"spec_to_wood",
+]
+
+const DOCTRINE_KEYS := [
+	"id",
+	"name",
+	"subtitle",
+	"desc",
+	"level",
+	"max_level",
+	"summary",
+	"next_summary",
+	"cost",
+	"action",
+]
+
+const EQUIP_TARGET_KEYS := [
+	"id",
+	"name",
+	"job",
+	"archetype",
+	"visual_id",
+	"level",
+	"gear",
+	"team",
+	"locked",
+	"inscription_uid",
+	"inscription_kind",
+	"inscription_label",
+]
+
+## Unified public method contract implemented by every ForgeCloseupBase tabletop.
+const TABLE_INTERFACE_METHODS := [
+	"present_state",
+	"get_primary_control",
+	"get_cost_row",
+	"get_output_label",
+	"get_salvage_control",
+	"set_daylight",
+	"set_motion_enabled",
+	"has_blocking_overlay",
+	"handle_escape",
+	"reset_transient_state",
 ]
 
 
@@ -144,6 +193,8 @@ static func validate_snapshot(snap: Dictionary) -> Array[String]:
 		return errors
 	if int(snap.get("camp", 0)) < 1:
 		errors.append("forge.camp must be >= 1")
+	if not (snap.get("quench_weather") is bool):
+		errors.append("forge.quench_weather must be bool")
 	var unlocks: Variant = snap.get("unlocks")
 	if not (unlocks is Dictionary):
 		errors.append("forge.unlocks must be Dictionary")
@@ -161,12 +212,28 @@ static func validate_snapshot(snap: Dictionary) -> Array[String]:
 		var disc := int((genzo as Dictionary).get("discount_pct", -1))
 		if disc < 0 or disc > 20:
 			errors.append("forge.genzo.discount_pct out of range 0..20")
+	var ratios: Variant = snap.get("smelt_ratios")
+	if not (ratios is Dictionary):
+		errors.append("forge.smelt_ratios must be Dictionary")
+	else:
+		for rk: String in SMELT_RATIO_KEYS:
+			if not (ratios as Dictionary).has(rk):
+				errors.append("forge.smelt_ratios missing key: " + rk)
 	if not (snap.get("rack") is Array):
 		errors.append("forge.rack must be Array")
 	if not (snap.get("recipes") is Array) or (snap.get("recipes") as Array).size() != 6:
 		errors.append("forge.recipes must contain 6 inscription recipes")
 	if not (snap.get("doctrines") is Array) or (snap.get("doctrines") as Array).size() != 4:
 		errors.append("forge.doctrines must contain 4 doctrines")
+	else:
+		for doc_raw in (snap.get("doctrines") as Array):
+			if not (doc_raw is Dictionary):
+				errors.append("forge.doctrines entry must be Dictionary")
+				break
+			var doc := doc_raw as Dictionary
+			for dk: String in DOCTRINE_KEYS:
+				if not doc.has(dk):
+					errors.append("forge.doctrine missing key: " + dk)
 	if not (snap.get("oils") is Array) or (snap.get("oils") as Array).size() != 4:
 		errors.append("forge.oils must contain 4 oils")
 	if not (snap.get("team_oils") is Array) or (snap.get("team_oils") as Array).is_empty():
@@ -174,6 +241,18 @@ static func validate_snapshot(snap: Dictionary) -> Array[String]:
 	var mats: Variant = snap.get("materials")
 	if not (mats is Dictionary) or (mats as Dictionary).has("metals"):
 		errors.append("forge.materials must be Dictionary excluding metals")
+	var targets: Variant = snap.get("equip_targets")
+	if not (targets is Array):
+		errors.append("forge.equip_targets must be Array")
+	else:
+		for t_raw in (targets as Array):
+			if not (t_raw is Dictionary):
+				errors.append("forge.equip_targets entry must be Dictionary")
+				break
+			var t := t_raw as Dictionary
+			for tk: String in EQUIP_TARGET_KEYS:
+				if not t.has(tk):
+					errors.append("forge.equip_target missing key: " + tk)
 	if int(snap.get("oil_charges", 0)) < 3:
 		errors.append("forge.oil_charges must be >= 3")
 	return errors

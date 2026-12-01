@@ -17,6 +17,7 @@ signal forge_action_requested(action: String, payload: String)
 signal bag_item_use_requested(item_id: String)
 signal npc_interact_requested(npc_id: String, verb: String)
 signal npc_codex_requested(npc_id: String)
+signal npc_veranda_requested(npc_id: String)
 signal camp_expand_requested
 signal camp_requested
 signal sound_requested(kind: String)
@@ -40,6 +41,12 @@ const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png
 const WASHI_TEX: Texture2D = preload("res://assets/ui/textures/washi_paper.png")
 
 const STATION_ORDER := ["smelt", "inscriptions", "doctrines", "oils"]
+const STATION_ENTER_SOUND := {
+	"smelt": "hearth_crackle",
+	"inscriptions": "anvil_tink",
+	"doctrines": "paper",
+	"oils": "cork_pop",
+}
 static var STATION_META: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/forge_ui.json").data["forge_page.station_meta"])
 
 var stage: Control
@@ -72,6 +79,7 @@ var anvil_table: ForgeAnvilTable
 var scroll_table: ForgeCloseupTables.ScrollTable
 var cauldron_table: ForgeCloseupTables.CauldronTable
 var _tables: Array[ForgeCloseupBase] = []
+var locked_backdrop: Control
 var locked_overlay: PanelContainer
 var locked_title_lbl: Label
 var locked_desc_lbl: Label
@@ -93,6 +101,7 @@ var _folio_tween: Tween
 # Tactile craft selection state
 var _ins_tab := 0 # 0 = owned hanging rack, 1 = 6-pattern forge rack
 var _selected_ins_uid := -1
+var _select_newest_ins := false
 var _selected_recipe_id := "ironwall"
 var _salvage_armed_uid := -1
 var _salvage_timer := 0.0
@@ -216,14 +225,20 @@ func _build_ui() -> void:
 	anvil_table.anvil_struck.connect(_trigger_primary_action)
 	anvil_table.equip_toggled.connect(func(uid: int, tid: String):
 		if tid.is_empty():
+			var prev_owner := ""
+			for it in _forge.get("rack", []):
+				if int(it.get("uid", -1)) == uid:
+					prev_owner = String(it.get("owner", ""))
+					break
+			anvil_table.fire_equip_fx(prev_owner, false)
 			_emit_forge("forge_unequip_inscription", str(uid), "inscriptions", "anvil_tink")
 		else:
-			_emit_forge("forge_equip_inscription", "%d@%s" % [uid, tid], "inscriptions", "blade_ring", GameText.forge_ui("forge_page.fill_inscription_rack_mode_3")))
+			anvil_table.fire_equip_fx(tid, true)
+			_emit_forge("forge_equip_inscription", "%d@%s" % [uid, tid], "inscriptions", "blade_ring"))
 	anvil_table.salvage_pressed.connect(_on_salvage_pressed)
 	anvil_table.temper_sand_requested.connect(func():
 		sound_requested.emit("blade_ring")
-		if stamp_fx != null:
-			stamp_fx.trigger(GameText.forge_ui("forge_page.append_temper_sand_strip"))
+		anvil_table.spawn_seal_bloom(Vector2(954, 420), GameText.forge_ui("forge_page.append_temper_sand_strip"), Color("d49a38"))
 		bag_item_use_requested.emit("temper_sand"))
 	anvil_table.gui_input.connect(_on_folio_gui_input)
 	closeup_host.add_child(anvil_table)
@@ -250,9 +265,9 @@ func _build_ui() -> void:
 	cauldron_table.apply_team_triggered.connect(func(team_idx: int, brew_direct: bool):
 		cauldron_table.fire_pour_fx(team_idx)
 		if brew_direct:
-			_emit_forge("forge_brew_and_apply_oil", "%s@%d" % [_selected_oil_id, team_idx], "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron"))
+			_emit_forge("forge_brew_and_apply_oil", "%s@%d" % [_selected_oil_id, team_idx], "oils", "oil_brew")
 		else:
-			_emit_forge("forge_apply_oil", "%s@%d" % [_selected_oil_id, team_idx], "oils", "oil_pour", GameText.forge_ui("forge_page.fill_oils_cauldron")))
+			_emit_forge("forge_apply_oil", "%s@%d" % [_selected_oil_id, team_idx], "oils", ""))
 	cauldron_table.gui_input.connect(_on_folio_gui_input)
 	closeup_host.add_child(cauldron_table)
 	_tables = [smelt_table, anvil_table, scroll_table, cauldron_table]
@@ -515,6 +530,9 @@ func _build_ui() -> void:
 	quick_menu.codex_jump_requested.connect(func(nid: String):
 		_close_genzo_card()
 		npc_codex_requested.emit(nid))
+	quick_menu.veranda_jump_requested.connect(func(nid: String):
+		_close_genzo_card()
+		npc_veranda_requested.emit(nid))
 	quick_menu.closed.connect(func():
 		if stage != null:
 			stage.set_quick_menu_open(false))
@@ -522,6 +540,22 @@ func _build_ui() -> void:
 
 
 func _build_locked_overlay() -> void:
+	locked_backdrop = Control.new()
+	locked_backdrop.name = "LockedStationBackdrop"
+	locked_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	locked_backdrop.visible = false
+	locked_backdrop.z_index = 25
+	locked_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	locked_backdrop.draw.connect(func():
+		locked_backdrop.draw_rect(Rect2(Vector2.ZERO, locked_backdrop.size), Color(0.05, 0.03, 0.02, 0.48)))
+	locked_backdrop.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+			var mb := ev as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_RIGHT:
+				handle_escape()
+				accept_event())
+	closeup_host.add_child(locked_backdrop)
+
 	locked_overlay = PanelContainer.new()
 	locked_overlay.name = "LockedStationOverlay"
 	locked_overlay.set_anchors_preset(Control.PRESET_CENTER)
@@ -531,7 +565,7 @@ func _build_locked_overlay() -> void:
 	locked_overlay.offset_bottom = 84.0
 	locked_overlay.visible = false
 	locked_overlay.add_theme_stylebox_override("panel", UI.padded_ornament("f3ebd7f6", "9c734b", 22.0, 18.0, "panel", false, "washi_inlay"))
-	closeup_host.add_child(locked_overlay)
+	locked_backdrop.add_child(locked_overlay)
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -607,7 +641,7 @@ func open_station(key: String, focus_member := "", target_mat := "") -> void:
 	var switching_open := not active_station.is_empty() and active_station != key
 	active_station = key
 	_zoom_station = key
-	sound_requested.emit("paper")
+	sound_requested.emit(String(STATION_ENTER_SOUND.get(key, "paper")))
 	_sync_eave_tags()
 	_rebuild_folio()
 	if switching_open:
@@ -642,10 +676,17 @@ func close_drawer() -> void:
 	station_changed.emit("")
 
 
+func _has_blocking_overlay() -> bool:
+	for tbl in _tables:
+		if tbl != null and tbl.visible and tbl.has_blocking_overlay():
+			return true
+	return false
+
+
 func step_station(dir: int) -> bool:
 	if quick_menu != null and quick_menu.is_open:
 		return false
-	if anvil_table != null and anvil_table.is_roster_book_open():
+	if _has_blocking_overlay():
 		return false
 	if active_station.is_empty():
 		open_station(STATION_ORDER[0] if dir >= 0 else STATION_ORDER[STATION_ORDER.size() - 1])
@@ -769,9 +810,11 @@ func _on_folio_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
-			close_drawer()
+			handle_escape()
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if _has_blocking_overlay():
+				return
 			var step := -1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 			if _cycle_station_selection(step):
 				sound_requested.emit("focus_tick")
@@ -867,7 +910,7 @@ func _sync_eave_tags() -> void:
 	if veranda_bar != null:
 		veranda_bar.visible = not in_closeup
 	if back_to_camp_btn != null:
-		UI.set_copy(back_to_camp_btn, "‹ 工坊" if in_closeup else GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text"))
+		UI.set_copy(back_to_camp_btn, GameText.forge_ui("forge_page.back_to_workshop") if in_closeup else GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text"))
 	if nameplate_label != null:
 		if in_closeup:
 			var meta: Dictionary = STATION_META.get(active_station, {})
@@ -936,6 +979,8 @@ func _rebuild_folio() -> void:
 	anvil_table.visible = false
 	scroll_table.visible = false
 	cauldron_table.visible = false
+	if locked_backdrop != null:
+		locked_backdrop.visible = false
 	locked_overlay.visible = false
 	inscription_costs = _fallback_cost_row
 	ledge_cost = _fallback_ledge_cost
@@ -962,7 +1007,8 @@ func _trigger_primary_action() -> void:
 
 
 func _emit_forge(action: String, payload: String, fx_station: String, snd: String, stamp_glyph := "") -> void:
-	sound_requested.emit(snd)
+	if not snd.is_empty():
+		sound_requested.emit(snd)
 	if not stamp_glyph.is_empty() and stamp_fx != null:
 		stamp_fx.trigger(stamp_glyph)
 	if stage != null and not fx_station.is_empty():
@@ -1012,6 +1058,8 @@ func _present_smelt_table() -> void:
 		"can_smelt": can_smelt,
 		"batch_index": _smelt_batch_index,
 		"smelt_level": int(_forge.get("smelt_level", 0)),
+		"unit_in": int(ratio.input),
+		"unit_out": int(ratio.output),
 		"materials": mats,
 		"reason": reason,
 	})
@@ -1023,7 +1071,7 @@ func _present_smelt_table() -> void:
 			sound_requested.emit("locked_thud")
 			return
 		smelt_table.fire_smelt_fx()
-		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5"))
+		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, batches], "smelt", "")
 
 
 func _to_mat_safe() -> String:
@@ -1079,9 +1127,20 @@ func _present_anvil_table() -> void:
 					sound_requested.emit("locked_thud")
 					return
 				_ins_tab = 0
-				anvil_table.fire_hammer_fx()
-				_emit_forge("forge_craft_inscription", rid, "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_craft_mode"))
+				_select_newest_ins = true
+				var q_note := GameText.forge_ui("forge_page.quench_refund_note") if bool(_forge.get("quench_weather", false)) else ""
+				anvil_table.fire_hammer_fx(GameText.forge_ui("forge_page.fill_inscription_craft_mode"), q_note)
+				_emit_forge("forge_craft_inscription", rid, "inscriptions", "")
 	else:
+		if _select_newest_ins and not rack.is_empty():
+			var newest_uid := -1
+			for item in rack:
+				var u := int(item.uid)
+				if u > newest_uid:
+					newest_uid = u
+			if newest_uid >= 0:
+				_selected_ins_uid = newest_uid
+			_select_newest_ins = false
 		for item in rack:
 			if int(item.uid) == _selected_ins_uid:
 				selected_item = item
@@ -1109,8 +1168,8 @@ func _present_anvil_table() -> void:
 					if not can_strike:
 						sound_requested.emit("locked_thud")
 						return
-					anvil_table.fire_hammer_fx()
-					_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5"))
+					anvil_table.fire_hammer_fx(GameText.forge_ui("forge_page.fill_inscription_rack_mode_5"), strike_label)
+					_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "")
 			var s_offer: Dictionary = selected_item.salvage_action
 			can_salvage = bool(s_offer.ok)
 			salvage_armed = (_salvage_armed_uid == cur_uid and can_salvage)
@@ -1143,6 +1202,7 @@ func _present_anvil_table() -> void:
 		"temper_ready": temper_ready,
 		"sand_qty": sand_qty,
 		"can_sand": can_sand,
+		"quench_weather": bool(_forge.get("quench_weather", false)),
 	})
 	inscription_costs = anvil_table.get_cost_row()
 	primary_seal_btn = anvil_table.get_primary_control()
@@ -1157,7 +1217,7 @@ func _on_salvage_pressed() -> void:
 		_salvage_armed_uid = -1
 		_salvage_timer = 0.0
 		anvil_table.fire_salvage_fx()
-		_emit_forge("forge_salvage_inscription", str(uid), "smelt", "hearth_crackle", GameText.forge_ui("forge_page.on_salvage_pressed"))
+		_emit_forge("forge_salvage_inscription", str(uid), "smelt", "hearth_crackle")
 	else:
 		_salvage_armed_uid = _selected_ins_uid
 		_salvage_timer = 2.6
@@ -1209,7 +1269,7 @@ func _present_scroll_table() -> void:
 					sound_requested.emit("locked_thud")
 					return
 				scroll_table.fire_stamp_fx()
-				_emit_forge("forge_research", did, "doctrines", "recruit_seal", "研")
+				_emit_forge("forge_research", did, "doctrines", "")
 
 	scroll_table.present_state({
 		"docs": docs,
@@ -1253,7 +1313,7 @@ func _present_cauldron_table() -> void:
 				sound_requested.emit("locked_thud")
 				return
 			cauldron_table.fire_brew_fx()
-			_emit_forge("forge_brew_oil", oid, "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron_2"))
+			_emit_forge("forge_brew_oil", oid, "oils", "")
 
 	cauldron_table.present_state({
 		"oils": oils,
@@ -1272,6 +1332,8 @@ func _present_cauldron_table() -> void:
 func _show_locked_overlay(heading: String, detail: String) -> void:
 	UI.set_copy(locked_title_lbl, heading)
 	UI.set_copy(locked_desc_lbl, detail)
+	if locked_backdrop != null:
+		locked_backdrop.visible = true
 	locked_overlay.visible = true
 	primary_seal_btn = locked_expand_btn
 	_primary_callback = func(): camp_expand_requested.emit()
@@ -1315,16 +1377,14 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 	var focus_owner := viewport.gui_get_focus_owner()
 	if focus_owner is LineEdit or focus_owner is TextEdit:
 		return false
-	if anvil_table != null and anvil_table.is_roster_book_open():
+	if quick_menu != null and quick_menu.is_open:
+		return false
+	if _has_blocking_overlay():
 		return false
 	var kc := event.keycode
 	var step := InputActions.tab_step(event)
 	if step != 0:
-		var order: Array = STATION_ORDER
-		var cur_idx: int = order.find(String(active_station))
-		var next_idx: int = 0 if cur_idx < 0 else posmod(cur_idx + step, order.size())
-		open_station(String(order[next_idx]))
-		return true
+		return step_station(step)
 	if kc in [KEY_ENTER, KEY_KP_ENTER] and not (focus_owner is BaseButton):
 		return handle_confirm()
 	return false

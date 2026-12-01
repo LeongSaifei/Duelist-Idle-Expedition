@@ -613,19 +613,29 @@ static func snapshot(model: RefCounted) -> Dictionary:
 		if not owner.is_empty() and not equipped_by_owner.has(owner):
 			equipped_by_owner[owner] = row
 
-	# 2. 刀铭铸造图谱
+	# 2. 刀铭铸造图谱（含一至三阶成长预览与刃架已有数量）
+	var owned_by_kind := {}
+	for raw_owned in block.inscriptions:
+		if raw_owned is Dictionary:
+			var ok := String(raw_owned.get("kind", ""))
+			owned_by_kind[ok] = int(owned_by_kind.get(ok, 0)) + 1
 	var recipes: Array = []
 	for def in INSCRIPTIONS:
 		var kind := String(def.id)
 		var cost := inscription_cost(state, kind, 1)
 		var offer: Dictionary = model.availability("forge_craft_inscription", kind)
+		var tier_effects: Array[String] = []
+		for ti in range(1, MAX_INSCRIPTION_TIER + 1):
+			tier_effects.append(inscription_effect_text(state, kind, ti))
 		recipes.append({
 			"id": kind,
 			"name": String(def.name),
 			"subtitle": String(def.subtitle),
 			"accent": String(def.accent),
 			"desc": String(def.desc),
-			"effect_text": inscription_effect_text(state, kind, 1),
+			"effect_text": tier_effects[0],
+			"tier_effects": tier_effects,
+			"owned_count": int(owned_by_kind.get(kind, 0)),
 			"cost": cost,
 			"action": offer,
 		})
@@ -709,11 +719,13 @@ static func snapshot(model: RefCounted) -> Dictionary:
 			"name": String(h.get("name", mid)),
 			"job": String(h.get("job", "")),
 			"archetype": String(h.get("archetype", "")),
+			"visual_id": String(h.get("visual_id", "")),
 			"level": int(member.level),
 			"gear": int(member.gear),
 			"team": int(team_of.get(mid, -1)),
 			"locked": model.member_expedition_locked(mid),
 			"inscription_uid": int(cur_inscr.get("uid", 0)),
+			"inscription_kind": String(cur_inscr.get("kind", "")),
 			"inscription_label": String(cur_inscr.get("label", "")),
 		})
 
@@ -754,5 +766,6 @@ static func snapshot(model: RefCounted) -> Dictionary:
 		"materials": stock_map,
 		"material_list": stock_list,
 		"equip_targets": equip_targets,
+		"quench_weather": bool(Data.Calendar.context_of(model).get("quench_weather", false)),
 		"stats": (block.stats as Dictionary).duplicate(true),
 	}
