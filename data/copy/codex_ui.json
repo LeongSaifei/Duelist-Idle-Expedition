@@ -25,6 +25,8 @@
 	"fact.keepsake": "信物",
 	"fact.trinket": "小物",
 	"fact.romance": "缘分",
+	"fact.birthday": "营历生辰",
+	"fact.story_arc": "羁绊小传",
 	"fact.relations": "往来",
 	"fact.spouse_bond": "伴侣羁绊",
 	"codex_entry_presenter.region_stage_fmt": "%s%s",

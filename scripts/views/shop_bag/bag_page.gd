@@ -1475,14 +1475,40 @@ func _build_item_controls(slot: Dictionary) -> void:
 		flow.add_theme_constant_override("v_separation", 6)
 		var sel_npc_name := ""
 		var art_gain := int(slot.get("artisan_bond_gain", 0))
+		var fav_rec := String(slot.get("fav_recipient", ""))
+		var fest_id := String(slot.get("festival_id", ""))
+		var occ_now := CampNpcs.active_festival_id({}, _snapshot)
+		var fest_active := (not fest_id.is_empty()) and fest_id == occ_now
+		var prioritized: Array[Dictionary] = []
+		var regular: Array[Dictionary] = []
 		for n: Dictionary in unlocked:
+			var nid_p := String(n.id)
+			var is_prio := (not fav_rec.is_empty() and fav_rec == nid_p) or bool(n.get("is_birthday_today", false)) or (art_gain > 0 and BagShop.is_artisan_npc(nid_p))
+			if is_prio:
+				prioritized.append(n)
+			else:
+				regular.append(n)
+		prioritized.append_array(regular)
+		for n: Dictionary in prioritized:
 			var nid := String(n.id)
 			var is_sel := (nid == _selected_npc_id)
 			var is_art := art_gain > 0 and BagShop.is_artisan_npc(nid)
+			var is_fav := (not fav_rec.is_empty()) and fav_rec == nid
+			var is_bday := bool(n.get("is_birthday_today", false))
+			var match_tag := ""
+			if fest_active:
+				match_tag = "★佳节"
+			elif is_fav:
+				match_tag = "★合拍"
+			elif is_bday:
+				match_tag = "★生辰"
+			elif is_art:
+				match_tag = "★"
 			if is_sel:
 				sel_npc_name = String(n.name)
 			var slip := Button.new()
-			UI.set_copy(slip, CopyFormat.meta(String(n.name), CopyFormat.level(int(n.get("bond_level", 0))) + ("★" if is_art else "")))
+			var lvl_str := CopyFormat.level(int(n.get("bond_level", 0)))
+			UI.set_copy(slip, CopyFormat.meta(String(n.name), lvl_str + (CopyFormat.META_SPACE + match_tag if match_tag.length() > 1 else match_tag)))
 			ForgeButtons.style_hero_slip(slip, is_sel, false)
 			slip.pressed.connect(func():
 				_selected_npc_id = nid

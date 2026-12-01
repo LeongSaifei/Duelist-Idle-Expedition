@@ -393,6 +393,23 @@
       "sha256": "38b805aa4a984bd92962cbc0bd9845832af635b742ab18c088f8c80c8e007fae",
       "width": 96
     },
+    "forge_doctrine_5": {
+      "content_rect": [
+        12,
+        8,
+        72,
+        80
+      ],
+      "file": "forge_doctrine_5.png",
+      "height": 96,
+      "name": "工坊卷王",
+      "original": "res://archive/sources/ui/icons/achievements/originals/forge_doctrine_5.png",
+      "original_height": 512,
+      "original_sha256": "90991c5cd51c08aa9a4e177108f8182d016ff252c7da82aec4c0e41e00d808bb",
+      "original_width": 512,
+      "sha256": "a9101621808e553e9156a33b36d3b516239cad21e66bc06e24c4f890b187d3b1",
+      "width": 96
+    },
     "forge_first": {
       "content_rect": [
         8,
@@ -408,6 +425,57 @@
       "original_sha256": "1f46d3ea380a8d31b1d737688548f08fe38b2498040769e3770ee327eab8a8bb",
       "original_width": 1024,
       "sha256": "3cb7de9c791c736b3ea2ababf05f16ebbcb7d10d4c6c8ccc6e8797889caf2e01",
+      "width": 96
+    },
+    "forge_inscription_first": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "forge_inscription_first.png",
+      "height": 96,
+      "name": "这把刀姓我的",
+      "original": "res://archive/sources/ui/icons/achievements/originals/forge_inscription_first.png",
+      "original_height": 512,
+      "original_sha256": "3991f0e0cf57704d6dcdb6793bc47d6ff27ec79c400a4eca8b1fbfef0d5a23b0",
+      "original_width": 512,
+      "sha256": "9e5f7857e18bd0d281c3662142342ec7cdc96724d8bdd4f21ab2f4e8fa619d96",
+      "width": 96
+    },
+    "forge_oil_win": {
+      "content_rect": [
+        20,
+        8,
+        56,
+        80
+      ],
+      "file": "forge_oil_win.png",
+      "height": 96,
+      "name": "全靠药油加持",
+      "original": "res://archive/sources/ui/icons/achievements/originals/forge_oil_win.png",
+      "original_height": 512,
+      "original_sha256": "8797a174c14e8911f4087c291234856ca244eb747b48579f78f76627be23709a",
+      "original_width": 512,
+      "sha256": "bb35e9bc3e40ccd7c6f67b39a4280b257409e5c79de31b25f6d52f9115bbba6a",
+      "width": 96
+    },
+    "forge_smelt_first": {
+      "content_rect": [
+        12,
+        8,
+        72,
+        80
+      ],
+      "file": "forge_smelt_first.png",
+      "height": 96,
+      "name": "回炉重造",
+      "original": "res://archive/sources/ui/icons/achievements/originals/forge_smelt_first.png",
+      "original_height": 512,
+      "original_sha256": "7f95c372d15a71ae74dac5f87d6e933d457aa4246ac0775b420f8f30a0b6d1f8",
+      "original_width": 512,
+      "sha256": "885318723030054f19fe6f820ae667704d7dcdab904e35036ee8d166011d83e1",
       "width": 96
     },
     "four_seasons": {
@@ -699,6 +767,176 @@
       "sha256": "8220ae643c0ad8e12841d8fe228590a4bf7eadd9c64a8709d94f5bcf82bec6df",
       "width": 96
     },
+    "npc_best_friend": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "npc_best_friend.png",
+      "height": 96,
+      "name": "铁瓷",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_best_friend.png",
+      "original_height": 512,
+      "original_sha256": "2e02c96137961c8091e64599f7de8dab778a98e0a1bf6ba5882ff665856c813a",
+      "original_width": 512,
+      "sha256": "ef0c111981a8183ff39b389ae1fad3d71e5f5deddb20f02633ae643c7d2a6f54",
+      "width": 96
+    },
+    "npc_festival_spirit": {
+      "content_rect": [
+        8,
+        10,
+        80,
+        76
+      ],
+      "file": "npc_festival_spirit.png",
+      "height": 96,
+      "name": "佳节同欢",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_festival_spirit.png",
+      "original_height": 96,
+      "original_sha256": "530ea4201e41d86d1263cb0d953a101241bde19875cd47f56ecafab380321974",
+      "original_width": 96,
+      "sha256": "530ea4201e41d86d1263cb0d953a101241bde19875cd47f56ecafab380321974",
+      "width": 96
+    },
+    "npc_first_greet": {
+      "content_rect": [
+        11,
+        8,
+        74,
+        80
+      ],
+      "file": "npc_first_greet.png",
+      "height": 96,
+      "name": "扩列成功",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_first_greet.png",
+      "original_height": 512,
+      "original_sha256": "1618f4226f72253e3ecb1f251356316c83d7669ffdc833b7617510a5826a895f",
+      "original_width": 512,
+      "sha256": "3b9f597331d81ff9d8f6594d2f5113b212b3573c2b9c868b7fbeb742927423f9",
+      "width": 96
+    },
+    "npc_meet_all": {
+      "content_rect": [
+        20,
+        8,
+        55,
+        80
+      ],
+      "file": "npc_meet_all.png",
+      "height": 96,
+      "name": "没有我不认识的",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_meet_all.png",
+      "original_height": 512,
+      "original_sha256": "f7c1c5c081d1e2a762d95f1eb631ac05bd31d12e2863b7aefd76942b14bd083a",
+      "original_width": 512,
+      "sha256": "985d880fbac45a4c1c2b6a92d64af12a8662f9f4f9098c61464726ef62472897",
+      "width": 96
+    },
+    "npc_peacemaker": {
+      "content_rect": [
+        8,
+        13,
+        80,
+        70
+      ],
+      "file": "npc_peacemaker.png",
+      "height": 96,
+      "name": "茶亭公断",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_peacemaker.png",
+      "original_height": 96,
+      "original_sha256": "ebee24e122a0a25fa856ef37d1a91433e230ef2316fa7c3b27af9e30f82cd036",
+      "original_width": 96,
+      "sha256": "ebee24e122a0a25fa856ef37d1a91433e230ef2316fa7c3b27af9e30f82cd036",
+      "width": 96
+    },
+    "npc_pet_whisperer": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "npc_pet_whisperer.png",
+      "height": 96,
+      "name": "猫狗双全",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_pet_whisperer.png",
+      "original_height": 512,
+      "original_sha256": "622af9239575e8cc07b537289f914d035d4ccc7ad06969f435dd5df807aad6bb",
+      "original_width": 512,
+      "sha256": "ed975146412ada88177493efdb3ac1c93ce6ec38dcb3a90524ff7dd86d1affcf",
+      "width": 96
+    },
+    "npc_red_thread": {
+      "content_rect": [
+        9,
+        8,
+        78,
+        80
+      ],
+      "file": "npc_red_thread.png",
+      "height": 96,
+      "name": "红线结缘",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_red_thread.png",
+      "original_height": 96,
+      "original_sha256": "0204f117b68b99e875301a0f79703070a4e4c5dbcb1fc9745d8f157032f454d9",
+      "original_width": 96,
+      "sha256": "0204f117b68b99e875301a0f79703070a4e4c5dbcb1fc9745d8f157032f454d9",
+      "width": 96
+    },
+    "npc_story_keeper": {
+      "content_rect": [
+        10,
+        8,
+        76,
+        80
+      ],
+      "file": "npc_story_keeper.png",
+      "height": 96,
+      "name": "知交小传",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_story_keeper.png",
+      "original_height": 96,
+      "original_sha256": "2f39f08d7d9d0607f2aa09cf5373dbef7d7089795b2e96ed33c43d3d6c3ac9b4",
+      "original_width": 96,
+      "sha256": "2f39f08d7d9d0607f2aa09cf5373dbef7d7089795b2e96ed33c43d3d6c3ac9b4",
+      "width": 96
+    },
+    "npc_stroll_buddy": {
+      "content_rect": [
+        9,
+        8,
+        78,
+        80
+      ],
+      "file": "npc_stroll_buddy.png",
+      "height": 96,
+      "name": "营地漫游",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_stroll_buddy.png",
+      "original_height": 96,
+      "original_sha256": "e6b39eb276d365f45febdd374df5e1c50fcb97dac37d4030c0025e65a4e97dcf",
+      "original_width": 96,
+      "sha256": "e6b39eb276d365f45febdd374df5e1c50fcb97dac37d4030c0025e65a4e97dcf",
+      "width": 96
+    },
+    "npc_trinket_collector": {
+      "content_rect": [
+        9,
+        8,
+        78,
+        80
+      ],
+      "file": "npc_trinket_collector.png",
+      "height": 96,
+      "name": "百物拾趣",
+      "original": "res://archive/sources/ui/icons/achievements/originals/npc_trinket_collector.png",
+      "original_height": 96,
+      "original_sha256": "4ba9217e4f8c55c94998c1f6146b40d9520a236abeb44bad6fa9aafa31016f23",
+      "original_width": 96,
+      "sha256": "4ba9217e4f8c55c94998c1f6146b40d9520a236abeb44bad6fa9aafa31016f23",
+      "width": 96
+    },
     "peerless": {
       "content_rect": [
         20,
@@ -714,6 +952,40 @@
       "original_sha256": "926ce9a089d632dc56f99d5d81102275d25c31edabbbc001c0fd6e3d2abac881",
       "original_width": 1024,
       "sha256": "e8d782d9da6b03671e9ac272d36f2f7050e8e12c09225f44dea7e28052b1762c",
+      "width": 96
+    },
+    "seasonal_items_4": {
+      "content_rect": [
+        8,
+        13,
+        80,
+        70
+      ],
+      "file": "seasonal_items_4.png",
+      "height": 96,
+      "name": "攒下四件纪念品",
+      "original": "res://archive/sources/ui/icons/achievements/originals/seasonal_items_4.png",
+      "original_height": 512,
+      "original_sha256": "dd98077342a6cc15902314a6b0bd59d9ea5f9af07fc9ceb58fee7ce8036a80c1",
+      "original_width": 512,
+      "sha256": "d7ec74d42457e1ce79bc6b2da933ed7e9ccceed6b3c86a0f38fa20abd045dbcc",
+      "width": 96
+    },
+    "seasonal_items_all": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "seasonal_items_all.png",
+      "height": 96,
+      "name": "四季限定全制霸",
+      "original": "res://archive/sources/ui/icons/achievements/originals/seasonal_items_all.png",
+      "original_height": 512,
+      "original_sha256": "90070fc4cb63822ddbb6a44f511e7ec5e36754a8b3f2c99a9409f2a7a975b39f",
+      "original_width": 512,
+      "sha256": "792c4c0f2b7b07ecd4ba00a718165bddac15ad170caa2b3ca283baecf8a91b46",
       "width": 96
     },
     "solar_terms_24": {
@@ -801,6 +1073,23 @@
       "sha256": "7834d01027a599b72aa26eff727124ade32f405fb5cb8783647d8c618bc04d72",
       "width": 96
     },
+    "spell_battle": {
+      "content_rect": [
+        10,
+        8,
+        75,
+        80
+      ],
+      "file": "spell_battle.png",
+      "height": 96,
+      "name": "台风天照样出勤",
+      "original": "res://archive/sources/ui/icons/achievements/originals/spell_battle.png",
+      "original_height": 512,
+      "original_sha256": "cf362359462c31c5195d427c49a545478bdcb41d51a7d14c73917182fc9e3e24",
+      "original_width": 512,
+      "sha256": "87d4828595f9e30592b8d6c0859138c84aa3101b8712afcf504cc2eba1d09b6d",
+      "width": 96
+    },
     "storm_battle": {
       "content_rect": [
         8,
@@ -816,6 +1105,23 @@
       "original_sha256": "9749f8bf33fbb7b71f0805b1104b13aa09bfa348b23992e4b5666ea6a7663dd2",
       "original_width": 1024,
       "sha256": "6ace999dbeec2e9a9ac6c9009332a350ff032074be52df938adc65fbee9d41b4",
+      "width": 96
+    },
+    "synoptic_spells_all": {
+      "content_rect": [
+        8,
+        8,
+        80,
+        80
+      ],
+      "file": "synoptic_spells_all.png",
+      "height": 96,
+      "name": "风里雨里雪里",
+      "original": "res://archive/sources/ui/icons/achievements/originals/synoptic_spells_all.png",
+      "original_height": 512,
+      "original_sha256": "144d9e6f47eaefb67b7b657b5c0c849f0811e5201583768f0d16e5ba5450ea5f",
+      "original_width": 512,
+      "sha256": "35abbd5ac23326229febcf4b5885bdab55b7923d763d7269989f8002570d4583",
       "width": 96
     },
     "weather_12": {
@@ -850,210 +1156,6 @@
       "original_sha256": "151df9fd770c6b8883e21fd32933aafd93ab80b0ba1b2e846308ead88db43efe",
       "original_width": 1024,
       "sha256": "7d82b1034ef574c497ec2215c7426254c7f20ce02381e3da12c76a9e21a3cbe7",
-      "width": 96
-    },
-    "npc_first_greet": {
-      "content_rect": [
-        11,
-        8,
-        74,
-        80
-      ],
-      "file": "npc_first_greet.png",
-      "height": 96,
-      "name": "扩列成功",
-      "original": "res://archive/sources/ui/icons/achievements/originals/npc_first_greet.png",
-      "original_height": 512,
-      "original_sha256": "1618f4226f72253e3ecb1f251356316c83d7669ffdc833b7617510a5826a895f",
-      "original_width": 512,
-      "sha256": "3b9f597331d81ff9d8f6594d2f5113b212b3573c2b9c868b7fbeb742927423f9",
-      "width": 96
-    },
-    "npc_meet_all": {
-      "content_rect": [
-        20,
-        8,
-        55,
-        80
-      ],
-      "file": "npc_meet_all.png",
-      "height": 96,
-      "name": "没有我不认识的",
-      "original": "res://archive/sources/ui/icons/achievements/originals/npc_meet_all.png",
-      "original_height": 512,
-      "original_sha256": "f7c1c5c081d1e2a762d95f1eb631ac05bd31d12e2863b7aefd76942b14bd083a",
-      "original_width": 512,
-      "sha256": "985d880fbac45a4c1c2b6a92d64af12a8662f9f4f9098c61464726ef62472897",
-      "width": 96
-    },
-    "npc_best_friend": {
-      "content_rect": [
-        8,
-        8,
-        80,
-        80
-      ],
-      "file": "npc_best_friend.png",
-      "height": 96,
-      "name": "铁瓷",
-      "original": "res://archive/sources/ui/icons/achievements/originals/npc_best_friend.png",
-      "original_height": 512,
-      "original_sha256": "2e02c96137961c8091e64599f7de8dab778a98e0a1bf6ba5882ff665856c813a",
-      "original_width": 512,
-      "sha256": "ef0c111981a8183ff39b389ae1fad3d71e5f5deddb20f02633ae643c7d2a6f54",
-      "width": 96
-    },
-    "npc_pet_whisperer": {
-      "content_rect": [
-        8,
-        8,
-        80,
-        80
-      ],
-      "file": "npc_pet_whisperer.png",
-      "height": 96,
-      "name": "猫狗双全",
-      "original": "res://archive/sources/ui/icons/achievements/originals/npc_pet_whisperer.png",
-      "original_height": 512,
-      "original_sha256": "622af9239575e8cc07b537289f914d035d4ccc7ad06969f435dd5df807aad6bb",
-      "original_width": 512,
-      "sha256": "ed975146412ada88177493efdb3ac1c93ce6ec38dcb3a90524ff7dd86d1affcf",
-      "width": 96
-    },
-    "forge_smelt_first": {
-      "content_rect": [
-        12,
-        8,
-        72,
-        80
-      ],
-      "file": "forge_smelt_first.png",
-      "height": 96,
-      "name": "回炉重造",
-      "original": "res://archive/sources/ui/icons/achievements/originals/forge_smelt_first.png",
-      "original_height": 512,
-      "original_sha256": "7f95c372d15a71ae74dac5f87d6e933d457aa4246ac0775b420f8f30a0b6d1f8",
-      "original_width": 512,
-      "sha256": "885318723030054f19fe6f820ae667704d7dcdab904e35036ee8d166011d83e1",
-      "width": 96
-    },
-    "forge_inscription_first": {
-      "content_rect": [
-        8,
-        8,
-        80,
-        80
-      ],
-      "file": "forge_inscription_first.png",
-      "height": 96,
-      "name": "这把刀姓我的",
-      "original": "res://archive/sources/ui/icons/achievements/originals/forge_inscription_first.png",
-      "original_height": 512,
-      "original_sha256": "3991f0e0cf57704d6dcdb6793bc47d6ff27ec79c400a4eca8b1fbfef0d5a23b0",
-      "original_width": 512,
-      "sha256": "9e5f7857e18bd0d281c3662142342ec7cdc96724d8bdd4f21ab2f4e8fa619d96",
-      "width": 96
-    },
-    "forge_doctrine_5": {
-      "content_rect": [
-        12,
-        8,
-        72,
-        80
-      ],
-      "file": "forge_doctrine_5.png",
-      "height": 96,
-      "name": "工坊卷王",
-      "original": "res://archive/sources/ui/icons/achievements/originals/forge_doctrine_5.png",
-      "original_height": 512,
-      "original_sha256": "90991c5cd51c08aa9a4e177108f8182d016ff252c7da82aec4c0e41e00d808bb",
-      "original_width": 512,
-      "sha256": "a9101621808e553e9156a33b36d3b516239cad21e66bc06e24c4f890b187d3b1",
-      "width": 96
-    },
-    "forge_oil_win": {
-      "content_rect": [
-        20,
-        8,
-        56,
-        80
-      ],
-      "file": "forge_oil_win.png",
-      "height": 96,
-      "name": "全靠药油加持",
-      "original": "res://archive/sources/ui/icons/achievements/originals/forge_oil_win.png",
-      "original_height": 512,
-      "original_sha256": "8797a174c14e8911f4087c291234856ca244eb747b48579f78f76627be23709a",
-      "original_width": 512,
-      "sha256": "bb35e9bc3e40ccd7c6f67b39a4280b257409e5c79de31b25f6d52f9115bbba6a",
-      "width": 96
-    },
-    "synoptic_spells_all": {
-      "content_rect": [
-        8,
-        8,
-        80,
-        80
-      ],
-      "file": "synoptic_spells_all.png",
-      "height": 96,
-      "name": "风里雨里雪里",
-      "original": "res://archive/sources/ui/icons/achievements/originals/synoptic_spells_all.png",
-      "original_height": 512,
-      "original_sha256": "144d9e6f47eaefb67b7b657b5c0c849f0811e5201583768f0d16e5ba5450ea5f",
-      "original_width": 512,
-      "sha256": "35abbd5ac23326229febcf4b5885bdab55b7923d763d7269989f8002570d4583",
-      "width": 96
-    },
-    "seasonal_items_4": {
-      "content_rect": [
-        8,
-        13,
-        80,
-        70
-      ],
-      "file": "seasonal_items_4.png",
-      "height": 96,
-      "name": "攒下四件纪念品",
-      "original": "res://archive/sources/ui/icons/achievements/originals/seasonal_items_4.png",
-      "original_height": 512,
-      "original_sha256": "dd98077342a6cc15902314a6b0bd59d9ea5f9af07fc9ceb58fee7ce8036a80c1",
-      "original_width": 512,
-      "sha256": "d7ec74d42457e1ce79bc6b2da933ed7e9ccceed6b3c86a0f38fa20abd045dbcc",
-      "width": 96
-    },
-    "seasonal_items_all": {
-      "content_rect": [
-        8,
-        8,
-        80,
-        80
-      ],
-      "file": "seasonal_items_all.png",
-      "height": 96,
-      "name": "四季限定全制霸",
-      "original": "res://archive/sources/ui/icons/achievements/originals/seasonal_items_all.png",
-      "original_height": 512,
-      "original_sha256": "90070fc4cb63822ddbb6a44f511e7ec5e36754a8b3f2c99a9409f2a7a975b39f",
-      "original_width": 512,
-      "sha256": "792c4c0f2b7b07ecd4ba00a718165bddac15ad170caa2b3ca283baecf8a91b46",
-      "width": 96
-    },
-    "spell_battle": {
-      "content_rect": [
-        10,
-        8,
-        75,
-        80
-      ],
-      "file": "spell_battle.png",
-      "height": 96,
-      "name": "台风天照样出勤",
-      "original": "res://archive/sources/ui/icons/achievements/originals/spell_battle.png",
-      "original_height": 512,
-      "original_sha256": "cf362359462c31c5195d427c49a545478bdcb41d51a7d14c73917182fc9e3e24",
-      "original_width": 512,
-      "sha256": "87d4828595f9e30592b8d6c0859138c84aa3101b8712afcf504cc2eba1d09b6d",
       "width": 96
     }
   },

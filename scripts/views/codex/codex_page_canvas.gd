@@ -735,6 +735,32 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_visit_btn.hide()
 	head_row.add_child(host.detail_visit_btn)
 
+	host.detail_divorce_btn = Button.new()
+	host.detail_divorce_btn.name = "DivorceNeighborButton"
+	host.detail_divorce_btn.flat = true
+	host.detail_divorce_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	host.detail_divorce_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	UI.set_copy(host.detail_divorce_btn, "解缘")
+	Typography.apply(host.detail_divorce_btn, &"caption")
+	host.detail_divorce_btn.add_theme_font_size_override("font_size", 11)
+	host.detail_divorce_btn.add_theme_color_override("font_color", Color("8f5c4e"))
+	host.detail_divorce_btn.add_theme_color_override("font_hover_color", Color("b83c2c"))
+	host.detail_divorce_btn.pressed.connect(func():
+		if host.active_volume != "neighbors" or host.active_detail_id.is_empty():
+			return
+		if host._divorce_armed_id != host.active_detail_id:
+			host._divorce_armed_id = host.active_detail_id
+			UI.set_copy(host.detail_divorce_btn, "确认解缘")
+			host.detail_divorce_btn.add_theme_color_override("font_color", Color("b83c2c"))
+			return
+		host._divorce_armed_id = ""
+		UI.set_copy(host.detail_divorce_btn, "解缘")
+		host.detail_divorce_btn.add_theme_color_override("font_color", Color("8f5c4e"))
+		host.sound_requested.emit("paper")
+		host.neighbor_divorce_requested.emit(host.active_detail_id))
+	host.detail_divorce_btn.hide()
+	head_row.add_child(host.detail_divorce_btn)
+
 	# 2d. 单行像素图标摘要（彻底取代默认阅读面上的五列灰线数据表格）
 	host.detail_summary_bar = MarginSlip.IconSummaryBar.new()
 	host.detail_summary_bar.name = "DetailSummaryBar"

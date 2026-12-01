@@ -286,19 +286,22 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 		gain = int(def.season_bond_gain)
 		in_season_gift = true
 	var b_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state, cal_ctx).bonuses as Dictionary).get("bond_gain", 0.0))
+	var is_bday := CampNpcs.Stories.is_birthday(target, model.journey_day())
+	if is_bday:
+		b_mult *= 1.5
 	if b_mult > 1.001:
 		gain = int(round(float(gain) * b_mult))
 	var before_lv := CampNpcs.bond_level_for(int(row.get("bond", 0)))
 	row["bond"] = mini(9999, int(row.get("bond", 0)) + gain)
 	row["gifts"] = int(row.get("gifts", 0)) + 1
 	if CampNpcs.Romance.is_romanceable(target) and before_lv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
-		var rom_add := 7 if in_season_gift else 4
+		var rom_add := (7 if in_season_gift else 4) + (4 if is_bday else 0)
 		row["romance"] = clampi(int(row.get("romance", 0)) + rom_add, 0, CampNpcs.Romance.MAX_ROMANCE)
 	CampNpcs.ensure_state(state).entries[target] = row
 	var after_lv := CampNpcs.bond_level_for(int(row.bond))
 	Codex.sync_from_progress(state)
 	var ks_hint: String = CopyCatalog.FEEDBACK["gift_can_claim_keepsake"] if (after_lv >= CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL and CampNpcs.Keepsakes.can_claim_for(state, target, after_lv)) else ""
-	var extra_note := GameText.interface("bag_item_use.gift_npc.weather_rain") if in_weather_gift else (GameText.interface("bag_item_use.gift_npc.lv_note_2") if in_season_gift else "")
+	var extra_note := GameText.interface("bag_item_use.gift_npc.weather_rain") if in_weather_gift else ("，恰逢生辰分外欢喜" if is_bday else (GameText.interface("bag_item_use.gift_npc.lv_note_2") if in_season_gift else ""))
 	var lv_note := (GameText.interface("bag_item_use.gift_npc.lv_note") % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else extra_note
 	var note: String = CopyCatalog.FEEDBACK["gift_sent_fmt"] % [String(def.name), String(npc.name), lv_note]
 	return {"ok": true, "note": note}
@@ -315,8 +318,11 @@ static func _regift_trinket(model: RefCounted, def: Dictionary, target: String) 
 	var row := CampNpcs.entry_row(state, target)
 	var before_lv := CampNpcs.bond_level_for(int(row.get("bond", 0)))
 	var b_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state).bonuses as Dictionary).get("bond_gain", 0.0))
+	var is_bday := CampNpcs.Stories.is_birthday(target, model.journey_day())
+	if is_bday:
+		b_mult *= 1.5
 	var gain := int(round(float(int(eval.bond_gain)) * b_mult))
-	var rom_gain := int(eval.get("romance_gain", 0))
+	var rom_gain := int(eval.get("romance_gain", 0)) + (4 if (is_bday and CampNpcs.Romance.is_romanceable(target) and before_lv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL) else 0)
 	row["met"] = true
 	row["bond"] = mini(9999, int(row.get("bond", 0)) + gain)
 	row["gifts"] = int(row.get("gifts", 0)) + 1
@@ -338,6 +344,8 @@ static func _regift_trinket(model: RefCounted, def: Dictionary, target: String) 
 		"return":
 			warmth_tag = "物归原主"
 	var extras: Array[String] = [warmth_tag]
+	if is_bday:
+		extras.append("生辰喜礼")
 	if rom_gain > 0:
 		extras.append("心生欢喜")
 	if after_lv > before_lv:

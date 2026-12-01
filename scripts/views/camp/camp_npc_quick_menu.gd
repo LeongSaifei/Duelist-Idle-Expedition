@@ -70,6 +70,11 @@ var _lesson_btn: ArtifactBtn
 var _rumor_btn: ArtifactBtn
 var _charm_btn: ArtifactBtn
 var _keepsake_btn: ArtifactBtn
+var _birthday_btn: ArtifactBtn
+var _story_btn: ArtifactBtn
+var _date_btn: ArtifactBtn
+var _marry_btn: ArtifactBtn
+var _spouse_gift_btn: ArtifactBtn
 var _wake_btn: ArtifactBtn
 var _codex_btn: ArtifactBtn
 
@@ -218,6 +223,44 @@ func _ready() -> void:
 			interact_requested.emit(current_npc_id, "keepsake"))
 	_actions_row.add_child(_keepsake_btn)
 
+	_birthday_btn = _make_slot("QuickBirthdayAction", Vector2(72, 84))
+	_birthday_btn.pressed.connect(func():
+		if not current_npc_id.is_empty():
+			_birthday_btn.trigger_pulse()
+			interact_requested.emit(current_npc_id, "birthday"))
+	_actions_row.add_child(_birthday_btn)
+
+	_story_btn = _make_slot("QuickStoryAction", Vector2(72, 84))
+	_story_btn.pressed.connect(func():
+		if not current_npc_id.is_empty():
+			var nid := current_npc_id
+			close_menu()
+			interact_requested.emit(nid, "story_open"))
+	_actions_row.add_child(_story_btn)
+
+	_date_btn = _make_slot("QuickDateAction", Vector2(72, 84))
+	_date_btn.pressed.connect(func():
+		if not current_npc_id.is_empty():
+			var nid := current_npc_id
+			close_menu()
+			interact_requested.emit(nid, "date_open"))
+	_actions_row.add_child(_date_btn)
+
+	_marry_btn = _make_slot("QuickMarryAction", Vector2(76, 84))
+	_marry_btn.pressed.connect(func():
+		if not current_npc_id.is_empty():
+			var nid := current_npc_id
+			close_menu()
+			interact_requested.emit(nid, "marry"))
+	_actions_row.add_child(_marry_btn)
+
+	_spouse_gift_btn = _make_slot("QuickSpouseGiftAction", Vector2(76, 84))
+	_spouse_gift_btn.pressed.connect(func():
+		if not current_npc_id.is_empty():
+			_spouse_gift_btn.trigger_pulse()
+			interact_requested.emit(current_npc_id, "spouse_gift"))
+	_actions_row.add_child(_spouse_gift_btn)
+
 	_wake_btn = _make_slot("QuickWakeAction", Vector2(78, 84))
 	_wake_btn.pressed.connect(func():
 		if not current_npc_id.is_empty():
@@ -243,7 +286,7 @@ func _ready() -> void:
 
 
 func _all_action_buttons() -> Array[ArtifactBtn]:
-	return [_festival_btn, _venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _wake_btn, _codex_btn]
+	return [_birthday_btn, _festival_btn, _story_btn, _venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn, _wake_btn, _codex_btn]
 
 
 func _make_slot(node_name: String, min_sz: Vector2) -> ArtifactBtn:
@@ -392,7 +435,7 @@ func _populate() -> void:
 
 	UI.set_copy(_name_lbl, String(entry.name))
 
-	for b in [_festival_btn, _venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _wake_btn]:
+	for b in [_birthday_btn, _festival_btn, _story_btn, _venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn, _wake_btn]:
 		b.hide()
 	_festival_occ = ""
 
@@ -403,6 +446,21 @@ func _populate() -> void:
 		var wake_ui := CampNpcs.action_plain_ui(current_npc_id, "wake", _snapshot, current_venue_id, _env)
 		_wake_btn.configure_artifact("wake_bell", String(wake_ui.caption), "", SEAL_HI, String(wake_ui.detail), "normal", null, wake_costs)
 	else:
+		# 0a. Birthday Celebration Button (0 Tea Spirit, guaranteed signature trinket!)
+		if bool(info.get("is_birthday_today", false)):
+			var bdone_q := bool(info.get("birthday_done_today", false))
+			var bui_q := CampNpcs.action_plain_ui(current_npc_id, "birthday", _snapshot, current_venue_id, _env)
+			_birthday_btn.show()
+			_birthday_btn.disabled = bdone_q
+			_birthday_btn.configure_artifact("birthday_mochi", String(bui_q.caption), "", MUTED if bdone_q else Color("ffb4c4"), String(bui_q.detail), "disabled" if bdone_q else "normal", null, [], "", bui_q.get("reward_amounts", {}))
+
+		# 0b. 3-Act Personal Story Arc Button (0 Tea Spirit!)
+		if bool(info.get("story_available", false)):
+			var sui_q := CampNpcs.action_plain_ui(current_npc_id, "story", _snapshot, current_venue_id, _env)
+			_story_btn.show()
+			_story_btn.disabled = false
+			_story_btn.configure_artifact("story_scroll", String(sui_q.caption), "", GOLD_HI, String(sui_q.detail), "normal", null, [])
+
 		# 0. Dedicated Festival-Exclusive Interaction Button (0 Tea Spirit, ALWAYS visible during any of the 12 festivals!)
 		_festival_occ = CampNpcs.active_festival_id(_env, _snapshot)
 		if not _festival_occ.is_empty():
@@ -469,8 +527,9 @@ func _populate() -> void:
 
 		# 4. Curated 1 Extra Verb on QuickMenu (Lv.5 keepsake_box takes priority at 0 cost!)
 		var can_claim_keepsake := bool(info.get("keepsake_claimable", false))
-		var can_offer_charm := (not can_claim_keepsake) and _bond_level >= CampNpcs.CHARM_BOND_LEVEL and not bool(npcs_data.get("charm_claimed_today", false))
-		var max_ex := 0 if (can_claim_keepsake or can_offer_charm) else 1
+		var has_romance_slot := bool(info.get("can_marry", false)) or bool(info.get("is_spouse", false)) or bool(info.get("romance_unlocked", false))
+		var can_offer_charm := (not can_claim_keepsake) and (not has_romance_slot) and _bond_level >= CampNpcs.CHARM_BOND_LEVEL and not bool(npcs_data.get("charm_claimed_today", false))
+		var max_ex := 0 if (can_claim_keepsake or has_romance_slot or can_offer_charm) else 1
 		var has_favor := bool(info.get("has_favor", false))
 		var moment := CampNpcs.active_moment_for(current_npc_id, _env)
 		if not _festival_occ.is_empty() and String(moment.get("key", "")).begins_with("occasion:"):
@@ -486,6 +545,28 @@ func _populate() -> void:
 			_keepsake_btn.disabled = false
 			var kui := CampNpcs.action_plain_ui(current_npc_id, "keepsake", _snapshot, current_venue_id, _env)
 			_keepsake_btn.configure_artifact("keepsake_box", String(kui.caption), "", GOLD_HI, String(kui.detail), "normal", null, [], String(kui.get("reward", "")))
+		if bool(info.get("can_marry", false)):
+			_marry_btn.show()
+			_marry_btn.disabled = false
+			var mry_q := CampNpcs.action_plain_ui(current_npc_id, "marry", _snapshot, current_venue_id, _env)
+			_marry_btn.configure_artifact("red_knot", String(mry_q.caption), "", SEAL_HI, String(mry_q.detail), "normal", null, [])
+		elif bool(info.get("is_spouse", false)):
+			var sg_ready_q := bool(info.get("spouse_gift_ready", false))
+			var sg_q := CampNpcs.action_plain_ui(current_npc_id, "spouse_gift", _snapshot, current_venue_id, _env)
+			_spouse_gift_btn.show()
+			_spouse_gift_btn.disabled = not sg_ready_q
+			_spouse_gift_btn.configure_artifact("spouse_box", String(sg_q.caption), "", GOLD_HI if sg_ready_q else MUTED, String(sg_q.detail), "normal" if sg_ready_q else "disabled", null, [])
+		elif bool(info.get("romance_unlocked", false)):
+			var d_done_q := bool(info.get("date_done_today", false))
+			var d_costs_q := CampNpcs.action_cost_items(current_npc_id, "date", _snapshot)
+			var dui_q := CampNpcs.action_plain_ui(current_npc_id, "date", _snapshot, current_venue_id, _env)
+			_date_btn.show()
+			if d_done_q:
+				_date_btn.disabled = true
+				_date_btn.configure_artifact("romance_fan", String(dui_q.caption), "", MUTED, String(dui_q.detail), "disabled", null, [])
+			else:
+				_date_btn.disabled = not _costs_affordable(d_costs_q)
+				_date_btn.configure_artifact("romance_fan", String(dui_q.caption), "", Color("f598a4"), String(dui_q.detail), "normal", null, d_costs_q)
 		elif can_offer_charm:
 			var cspec := CampNpcs.charm_spec_of(current_npc_id)
 			var ccosts := CampNpcs.action_cost_items(current_npc_id, "charm", _snapshot)

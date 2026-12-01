@@ -8,6 +8,7 @@ const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal roster_inspect_requested(member_id: String)
 signal neighbor_visit_requested(npc_id: String)
+signal neighbor_divorce_requested(npc_id: String)
 signal expedition_stage_requested(stage_id: String)
 signal bag_requested(item_id: String)
 signal shop_requested(tab: String)
@@ -173,6 +174,8 @@ var rubbing_overlay: Control
 var stage_ripple_layer: Control
 var detail_roster_btn: Button
 var detail_visit_btn: Button
+var detail_divorce_btn: Button
+var _divorce_armed_id := ""
 var detail_stats_block: VBoxContainer
 var detail_story: Label
 var detail_colophon_box: VBoxContainer

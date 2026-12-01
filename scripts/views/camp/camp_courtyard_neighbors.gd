@@ -563,6 +563,26 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(foot.x - 6.0, uy - 5.0, 12.0, 2.0), Color("b83c2c"))
 			ov.draw_rect(Rect2(foot.x - 1.0, uy + 4.0, 2.0, 18.0), Color("593b24"))
 
+		# Subtle 6px Japanese micro-ornament for today's birthday, spouse red-knot, uncelebrated festival, or story arc
+		if not asleep:
+			var info: Dictionary = _npcs_by_id.get(nid, {})
+			var occ_now := CampNpcs.active_festival_id(env_context, _full_snapshot)
+			var my := floorf(foot.y - (52.0 if is_pet else 72.0))
+			var mx := floorf(foot.x + 14.0)
+			if bool(info.get("is_birthday_today", false)) and not bool(info.get("birthday_done_today", false)):
+				ov.draw_circle(Vector2(mx, my), 4.0, Color("f58fa4", 0.94))
+				ov.draw_circle(Vector2(mx, my), 1.6, Color("fae294"))
+			elif bool(info.get("is_spouse", false)):
+				ov.draw_circle(Vector2(mx - 2.0, my), 2.4, Color("c9382e", 0.94))
+				ov.draw_circle(Vector2(mx + 2.0, my), 2.4, Color("c9382e", 0.94))
+				ov.draw_circle(Vector2(mx, my), 1.4, Color("fae294"))
+			elif not occ_now.is_empty() and not bool(info.get("festival_done_today", false)):
+				ov.draw_rect(Rect2(mx - 2.5, my - 3.0, 5.0, 6.0), Color("d94e34", 0.92))
+				ov.draw_rect(Rect2(mx - 1.0, my - 1.0, 2.0, 2.0), Color("fff0b8"))
+			elif bool(info.get("story_available", false)):
+				ov.draw_rect(Rect2(mx - 3.0, my - 2.0, 6.0, 4.0), Color("e8c468", 0.92))
+				ov.draw_rect(Rect2(mx - 1.0, my - 1.0, 2.0, 2.0), Color("b83c2c"))
+
 		# Quiet hover ground pool + compact walnut nameplate (ZERO idle floating overhead dots or redundant action pills!)
 		if nid == hovered_npc_id and font != null:
 			ov.draw_circle(foot + Vector2(0.0, -3.0), 18.0, Color(0.68, 0.78, 0.96, 0.14) if asleep else Color(0.98, 0.84, 0.52, 0.16))

@@ -17,6 +17,7 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const WeatherIcon = preload("res://scripts/views/shared/weather_badge.gd")
 const SeasonIcon = preload("res://scripts/views/shared/season_icon.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
+const CampNpcStories = preload("res://scripts/models/camp_npc_stories.gd")
 const AlmanacChrome = preload("res://scripts/views/camp/almanac_chrome.gd")
 const AlmanacChronicleOverlay = preload("res://scripts/views/camp/almanac_chronicle_overlay.gd")
 const AlmanacForecastView = preload("res://scripts/views/camp/almanac_forecast_view.gd")
@@ -1818,6 +1819,7 @@ func _refresh_month() -> void:
 			"spell_short": String(cond.get("spell_short", "")),
 			"prayer_active": bool(cond.get("prayer_active", false)),
 			"prayer_mode": String(cond.get("prayer_mode", "")),
+			"birthdays": CampNpcStories.birthday_on_season_day(int(cond.season), int(cond.day), 30),
 		}
 		cell.queue_redraw()
 
@@ -1907,6 +1909,12 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 		var p_off_r := (34.0 if is_key_moon else 20.0) if not is_today else (36.0 if is_key_moon else 22.0)
 		var p_off_t := 9.0 if is_today else 7.0
 		cell.draw_texture_rect(p_tex, Rect2(cell.size.x - p_off_r, p_off_t, 12.0, 12.0), false)
+	var bdays: Array = meta.get("birthdays", [])
+	if not bdays.is_empty():
+		var bx := 32.0 if int(Calendar.date_dict(day_num).day) >= 10 else 25.0
+		var by := 13.0 if is_today else 11.0
+		cell.draw_circle(Vector2(bx, by), 3.6, Color("e87a90", 0.90))
+		cell.draw_circle(Vector2(bx, by), 1.4, Color("fae294"))
 
 	# Distant >+7 cells show a whisper-soft 2x NEAREST suyari-gasumi cloud ribbon watermark (no per-cell temp clutter)
 	var icon_cx := cell.size.x - 28.0
@@ -2032,18 +2040,32 @@ func _refresh_day_sheet() -> void:
 		var temp_str := (GameText.camp_ui("almanac_page.refresh_day_sheet.temp_str") % roundi(bounds.x)) if (use_live_weather and calendar.overrides.has("temperature")) else ("%d° ~ %d°C" % [roundi(bounds.x), roundi(bounds.y)])
 		UI.set_copy(sheet_weather_sub, temp_str)
 
+	var day_bdays := CampNpcStories.birthday_on_season_day(season_idx, int(d.day), 30)
+	var bday_names: Array[String] = []
+	for bd: Dictionary in day_bdays:
+		bday_names.append(String(bd.get("name", "")))
+	var bday_tail := ("邻里生辰：%s" % "、".join(bday_names)) if not bday_names.is_empty() else ""
+
 	if sheet_blessing_panel != null:
 		var bl_style := sheet_blessing_panel.get_theme_stylebox("panel") as BlessingNoteStyleBox
 		if is_distant:
-			sheet_blessing_panel.visible = not day_occ_name.is_empty()
+			var dist_parts: Array[String] = []
 			if not day_occ_name.is_empty():
-				UI.set_copy(sheet_blessing_label, day_occ_name)
+				dist_parts.append(day_occ_name)
+			if not bday_tail.is_empty():
+				dist_parts.append(bday_tail)
+			var dist_txt := CopyFormat.join_meta(dist_parts)
+			sheet_blessing_panel.visible = not dist_txt.is_empty()
+			if not dist_txt.is_empty():
+				UI.set_copy(sheet_blessing_label, dist_txt)
 				sheet_blessing_label.visible = true
 				if bl_style != null:
-					bl_style.accent_color = Color("a87430")
+					bl_style.accent_color = Color("c95a72") if day_occ_name.is_empty() else Color("a87430")
 		else:
 			var bl := Calendar.climate_blessing_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0, day_fest_id, day_ev_id)
 			var bl_text := AlmanacChrome.blessing_text(bl)
+			if not bday_tail.is_empty():
+				bl_text = CopyFormat.meta(bl_text, bday_tail) if not bl_text.is_empty() else bday_tail
 			UI.set_copy(sheet_blessing_label, bl_text)
 			sheet_blessing_label.visible = not bl_text.is_empty()
 			if bl_style != null:

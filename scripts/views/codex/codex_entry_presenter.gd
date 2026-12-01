@@ -39,6 +39,9 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	host.stage_actor.show()
 	if host.detail_visit_btn != null:
 		host.detail_visit_btn.hide()
+	if host.detail_divorce_btn != null:
+		host.detail_divorce_btn.hide()
+		host._divorce_armed_id = ""
 	if host.neighbor_bond_bar != null:
 		host.neighbor_bond_bar.hide()
 	var id  = host.active_detail_id
@@ -268,6 +271,13 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	host.detail_roster_btn.hide()
 	if host.detail_visit_btn != null:
 		host.detail_visit_btn.visible = unlocked
+	if host.detail_divorce_btn != null:
+		var sp_now: bool = (not masked) and bool(ninfo.get("is_spouse", false))
+		host.detail_divorce_btn.visible = sp_now
+		if not sp_now or host._divorce_armed_id != id:
+			host._divorce_armed_id = ""
+			UI.set_copy(host.detail_divorce_btn, "解缘")
+			host.detail_divorce_btn.add_theme_color_override("font_color", Color("8f5c4e"))
 
 	UI.set_copy(host.detail_name, GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_name_text") if masked else String(npc.get("name", "")))
 	var facts: Array = [["group", GameText.codex_ui("fact.category"), group_label]]
@@ -277,6 +287,16 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		facts.append(["home", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", ""))])
 		facts.append(["gift", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_3"), String(npc.get("gift_name", ""))])
 		facts.append(["bond", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_5"), CopyFormat.meta(CopyFormat.level(blv), btitle)])
+		var bday_lbl := String(ninfo.get("birthday_label", CampNpcs.Stories.birthday_label(id)))
+		if not bday_lbl.is_empty():
+			facts.append(["birthday", GameText.codex_ui("fact.birthday"), bday_lbl])
+		var st_total := int(ninfo.get("story_total", CampNpcs.Stories.story_act_count(id)))
+		if st_total > 0:
+			var st_stage := int(ninfo.get("story_stage", 0))
+			var st_title := String(ninfo.get("story_arc_title", String(CampNpcs.Stories.story_arc_of(id).get("arc_title", ""))))
+			var st_ep := String(ninfo.get("story_epilogue_title", ""))
+			var st_val := CopyFormat.meta(st_title, st_ep) if not st_ep.is_empty() else CopyFormat.meta(st_title, "已载 %d/%d 幕" % [st_stage, st_total])
+			facts.append(["story_arc", GameText.codex_ui("fact.story_arc"), st_val])
 		var personality := String(npc.get("personality", ""))
 		if not personality.is_empty():
 			facts.append(["personality", GameText.codex_ui("fact.personality"), personality])
@@ -345,6 +365,12 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	var story := String(npc.get("bio", "")) if not masked else ""
 	if not masked and blv >= 3:
 		story = "%s\n%s" % [story, npc.get("bond_note", "")]
+	if not masked:
+		var chrons: Array = ninfo.get("story_chronicles", [])
+		for ch in chrons:
+			var line_c := String(ch).strip_edges()
+			if not line_c.is_empty():
+				story = "%s\n%s" % [story, line_c]
 	host.detail_story.visible = not story.is_empty()
 	UI.set_copy(host.detail_story, story)
 	host.detail_story.add_theme_color_override("font_color", Color("3f3326"))

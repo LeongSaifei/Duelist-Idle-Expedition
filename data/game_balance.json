@@ -936,6 +936,73 @@
       "reward": {
         "metals": 1
       }
+    },
+    {
+      "id": "npc_trinket_collector",
+      "name": "百物拾趣",
+      "desc": "收集 15 种[[term:SETTLEMENT_NAME]]邻里或节庆闲趣小物",
+      "kind": "npc_trinkets",
+      "goal": 15,
+      "stage": 3,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "npc_festival_spirit",
+      "name": "佳节同欢",
+      "desc": "在 4 个不同节庆日与[[term:SETTLEMENT_NAME]]邻里共庆佳节",
+      "kind": "npc_festivals_celebrated",
+      "goal": 4,
+      "stage": 3,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "npc_stroll_buddy",
+      "name": "营地漫游",
+      "desc": "与 10 位不同[[term:SETTLEMENT_NAME]]邻里结伴同游",
+      "kind": "npc_strolls",
+      "goal": 10,
+      "stage": 2,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "npc_story_keeper",
+      "name": "知交小传",
+      "desc": "听完 3 位[[term:SETTLEMENT_NAME]]邻里的三幕羁绊小传",
+      "kind": "npc_story_arcs",
+      "goal": 3,
+      "stage": 3,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "npc_peacemaker",
+      "name": "茶亭公断",
+      "desc": "在[[term:SETTLEMENT_NAME]]见证 6 组邻里趣闻轶事",
+      "kind": "npc_dilemmas_seen",
+      "goal": 6,
+      "stage": 2,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "npc_red_thread",
+      "name": "红线结缘",
+      "desc": "与心仪的[[term:SETTLEMENT_NAME]]邻里系上红线，举办[[term:SETTLEMENT_NAME]]祝言结为伴侣",
+      "test": "npc_married",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "metals": 1
+      }
     }
   ],
   "collection_milestones": [

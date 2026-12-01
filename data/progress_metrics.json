@@ -109,6 +109,31 @@
     "label": "npc_favors_done",
     "authorable": false
   },
+  "npc_trinkets": {
+    "mode": "count",
+    "label": "收集邻里与节庆小物种类",
+    "authorable": true
+  },
+  "npc_festivals_celebrated": {
+    "mode": "count",
+    "label": "与邻里共庆节庆种数",
+    "authorable": true
+  },
+  "npc_strolls": {
+    "mode": "count",
+    "label": "结伴同游过的邻里人数",
+    "authorable": true
+  },
+  "npc_story_arcs": {
+    "mode": "count",
+    "label": "听完羁绊小传的邻里人数",
+    "authorable": true
+  },
+  "npc_dilemmas_seen": {
+    "mode": "count",
+    "label": "见证营地邻里趣闻对数",
+    "authorable": true
+  },
   "any_level": {
     "mode": "count",
     "label": "最高成员等级",
@@ -242,6 +267,11 @@
   "npc_pet_whisperer": {
     "mode": "test",
     "label": "两只宠物达到知交",
+    "authorable": true
+  },
+  "npc_married": {
+    "mode": "test",
+    "label": "与心仪邻里系红线结缘",
     "authorable": true
   },
   "monsters_defeated": {

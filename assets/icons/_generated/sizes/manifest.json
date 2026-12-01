@@ -44,8 +44,8 @@
     },
     "achievements": {
       "atlases": {
-        "50": "e74fbaf0868e0e4f78d8719473695c5307fc6b97f5e0f3ae3c3e59be20d986b6",
-        "64": "7537230a50b87fcf11bb8cd3b1907bb7f7ee21b88f9c3446790cdc6a278b4671"
+        "50": "40027f94081b7de924fac4663876494ab55fd375fd07b7fc3b2529b792679bd1",
+        "64": "55767f27feee6e4ea7fe1328f5bbed96c09ed2e2039068f0b18456c188cffac8"
       },
       "cells": {
         "achievements/all_clear": [
@@ -232,69 +232,93 @@
           5,
           5
         ],
-        "achievements/npc_first_greet": [
+        "achievements/npc_festival_spirit": [
           6,
+          5
+        ],
+        "achievements/npc_first_greet": [
+          7,
           5
         ],
         "achievements/npc_meet_all": [
-          7,
-          5
-        ],
-        "achievements/npc_pet_whisperer": [
           0,
           6
         ],
-        "achievements/peerless": [
+        "achievements/npc_peacemaker": [
           1,
           6
         ],
-        "achievements/seasonal_items_4": [
+        "achievements/npc_pet_whisperer": [
           2,
           6
         ],
-        "achievements/seasonal_items_all": [
+        "achievements/npc_red_thread": [
           3,
           6
         ],
-        "achievements/solar_terms_24": [
+        "achievements/npc_story_keeper": [
           4,
           6
         ],
-        "achievements/solar_terms_6": [
+        "achievements/npc_stroll_buddy": [
           5,
           6
         ],
-        "achievements/solstice_battle": [
+        "achievements/npc_trinket_collector": [
           6,
           6
         ],
-        "achievements/spec_all": [
+        "achievements/peerless": [
           7,
           6
         ],
-        "achievements/spec_first": [
+        "achievements/seasonal_items_4": [
           0,
           7
         ],
-        "achievements/spell_battle": [
+        "achievements/seasonal_items_all": [
           1,
           7
         ],
-        "achievements/storm_battle": [
+        "achievements/solar_terms_24": [
           2,
           7
         ],
-        "achievements/synoptic_spells_all": [
+        "achievements/solar_terms_6": [
           3,
           7
         ],
-        "achievements/weather_12": [
+        "achievements/solstice_battle": [
           4,
           7
         ],
-        "achievements/weather_6": [
+        "achievements/spec_all": [
           5,
           7
+        ],
+        "achievements/spec_first": [
+          6,
+          7
+        ],
+        "achievements/spell_battle": [
+          7,
+          7
+        ],
+        "achievements/storm_battle": [
+          0,
+          8
+        ],
+        "achievements/synoptic_spells_all": [
+          1,
+          8
+        ],
+        "achievements/weather_12": [
+          2,
+          8
+        ],
+        "achievements/weather_6": [
+          3,
+          8
         ]
       },
       "normals": {}
@@ -1740,14 +1764,20 @@
     "achievements/level_20.png": "fc124a2d8ee7b24d2654574662ae4a74c831109b8e6c549ae7f1bdd23bae8381",
     "achievements/level_5.png": "6b58fe40b54a922a5494937424f90764ebc06c82e3bad765ffe068252d4a3f42",
     "achievements/lone_wolf.png": "02f1c0ad32a9055243e2dd5786490fd96c4a58b30fa2a54c48cce1b8333bf844",
-    "achievements/manifest.json": "082b75f67e222b04a2ccac6f87f01300a0f0fd5a35a7a0c162b77974e8322ab9",
+    "achievements/manifest.json": "3c7484f014aa7c448c91769c8135706f9bb5a9743c7bd8d5dd7465dcc051c1db",
     "achievements/minimalist.png": "8e06033139219db2f4b44c12454ddc03890206b753d85fd2a61e0c1293150be6",
     "achievements/moonlit_battle.png": "c76dc49bca937a6e64bc165b77d06cca333287ceeb3c518fb11548b13dd350b9",
     "achievements/mutual.png": "8220ae643c0ad8e12841d8fe228590a4bf7eadd9c64a8709d94f5bcf82bec6df",
     "achievements/npc_best_friend.png": "ef0c111981a8183ff39b389ae1fad3d71e5f5deddb20f02633ae643c7d2a6f54",
+    "achievements/npc_festival_spirit.png": "530ea4201e41d86d1263cb0d953a101241bde19875cd47f56ecafab380321974",
     "achievements/npc_first_greet.png": "3b9f597331d81ff9d8f6594d2f5113b212b3573c2b9c868b7fbeb742927423f9",
     "achievements/npc_meet_all.png": "985d880fbac45a4c1c2b6a92d64af12a8662f9f4f9098c61464726ef62472897",
+    "achievements/npc_peacemaker.png": "ebee24e122a0a25fa856ef37d1a91433e230ef2316fa7c3b27af9e30f82cd036",
     "achievements/npc_pet_whisperer.png": "ed975146412ada88177493efdb3ac1c93ce6ec38dcb3a90524ff7dd86d1affcf",
+    "achievements/npc_red_thread.png": "0204f117b68b99e875301a0f79703070a4e4c5dbcb1fc9745d8f157032f454d9",
+    "achievements/npc_story_keeper.png": "2f39f08d7d9d0607f2aa09cf5373dbef7d7089795b2e96ed33c43d3d6c3ac9b4",
+    "achievements/npc_stroll_buddy.png": "e6b39eb276d365f45febdd374df5e1c50fcb97dac37d4030c0025e65a4e97dcf",
+    "achievements/npc_trinket_collector.png": "4ba9217e4f8c55c94998c1f6146b40d9520a236abeb44bad6fa9aafa31016f23",
     "achievements/peerless.png": "e8d782d9da6b03671e9ac272d36f2f7050e8e12c09225f44dea7e28052b1762c",
     "achievements/seasonal_items_4.png": "d7ec74d42457e1ce79bc6b2da933ed7e9ccceed6b3c86a0f38fa20abd045dbcc",
     "achievements/seasonal_items_all.png": "792c4c0f2b7b07ecd4ba00a718165bddac15ad170caa2b3ca283baecf8a91b46",

@@ -99,6 +99,10 @@ static func get_texture(kind: String, variant := "normal") -> ImageTexture:
 			img = _draw_festival_lantern(variant)
 		"stroll_parasol":
 			img = _draw_stroll_parasol(variant)
+		"birthday_mochi":
+			img = _draw_birthday_mochi(variant)
+		"story_scroll":
+			img = _draw_story_scroll(variant)
 		_:
 			img = _draw_teacup_poke("normal")
 	var tex := ImageTexture.create_from_image(img)
@@ -1253,6 +1257,85 @@ static func _draw_stroll_parasol(variant: String) -> Image:
 		img.fill_rect(Rect2i(rx, 11, 1, 7), Color(rib_c.r, rib_c.g, rib_c.b, 0.65))
 	img.fill_rect(Rect2i(23, 6, 3, 4), INK)
 	img.fill_rect(Rect2i(24, 7, 1, 2), rib_c)
+	return img
+
+
+static func _draw_birthday_mochi(variant: String) -> Image:
+	# 44x40: Festive stacked pink-and-white birthday celebration mochi on cedar sanbo tray with golden blossom
+	var img := Image.create(44, 40, false, Image.FORMAT_RGBA8)
+	var muted := (variant == "disabled")
+	var hover := (variant == "hover")
+	var lift := -2 if hover else 0
+	var pink := Color("827574") if muted else Color("f08da0")
+	var pink_hi := Color("9e908f") if muted else Color("ffc4d0")
+	var cream := Color("999084") if muted else WASHI_HI
+	var cream_sh := Color("7d7468") if muted else WASHI_SH
+	var tray := Color("6e6258") if muted else CEDAR
+	var tray_hi := Color("8c7d70") if muted else CEDAR_HI
+	var gold_c := Color("9c8c78") if muted else GOLD_HI
+	PixelPainter.ellipse(img, 22, 35, 14, 3, Color(0.05, 0.03, 0.02, 0.30))
+	# Cedar wooden sanbo stand
+	img.fill_rect(Rect2i(10, 26 + lift, 24, 4), INK)
+	img.fill_rect(Rect2i(11, 27 + lift, 22, 2), tray_hi)
+	img.fill_rect(Rect2i(15, 29 + lift, 14, 6), INK)
+	img.fill_rect(Rect2i(16, 30 + lift, 12, 4), tray)
+	img.fill_rect(Rect2i(20, 31 + lift, 4, 2), INK)
+	# Bottom festive sakura pink mochi tier
+	PixelPainter.ellipse(img, 22, 23 + lift, 11, 5, INK)
+	PixelPainter.ellipse(img, 22, 23 + lift, 10, 4, pink)
+	PixelPainter.ellipse(img, 20, 22 + lift, 7, 2, pink_hi)
+	# Top snow-white mochi tier
+	PixelPainter.ellipse(img, 22, 16 + lift, 8, 4, INK)
+	PixelPainter.ellipse(img, 22, 16 + lift, 7, 3, cream)
+	PixelPainter.ellipse(img, 23, 18 + lift, 6, 1, cream_sh)
+	# Golden celebratory blossom & candle spark on top
+	PixelPainter.ellipse(img, 22, 10 + lift, 4, 3, INK)
+	PixelPainter.ellipse(img, 22, 10 + lift, 3, 2, gold_c)
+	img.set_pixel(22, 9 + lift, SEAL_HI if not muted else Color("a38c84"))
+	if not muted:
+		img.set_pixel(9, 13 + lift, gold_c)
+		img.set_pixel(34, 15 + lift, pink_hi)
+	return img
+
+
+static func _draw_story_scroll(variant: String) -> Image:
+	# 44x40: Unrolled gilded emaki story scroll with twin crimson-tied walnut rollers & red hanko seal
+	var img := Image.create(44, 40, false, Image.FORMAT_RGBA8)
+	var muted := (variant == "disabled")
+	var hover := (variant == "hover")
+	var lift := -2 if hover else 0
+	var paper := Color("9e9586") if muted else WASHI
+	var paper_hi := Color("b8afa0") if muted else WASHI_HI
+	var gold_c := Color("948874") if muted else GOLD_HI
+	var seal_c := Color("7d635e") if muted else SEAL_HI
+	var rod_c := Color("63574f") if muted else WOOD_HI
+	PixelPainter.ellipse(img, 22, 35, 14, 3, Color(0.05, 0.03, 0.02, 0.30))
+	# Top & bottom wooden rollers with gold end caps
+	img.fill_rect(Rect2i(7, 8 + lift, 30, 5), INK)
+	img.fill_rect(Rect2i(8, 9 + lift, 28, 3), rod_c)
+	img.fill_rect(Rect2i(8, 9 + lift, 3, 3), gold_c)
+	img.fill_rect(Rect2i(33, 9 + lift, 3, 3), gold_c)
+	img.fill_rect(Rect2i(7, 27 + lift, 30, 5), INK)
+	img.fill_rect(Rect2i(8, 28 + lift, 28, 3), rod_c)
+	img.fill_rect(Rect2i(8, 28 + lift, 3, 3), gold_c)
+	img.fill_rect(Rect2i(33, 28 + lift, 3, 3), gold_c)
+	# Washi scroll sheet with gold borders
+	img.fill_rect(Rect2i(10, 12 + lift, 24, 16), INK)
+	img.fill_rect(Rect2i(11, 13 + lift, 22, 14), paper)
+	img.fill_rect(Rect2i(11, 13 + lift, 2, 14), gold_c)
+	img.fill_rect(Rect2i(31, 13 + lift, 2, 14), gold_c)
+	img.fill_rect(Rect2i(13, 13 + lift, 18, 2), paper_hi)
+	# Crisp vertical brushwork lines & crimson seal
+	for bx in [27, 23, 19]:
+		img.fill_rect(Rect2i(bx, 15 + lift, 1, 9), INK)
+	img.fill_rect(Rect2i(14, 20 + lift, 4, 4), seal_c)
+	img.set_pixel(15, 21 + lift, paper_hi)
+	# Crimson ribbon knot above
+	img.fill_rect(Rect2i(20, 4 + lift, 4, 5), INK)
+	img.fill_rect(Rect2i(21, 5 + lift, 2, 3), seal_c)
+	if hover and not muted:
+		img.set_pixel(36, 7 + lift, gold_c)
+		img.set_pixel(8, 25 + lift, gold_c)
 	return img
 
 

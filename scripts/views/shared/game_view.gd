@@ -136,6 +136,8 @@ var talent_talisman_btn: Button:
 
 const SHELL_DOMAINS := ["common", "calendar", "clock", "roster", "neighbors", "achievements", "economy"]
 const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
+const CampNpcOverlays = preload("res://scripts/views/camp/camp_npc_overlays.gd")
+var npc_overlays: CampNpcOverlays
 var _project_domains := Callable()
 var _visual_catalog: Array = []
 
@@ -1101,6 +1103,13 @@ func _mount_seasonal_slips() -> void:
 			if is_instance_valid(seasonal_showcase_window) and not seasonal_slip_mgmt.is_showing():
 				seasonal_showcase_window.visible = false)
 		seasonal_showcase_window.add_child(seasonal_slip_mgmt)
+	if npc_overlays == null and refs.has("management_surface"):
+		npc_overlays = CampNpcOverlays.new()
+		npc_overlays.interact_requested.connect(_dispatch_npc_interact)
+		npc_overlays.sound_requested.connect(func(kind: String):
+			if ui_audio != null:
+				ui_audio.play_camp_npc(kind))
+		refs.management_surface.add_child(npc_overlays)
 	seasonal_slip_dock = null
 
 
@@ -1322,6 +1331,8 @@ func _display_conditions(_state: Dictionary) -> void:
 
 
 func _dispatch_npc_interact(npc_id: String, verb: String) -> void:
+	if npc_overlays != null and npc_overlays.handle_verb(npc_id, verb, presentation):
+		return
 	if verb.begins_with("bag_gift:"):
 		var gid := verb.substr(9)
 		if not gid.is_empty():
@@ -1408,6 +1419,8 @@ func _build_codex_panel() -> Node:
 		_navigate("roster"))
 	if codex_page.has_signal("neighbor_visit_requested"):
 		codex_page.neighbor_visit_requested.connect(_open_neighbor_from_dock)
+	if codex_page.has_signal("neighbor_divorce_requested"):
+		codex_page.neighbor_divorce_requested.connect(func(npc_id: String): _dispatch_npc_interact(npc_id, "divorce"))
 	if codex_page.has_signal("expedition_stage_requested"):
 		codex_page.expedition_stage_requested.connect(func(stage_id: String):
 			_navigate("expedition")
@@ -1739,6 +1752,8 @@ func _open_neighbor_from_dock(npc_id: String) -> void:
 	pages.camp.open_neighbor(npc_id)
 
 func show_npc_interaction_result(result: Dictionary) -> void:
+	if bool(result.get("married_now", false)) and npc_overlays != null:
+		npc_overlays.present_wedding(String(result.get("npc_id", "")), presentation)
 	var env: Dictionary = camp_dock.villagers.current_env_context() if is_instance_valid(camp_dock) and is_instance_valid(camp_dock.villagers) else {}
 	if pages.has("camp") and pages.camp.neighbors_panel != null:
 		pages.camp.apply_npc_feedback(result)
@@ -2180,6 +2195,8 @@ func _input(event: InputEvent) -> void:
 	_handle_input(event, get_viewport())
 
 func _handle_back_action(allow_close_window := true, from_keyboard := false) -> bool:
+	if npc_overlays != null and npc_overlays.handle_escape():
+		return true
 	return _services().input.dispatch_back(allow_close_window, from_keyboard)
 
 
