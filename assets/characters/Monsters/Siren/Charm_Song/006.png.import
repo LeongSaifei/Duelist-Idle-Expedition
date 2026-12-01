@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c3cu7mgwjejv6"
+path="res://.godot/imported/006.png-c6bd7b0127210c589c867f33817261f7.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/Charm_Song/006.png"
+dest_files=["res://.godot/imported/006.png-c6bd7b0127210c589c867f33817261f7.res"]
+
+[params]
+
+process/fix_alpha_border=true

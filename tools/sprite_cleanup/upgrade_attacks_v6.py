@@ -438,7 +438,7 @@ def upgrade_unit(unit_id: str, v6_spec: dict[str, Any], concepts_root: Path | No
     }
 
 
-def sync_downstream_contracts(results: list[dict[str, Any]]) -> None:
+def sync_downstream_contracts(results: list[dict[str, Any]], specs_by_uid: dict[str, dict[str, Any]]) -> None:
     basic_p = ROOT / "data/expedition/basic_attacks.json"
     melee_p = ROOT / "data/expedition/melee_art.json"
     held_p = ROOT / "data/expedition/held_lights.json"
@@ -453,7 +453,7 @@ def sync_downstream_contracts(results: list[dict[str, Any]]) -> None:
         uid = item["unit"]
         contacts: dict[str, int] = item["contacts"]
         smears: dict[str, list[int]] = item["smears"]
-        spec = FLAGSHIP_V6_SPECS[uid]
+        spec = specs_by_uid[uid]
 
         # 1. basic_attacks.json: update contact frames and preserve any extra basic actions (e.g. BogHag spore)
         cur_basic = basic.get(uid, {})
@@ -513,24 +513,118 @@ def sync_downstream_contracts(results: list[dict[str, Any]]) -> None:
     motion_p.write_text(json.dumps(motion, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+SECONDARY_ARCH_MAP: dict[str, str] = {
+    "blade_overhead": "blade_horizontal",
+    "blade_horizontal": "blade_uppercut",
+    "blade_uppercut": "blade_horizontal",
+    "spear_thrust": "blade_horizontal",
+    "heavy_slam": "blade_uppercut",
+    "pincer_crush": "blade_horizontal",
+    "monster_bite": "claw_rake",
+    "claw_rake": "blade_horizontal",
+    "saw_sparks": "blade_uppercut",
+    "whip_lash": "blade_horizontal",
+    "fist_punch": "blade_uppercut",
+    "ranged_bow": "ranged_bow",
+    "ranged_gun": "laser_aim",
+    "laser_pulse": "magic_orb",
+    "ranged_throw": "magic_orb",
+    "magic_orb": "breath_stream",
+    "breath_stream": "magic_orb",
+}
+
+
+def build_auto_spec(
+    unit_id: str,
+    basic_map: dict[str, dict[str, int]],
+    melee_map: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    if unit_id in FLAGSHIP_V6_SPECS:
+        return FLAGSHIP_V6_SPECS[unit_id]
+    topo = forge_unit_1x.UNIT_TOPOLOGIES.get(unit_id, {})
+    wc = polish_100_roles.weight_class(unit_id)
+    if wc not in rb.V6_BUDGETS:
+        wc = "martial"
+    primary_arch = str(topo.get("default_atk", "blade_horizontal"))
+    elem = str(topo.get("element", "steel"))
+    secondary_arch = SECONDARY_ARCH_MAP.get(primary_arch, "blade_horizontal")
+    if primary_arch == "heavy_slam" and elem == "fire":
+        secondary_arch = "magma_eruption"
+
+    existing_anims = {a["name"]: a["folder"] for a in _parse_existing_anims(unit_id)}
+    ba_keys = list(basic_map.get(unit_id, {}).keys())
+    if not ba_keys:
+        ba_keys = ["attack"]
+
+    mrec = melee_map.get(unit_id, {})
+    base_eff = str(mrec.get("effect", "sweep")) if mrec else None
+    base_pig = str(mrec.get("pigment", "#d2c8b0")) if mrec else None
+    alt_eff = "sweep" if base_eff in ("chop", "thrust", "bash", "pinch", "punch") else ("chop" if base_eff == "sweep" else base_eff)
+
+    attacks = []
+    for idx, aname in enumerate(ba_keys):
+        folder = existing_anims.get(aname, aname.capitalize())
+        # Respect explicit per-action archetype if defined in UNIT_TOPOLOGIES["actions"]
+        raw_act = topo.get("actions", {}).get(aname) if isinstance(topo.get("actions"), dict) else None
+        if isinstance(raw_act, tuple) and len(raw_act) >= 1 and isinstance(raw_act[0], str):
+            arch = raw_act[0]
+            act_elem = raw_act[1] if (len(raw_act) >= 2 and isinstance(raw_act[1], str)) else elem
+        else:
+            arch = primary_arch if idx == 0 else secondary_arch
+            act_elem = elem
+        eff = base_eff if idx == 0 else alt_eff
+        attacks.append((aname, folder, arch, act_elem, eff, base_pig))
+
+    # Ensure every single-attack [NEW] role receives a contrasting 2nd combo clip (`attack2`)
+    if len(attacks) == 1:
+        attacks.append(("attack2", "Attack2", secondary_arch, elem, alt_eff, base_pig))
+
+    return {"weight_class": wc, "attacks": attacks}
+
+
 def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("flagship", "remaining", "all"), default="flagship")
+    args = parser.parse_args()
+
     catalog = json.loads((RUNTIME_ANIMATIONS / "catalog.json").read_text(encoding="utf-8"))
     orig_ids = {r["id"] for r in catalog["roles"]}
-    for uid in FLAGSHIP_V6_SPECS:
+    gal = json.loads((RUNTIME_ANIMATIONS / "gallery_catalog.json").read_text(encoding="utf-8"))
+    basic_map = json.loads((ROOT / "data/expedition/basic_attacks.json").read_text(encoding="utf-8"))
+    melee_map = json.loads((ROOT / "data/expedition/melee_art.json").read_text(encoding="utf-8"))
+
+    all_new = sorted(
+        r["id"]
+        for r in gal["roles"]
+        if (r["id"].startswith("Humans/") or r["id"].startswith("Monsters/"))
+        and "parent_id" not in r
+        and r["id"] not in orig_ids
+    )
+    if args.mode == "flagship":
+        targets = list(FLAGSHIP_V6_SPECS.keys())
+    elif args.mode == "remaining":
+        targets = [u for u in all_new if u not in FLAGSHIP_V6_SPECS]
+    else:
+        targets = all_new
+
+    for uid in targets:
         if uid in orig_ids:
             raise SystemExit(f"REFUSING to modify protected [ORIG] studio character: {uid}")
 
+    specs_by_uid = {uid: build_auto_spec(uid, basic_map, melee_map) for uid in targets}
     concepts_root = _find_concepts_root()
-    print(f"Option C v6 Phase 3 Upgrade: {len(FLAGSHIP_V6_SPECS)} flagship units (concepts={concepts_root})")
+    print(f"Option C v6 Phase 3 Upgrade [{args.mode}]: {len(targets)} units (concepts={concepts_root})")
     results = []
-    for idx, (uid, spec) in enumerate(FLAGSHIP_V6_SPECS.items(), 1):
-        res = upgrade_unit(uid, spec, concepts_root)
+    for idx, uid in enumerate(targets, 1):
+        res = upgrade_unit(uid, specs_by_uid[uid], concepts_root)
         results.append(res)
         combos = ", ".join(f"{k}:{res['n_frames']}f(cf={v})" for k, v in res["contacts"].items())
-        print(f"[{idx:02d}/{len(FLAGSHIP_V6_SPECS)}] OK {uid:32s} | {res['weight_class']:7s} @{res['fps']:4.1f}fps | {combos}")
+        print(f"[{idx:02d}/{len(targets)}] OK {uid:34s} | {res['weight_class']:9s} @{res['fps']:4.1f}fps | {combos}")
 
-    sync_downstream_contracts(results)
-    print(f"PHASE3_V6_UPGRADE_COMPLETE upgraded={len(results)}")
+    sync_downstream_contracts(results, specs_by_uid)
+    print(f"PHASE3_V6_UPGRADE_COMPLETE mode={args.mode} upgraded={len(results)}")
     return 0
 
 

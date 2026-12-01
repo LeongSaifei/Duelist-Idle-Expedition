@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://djx1v4ijgns3n"
+path="res://.godot/imported/007.png-41705e34ac9fbc0531a279628bb22d6d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Abomination/Attack1/007.png"
+dest_files=["res://.godot/imported/007.png-41705e34ac9fbc0531a279628bb22d6d.res"]
+
+[params]
+
+process/fix_alpha_border=true

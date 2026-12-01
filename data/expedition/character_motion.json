@@ -30,7 +30,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Alchemist/MadChemist": {
       "archetype": "caster_ranged",
@@ -61,7 +80,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Alchemist/PlagueDoctor": {
       "archetype": "caster_ranged",
@@ -92,7 +130,26 @@
       "weapon_socket": [
         0.48,
         -0.57
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Alchemist/Pyromaniac": {
       "archetype": "caster_ranged",
@@ -123,7 +180,26 @@
       "weapon_socket": [
         0.5,
         -0.62
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "fire_wave": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "fire_wave": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Alchemist/Toxicologist": {
       "archetype": "caster_ranged",
@@ -154,7 +230,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "toss": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "toss": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Assassin/Assassin": {
       "archetype": "assassin_dash",
@@ -216,7 +311,26 @@
       "weapon_socket": [
         0.41,
         -0.5
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Assassin/Nightstalker": {
       "archetype": "assassin_dash",
@@ -297,7 +411,26 @@
       "weapon_socket": [
         0.35,
         -0.45
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Assassin/Poisoner": {
       "archetype": "assassin_dash",
@@ -328,7 +461,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Assassin/Rogue": {
       "archetype": "assassin_dash",
@@ -390,7 +542,26 @@
       "weapon_socket": [
         0.39,
         -0.47
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Assassin/Shinobi": {
       "archetype": "assassin_dash",
@@ -714,7 +885,26 @@
       "weapon_socket": [
         0.44,
         -0.6
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Knight/Paladin": {
       "archetype": "tank_guard",
@@ -776,7 +966,26 @@
       "weapon_socket": [
         0.41,
         -0.56
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Monk/IronFist": {
       "archetype": "blade_fast",
@@ -857,7 +1066,26 @@
       "weapon_socket": [
         0.48,
         -0.43
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Monk/WindDancer": {
       "archetype": "assassin_dash",
@@ -938,7 +1166,26 @@
       "weapon_socket": [
         0.4,
         -0.57
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Humans/Ranger/Ballista": {
       "archetype": "caster_ranged",
@@ -969,7 +1216,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Ranger/Cannoneer": {
       "archetype": "caster_ranged",
@@ -1000,7 +1266,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Humans/Ranger/Falconer": {
       "archetype": "caster_ranged",
@@ -1031,7 +1316,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack_bow": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack_bow": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Ranger/Marksman": {
       "archetype": "caster_ranged",
@@ -1093,7 +1397,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Ranger/Skirmisher": {
       "archetype": "caster_ranged",
@@ -1155,7 +1478,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Ranger/Windrunner": {
       "archetype": "caster_ranged",
@@ -1186,7 +1528,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Samurai/Berserker": {
       "archetype": "blade_fast",
@@ -1410,7 +1771,26 @@
       "weapon_socket": [
         0.46,
         -0.56
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Humans/Samurai/SwordSaint": {
       "archetype": "blade_fast",
@@ -1503,7 +1883,26 @@
       "weapon_socket": [
         0.33,
         -0.62
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Humans/Warlock/Chronomancer": {
       "archetype": "caster_ranged",
@@ -1534,7 +1933,26 @@
       "weapon_socket": [
         0.43,
         -0.63
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Humans/Warlock/Electromancer": {
       "archetype": "caster_ranged",
@@ -1565,7 +1983,26 @@
       "weapon_socket": [
         0.44,
         -0.67
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Humans/Warlock/Evoker": {
       "archetype": "caster_ranged",
@@ -1770,7 +2207,26 @@
       "weapon_socket": [
         0.42,
         -0.65
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Abyssal/BarnacleGolem": {
       "archetype": "tank_guard",
@@ -1801,7 +2257,26 @@
       "weapon_socket": [
         0.38,
         -0.44
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Monsters/Abyssal/CrabBrute": {
       "archetype": "tank_guard",
@@ -1832,7 +2307,26 @@
       "weapon_socket": [
         0.48,
         -0.51
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Monsters/Abyssal/DeepseaHunter": {
       "archetype": "assassin_dash",
@@ -1863,7 +2357,26 @@
       "weapon_socket": [
         0.48,
         -0.51
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Abyssal/DrownedCaptain": {
       "archetype": "blade_fast",
@@ -1894,7 +2407,26 @@
       "weapon_socket": [
         0.46,
         -0.47
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Abyssal/Krakenspawn": {
       "archetype": "caster_ranged",
@@ -1925,7 +2457,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "ink": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "ink": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Abyssal/Siren": {
       "archetype": "caster_ranged",
@@ -1956,7 +2507,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "charm_song": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "charm_song": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Abyssal/TideCaller": {
       "archetype": "caster_ranged",
@@ -1987,7 +2557,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "wave": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "wave": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/ClockworkKing": {
       "archetype": "tank_guard",
@@ -2018,7 +2607,26 @@
       "weapon_socket": [
         0.43,
         -0.57
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/ClockworkSniper": {
       "archetype": "caster_ranged",
@@ -2049,7 +2657,26 @@
       "weapon_socket": [
         0.32,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/FlameAutomaton": {
       "archetype": "caster_ranged",
@@ -2080,7 +2707,26 @@
       "weapon_socket": [
         0.4,
         -0.52
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/GearProwler": {
       "archetype": "assassin_dash",
@@ -2111,7 +2757,26 @@
       "weapon_socket": [
         0.48,
         -0.49
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/SawbladeScamp": {
       "archetype": "assassin_dash",
@@ -2142,7 +2807,26 @@
       "weapon_socket": [
         0.48,
         -0.43
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/ShieldDrone": {
       "archetype": "tank_guard",
@@ -2173,7 +2857,26 @@
       "weapon_socket": [
         0.48,
         -0.58
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/SteamGoliath": {
       "archetype": "caster_ranged",
@@ -2204,7 +2907,26 @@
       "weapon_socket": [
         0.32,
         -0.43
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Monsters/Clockwork/TeslaCore": {
       "archetype": "caster_ranged",
@@ -2235,7 +2957,26 @@
       "weapon_socket": [
         0.46,
         -0.59
-      ]
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "overload_pulse": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "overload_pulse": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Inferno/BrimstoneDemon": {
       "archetype": "blade_fast",
@@ -2266,7 +3007,26 @@
       "weapon_socket": [
         0.46,
         -0.58
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Inferno/FireImp": {
       "archetype": "assassin_dash",
@@ -2297,7 +3057,26 @@
       "weapon_socket": [
         0.38,
         -0.67
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Inferno/FlameDancer": {
       "archetype": "assassin_dash",
@@ -2328,7 +3107,26 @@
       "weapon_socket": [
         0.48,
         -0.56
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Inferno/Hellhound": {
       "archetype": "assassin_dash",
@@ -2359,7 +3157,26 @@
       "weapon_socket": [
         0.56,
         -0.44
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Inferno/MagmaColossus": {
       "archetype": "tank_guard",
@@ -2783,7 +3600,26 @@
       "weapon_socket": [
         0.48,
         -0.43
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Swamp/Shaman": {
       "archetype": "caster_ranged",
@@ -2845,7 +3681,26 @@
       "weapon_socket": [
         0.4,
         -0.51
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack1": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack1": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Monsters/Undead/Banshee": {
       "archetype": "caster_ranged",
@@ -2957,7 +3812,26 @@
       "weapon_socket": [
         0.45,
         -0.47
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Undead/DreadKnight": {
       "archetype": "blade_fast",
@@ -3038,7 +3912,26 @@
       "weapon_socket": [
         0.37,
         -0.47
-      ]
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Undead/Lich": {
       "archetype": "caster_ranged",
@@ -3069,7 +3962,26 @@
       "weapon_socket": [
         0.48,
         -0.82
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "frost_cast": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "frost_cast": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Undead/Scout": {
       "archetype": "caster_ranged",
@@ -3131,7 +4043,26 @@
       "weapon_socket": [
         0.42,
         -0.56
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Void/AbyssTentacle": {
       "archetype": "caster_ranged",
@@ -3162,7 +4093,26 @@
       "weapon_socket": [
         0.48,
         -0.58
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Void/AstralDevourer": {
       "archetype": "caster_ranged",
@@ -3274,7 +4224,26 @@
       "weapon_socket": [
         0.48,
         -0.42
-      ]
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "gravity_net": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "gravity_net": [
+            3,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Void/RiftColossus": {
       "archetype": "tank_guard",
@@ -3355,7 +4324,26 @@
       "weapon_socket": [
         0.42,
         -0.44
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Void/Trickster": {
       "archetype": "caster_ranged",
@@ -3417,7 +4405,26 @@
       "weapon_socket": [
         0.36,
         -0.58
-      ]
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
     },
     "Monsters/Void/VoidLarva": {
       "archetype": "caster_ranged",
@@ -3448,7 +4455,26 @@
       "weapon_socket": [
         0.48,
         -0.41
-      ]
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
     },
     "Monsters/Void/VoidMage": {
       "archetype": "caster_ranged",

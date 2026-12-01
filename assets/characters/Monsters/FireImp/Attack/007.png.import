@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d0u5v7qjctp6v"
+path="res://.godot/imported/007.png-28b6d72a09f0a271cd2d91939f502a45.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FireImp/Attack/007.png"
+dest_files=["res://.godot/imported/007.png-28b6d72a09f0a271cd2d91939f502a45.res"]
+
+[params]
+
+process/fix_alpha_border=true

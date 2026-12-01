@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bblkqxvbs4oeh"
+path="res://.godot/imported/007.png-679737722dc9c5a7c673cbb1879d05c9.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftStalker/Attack1/007.png"
+dest_files=["res://.godot/imported/007.png-679737722dc9c5a7c673cbb1879d05c9.res"]
+
+[params]
+
+process/fix_alpha_border=true

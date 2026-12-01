@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dr3bscof0g5td"
+path="res://.godot/imported/007.png-73a1eaaf46aafd2997b6ad5a7fcebc32.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GraveDigger/Attack2/007.png"
+dest_files=["res://.godot/imported/007.png-73a1eaaf46aafd2997b6ad5a7fcebc32.res"]
+
+[params]
+
+process/fix_alpha_border=true

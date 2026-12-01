@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ckes6mmk8jq1w"
+path="res://.godot/imported/006.png-43158c22a01e762c4ba0b3598d223290.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ShieldDrone/Attack2/006.png"
+dest_files=["res://.godot/imported/006.png-43158c22a01e762c4ba0b3598d223290.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -88,7 +88,7 @@ func _test_motion_contract(lib: Library) -> void:
 			var cf := int(contacts[act_name])
 			check(frames != null and frames.has_animation(sn) and frames.get_frame_count(sn) == exp_frames and cf > 0 and cf < exp_frames,
 				"v6 flagship %s:%s has %df and valid contact_frame=%d" % [vid, act_name, exp_frames, cf])
-	check(v6_count == 20, "all 20 Phase 3 flagship units carry validated v6 metadata (got %d)" % v6_count)
+	check(v6_count == 74, "all 74 [NEW] roles carry validated Option C v6 metadata (got %d)" % v6_count)
 	var fallback := MotionContract.profile("Unknown/Fake/Role")
 	check(String(fallback.get("archetype", "")) == "caster_ranged", "unknown role falls back safely")
 

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://w4pqmfery7vw"
+path="res://.godot/imported/000.png-b321403f574b989c1bd7c28514b8164b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BoneReaper/Attack2/000.png"
+dest_files=["res://.godot/imported/000.png-b321403f574b989c1bd7c28514b8164b.res"]
+
+[params]
+
+process/fix_alpha_border=true

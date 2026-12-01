@@ -103,14 +103,14 @@
         "effect": "gust",
         "pigment": "#c5bd9d",
         "anchor": [
-          0.759,
-          0.395
+          0.765,
+          0.407
         ]
       }
     },
     "anchor": [
-      0.759,
-      0.395
+      0.765,
+      0.407
     ]
   },
   "Humans/Knight/Paladin": {
@@ -135,9 +135,19 @@
     "effect": "chop",
     "pigment": "#d9c5ae",
     "anchor": [
-      0.901,
+      0.914,
       0.549
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#d9c5ae",
+        "anchor": [
+          0.833,
+          0.491
+        ]
+      }
+    }
   },
   "Humans/Knight/Banneret": {
     "effect": "thrust",
@@ -162,8 +172,18 @@
     "pigment": "#c2b58e",
     "anchor": [
       0.994,
-      0.377
-    ]
+      0.383
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#c2b58e",
+        "anchor": [
+          0.963,
+          0.485
+        ]
+      }
+    }
   },
   "Humans/Assassin/Assassin": {
     "effect": "double",
@@ -183,14 +203,14 @@
         "effect": "thrust",
         "pigment": "#e2d9c3",
         "anchor": [
-          0.901,
+          0.994,
           0.457
         ]
       }
     },
     "anchor": [
-      0.759,
-      0.457
+      0.852,
+      0.466
     ]
   },
   "Humans/Assassin/Shinobi": {
@@ -223,13 +243,13 @@
         "effect": "glint",
         "pigment": "#c3abd4",
         "anchor": [
-          0.735,
-          0.512
+          0.753,
+          0.478
         ]
       }
     },
     "anchor": [
-      0.747,
+      0.759,
       0.491
     ]
   },
@@ -255,9 +275,19 @@
     "effect": "glint",
     "pigment": "#bbced6",
     "anchor": [
-      0.698,
-      0.509
-    ]
+      0.735,
+      0.478
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "glint",
+        "pigment": "#bbced6",
+        "anchor": [
+          0.704,
+          0.497
+        ]
+      }
+    }
   },
   "Humans/Monk/WindDancer": {
     "effect": "gust",
@@ -359,14 +389,14 @@
         "effect": "double",
         "pigment": "#bfc1e8",
         "anchor": [
-          0.79,
-          0.509
+          0.827,
+          0.491
         ]
       }
     },
     "anchor": [
-      0.747,
-      0.515
+      0.87,
+      0.546
     ]
   },
   "Humans/Samurai/Ronin": {
@@ -395,13 +425,13 @@
         "effect": "pounce",
         "pigment": "#e5bc91",
         "anchor": [
-          0.858,
+          0.852,
           0.531
         ]
       }
     },
     "anchor": [
-      0.858,
+      0.852,
       0.531
     ]
   },
@@ -451,14 +481,14 @@
         "effect": "sweep",
         "pigment": "#9caa80",
         "anchor": [
-          0.883,
+          0.901,
           0.42
         ]
       }
     },
     "anchor": [
-      0.753,
-      0.441
+      0.79,
+      0.41
     ]
   },
   "Monsters/Undead/DreadKnight": {
@@ -483,17 +513,37 @@
     "effect": "pounce",
     "pigment": "#b7a1d0",
     "anchor": [
-      0.778,
+      0.79,
       0.519
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "pounce",
+        "pigment": "#b7a1d0",
+        "anchor": [
+          0.735,
+          0.472
+        ]
+      }
+    }
   },
   "Monsters/Void/AbyssTentacle": {
     "effect": "splash",
     "pigment": "#82b7b8",
     "anchor": [
-      0.914,
+      0.92,
       0.37
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "splash",
+        "pigment": "#82b7b8",
+        "anchor": [
+          0.883,
+          0.309
+        ]
+      }
+    }
   },
   "Monsters/Void/AstralDevourer": {
     "effect": "rake",
@@ -535,25 +585,55 @@
     "effect": "sweep",
     "pigment": "#d9d8bd",
     "anchor": [
-      0.809,
+      0.821,
       0.485
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "chop",
+        "pigment": "#d9d8bd",
+        "anchor": [
+          0.858,
+          0.454
+        ]
+      }
+    }
   },
   "Monsters/Undead/GraveDigger": {
     "effect": "bash",
     "pigment": "#b9ac8c",
     "anchor": [
-      0.722,
-      0.491
-    ]
+      0.735,
+      0.485
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#b9ac8c",
+        "anchor": [
+          0.728,
+          0.472
+        ]
+      }
+    }
   },
   "Monsters/Void/VoidLarva": {
     "effect": "pounce",
     "pigment": "#a58ab7",
     "anchor": [
       0.99,
-      0.55
-    ]
+      0.539
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "pounce",
+        "pigment": "#a58ab7",
+        "anchor": [
+          0.99,
+          0.557
+        ]
+      }
+    }
   },
   "Monsters/Void/RiftColossus": {
     "effect": "bash",
@@ -613,17 +693,37 @@
     "effect": "steam",
     "pigment": "#b8bcb1",
     "anchor": [
-      0.673,
+      0.679,
       0.537
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "steam",
+        "pigment": "#b8bcb1",
+        "anchor": [
+          0.784,
+          0.475
+        ]
+      }
+    }
   },
   "Monsters/Clockwork/SawbladeScamp": {
     "effect": "double",
     "pigment": "#c0cbd1",
     "anchor": [
-      0.95,
-      0.53
-    ]
+      0.96,
+      0.54
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "double",
+        "pigment": "#c0cbd1",
+        "anchor": [
+          0.85,
+          0.49
+        ]
+      }
+    }
   },
   "Monsters/Abyssal/CrabBrute": {
     "effect": "pinch",
@@ -631,23 +731,49 @@
     "anchor": [
       0.915,
       0.448
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#d4aa8a"
+      }
+    }
   },
   "Monsters/Abyssal/DrownedCaptain": {
     "effect": "sweep",
     "pigment": "#92bab2",
     "anchor": [
-      0.815,
-      0.485
-    ]
+      0.833,
+      0.46
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "chop",
+        "pigment": "#92bab2",
+        "anchor": [
+          0.877,
+          0.441
+        ]
+      }
+    }
   },
   "Monsters/Inferno/Hellhound": {
     "effect": "ember",
     "pigment": "#f19a66",
     "anchor": [
-      0.93,
-      0.46
-    ]
+      0.95,
+      0.47
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "ember",
+        "pigment": "#f19a66",
+        "anchor": [
+          0.95,
+          0.56
+        ]
+      }
+    }
   },
   "Monsters/Inferno/PitLord": {
     "effect": "chop",
@@ -671,41 +797,91 @@
     "effect": "chop",
     "pigment": "#b6aa77",
     "anchor": [
-      0.87,
-      0.537
-    ]
+      0.901,
+      0.549
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#b6aa77",
+        "anchor": [
+          0.877,
+          0.519
+        ]
+      }
+    }
   },
   "Monsters/Undead/Wraith": {
     "effect": "spectral",
     "pigment": "#9bb8ce",
     "anchor": [
-      0.963,
+      0.994,
       0.488
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "spectral",
+        "pigment": "#9bb8ce",
+        "anchor": [
+          0.957,
+          0.497
+        ]
+      }
+    }
   },
   "Monsters/Void/VoidBehemoth": {
     "effect": "bash",
     "pigment": "#9687af",
     "anchor": [
-      0.753,
+      0.759,
       0.539
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#9687af",
+        "anchor": [
+          0.833,
+          0.429
+        ]
+      }
+    }
   },
   "Monsters/Clockwork/GearProwler": {
     "effect": "pounce",
     "pigment": "#d3a26c",
     "anchor": [
-      0.89,
-      0.47
-    ]
+      0.94,
+      0.46
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "pounce",
+        "pigment": "#d3a26c",
+        "anchor": [
+          0.99,
+          0.497
+        ]
+      }
+    }
   },
   "Monsters/Clockwork/FlameAutomaton": {
     "effect": "ember",
     "pigment": "#e4a06c",
     "anchor": [
-      0.71,
+      0.716,
       0.537
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "ember",
+        "pigment": "#e4a06c",
+        "anchor": [
+          0.735,
+          0.546
+        ]
+      }
+    }
   },
   "Monsters/Abyssal/DeepseaHunter": {
     "effect": "thrust",
@@ -715,13 +891,13 @@
         "effect": "thrust",
         "pigment": "#b2cfc8",
         "anchor": [
-          0.914,
+          0.994,
           0.444
         ]
       }
     },
     "anchor": [
-      0.914,
+      0.994,
       0.444
     ]
   },
@@ -729,9 +905,19 @@
     "effect": "bash",
     "pigment": "#aba58b",
     "anchor": [
-      0.728,
+      0.735,
       0.519
-    ]
+    ],
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#aba58b",
+        "anchor": [
+          0.79,
+          0.463
+        ]
+      }
+    }
   },
   "Monsters/Inferno/MagmaColossus": {
     "effect": "ember",
@@ -759,14 +945,14 @@
         "effect": "sweep",
         "pigment": "#e4a47a",
         "anchor": [
-          0.728,
-          0.454
+          0.846,
+          0.41
         ]
       }
     },
     "anchor": [
-      0.753,
-      0.441
+      0.796,
+      0.401
     ]
   }
 }

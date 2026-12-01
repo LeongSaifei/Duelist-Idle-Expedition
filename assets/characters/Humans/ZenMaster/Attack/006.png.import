@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cqcrg3c6j2rq8"
+path="res://.godot/imported/006.png-4237e8bf7782bc2e164b07dd2b115635.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/Attack/006.png"
+dest_files=["res://.godot/imported/006.png-4237e8bf7782bc2e164b07dd2b115635.res"]
+
+[params]
+
+process/fix_alpha_border=true

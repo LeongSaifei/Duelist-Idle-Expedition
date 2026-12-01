@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dbnqk7j6do2i"
+path="res://.godot/imported/005.png-ad56be6a02533abc090a40b2dcc146a8.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DrownedCaptain/Attack2/005.png"
+dest_files=["res://.godot/imported/005.png-ad56be6a02533abc090a40b2dcc146a8.res"]
+
+[params]
+
+process/fix_alpha_border=true

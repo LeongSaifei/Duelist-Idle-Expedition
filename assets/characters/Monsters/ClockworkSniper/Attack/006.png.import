@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bypr1sn3s06ii"
+path="res://.godot/imported/006.png-8a57d7109824f36d965169fe23798deb.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/Attack/006.png"
+dest_files=["res://.godot/imported/006.png-8a57d7109824f36d965169fe23798deb.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -2242,6 +2242,15 @@ V6_BUDGETS: dict[str, dict[str, Any]] = {
         "vfx_phase": [0, 1, 2, 2, 3, 3, 4, 5],
         "t_curve": [0.0, 1.0, 1.80, 2.10, 2.90, 3.40, 4.20, 5.0],
     },
+    "precision": {
+        "n_frames": 8,
+        "smear_frame": 2,
+        "contact_frame": 3,
+        "fps": 11.5,
+        "durs": [0.82, 1.06, 0.66, 1.20, 0.88, 0.82, 0.78, 0.74],
+        "vfx_phase": [0, 1, 2, 2, 3, 3, 4, 5],
+        "t_curve": [0.0, 1.0, 1.82, 2.12, 2.90, 3.45, 4.20, 5.0],
+    },
     "caster": {
         "n_frames": 8,
         "smear_frame": 3,
@@ -2426,6 +2435,26 @@ def draw_v6_motion_smear(
         _v6_draw_crescent_smear(vfx, jx - 2.0 * s, jy + 5.0 * s, 12.0 * s, 7.0 * s, 110.0, -20.0, 1.8 * s, core, mid, dark, is_contact=is_contact)
         if is_contact:
             _v4_spark_cross(vfx, jx + 8.0 * s, jy, max(3, int(round(4.0 * s))), V6_IVORY, core)
+    elif archetype in ("ranged_bow",):
+        reach = max(14.0, bw * 0.62) * s
+        # Crisp bowstring release flash + stepped ivory arrow velocity streak
+        draw_line_1x(vfx, int(round(tx)), int(round(ty)), int(round(tx + reach)), int(round(ty)), V6_IVORY)
+        draw_line_1x(vfx, int(round(tx + 2 * s)), int(round(ty - 1)), int(round(tx + reach * 0.78)), int(round(ty - 1)), core)
+        if not is_contact:
+            draw_line_1x(vfx, int(round(tx - 2 * s)), int(round(ty - 4 * s)), int(round(tx + 3 * s)), int(round(ty)), mid)
+            draw_line_1x(vfx, int(round(tx - 2 * s)), int(round(ty + 4 * s)), int(round(tx + 3 * s)), int(round(ty)), mid)
+        else:
+            _v4_spark_cross(vfx, tx + 2.0 * s, ty, max(3, int(round(4.0 * s))), V6_IVORY, core)
+    elif archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+        reach = max(16.0, bw * 0.68) * s
+        # Sharp stepped muzzle flash diamond + tracer line
+        _v4_spark_cross(vfx, tx + 2.0 * s, ty, max(4, int(round((5.5 if is_contact else 4.5) * s))), V6_IVORY, lead)
+        draw_line_1x(vfx, int(round(tx + 2 * s)), int(round(ty)), int(round(tx + reach)), int(round(ty)), V6_IVORY if is_contact else core)
+        draw_line_1x(vfx, int(round(tx + 3 * s)), int(round(ty - 1)), int(round(tx + reach * 0.72)), int(round(ty - 2 * s)), mid)
+        draw_line_1x(vfx, int(round(tx + 3 * s)), int(round(ty + 1)), int(round(tx + reach * 0.72)), int(round(ty + 2 * s)), mid)
+    elif archetype in ("saw_sparks",):
+        _v6_draw_crescent_smear(vfx, tx + 2.0 * s, ty, 12.0 * s, 11.0 * s, -85.0, 85.0, 2.0 * s, core, mid, dark, is_contact=is_contact)
+        _v4_spark_cross(vfx, tx + 10.0 * s, ty - 2.0 * s, max(3, int(round(4.0 * s))), V6_IVORY, core)
     else:
         # Caster / breath / ranged release kinetic flash + burst streaks
         _v4_spark_cross(vfx, tx + 3.0 * s, ty, max(4, int(round(6.0 * s))), V6_IVORY, lead)
@@ -2444,6 +2473,24 @@ def draw_v6_motion_smear(
 
 def _v6_keyframes_for(archetype: str) -> list[tuple[float, dict[str, dict[str, float]]]]:
     """Canonical 0..5 motion timeline keyframes (extended cleanly for uppercut/combo variants)."""
+    if archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+        return [
+            (0.0, {"rot": {"torso": -2, "head": 1, "arm_front": -2}}),
+            (1.0, {"rot": {"torso": -3, "head": 2, "arm_front": -3}, "dx": {"pelvis": 1}}),
+            (2.0, {"rot": {"torso": -10, "head": -3, "arm_front": -6, "arm_back": 8}, "dx": {"pelvis": -4}}),
+            (3.0, {"rot": {"torso": -7, "head": -2, "arm_front": -4}, "dx": {"pelvis": -3}}),
+            (4.0, {"rot": {"torso": -2, "head": 0, "arm_front": -1}, "dx": {"pelvis": -1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0}, "dx": {"pelvis": 0}}),
+        ]
+    if archetype == "ranged_bow":
+        return [
+            (0.0, {"rot": {"torso": -5, "head": 3, "arm_back": 22}, "dx": {"pelvis": -2}}),
+            (1.0, {"rot": {"torso": -9, "head": 5, "arm_back": 34}, "dx": {"pelvis": -3}}),
+            (2.0, {"rot": {"torso": 4, "head": -2, "arm_back": -16}, "dx": {"pelvis": 2}}),
+            (3.0, {"rot": {"torso": 2, "head": -1, "arm_back": -8}}),
+            (4.0, {"rot": {"torso": 0, "head": 0, "arm_back": -2}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_back": 0}}),
+        ]
     if archetype == "blade_uppercut":
         return [
             (0.0, {"rot": {"torso": 10, "head": -4, "arm_front": 36, "arm_back": -12, "cloth": 8}, "dx": {"pelvis": -2}, "dy": {"pelvis": 2}}),
@@ -2563,6 +2610,10 @@ def bake_v6_multipose_strike(
     if n_frames == 10:
         if archetype in ("heavy_slam", "magma_eruption", "pincer_crush"):
             shifts = [(-1, 0), (-2, -1), (-4, -2), (-5, -3), (3, 0), (5, 1), (4, 1), (3, 0), (1, 0), (0, 0)]
+        elif archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+            shifts = [(0, 0), (1, 0), (1, 0), (2, 0), (-4, 0), (-5, 0), (-3, 0), (-2, 0), (-1, 0), (0, 0)]
+        elif archetype in ("magic_orb", "cast", "breath_stream"):
+            shifts = [(-1, 0), (-2, 0), (-3, -1), (-4, -1), (3, 0), (4, 0), (3, 0), (2, 0), (1, 0), (0, 0)]
         elif archetype in ("monster_bite", "bite", "triple_venom_bite"):
             shifts = [(-2, 0), (-4, 1), (-6, 2), (-7, 2), (6, -1), (9, -1), (6, 0), (4, 0), (2, 0), (0, 0)]
         elif archetype == "blade_uppercut":
@@ -2572,6 +2623,10 @@ def bake_v6_multipose_strike(
     else:
         if archetype == "spear_thrust":
             shifts = [(-2, 0), (-5, 0), (5, 0), (7, 0), (5, 0), (3, 0), (1, 0), (0, 0)]
+        elif archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+            shifts = [(0, 0), (1, 0), (-3, 0), (-4, 0), (-3, 0), (-2, 0), (-1, 0), (0, 0)]
+        elif archetype == "ranged_bow":
+            shifts = [(-1, 0), (-3, 0), (1, 0), (2, 0), (1, 0), (0, 0), (0, 0), (0, 0)]
         elif archetype == "blade_uppercut":
             shifts = [(-1, 1), (-3, 2), (4, -1), (5, -2), (4, -1), (2, 0), (1, 0), (0, 0)]
         elif archetype in ("ranged_throw", "breath_stream", "magic_orb", "cast"):

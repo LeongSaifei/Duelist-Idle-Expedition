@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dm65vfvoih6dj"
+path="res://.godot/imported/006.png-155d6805ffb11929e2e8b10d81195a80.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Duelist/Attack2/006.png"
+dest_files=["res://.godot/imported/006.png-155d6805ffb11929e2e8b10d81195a80.res"]
+
+[params]
+
+process/fix_alpha_border=true

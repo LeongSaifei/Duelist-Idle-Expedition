@@ -383,10 +383,11 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		"codex ui: melee previews play without launching a shot")
 	page.open_entry("humans", "Humans/Ranger/Falconer")
 	await tree.process_frame
+	var ProjectileArt = load("res://scripts/battle_art/projectile_art.gd")
 	page.action_chips.attack_bow.pressed.emit()
 	var shot: Control = page.stage_projectile
 	check.call(shot._shot.style == "arrow" and shot._age < 0.0, "codex ui: bow uses its battle art and waits for release")
-	page.stage_actor.actor.set_frame_and_progress(2, 0.0)
+	page.stage_actor.actor.set_frame_and_progress(ProjectileArt.contact_frame("Humans/Ranger/Falconer", &"attack_bow"), 0.0)
 	check.call(shot._age == 0.0 and shot._impact.x > shot.size.x - 12.0, "codex ui: shot launches at release toward right edge")
 	page._on_stage_demo_cycle_done()
 	shot._process(0.31)
@@ -394,7 +395,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		"codex ui: the shot reaches the edge with its own sound after the actor returns to idle")
 	page._flip_stage_facing()
 	page.action_chips.attack.pressed.emit()
-	page.stage_actor.actor.set_frame_and_progress(2, 0.0)
+	page.stage_actor.actor.set_frame_and_progress(ProjectileArt.contact_frame("Humans/Ranger/Falconer", &"attack"), 0.0)
 	check.call(shot._shot.style == "talon" and shot._impact.x < 12.0, "codex ui: falcon variant follows the mirrored facing")
 	page.open_entry("humans", "Humans/Assassin/Shinobi")
 	await tree.process_frame
