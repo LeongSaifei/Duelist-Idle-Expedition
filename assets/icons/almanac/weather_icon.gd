@@ -32,7 +32,7 @@ static func has_icon(key: String) -> bool:
 	if key in ["season_0", "season_1", "season_2", "season_3"]:
 		return true
 	var number := key.trim_prefix("weather_")
-	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(22)
+	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(28)
 
 static func icon_texture(key: String, surface: StringName, variant: StringName) -> Texture2D:
 	if key == "teru_bozu_0" or key.begins_with("moon_phase_"):
@@ -84,7 +84,7 @@ func _ink(color: Color) -> Color:
 	return color.lightened(0.55)
 
 func _paint(u: float, o: Vector2) -> void:
-	if u < 1.0 and weather in [2, 4, 5, 6, 7, 8, 10, 11, 15, 16, 20]:
+	if u < 1.0 and weather in [2, 4, 5, 6, 7, 8, 10, 11, 15, 16, 20, 22, 23, 24, 26]:
 		_paint_small_precipitation(u, o)
 		return
 	match weather:
@@ -215,8 +215,26 @@ func _paint(u: float, o: Vector2) -> void:
 				_px(row[0] + 1, row[1] + 1, row[2] - 2, 1, sand, u, o)
 			_px(13, 4, 1, 1, sand_hi, u, o)
 			_px(2, 4, 1, 1, sand, u, o)
+		25:
+			# Sun Mist / Kasumi (晴岚): warm sunlit disc glowing above luminous peach-gold valley haze ribbons
+			_sky_body(1, 1, false, u, o)
+			var blush := Color("dfa08a")
+			var blush_hi := Color("fae2cc")
+			for row in [[3, 7, 11], [1, 10, 12], [3, 13, 10]]:
+				_px(row[0], row[1], row[2], 2, INK, u, o)
+				_px(row[0] + 1, row[1], row[2] - 2, 1, blush_hi, u, o)
+				_px(row[0] + 1, row[1] + 1, row[2] - 2, 1, blush, u, o)
+		27:
+			# Sultry / Pre-Storm Muggy (暑闷): heavy stacked brooding copper-slate clouds + faint warm heat spark
+			_cloud(3, 1, true, u, o)
+			_cloud(1, 5, true, u, o)
+			var amber := Color("e2984c")
+			_px(3, 13, 4, 1, amber, u, o)
+			_px(9, 14, 4, 1, GOLD_HI, u, o)
+			_px(7, 12, 2, 2, GOLD_HI, u, o)
+			_px(8, 13, 1, 2, amber, u, o)
 		_:
-			var dark_cloud := not (weather in [2, 4])
+			var dark_cloud := not (weather in [2, 4, 23])
 			_cloud(2, 1, dark_cloud, u, o)
 			match weather:
 				2:
@@ -256,6 +274,28 @@ func _paint(u: float, o: Vector2) -> void:
 					_px(8, 11, 5, 2, ICE, u, o)
 					_px(10, 11, 1, 2, ICE_HI, u, o)
 					_px(9, 13, 3, 1, ICE, u, o)
+				22:
+					# Blizzard (暴风雪): sweeping horizontal gale streaks + driven snowflakes
+					_px(1, 10, 8, 1, ICE_HI, u, o)
+					_px(3, 11, 7, 1, CLOUD_HI, u, o)
+					_px(2, 13, 9, 1, ICE, u, o)
+					_flake(11, 10, u, o)
+					_px(2, 12, 2, 1, ICE_HI, u, o)
+				23:
+					# Misty Rain (烟雨): soft veil haze bar + fine twin silver-jade drizzle drops
+					_px(2, 10, 12, 1, CLOUD_HI, u, o)
+					_drop(4, 11, u, o)
+					_drop(10, 11, u, o)
+				24:
+					# Graupel (霰雪): crisp pearl-white bouncing snow pellets
+					for pt in [[3, 11], [7, 13], [11, 11]]:
+						_px(pt[0], pt[1], 3, 2, INK, u, o)
+						_px(pt[0], pt[1], 2, 2, Color("f6fbff"), u, o, true)
+						_px(pt[0] + 1, pt[1] + 1, 1, 1, ICE, u, o)
+				26:
+					# Thundersnow (雷雪): snowflake + cold-lit lightning bolt!
+					_flake(4, 11, u, o)
+					_bolt(9, 9, u, o)
 				8:
 					# Hailstones
 					for pt in [[4, 11], [8, 13], [11, 11]]:
@@ -267,31 +307,31 @@ func _paint_small_precipitation(u: float, o: Vector2) -> void:
 		_sky_body(1, 0, false, u, o)
 		_cloud(3, 2, false, u, o)
 	else:
-		_cloud(2, 0, weather not in [2, 4], u, o)
+		_cloud(2, 0, weather not in [2, 4, 23], u, o)
 	var size := _image.get_width()
 	var center := size / 2
 	var row := size - 4
 	match weather:
-		2, 5, 6, 7, 15, 16, 20:
+		2, 5, 6, 7, 15, 16, 20, 23:
 			var drops: Array = {2: [center], 5: [center - 3], 6: [center - 4, center, center + 4],
-				7: [center - 2, center + 2], 15: [center - 2, center + 2], 16: [center - 3], 20: [center - 3]}[weather]
+				7: [center - 2, center + 2], 15: [center - 2, center + 2], 16: [center - 3], 20: [center - 3], 23: [center - 2, center + 2]}[weather]
 			for x: int in drops:
 				_px(x, row, 1, 2, GOLD if weather == 15 and x > center else (ICE_HI if weather == 20 else RAIN), 1.0, o)
 				_px(x - 1, row + 2, 2, 1, GOLD if weather == 15 and x > center else (ICE if weather == 20 else RAIN), 1.0, o)
-		8:
+		8, 24:
 			for dx: int in [-3, 0, 3]:
-				_px(center + dx - 1, row + (1 if dx == 0 else 0), 2, 2, ICE, 1.0, o)
+				_px(center + dx - 1, row + (1 if dx == 0 else 0), 2, 2, Color("f6fbff") if weather == 24 else ICE, 1.0, o, weather == 24)
 	if weather == 20:
 		_px(center + 1, row, 2, 2, ICE_HI, 1.0, o)
 		_px(center + 1, row + 2, 2, 1, ICE, 1.0, o)
-	if weather in [4, 11, 16]:
-		var flakes: Array = {4: [center], 11: [center - 3, center + 3], 16: [center + 2]}[weather]
+	if weather in [4, 11, 16, 22, 26]:
+		var flakes: Array = {4: [center], 11: [center - 3, center + 3], 16: [center + 2], 22: [center - 3, center + 2], 26: [center - 3]}[weather]
 		for x: int in flakes:
 			_px(x - 1, row + 1, 3, 1, ICE, 1.0, o)
 			_px(x, row, 1, 3, ICE, 1.0, o)
 			_px(x, row + 1, 1, 1, ICE_HI, 1.0, o)
-	if weather in [5, 10]:
-		_bolt(10 if weather == 5 else 6, 10, u, o)
+	if weather in [5, 10, 26]:
+		_bolt(10 if weather in [5, 26] else 6, 10, u, o)
 
 
 func _sky_body(x: int, y: int, full: bool, u: float, o: Vector2) -> void:

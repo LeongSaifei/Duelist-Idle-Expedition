@@ -2328,6 +2328,96 @@
       64
     ]
   },
+  "almanac/weather_22": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_23": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_24": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_25": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_26": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_27": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
   "almanac/weather_3": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
