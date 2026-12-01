@@ -13,9 +13,11 @@ const LOGICAL_H := 700.0
 const LANTERN_RECT := Rect2(4.0, 26.0, 44.0, 92.0)
 const LOUPE_RECT := Rect2(4.0, 566.0, 46.0, 114.0)
 const SEAL_BOX_RECT := Rect2(1042.0, 594.0, 68.0, 86.0)
+const SEASON_TOKEN_RECT := Rect2(1042.0, 514.0, 66.0, 62.0)
 
 static var _cached_base_tex: ImageTexture = null
 static var _cached_loupe_tex: ImageTexture = null
+static var _season_token_cache: Dictionary = {}
 
 
 static func get_base_texture() -> ImageTexture:
@@ -328,6 +330,78 @@ static func _static_init() -> void:
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
 
 
+static func get_season_token_texture(season_idx: int) -> ImageTexture:
+	var s := posmod(season_idx, 4)
+	if _season_token_cache.has(s):
+		return _season_token_cache[s]
+	var img := Image.create(33, 31, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	match s:
+		0:
+			# 春：押樱花笺（浅宣小笺 + 五瓣樱花 + 朱红丝结）
+			img.fill_rect(Rect2i(6, 7, 22, 18), Color(0.05, 0.03, 0.02, 0.34))
+			img.fill_rect(Rect2i(5, 5, 22, 18), Color("efe4cc"))
+			img.fill_rect(Rect2i(5, 5, 22, 1), Color("fbf5e6"))
+			img.fill_rect(Rect2i(7, 7, 18, 14), Color("f6eedc"))
+			# Pressed 5-petal sakura blossom
+			for pt in [Vector2i(16, 10), Vector2i(12, 13), Vector2i(20, 13), Vector2i(13, 17), Vector2i(19, 17)]:
+				img.fill_rect(Rect2i(pt.x - 1, pt.y - 1, 3, 3), Color("eaa5b6"))
+				img.set_pixel(pt.x, pt.y, Color("f7d4dc"))
+			img.fill_rect(Rect2i(15, 13, 3, 3), Color("d96b82"))
+			img.set_pixel(16, 14, Color("f6d97a"))
+			# Tiny crimson silk tie at corner
+			img.fill_rect(Rect2i(6, 19, 5, 1), Color("a83b2c"))
+			img.fill_rect(Rect2i(8, 20, 2, 4), Color("a83b2c"))
+		1:
+			# 夏：竹扇流苏与青竹叶（凉夏书斋小物）
+			img.fill_rect(Rect2i(7, 18, 20, 6), Color(0.05, 0.03, 0.02, 0.32))
+			# Bamboo leaves
+			for k in range(11):
+				img.fill_rect(Rect2i(7 + k, 17 - k / 2, 3, 2), Color("4f845e"))
+				img.set_pixel(8 + k, 17 - k / 2, Color("7cb082"))
+			for k in range(9):
+				img.fill_rect(Rect2i(12 + k, 21 - k / 3, 3, 2), Color("3c6a4a"))
+			# Indigo silk summer tassel cord
+			img.fill_rect(Rect2i(18, 8, 9, 4), Color("446b8c"))
+			img.fill_rect(Rect2i(19, 9, 7, 2), Color("7da6c9"))
+			img.fill_rect(Rect2i(22, 12, 2, 12), Color("d9b35e"))
+			img.fill_rect(Rect2i(21, 17, 4, 7), Color("537ca0"))
+		2:
+			# 秋：压制红枫与银杏扇叶
+			img.fill_rect(Rect2i(7, 10, 20, 16), Color(0.05, 0.03, 0.02, 0.30))
+			# Golden ginkgo fan tucked behind
+			img.fill_rect(Rect2i(17, 7, 10, 8), Color("d4a442"))
+			img.fill_rect(Rect2i(19, 6, 6, 3), Color("ebd07a"))
+			img.fill_rect(Rect2i(21, 15, 2, 6), Color("8a6a34"))
+			# Crimson autumn maple star-leaf in front
+			img.fill_rect(Rect2i(11, 10, 9, 9), Color("b8442a"))
+			img.fill_rect(Rect2i(14, 6, 3, 14), Color("cc5634"))
+			img.fill_rect(Rect2i(7, 13, 17, 3), Color("cc5634"))
+			img.fill_rect(Rect2i(9, 10, 3, 3), Color("e07b42"))
+			img.fill_rect(Rect2i(19, 10, 3, 3), Color("e07b42"))
+			img.fill_rect(Rect2i(15, 19, 2, 6), Color("6e3422"))
+		_:
+			# 冬：落雪松枝与朱红南天竹果
+			img.fill_rect(Rect2i(6, 15, 22, 9), Color(0.05, 0.03, 0.02, 0.34))
+			img.fill_rect(Rect2i(7, 18, 18, 2), Color("5c4230"))
+			# Pine needle clusters
+			for bx in [9, 14, 19, 23]:
+				img.fill_rect(Rect2i(bx - 2, 11, 5, 8), Color("365947"))
+				img.fill_rect(Rect2i(bx - 1, 9, 3, 6), Color("4f7860"))
+			# Fresh white snow caps on needles
+			img.fill_rect(Rect2i(8, 9, 5, 2), Color("eef4f8"))
+			img.fill_rect(Rect2i(14, 8, 6, 2), Color("f7fbff"))
+			img.fill_rect(Rect2i(21, 10, 5, 2), Color("e3edf4"))
+			# Three bright winter red berries
+			for bp in [Vector2i(12, 16), Vector2i(15, 18), Vector2i(18, 16)]:
+				img.fill_rect(Rect2i(bp.x, bp.y, 3, 3), Color("b8362a"))
+				img.set_pixel(bp.x, bp.y, Color("f08e7c"))
+	var tex := ImageTexture.create_from_image(img)
+	_season_token_cache[s] = tex
+	return tex
+
+
 static func clear_cache() -> void:
 	_cached_base_tex = null
 	_cached_loupe_tex = null
+	_season_token_cache.clear()

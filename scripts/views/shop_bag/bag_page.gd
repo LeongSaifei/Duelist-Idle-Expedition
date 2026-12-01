@@ -32,6 +32,7 @@ signal forge_requested(station: String)
 signal expedition_requested()
 signal camp_lobby_requested()
 signal neighbor_visit_requested(npc_id: String)
+signal item_codex_requested(item_id: String)
 signal sound_requested(kind: String)
 
 var motion_enabled := true
@@ -77,6 +78,7 @@ var ambient_strip: BagSceneDioramas.DeskStillLifeStage
 var lamp_prop: BagDeskChrome.TravelerLampProp
 var appraisal_mat: BagDeskChrome.AppraisalMatProp
 var lock_item_btn: BagDeskChrome.BrassLockClasp
+var codex_jump_btn: Button
 var batch_bar: HBoxContainer
 var flip_slip: BagDeskChrome.FlipWashiSlip
 var washi_body: VBoxContainer
@@ -336,6 +338,13 @@ func _build_ui() -> void:
 			sound_requested.emit("brass_latch")
 			bag_action_requested.emit("bag_toggle_lock", String(cur_slot.id)))
 	mat_wrap.add_child(lock_item_btn)
+
+	codex_jump_btn = BagDeskChrome.build_codex_jump_button(func():
+		var cur_slot := _find_selected()
+		if not cur_slot.is_empty():
+			sound_requested.emit("paper")
+			item_codex_requested.emit(String(cur_slot.get("icon_id", cur_slot.get("id", "")))))
+	mat_wrap.add_child(codex_jump_btn)
 
 	batch_bar = HBoxContainer.new()
 	batch_bar.name = "BambooBatchBar"
@@ -657,17 +666,20 @@ func select_item_by_id(item_id: String, category := "") -> void:
 	if iid.is_empty():
 		return
 	var is_ks := iid.begins_with("ks_") and not CampNpcs.Keepsakes.keepsake_of_id(iid).is_empty()
-	var target_cat := category
+	var resolved := BagDeskChrome.resolve_slot_by_item_id(_bag.get("slots", []), iid, category)
+	var target_cat := String(resolved.get("category", ""))
+	var resolved_key := String(resolved.get("key", ("ks:" if is_ks else "item:") + iid))
 	if target_cat.is_empty():
 		if is_ks:
 			target_cat = "keepsakes"
+			resolved_key = "ks:" + iid
 		else:
 			var idef := BagShop.item_def(iid)
 			target_cat = String(idef.get("category", "all")) if not idef.is_empty() else "all"
 	if not BagShop.CATEGORY_ORDER.has(target_cat):
 		target_cat = "all"
 	active_category = target_cat
-	selected_key = ("ks:" if is_ks else "item:") + iid
+	selected_key = resolved_key
 	_sell_armed_key = ""
 	_clear_dups_armed_cat = ""
 	_neighbors_expanded = false
@@ -1172,6 +1184,8 @@ func _rebuild_detail() -> void:
 	context_pass_btn.visible = false
 	if lock_item_btn != null:
 		lock_item_btn.visible = false
+	if codex_jump_btn != null:
+		codex_jump_btn.visible = false
 
 	var slot := _find_selected()
 	if slot.is_empty():
@@ -1194,6 +1208,8 @@ func _rebuild_detail() -> void:
 	var rar := String(slot.get("rarity", "common"))
 	var qty := int(slot.get("qty", 0))
 	var kind := String(slot.get("kind", ""))
+	if codex_jump_btn != null:
+		codex_jump_btn.visible = kind in ["item", "material", "oil", "inscription"]
 	if lock_item_btn != null and kind == "item" and qty > 0:
 		var is_lk := bool(slot.get("locked", false))
 		lock_item_btn.visible = true

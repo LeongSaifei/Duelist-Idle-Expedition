@@ -433,6 +433,20 @@ func get_right_page() -> Control:
 	return right_page
 
 
+func current_entry_id() -> String:
+	return str(active_region)
+
+
+func is_full_mastery() -> bool:
+	var n := Codex.Data.REGIONS.size()
+	if n <= 0:
+		return false
+	for i in n:
+		if _region_state(i) != CodexContract.STATE_CLEARED:
+			return false
+	return true
+
+
 func play_hanko_stamp(animated := true) -> void:
 	if hanko_seal != null:
 		hanko_seal.play_stamp_in(animated)

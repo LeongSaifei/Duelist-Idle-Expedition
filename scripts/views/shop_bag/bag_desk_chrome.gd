@@ -1900,3 +1900,58 @@ class BagRitualFx extends Control:
 			var sz := float(p.size) * (1.0 - u * 0.35)
 			var pos: Vector2 = p.pos
 			draw_rect(Rect2(roundf(pos.x - sz * 0.5), roundf(pos.y - sz * 0.5), sz, sz), col)
+
+
+## 鉴物台右栏顶沿空木面的官方登记 16px「查图鉴」小书印按钮。
+static func build_codex_jump_button(on_pressed: Callable) -> Button:
+	var btn := Button.new()
+	btn.name = "BagCodexJump"
+	btn.visible = false
+	btn.flat = true
+	btn.set_meta("ui_custom_feedback", true)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	btn.offset_left = -34
+	btn.offset_right = -10
+	btn.offset_top = -1
+	btn.offset_bottom = 21
+	UI.set_copy(btn, "")
+	btn.accessibility_name = GameText.codex_ui("codex_v10.whisper.codex_book")
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	btn.add_theme_stylebox_override("focus", UI.focus_ring())
+	btn.set_meta("book_hovered", false)
+	btn.draw.connect(func():
+		var hovered := bool(btn.get_meta("book_hovered", false))
+		var s := btn.size
+		if hovered:
+			btn.draw_rect(Rect2(Vector2.ZERO, s), Color("e6c278", 0.16))
+			btn.draw_rect(Rect2(0.0, s.y - 1.5, s.x, 1.5), Color("e6c278", 0.65))
+		var tex := UIIcons.texture_at("book", 16, &"dark")
+		if tex != null:
+			var pos := Vector2(roundf((s.x - 16.0) * 0.5), roundf((s.y - 16.0) * 0.5))
+			btn.draw_texture_rect(tex, Rect2(pos, Vector2(16.0, 16.0)), false, Color("f6e4be") if hovered else Color("d8c5a3", 0.86)))
+	btn.mouse_entered.connect(func():
+		btn.set_meta("book_hovered", true)
+		btn.queue_redraw())
+	btn.mouse_exited.connect(func():
+		btn.set_meta("book_hovered", false)
+		btn.queue_redraw())
+	btn.pressed.connect(on_pressed)
+	return btn
+
+
+## 按图鉴物品 ID 解析行囊槽位 key 与目标分类（兼容资材 / 物品 / 药油 / 刀铭）。
+static func resolve_slot_by_item_id(slots: Array, iid: String, category := "") -> Dictionary:
+	var target_cat := category
+	var resolved_key := "item:" + iid
+	for sl in slots:
+		var sd: Dictionary = sl
+		var sid := String(sd.get("id", ""))
+		var icon_id := String(sd.get("icon_id", ""))
+		if sid == iid or icon_id == iid or ("oil_" + sid) == iid or ("ins_" + sid) == iid:
+			resolved_key = String(sd.get("key", resolved_key))
+			if target_cat.is_empty():
+				target_cat = String(sd.get("category", "all"))
+			break
+	return {"key": resolved_key, "category": target_cat}

@@ -82,6 +82,8 @@ static func _bind_bag(view: Control, page: Control) -> void:
 				view.pages.camp.open_drawer("visitors"))
 	if page.has_signal("neighbor_visit_requested"):
 		page.neighbor_visit_requested.connect(view._open_neighbor_from_dock)
+	if page.has_signal("item_codex_requested"):
+		page.item_codex_requested.connect(view.open_codex_items)
 
 
 static func _bind_almanac(view: Control, page: Control) -> void:
@@ -114,3 +116,50 @@ static func _bind_shop(view: Control, page: Control) -> void:
 	page.npc_interact_requested.connect(view._dispatch_npc_interact)
 	page.npc_codex_requested.connect(func(npc_id: String):
 		view.open_codex_entry("neighbors", npc_id))
+
+
+static func bind_codex(view: Control, page: Control) -> void:
+	page.roster_inspect_requested.connect(func(member_id: String):
+		view.refs.search.clear()
+		view._filter_roster(0)
+		view._select_hero(member_id)
+		view._navigate("roster"))
+	if page.has_signal("neighbor_visit_requested"):
+		page.neighbor_visit_requested.connect(view._open_neighbor_from_dock)
+	if page.has_signal("neighbor_divorce_requested"):
+		page.neighbor_divorce_requested.connect(func(npc_id: String): view._dispatch_npc_interact(npc_id, "divorce"))
+	if page.has_signal("expedition_stage_requested"):
+		page.expedition_stage_requested.connect(func(stage_id: String):
+			view._navigate("expedition")
+			if view.expedition != null and not view.expedition.battle_running and not stage_id.is_empty():
+				view.expedition.stage_location_requested.emit(stage_id))
+	if page.has_signal("bag_requested"):
+		page.bag_requested.connect(func(item_id: String):
+			view._navigate("bag")
+			if view.pages.has("bag") and view.pages.bag.has_method("select_item_by_id") and not item_id.is_empty():
+				view.pages.bag.select_item_by_id(item_id))
+	if page.has_signal("shop_requested"):
+		page.shop_requested.connect(func(tab: String):
+			if view.pages.has("camp") and view.pages.camp.has_method("open_shop_station"):
+				view._navigate("camp")
+				view.pages.camp.open_shop_station(tab, true))
+	if page.has_signal("forge_requested"):
+		page.forge_requested.connect(func(st_key: String):
+			view._open_forge_station(st_key))
+	if page.has_signal("expedition_requested"):
+		page.expedition_requested.connect(func():
+			view._navigate("expedition"))
+	if page.has_signal("camp_neighbor_requested"):
+		page.camp_neighbor_requested.connect(func(npc_id: String):
+			if not npc_id.is_empty():
+				view._open_neighbor_from_dock(npc_id)
+			else:
+				view._navigate("camp"))
+	if page.has_signal("favorites_changed"):
+		page.favorites_changed.connect(func(favs: Dictionary):
+			view.codex_favorites = favs.duplicate(true)
+			view._save_settings())
+	if page.has_method("set_favorites") and not view.codex_favorites.is_empty():
+		page.set_favorites(view.codex_favorites)
+	if page.has_method("set_item_jumps"):
+		page.set_item_jumps({"bag": true, "shop": true, "forge": true, "expedition": true, "camp": true})
