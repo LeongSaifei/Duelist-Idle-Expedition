@@ -6,10 +6,12 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const FestivalDecor = preload("res://scripts/views/camp/camp_festival_decor.gd")
 const LivingFx = preload("res://scripts/views/camp/camp_living_fx.gd")
 const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
+const LitSpriteFactoryScript = preload("res://scripts/views/shared/lit_sprite_factory.gd")
 
 var sky: ColorRect
 var ground: ColorRect
 var _horizon_bake: TextureRect
+var _lantern_light: PointLight2D
 
 var daylight := Vector3.ZERO
 var season := 0
@@ -50,6 +52,10 @@ func _ready() -> void:
 	_horizon_bake.show_behind_parent = true
 	_horizon_bake.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_horizon_bake)
+	_lantern_light = LitSpriteFactoryScript.create_lantern_light(Color("ffcf7a"), 0.0, 2.4)
+	_lantern_light.name = "EstateLanternGlow"
+	_lantern_light.visible = false
+	add_child(_lantern_light)
 	ground.color = Color("62533f")
 	resized.connect(_layout_scenery)
 	_layout_scenery()
@@ -77,7 +83,20 @@ func _layout_scenery() -> void:
 		ground.position.y = floorf(horizon_y / 4.0) * 4.0
 		ground.size = Vector2(size.x, maxf(0.0, size.y - ground.position.y))
 		ground.material.set_shader_parameter("canopy_centers", Vector3(size.x * 0.08, size.x * 0.90, size.x * 0.96))
+	if is_instance_valid(_lantern_light):
+		_lantern_light.position = Vector2(size.x * 0.50, horizon_y + 28.0)
+	_sync_lantern_light()
 	queue_redraw()
+
+
+func _sync_lantern_light() -> void:
+	if not is_instance_valid(_lantern_light):
+		return
+	var warmth := clampf(daylight.x * 0.72 + daylight.y * 0.32, 0.0, 1.0)
+	var active := warmth > 0.14
+	_lantern_light.visible = active
+	if active:
+		_lantern_light.energy = warmth * 0.42
 
 func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, new_rain := -1.0, new_snow := -1.0, new_snow_depth := -1.0, new_wetness := -1.0, new_storm := Vector3(-1, -1, -1), new_wind := 0.0, new_moon_phase := -1.0, new_phenomena := Vector4(-1, -1, -1, -1), new_celestial := Vector4(-9, -9, -9, -9), new_frost := -1.0) -> void:
 	var clamped_season := clampi(new_season, 0, 3)
@@ -119,6 +138,7 @@ func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, ne
 	wind = new_wind
 	if changed:
 		_sync_season_trees()
+		_sync_lantern_light()
 		queue_redraw()
 
 func set_horizon(value: float) -> void:

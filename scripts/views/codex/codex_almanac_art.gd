@@ -7,7 +7,6 @@ const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 ##   - 24×24 印章从共享 PNG 图集读取
 ##   - 轻量可停帧时令粒子舞台（流萤、樱吹雪、细雨、飞雪、星光、当令金晕）
 
-const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 
 const STAGE_W := 224
 const STAGE_H := 98
@@ -44,7 +43,7 @@ static func _hash2(x: int, y: int, seed_val: int) -> float:
 static func entry_stamp_texture(entry: Dictionary, size_px := 48) -> Texture2D:
 	var active := bool(entry.get("active", false))
 	var lit := active or bool(entry.get("collected", false))
-	var current: bool = active and entry.get("category") == AlmanacCatalog.CAT_TERMS
+	var current: bool = active and entry.get("category") == GameCatalogView.ALMANAC_CAT_TERMS
 	return UIIcons.texture_at("almanac/" + String(entry.get("key", "phenomena:rainbow")), size_px, &"light", &"current" if current else (&"collected" if lit else &"unseen"))
 
 
@@ -395,7 +394,7 @@ class AlmanacShowcaseStage extends Control:
 
 		var lit := bool(entry.get("collected", false)) or bool(entry.get("active", false))
 		var is_active := bool(entry.get("active", false))
-		var is_term := String(entry.get("category", "")) == AlmanacCatalog.CAT_TERMS
+		var is_term := String(entry.get("category", "")) == GameCatalogView.ALMANAC_CAT_TERMS
 		var mood := String(entry.get("mood", ""))
 
 		# 1. 轻量时令粒子（严格在背景与居中印章之间，克制低负担）

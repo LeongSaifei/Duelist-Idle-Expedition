@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Fast (<3s) pre-commit guardrail shared across all git worktrees via core.hooksPath=.githooks.
+# Install once per repo clone: python3 tools/install_hooks.py
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+echo "[pre-commit] Checking diff hygiene & conflict markers..."
+git diff --cached --check
+
+# 1. Block forbidden temporary/build artifacts from being staged
+FORBIDDEN=$(git diff --cached --name-only --diff-filter=AM | grep -E '^((\.local|\.tools|\.godot|build|outputs|artifacts)/|.*\.(pck|dmg|exe|msi|zip)$)' | grep -vE '^(\.local|artifacts|outputs)/\.gdignore$' || true)
+if [ -n "$FORBIDDEN" ]; then
+  echo "[pre-commit] ERROR: Forbidden build/cache artifacts staged:"
+  echo "$FORBIDDEN"
+  exit 1
+fi
+
+# 2. Enforce paired .gd.uid for any newly staged scripts/**/*.gd
+NEW_GDS=$(git diff --cached --name-only --diff-filter=A -- 'scripts/**/*.gd' || true)
+if [ -n "$NEW_GDS" ]; then
+  MISSING_UIDS=""
+  while IFS= read -r gd; do
+    [ -z "$gd" ] && continue
+    if ! git ls-files --cached --error-unmatch "${gd}.uid" >/dev/null 2>&1; then
+      MISSING_UIDS="${MISSING_UIDS}  - ${gd}.uid\n"
+    fi
+  done <<< "$NEW_GDS"
+  if [ -n "$MISSING_UIDS" ]; then
+    echo "[pre-commit] ERROR: Newly staged .gd files are missing staged .gd.uid siblings:"
+    printf "%b" "$MISSING_UIDS"
+    echo "Run: Godot --headless --path . --import && git add <file>.gd.uid"
+    exit 1
+  fi
+fi
+
+# 3. Fast Python static gates (engineering red lines, monotonic ratchet, tooltip, characters, export budget)
+echo "[pre-commit] Running static engineering & ratchet gates..."
+python3 tools/check_engineering_standards.py --staged
+python3 tools/check_ratchet_monotonic.py --staged
+python3 tools/check_tooltip_policy.py
+python3 tools/check_characters.py
+python3 tools/check_export_budget.py
+
+# 4. Run glossary & content pipeline checks when data/ or docs/ or copy scripts are staged
+if git diff --cached --name-only | grep -qE '^(data/|docs/|scripts/|scenes/)'; then
+  python3 tools/check_content_pipeline.py
+  python3 tools/check_glossary.py --docs
+fi
+
+echo "[pre-commit] ALL CHECKS PASSED."

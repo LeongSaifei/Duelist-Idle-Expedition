@@ -15,11 +15,14 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RATCHET_PATH = ROOT / "tools" / "standards_ratchet.json"
+RAW_THREAD_WHITELIST = {"scripts/battle_core/point_circle/buffered_sim.gd"}
+NEW_VIEW_MAX_LINES = 1200
 
 
 def _iter_gd_files(subdir: str = "scripts") -> list[Path]:
@@ -143,6 +146,70 @@ def check_hard_red_lines() -> list[str]:
             if in_fn and not line.lstrip().startswith("#") and forbidden in line:
                 errors.append(f"{rel}:{idx}: read-only snapshot() must not mutate live state via '{forbidden}'")
 
+    # 9. Every scripts/**/*.gd must have a sibling .gd.uid (prevents broken scene/UID refs on merge)
+    for gd in _iter_gd_files("scripts"):
+        if not Path(f"{gd}.uid").exists():
+            rel = gd.relative_to(ROOT).as_posix()
+            errors.append(f"{rel}: missing sibling .gd.uid (run Godot --headless --path . --import)")
+
+    # 10. Raw Thread.new() forbidden outside dedicated Semaphore worker whitelist (use WorkerService)
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        if rel in RAW_THREAD_WHITELIST:
+            continue
+        for idx, line in enumerate(gd.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.lstrip().startswith("#") and "Thread.new(" in line:
+                errors.append(f"{rel}:{idx}: raw Thread.new() forbidden (use WorkerService / WorkerThreadPool)")
+
+    # 11. View scripts defining static clear_cache* must register with CacheRegistry
+    clear_cache_re = re.compile(r"^\s*static\s+func\s+clear_caches?\s*\(", re.M)
+    for gd in _iter_gd_files("scripts/views"):
+        rel = gd.relative_to(ROOT).as_posix()
+        if rel == "scripts/views/shared/presentation_caches.gd":
+            continue
+        text = gd.read_text(encoding="utf-8")
+        if clear_cache_re.search(text) and "CacheRegistry" not in text and "cache_registry.gd" not in text:
+            errors.append(f"{rel}: defines static clear_cache() without CacheRegistry.register() (risk of exit RID leak)")
+
+    return errors
+
+
+def check_new_view_files(base_ref: str | None = None, staged: bool = False) -> list[str]:
+    """Red line 12: brand-new scripts/views/**/*.gd files must introduce zero legacy debt."""
+    if not base_ref and not staged:
+        return []
+    cmd = ["git", "diff", "--name-only", "--diff-filter=A"]
+    if staged:
+        cmd.append("--cached")
+    elif base_ref:
+        cmd.append(f"{base_ref}...HEAD")
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if proc.returncode != 0:
+        return []
+
+    errors: list[str] = []
+    model_preload_re = re.compile(r'preload\(\s*["\']res://scripts/models/')
+    deep_path_re = re.compile(r'\$[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+){3,}')
+    for rel in [line.strip() for line in proc.stdout.splitlines() if line.strip()]:
+        if not (rel.startswith("scripts/views/") and rel.endswith(".gd")):
+            continue
+        p = ROOT / rel
+        if not p.is_file():
+            continue
+        lines = p.read_text(encoding="utf-8").splitlines()
+        if len(lines) > NEW_VIEW_MAX_LINES:
+            errors.append(f"{rel}: new view script exceeds {NEW_VIEW_MAX_LINES} lines ({len(lines)}L); split by responsibility")
+        for idx, line in enumerate(lines, 1):
+            if line.lstrip().startswith("#"):
+                continue
+            if model_preload_re.search(line):
+                errors.append(f"{rel}:{idx}: new view script must not preload scripts/models/ directly (use GameCatalogView / contracts)")
+            if deep_path_re.search(line):
+                errors.append(f"{rel}:{idx}: new view script must not use deep $A/B/C/D+ paths (use %UniqueName or parent-relative refs)")
+            if "StyleBoxFlat.new()" in line:
+                errors.append(f"{rel}:{idx}: new view script must use UI.make_box() / UI.flat_box() instead of StyleBoxFlat.new()")
+            if "create_tween()" in line:
+                errors.append(f"{rel}:{idx}: new view script must use TweenSlots.restart_tween() instead of bare create_tween()")
     return errors
 
 
@@ -254,19 +321,42 @@ def check_ratchet(current: dict, baseline: dict) -> list[str]:
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--update-ratchet",
         action="store_true",
-        help="Write current metrics as the new tools/standards_ratchet.json baseline.",
+        help="Tighten tools/standards_ratchet.json to current metrics (refuses increases unless --allow-increase).",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--allow-increase",
+        action="store_true",
+        help="Explicit human override allowing --update-ratchet to raise a metric baseline.",
+    )
+    parser.add_argument(
+        "--base",
+        help="Git base ref for checking Red Line 12 (zero debt in newly added view scripts).",
+    )
+    parser.add_argument(
+        "--staged",
+        action="store_true",
+        help="Check Red Line 12 on newly staged view scripts (used by pre-commit hook).",
+    )
+    args = parser.parse_args(argv)
 
     red_errors = check_hard_red_lines()
+    red_errors.extend(check_new_view_files(base_ref=args.base, staged=args.staged))
     current = measure_ratchet_metrics()
 
     if args.update_ratchet:
+        if RATCHET_PATH.exists() and not args.allow_increase:
+            prev = json.loads(RATCHET_PATH.read_text(encoding="utf-8"))
+            regressions = check_ratchet(current, prev)
+            if regressions:
+                print("REFUSING --update-ratchet: current metrics regressed above baseline (fix regressions instead of loosening ratchets):")
+                for err in regressions:
+                    print(f"  - {err}")
+                return 1
         RATCHET_PATH.write_text(json.dumps(current, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Updated ratchet baseline -> {RATCHET_PATH.relative_to(ROOT).as_posix()}")
 
@@ -287,7 +377,7 @@ def main() -> int:
         return 1
 
     print(
-        "ENGINEERING STANDARDS OK: 8 hard red lines passed; ratchet metrics "
+        "ENGINEERING STANDARDS OK: 12 hard red lines passed; ratchet metrics "
         f"(>2000L scripts={current['max_large_script_count']}, "
         f"StyleBoxFlat.new={current['views_stylebox_flat_new_max']}, "
         f"create_tween={current['views_bare_create_tween_max']}) within baseline."

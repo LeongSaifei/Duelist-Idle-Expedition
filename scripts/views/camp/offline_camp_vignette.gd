@@ -12,6 +12,7 @@ signal stoke_requested
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
 
 const REACTION_PREFERRED := [
 	"attack1", "attack", "cast", "block", "parry", "heal", "drink", "flagplant", "toss",
@@ -33,6 +34,7 @@ var elapsed := 0.0
 var _library: RefCounted
 var _party_visuals: Array[String] = []
 var _actors_host: Control
+var _sky_bake: TextureRect
 var _actor_nodes: Array[Control] = []
 var _actor_hops: Array[float] = [0.0, 0.0, 0.0]
 var _actor_rects: Array[Rect2] = [Rect2(), Rect2(), Rect2()]
@@ -55,6 +57,12 @@ func _ready() -> void:
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_rng.seed = 20261127
+
+	_sky_bake = BakedLayer2DScript.new(_draw_baked_sky)
+	_sky_bake.name = "BakedSky"
+	_sky_bake.show_behind_parent = true
+	_sky_bake.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_sky_bake)
 
 	_actors_host = Control.new()
 	_actors_host.name = "CampfireParty"
@@ -438,6 +446,31 @@ func _is_sunshower() -> bool:
 	return weather_id == 15
 
 
+func _draw_baked_sky(canvas: Control) -> void:
+	var s := canvas.size
+	if s.x < 60.0 or s.y < 60.0:
+		return
+	var p := 2.0
+	var dark := clampf(daylight.x, 0.0, 1.0)
+	var dusk := clampf(daylight.y, 0.0, 1.0)
+	var ground_y := _ground_y()
+	var sky_top_day: Color = [Color("59868c"), Color("407488"), Color("6c6560"), Color("536b7e")][season]
+	var sky_mid_day: Color = [Color("87a9a2"), Color("6c9aa4"), Color("9d8870"), Color("7c919e")][season]
+	var sky_bot_day: Color = [Color("c9ccb3"), Color("a9c5b4"), Color("d7bd96"), Color("b5c0c5")][season]
+	var sky_top := sky_top_day.lerp(Color("38405d"), dusk * 0.86).lerp(Color("152036"), dark * 0.92)
+	var sky_mid := sky_mid_day.lerp(Color("7b5a66"), dusk * 0.82).lerp(Color("22334e"), dark * 0.90)
+	var sky_bot := sky_bot_day.lerp(Color("de9154"), dusk * 0.84).lerp(Color("344766"), dark * 0.86)
+	var bands := 18
+	var band_h := maxf(p, ceilf(ground_y / float(bands) / p) * p)
+	for b in bands:
+		var tb := float(b) / float(bands - 1)
+		var col := sky_top.lerp(sky_mid, tb * 2.0) if tb < 0.5 else sky_mid.lerp(sky_bot, (tb - 0.5) * 2.0)
+		var y0 := float(b) * band_h
+		var y1 := ground_y if b == bands - 1 else minf(ground_y, y0 + band_h)
+		if y1 > y0:
+			canvas.draw_rect(Rect2(0.0, y0, s.x, y1 - y0), col)
+
+
 func _draw() -> void:
 	var s := size
 	if s.x < 60.0 or s.y < 60.0:
@@ -450,24 +483,14 @@ func _draw() -> void:
 	var snow := clampf(snow_depth + (0.42 if season == 3 else 0.0), 0.0, 1.0)
 	var tier := _tier()
 
-	# 1. Stepped 18-band atmospheric Edo sky
-	var sky_top_day: Color = [Color("59868c"), Color("407488"), Color("6c6560"), Color("536b7e")][season]
-	var sky_mid_day: Color = [Color("87a9a2"), Color("6c9aa4"), Color("9d8870"), Color("7c919e")][season]
+	# 1. Stepped 18-band atmospheric Edo sky (GPU-baked via BakedLayer2D; rebaked only on size/season/daylight change)
 	var sky_bot_day: Color = [Color("c9ccb3"), Color("a9c5b4"), Color("d7bd96"), Color("b5c0c5")][season]
-
-	var sky_top := sky_top_day.lerp(Color("38405d"), dusk * 0.86).lerp(Color("152036"), dark * 0.92)
-	var sky_mid := sky_mid_day.lerp(Color("7b5a66"), dusk * 0.82).lerp(Color("22334e"), dark * 0.90)
 	var sky_bot := sky_bot_day.lerp(Color("de9154"), dusk * 0.84).lerp(Color("344766"), dark * 0.86)
-
-	var bands := 18
-	var band_h := maxf(p, ceilf(ground_y / float(bands) / p) * p)
-	for b in bands:
-		var tb := float(b) / float(bands - 1)
-		var col := sky_top.lerp(sky_mid, tb * 2.0) if tb < 0.5 else sky_mid.lerp(sky_bot, (tb - 0.5) * 2.0)
-		var y0 := float(b) * band_h
-		var y1 := ground_y if b == bands - 1 else minf(ground_y, y0 + band_h)
-		if y1 > y0:
-			draw_rect(Rect2(0.0, y0, s.x, y1 - y0), col)
+	if is_instance_valid(_sky_bake):
+		var sky_key := "%d:%d:%d:%d" % [season, int(roundf(ground_y)), int(roundf(dark * 20.0)), int(roundf(dusk * 20.0))]
+		_sky_bake.sync_bake(Vector2i(int(s.x), int(s.y)), sky_key)
+	else:
+		_draw_baked_sky(self)
 
 	# 2. Celestial dome (stars + radiant pixel moon at night, soft golden sun & drifting clouds by day)
 	if dark >= 0.40:

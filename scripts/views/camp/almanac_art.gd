@@ -1445,6 +1445,8 @@ static func mini_seal_icon_texture() -> ImageTexture:
 
 
 static func phenomenon_stamp_texture(phenom_id: String, collected: bool, size_px := 48) -> Texture2D:
+	if UIIcons.has_any("almanac/rare:" + phenom_id):
+		return rare_stamp_texture(phenom_id, collected, size_px)
 	return UIIcons.texture_at("almanac/phenomena:" + phenom_id, size_px, &"light", &"collected" if collected else &"unseen")
 
 

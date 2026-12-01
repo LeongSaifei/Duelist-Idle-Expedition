@@ -5,9 +5,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
-const Data=preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
@@ -39,7 +37,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._team_icon_rects.clear()
 	host._team_overlay_nodes.clear()
 	host._team_captions.clear()
-	for i in Data.EXPEDITION_TEAMS:
+	for i in GameCatalogView.EXPEDITION_TEAMS:
 		var idle := TeamStatus.label({})
 		var pack := _make_artifact_slot("TeamFlag%d" % i, "team_banner_stand", "%d|idle" % i, Glossary.team_name(i), idle, UIIcons.team_banner(i, PILL_ICON_SIZE))
 		var button: ArtifactBtn = pack.button
@@ -240,7 +238,7 @@ static func _open_charm_menu(host: Control) -> void:
 		var status_s  := (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s") % [active_w, qty]) if active_w > 0 else (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s_2") % qty)
 		host.charm_prep_popup.add_item(UI.Typography.native_item_copy(CopyFormat.meta("%s（%s）" % [String(d.name), status_s], String(d.desc))), i)
 		host.charm_prep_popup.set_item_metadata(i, iid)
-		host.charm_prep_popup.set_item_disabled(i, qty <= 0 or active_w >= BagShop.MAX_CHARM_WINS)
+		host.charm_prep_popup.set_item_disabled(i, qty <= 0 or active_w >= GameCatalogView.MAX_CHARM_WINS)
 	host.charm_prep_popup.add_separator()
 	host.charm_prep_popup.add_item(GameText.battle_ui("expedition_formation_presenter.open_charm_menu"), 99)
 	host.charm_prep_popup.set_item_metadata(host.charm_prep_popup.item_count - 1, "__shop__")

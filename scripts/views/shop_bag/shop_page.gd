@@ -8,8 +8,6 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const ShopStage = preload("res://scripts/views/shop_bag/shop_stage.gd")
 const ShopCloseupStage = preload("res://scripts/views/shop_bag/shop_closeup_stage.gd")
@@ -310,11 +308,11 @@ func set_npc_environment(dl: Vector3, env: Dictionary, s_idx := -1) -> void:
 
 
 func apply_npc_feedback(result: Dictionary) -> void:
-	if String(result.get("npc_id", "")) != BagShop.PROPRIETOR_NPC_ID:
+	if String(result.get("npc_id", "")) != GameCatalogView.SHOP_PROPRIETOR_NPC_ID:
 		return
 	var line := String(result.get("custom_line", result.get("line", "")))
 	if line.is_empty():
-		line = CampNpcs.feedback_line(result, _env)
+		line = GameCatalogView.neighbor_feedback_line(result, _env)
 	var delta := int(result.get("bond_delta", 0))
 	var rew := String(result.get("reward_text", ""))
 	var tag := String(result.get("play_tag", ""))
@@ -386,7 +384,7 @@ func _open_osuzu_card() -> void:
 	sound_requested.emit("wood")
 	if stage != null:
 		stage.set_quick_menu_open(true)
-	quick_menu.open_near(anchor, _snapshot, BagShop.PROPRIETOR_NPC_ID, "shop", _env, _daylight, _osuzu_perk_badge())
+	quick_menu.open_near(anchor, _snapshot, GameCatalogView.SHOP_PROPRIETOR_NPC_ID, "shop", _env, _daylight, _osuzu_perk_badge())
 
 
 func _close_osuzu_card() -> void:

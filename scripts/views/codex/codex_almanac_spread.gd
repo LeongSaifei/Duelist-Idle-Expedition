@@ -23,9 +23,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
-const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 const AlmanacArtHelper = preload("res://scripts/views/codex/codex_almanac_art.gd")
-const CampNpcTrinkets = preload("res://scripts/models/camp_npc_trinkets.gd")
 
 const SEASON_COLORS := [Color("a64253"), Color("396b4d"), Color("b05a28"), Color("3e6282")]
 const SEASON_TINTS := [Color("f5e5e7"), Color("e3efe7"), Color("f5e9db"), Color("e4edf3")]
@@ -69,7 +67,7 @@ var whisper_hide: Callable = Callable()
 var climate_chronicle := {"phenomena": [], "spells": [], "terms": [], "occasions": []}
 var live_context := {"solar_term_name": "", "spell_id": "", "occasion_id": "", "active_phenomena": []}
 var current_solar_term := ""
-var active_category := AlmanacCatalog.CAT_PHENOMENA
+var active_category := GameCatalogView.ALMANAC_CAT_PHENOMENA
 var active_entry_key := ""
 var daylight := Vector3.ZERO
 var motion_enabled := true
@@ -146,13 +144,13 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	category_bar.add_theme_constant_override("separation", 6)
 	filter_row.add_child(category_bar)
 
-	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
+	for cid: String in GameCatalogView.ALMANAC_CATEGORY_ORDER:
 		var btn := Button.new()
 		btn.name = "AlmanacCat_" + cid
 		CodexIcons.configure_seal_filter_button(
 			btn,
 			cid,
-			String(AlmanacCatalog.CATEGORY_LABELS[cid]),
+			String(GameCatalogView.codex_almanac_category_labels()[cid]),
 			whisper_show,
 			whisper_hide
 		)
@@ -354,9 +352,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	var slip_box := margin_slip.get_content_box()
 	var slip_head := Label.new()
 	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.almanac"))
-	Typography.apply(slip_head, &"section")
-	slip_head.add_theme_font_size_override("font_size", 12)
-	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	slip_head.theme_type_variation = &"VermilionStampLabel"
 	slip_box.add_child(slip_head)
 	slip_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.18)))
 	detail_facts = Facts.new()
@@ -408,7 +404,7 @@ func current_entry_id() -> String:
 
 
 func is_full_mastery() -> bool:
-	var c := AlmanacCatalog.summary_counts(_entries)
+	var c := GameCatalogView.codex_almanac_summary_counts(_entries)
 	return int(c.total) > 0 and int(c.collected) >= int(c.total)
 
 
@@ -418,7 +414,7 @@ func focus_occasion(occasion_id: String, emit_cue := true) -> void:
 	if _entries.is_empty():
 		refresh(true)
 	for ent in _entries:
-		if String(ent.get("category", "")) == AlmanacCatalog.CAT_OCCASIONS and String(ent.get("id", "")) == occasion_id:
+		if String(ent.get("category", "")) == GameCatalogView.ALMANAC_CAT_OCCASIONS and String(ent.get("id", "")) == occasion_id:
 			select_entry(String(ent.key), emit_cue)
 			return
 
@@ -540,11 +536,11 @@ func set_current_climate(conditions: Dictionary, active_phenomena: Array = []) -
 
 
 func select_category(cat_id: String, emit_cue := true) -> void:
-	var target := cat_id if AlmanacCatalog.CATEGORY_ORDER.has(cat_id) else AlmanacCatalog.CAT_PHENOMENA
+	var target := cat_id if GameCatalogView.ALMANAC_CATEGORY_ORDER.has(cat_id) else GameCatalogView.ALMANAC_CAT_PHENOMENA
 	if active_category == target and not _cat_entries.is_empty():
 		return
-	var prev_idx := AlmanacCatalog.CATEGORY_ORDER.find(active_category)
-	var next_idx := AlmanacCatalog.CATEGORY_ORDER.find(target)
+	var prev_idx := GameCatalogView.ALMANAC_CATEGORY_ORDER.find(active_category)
+	var next_idx := GameCatalogView.ALMANAC_CATEGORY_ORDER.find(target)
 	active_category = target
 	active_entry_key = ""
 	tuck_margin_slip()
@@ -651,14 +647,14 @@ func refresh(force_rebuild := false, _unused_focus_fn: Variant = null) -> void:
 		return
 	_last_render_sig = sig
 
-	_entries = AlmanacCatalog.resolve_entries(climate_chronicle, live_context)
-	var counts := AlmanacCatalog.summary_counts(_entries)
+	_entries = GameCatalogView.codex_almanac_entries(climate_chronicle, live_context)
+	var counts := GameCatalogView.codex_almanac_summary_counts(_entries)
 	var by_cat: Dictionary = counts.by_category
 
 	if tally_label != null:
 		UI.set_copy(tally_label, "%d / %d" % [int(counts.collected), int(counts.total)])
 
-	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
+	for cid: String in GameCatalogView.ALMANAC_CATEGORY_ORDER:
 		if category_buttons.has(cid):
 			var btn: Button = category_buttons[cid]
 			btn.set_pressed_no_signal(cid == active_category)
@@ -707,11 +703,11 @@ func _clear_container(box: Control) -> void:
 
 func _rebuild_left_gallery() -> void:
 	_tile_buttons.clear()
-	phenomena_grid.visible = active_category == AlmanacCatalog.CAT_PHENOMENA
-	rare_list.visible = active_category == AlmanacCatalog.CAT_RARE
-	spells_list.visible = active_category == AlmanacCatalog.CAT_SPELLS
-	terms_rows_box.visible = active_category == AlmanacCatalog.CAT_TERMS
-	occasions_box.visible = active_category == AlmanacCatalog.CAT_OCCASIONS
+	phenomena_grid.visible = active_category == GameCatalogView.ALMANAC_CAT_PHENOMENA
+	rare_list.visible = active_category == GameCatalogView.ALMANAC_CAT_RARE
+	spells_list.visible = active_category == GameCatalogView.ALMANAC_CAT_SPELLS
+	terms_rows_box.visible = active_category == GameCatalogView.ALMANAC_CAT_TERMS
+	occasions_box.visible = active_category == GameCatalogView.ALMANAC_CAT_OCCASIONS
 
 	_clear_container(phenomena_grid)
 	_clear_container(rare_list)
@@ -721,22 +717,22 @@ func _rebuild_left_gallery() -> void:
 	_clear_container(events_grid)
 
 	match active_category:
-		AlmanacCatalog.CAT_PHENOMENA:
+		GameCatalogView.ALMANAC_CAT_PHENOMENA:
 			for ent in _cat_entries:
 				var tile := _build_square_stamp_tile(ent, 48, 86)
 				phenomena_grid.add_child(tile)
 				_tile_buttons[String(ent.key)] = tile
-		AlmanacCatalog.CAT_RARE:
+		GameCatalogView.ALMANAC_CAT_RARE:
 			for ent in _cat_entries:
 				var plaque := _build_rare_plaque(ent)
 				rare_list.add_child(plaque)
 				_tile_buttons[String(ent.key)] = plaque
-		AlmanacCatalog.CAT_SPELLS:
+		GameCatalogView.ALMANAC_CAT_SPELLS:
 			for ent in _cat_entries:
 				var plaque := _build_spell_plaque(ent)
 				spells_list.add_child(plaque)
 				_tile_buttons[String(ent.key)] = plaque
-		AlmanacCatalog.CAT_TERMS:
+		GameCatalogView.ALMANAC_CAT_TERMS:
 			for s_idx in 4:
 				var row := HBoxContainer.new()
 				row.name = "SolarSeasonRow_%d" % s_idx
@@ -761,7 +757,7 @@ func _rebuild_left_gallery() -> void:
 						var tile := _build_term_compact_tile(ent)
 						six_row.add_child(tile)
 						_tile_buttons[String(ent.key)] = tile
-		AlmanacCatalog.CAT_OCCASIONS:
+		GameCatalogView.ALMANAC_CAT_OCCASIONS:
 			for ent in _cat_entries:
 				var tile := _build_square_stamp_tile(ent, 48, 106)
 				if String(ent.get("kind", "festival")) == "festival":
@@ -778,7 +774,7 @@ func _build_season_row_badge(s_idx: int) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var col: Color = SEASON_COLORS[s_idx]
 	var tint: Color = SEASON_TINTS[s_idx]
-	var ch := String(AlmanacCatalog.SEASON_SHORT[s_idx])
+	var ch := String(GameCatalogView.codex_almanac_season_short()[s_idx])
 	c.draw.connect(func():
 		var sz := c.size
 		if sz.y < 24.0:
@@ -866,7 +862,7 @@ func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> But
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(title, &"section" if lit else &"caption")
-	title.add_theme_font_size_override("font_size", 11 if active_category == AlmanacCatalog.CAT_OCCASIONS else 12)
+	title.add_theme_font_size_override("font_size", 11 if active_category == GameCatalogView.ALMANAC_CAT_OCCASIONS else 12)
 	title.add_theme_color_override("font_color", UI.SEAL if is_active else (Color("5a3829") if lit else Color("8f806a")))
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(title)
@@ -1119,8 +1115,8 @@ func _refresh_detail() -> void:
 	var category := String(ent.category)
 	if String(ent.fact_3_key) != GameText.codex_ui("fact.status"):
 		facts.insert(2, ["third", String(ent.fact_3_key), String(ent.fact_3_val)])
-	if category != AlmanacCatalog.CAT_OCCASIONS:
-		var category_name := String(AlmanacCatalog.CATEGORY_LABELS[category])
+	if category != GameCatalogView.ALMANAC_CAT_OCCASIONS:
+		var category_name := String(GameCatalogView.codex_almanac_category_labels()[category])
 		if bool(ent.get("major", false)):
 			category_name = GameText.codex_ui("codex_almanac_catalog.resolve_entries_5")
 		facts.push_front(["category", GameText.codex_ui("fact.category"), category_name])
@@ -1136,7 +1132,7 @@ func _refresh_detail() -> void:
 	var story := String(ent.get("story", ""))
 	if lit and story.is_empty():
 		var lore := String(ent.get("lore", ""))
-		if category in [AlmanacCatalog.CAT_OCCASIONS, AlmanacCatalog.CAT_SPELLS]:
+		if category in [GameCatalogView.ALMANAC_CAT_OCCASIONS, GameCatalogView.ALMANAC_CAT_SPELLS]:
 			story = lore
 		elif not lore.is_empty():
 			notes.append(["description", GameText.codex_ui("fact.description"), lore])
@@ -1145,7 +1141,7 @@ func _refresh_detail() -> void:
 		var seal_tone := "gold" if is_active else ("seal" if lit else "muted")
 		hanko_seal.set_seal(GameText.codex_ui(status_key), seal_tone)
 	if showcase_btn != null:
-		showcase_btn.visible = lit and category in [AlmanacCatalog.CAT_PHENOMENA, AlmanacCatalog.CAT_RARE, AlmanacCatalog.CAT_SPELLS, AlmanacCatalog.CAT_OCCASIONS]
+		showcase_btn.visible = lit and category in [GameCatalogView.ALMANAC_CAT_PHENOMENA, GameCatalogView.ALMANAC_CAT_RARE, GameCatalogView.ALMANAC_CAT_SPELLS, GameCatalogView.ALMANAC_CAT_OCCASIONS]
 	if summary_bar != null:
 		var a_items: Array = []
 		var f1 := String(ent.fact_1_val).strip_edges()
@@ -1182,14 +1178,14 @@ func _refresh_almanac_colophon(ent: Dictionary) -> void:
 		colophon_row.remove_child(ch)
 		ch.queue_free()
 	var cat := String(ent.get("category", ""))
-	if cat != AlmanacCatalog.CAT_OCCASIONS:
+	if cat != GameCatalogView.ALMANAC_CAT_OCCASIONS:
 		colophon_box.hide()
 		return
-	var tid: String = CampNpcTrinkets.festival_item_for(String(ent.get("id", "")))
+	var tid: String = GameCatalogView.festival_trinket_for(String(ent.get("id", "")))
 	if tid.is_empty():
 		colophon_box.hide()
 		return
-	var tdef: Dictionary = CampNpcTrinkets.item_def(tid)
+	var tdef: Dictionary = GameCatalogView.trinket_item_def(tid)
 	var tname := String(tdef.get("name", tid))
 	colophon_row.add_child(Facts.create_colophon_link(
 		CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.festival_trinket"), tname),

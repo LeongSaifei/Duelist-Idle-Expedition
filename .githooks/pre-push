@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Pre-push guardrail: runs full static QA + fast Godot headless smoke gates when Godot is installed.
+# Install once per repo clone: python3 tools/install_hooks.py
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+echo "[pre-push] Running static QA & monotonic ratchet checks..."
+python3 tools/run_qa.py --static
+python3 tools/check_ratchet_monotonic.py
+
+GODOT_CANDIDATE="${GODOT_BIN:-}"
+if [ -z "$GODOT_CANDIDATE" ] && command -v godot >/dev/null 2>&1; then
+  GODOT_CANDIDATE="$(command -v godot)"
+elif [ -z "$GODOT_CANDIDATE" ] && [ -x "/Applications/Godot.app/Contents/MacOS/Godot" ]; then
+  GODOT_CANDIDATE="/Applications/Godot.app/Contents/MacOS/Godot"
+fi
+
+if [ -n "$GODOT_CANDIDATE" ] && [ -x "$GODOT_CANDIDATE" ]; then
+  echo "[pre-push] Running fast Godot headless smoke gates..."
+  GODOT_BIN="$GODOT_CANDIDATE" python3 tools/run_qa.py \
+    --gate mixed_copy_layout \
+    --gate test_font_coverage \
+    --gate test_core_services \
+    --gate test_perf_budget
+else
+  echo "[pre-push] Godot executable not found; skipped local engine smoke (CI QA / Headless will enforce)."
+fi
+
+echo "[pre-push] ALL CHECKS PASSED."

@@ -28,8 +28,6 @@ const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const CampNpcFestivals = preload("res://scripts/models/camp_npc_festivals.gd")
-const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 
 const WHEEL_COOLDOWN_MS := 220
@@ -174,13 +172,13 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	category_bar.add_theme_constant_override("separation", 4)
 	filter_row.add_child(category_bar)
 
-	for cid: String in ItemCatalog.CATEGORY_ORDER:
+	for cid: String in GameCatalogView.ITEM_CATEGORY_ORDER:
 		var btn := Button.new()
 		btn.name = "ItemCat_" + cid
 		CodexIcons.configure_seal_filter_button(
 			btn,
 			cid,
-			String(ItemCatalog.CATEGORY_LABELS[cid]),
+			String(GameCatalogView.codex_item_category_labels()[cid]),
 			whisper_show,
 			whisper_hide
 		)
@@ -494,7 +492,7 @@ func current_entry_id() -> String:
 
 
 func is_full_mastery() -> bool:
-	var c := ItemCatalog.summary_counts(_entries)
+	var c := GameCatalogView.codex_item_summary_counts(_entries)
 	return int(c.total) > 0 and int(c.collected) >= int(c.total)
 
 
@@ -598,12 +596,12 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func render(next_pres: Dictionary, force := false) -> void:
 	_presentation = next_pres
-	_entries = ItemCatalog.resolve_entries(_presentation)
+	_entries = GameCatalogView.codex_item_entries(_presentation)
 	var sig := _compute_sig()
 	if not force and sig == _last_render_sig and not _tile_buttons.is_empty():
 		return
 	_last_render_sig = sig
-	var counts := ItemCatalog.summary_counts(_entries)
+	var counts := GameCatalogView.codex_item_summary_counts(_entries)
 	if tally_label != null:
 		UI.set_copy(tally_label, "%d / %d" % [int(counts.collected), int(counts.total)])
 	_rebuild_grid(false)
@@ -768,7 +766,7 @@ func _create_item_tile(ent: Dictionary) -> Button:
 	var rarity := String(ent.rarity)
 	var qty := int(ent.qty)
 	var collected := bool(ent.collected)
-	var rarity_col: Color = ItemCatalog.RARITY_COLORS.get(rarity, Color("7d6b56"))
+	var rarity_col: Color = GameCatalogView.ITEM_RARITY_COLORS.get(rarity, Color("7d6b56"))
 
 	var btn := Button.new()
 	btn.name = "ItemPlate_" + iid
@@ -944,8 +942,8 @@ func _refresh_detail() -> void:
 	var rarity := String(ent.rarity)
 	var qty := int(ent.qty)
 	var unowned := (st == CodexContract.STATE_UNOWNED)
-	var cat_name := String(ItemCatalog.CATEGORY_LABELS.get(String(ent.category), GameText.codex_ui("codex_items_spread.refresh_detail.cat_name")))
-	var rar_name := String(ItemCatalog.RARITY_LABELS.get(rarity, GameText.codex_ui("codex_items_spread.refresh_detail.rar_name")))
+	var cat_name := String(GameCatalogView.codex_item_category_labels().get(String(ent.category), GameText.codex_ui("codex_items_spread.refresh_detail.cat_name")))
+	var rar_name := String(GameCatalogView.codex_item_rarity_labels().get(rarity, GameText.codex_ui("codex_items_spread.refresh_detail.rar_name")))
 
 	stage_bg_rect.texture = _pedestal_texture(st, rarity)
 	stage_icon_canvas.queue_redraw()
@@ -1003,7 +1001,7 @@ func _refresh_detail() -> void:
 		var seal_tone := "seal" if st == CodexContract.STATE_OWNED else ("moss" if st == CodexContract.STATE_DISCOVERED else "muted")
 		hanko_seal.set_seal(status, seal_tone)
 	if summary_bar != null:
-		var rarity_col: Color = ItemCatalog.RARITY_COLORS.get(rarity, Color("7d6b56"))
+		var rarity_col: Color = GameCatalogView.ITEM_RARITY_COLORS.get(rarity, Color("7d6b56"))
 		var clean_price := price.strip_edges()
 		if sell_u > 0:
 			clean_price = GameText.codex_ui("codex_v9.price.sell", true) % sell_u
@@ -1109,7 +1107,7 @@ func _refresh_item_colophon(ent: Dictionary) -> void:
 			has_links = true
 	var fest_id := String(ent.get("festival_id", ""))
 	if not fest_id.is_empty():
-		var fest_name := CampNpcFestivals.festival_name(fest_id)
+		var fest_name := GameCatalogView.festival_name(fest_id)
 		if not fest_name.is_empty():
 			colophon_row.add_child(Facts.create_colophon_link(
 				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.festival"), fest_name),
@@ -1138,7 +1136,7 @@ func _draw_stage_item() -> void:
 		return
 	var st := String(ent.state)
 	var unowned := (st == CodexContract.STATE_UNOWNED)
-	var rarity_col: Color = ItemCatalog.RARITY_COLORS.get(String(ent.rarity), Color("7d6b56"))
+	var rarity_col: Color = GameCatalogView.ITEM_RARITY_COLORS.get(String(ent.rarity), Color("7d6b56"))
 	var cx := roundf(s.x * 0.5)
 	var bob := roundf(sin(_elapsed * 2.1) * 1.5) if (motion_enabled and st == CodexContract.STATE_OWNED) else 0.0
 	var icon_sz := 96.0 # 32×32 @ 3× 整数近邻放大

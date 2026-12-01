@@ -2,7 +2,6 @@ extends RefCounted
 ## Reconciles the recruit row controls against the camp page projection.
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
@@ -11,7 +10,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 		return
 	var rows: Array = presentation.get("lobby", [])
 	host.present_courtyard_visitors(rows)
-	var cost := int(presentation.get("lobby_cost", Data.LOBBY_REFRESH_COST))
+	var cost := int(presentation.get("lobby_cost", GameCatalogView.lobby_refresh_cost()))
 	var free := bool(presentation.get("lobby_free", false))
 	var swap_state: Dictionary = presentation.get("lobby_refresh", {})
 	if host.swap != null:

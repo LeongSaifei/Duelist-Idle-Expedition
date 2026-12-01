@@ -19,10 +19,16 @@
 
 本地和 GitHub Actions 使用同一套 `tools/run_qa.py` 检查定义。日常开发使用已有缓存的临时副本。全量和 CI 从空导入缓存开始，运行目录和 `user://` 均与玩家存档隔离。静态检查在工作区执行，运行时和编辑器测试在临时项目执行。可通过 `GODOT_BIN` 指定 Godot 4.7.2 stable。
 
+首次克隆或多人/多 Agent 协作开发前，运行一次本地钩子安装命令，即可通过共享的 `core.hooksPath=.githooks` 对主仓库与所有 `git worktree` 同时启用 `pre-commit`（<3 秒纯静态、`.gd.uid` 配对与防棘轮倒退检查）与 `pre-push`（静态全量 + 核心引擎冒烟）：
+
+```sh
+python3 tools/install_hooks.py
+```
+
 | 阶段 | 命令或 GitHub 检查 | 覆盖范围 |
 | --- | --- | --- |
-| 日常开发 | `python3 tools/run_qa.py` | 静态规则（含导出包体预算、内容管线跨表校验）和核心运行回归（含无头性能基准门禁） |
-| 静态门禁 | `python3 tools/run_qa.py --static`，**QA / Static** | 素材、术语、角色、工程棘轮、导出包体预算、内容管线跨表引用、悬停规则、归档哈希及误提交产物 |
+| 日常开发 | `python3 tools/run_qa.py` | 静态规则（含防棘轮倒退、导出包体预算、内容管线跨表校验）和核心运行回归（含字库字形覆盖、无头性能基准门禁），自动生成绑定当前 `HEAD` 的 `receipt.md` 验收回执 |
+| 静态门禁 | `python3 tools/run_qa.py --static`，**QA / Static** | 素材、术语、角色、12 条工程硬红线、棘轮单调性、导出包体预算、内容管线跨表引用、悬停规则、归档哈希及误提交产物；PR 阶段同时核对新增视图脚本零债务 |
 | 合并前 | `python3 tools/run_qa.py --full`，**QA / Headless** | 冷导入、核心与综合回归、编辑器、棋盘、角色图录、背景和战斗专项。CI 已独立执行静态作业，因此运行时作业使用 `--full --runtime-only` |
 | Windows 源码启动 | **QA / Windows launcher** | Windows 本机启动、首次导入、复用与修复缓存 |
 | 原生桌面 | `python3 tools/run_qa.py --full --native` | 原生窗口鼠标和键盘、窗口切换、启动与首次打开计时 |

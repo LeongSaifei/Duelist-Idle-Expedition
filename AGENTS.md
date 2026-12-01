@@ -57,7 +57,7 @@
 | 改动 | 应完成的检查 |
 | --- | --- |
 | 文档 | `python3 tools/check_glossary.py --docs`、相对链接和 `git diff --check`。 |
-| 日常开发 / 合并或重大改动 | 隔离存档运行 `python3 tools/run_qa.py` / `python3 tools/run_qa.py --full`。遇到失败先定位原因，工程棘轮只降不升。 |
+| 日常开发 / 合并或重大改动 | 先安装共享钩子 `python3 tools/install_hooks.py`，再用隔离存档运行 `python3 tools/run_qa.py` / `python3 tools/run_qa.py --full`，交付时附上当前 `HEAD` 对应的 `receipt.md` 验收回执。遇到失败先定位原因，工程棘轮只降不升（由 `check_ratchet_monotonic.py` 与 CI 强制校验）。 |
 | 内容注册、编辑器或玩法 | 跑相应回归并走实际入口。涉及保存时覆盖写入、重载、读档及适用的并发冲突。角色改动跑 `python3 tools/check_characters.py`。 |
 | 界面、文案渲染 | 用隔离存档实机检查受影响页面，在 1120 × 700 逻辑画布复核布局、字体、对比度、图标和占位符。覆盖适用的空态、受阻、已领取及不可逆操作。 |
 | 素材、资源路径或归档 | 运行 `python3 tools/check_asset_layout.py` 及 Godot 无头导入。涉及角色目录或历史归档，加跑 `python3 tools/sprite_cleanup/verify_current.py --archive`。 |

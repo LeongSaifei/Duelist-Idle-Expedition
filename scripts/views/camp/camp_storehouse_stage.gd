@@ -15,7 +15,6 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const InteriorArt = preload("res://scripts/views/camp/storehouse_interior_art.gd")
 const InteriorShader = preload("res://assets/camp/storehouse/storehouse_interior.gdshader")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const GOODS_ATLAS: Texture2D = preload("res://assets/camp/storehouse/storehouse_goods_atlas.png")
@@ -189,7 +188,7 @@ func present(snapshot: Dictionary) -> void:
 	incomes.clear()
 	incomes["gold"] = int(camp.get("gold_per_tick", 0))
 	incomes["wood"] = int(camp.get("wood_per_tick", 0))
-	for spec in Data.MATERIALS:
+	for spec in GameCatalogView.materials():
 		var mid := String(spec.id)
 		if mid != "wood":
 			stocks[mid] = int(snapshot.get(mid, 0))
@@ -564,7 +563,7 @@ func _draw_bay_props(c: Control, id: String, _spec: Dictionary, r: Rect2, base_y
 		var src := Rect2(float(col_idx) * GOODS_CELL_W, float(row_idx) * GOODS_CELL_H, GOODS_CELL_W, GOODS_CELL_H)
 		c.draw_texture_rect_region(GOODS_ATLAS, dest, src)
 		# Physical 12-hour starlight condensation progress bar inlaid cleanly into the slate plinth
-		var cond_frac := 1.0 if tier >= metal_cap else clampf(1.0 - metal_remaining / float(Data.METAL_PERIOD), 0.08, 1.0)
+		var cond_frac := 1.0 if tier >= metal_cap else clampf(1.0 - metal_remaining / float(GameCatalogView.metal_period()), 0.08, 1.0)
 		var bar_w := 72.0
 		var bar_x := floorf((cx - bar_w * 0.5) / 2.0) * 2.0
 		var bar_y := floorf((by - 4.0) / 2.0) * 2.0

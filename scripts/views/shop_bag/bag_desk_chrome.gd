@@ -20,7 +20,6 @@ const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
@@ -396,8 +395,7 @@ static func add_ledger_kv(target_box: VBoxContainer, k: String, v: String) -> vo
 	var kl := Label.new()
 	UI.set_copy(kl, k)
 	kl.custom_minimum_size = Vector2(62, 0)
-	Typography.apply(kl, &"caption", 11)
-	kl.add_theme_color_override("font_color", UI.MUTED)
+	kl.theme_type_variation = &"WashiCaptionMuted"
 	hb.add_child(kl)
 	if v.contains("[[icon:") or Typography.has_levels(v):
 		hb.add_child(ResourceText.description_label(v, UI.INK))
@@ -407,8 +405,7 @@ static func add_ledger_kv(target_box: VBoxContainer, k: String, v: String) -> vo
 		vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vl.add_theme_constant_override("line_spacing", 4)
-		Typography.apply(vl, &"caption", 11)
-		vl.add_theme_color_override("font_color", UI.INK)
+		vl.theme_type_variation = &"WashiInkBodyLabel"
 		hb.add_child(vl)
 	target_box.add_child(hb)
 
@@ -418,7 +415,7 @@ static func curio_partner_ids_for(sel: Dictionary) -> Dictionary:
 	if sel.is_empty() or not (String(sel.get("category", "")) in ["curios", "trinkets"]):
 		return out
 	var sid := String(sel.get("id", ""))
-	for sdef: Dictionary in BagShop.CURIO_SETS:
+	for sdef: Dictionary in GameCatalogView.shop_curio_sets():
 		var members: Array = sdef.members
 		if members.has(sid):
 			for mid in members:
@@ -436,7 +433,7 @@ static func curio_set_entries_for(bag: Dictionary, curio_id: String) -> Array[Di
 		if String(sd.get("category", "")) in ["curios", "trinkets"] and int(sd.get("qty", 0)) > 0:
 			owned_ids[String(sd.get("id", ""))] = true
 	var out: Array[Dictionary] = []
-	for sdef: Dictionary in BagShop.CURIO_SETS:
+	for sdef: Dictionary in GameCatalogView.shop_curio_sets():
 		var members: Array = sdef.members
 		if not members.has(curio_id):
 			continue
@@ -447,7 +444,7 @@ static func curio_set_entries_for(bag: Dictionary, curio_id: String) -> Array[Di
 			var is_disp := disp_ids.has(ms)
 			if is_disp:
 				matched += 1
-			var idef := BagShop.item_def(ms)
+			var idef := GameCatalogView.shop_item_def(ms)
 			m_rows.append({"id": ms, "name": String(idef.get("name", ms)), "displayed": is_disp, "owned": owned_ids.has(ms)})
 		var req := int(sdef.min_count)
 		out.append({
@@ -476,7 +473,7 @@ static func dup_batch_summary(bag: Dictionary, active_category: String) -> Dicti
 
 
 static func weather_pray_preview(camp_lv: int, weather_cat: String, weather_title: String) -> Dictionary:
-	var spec := BagShop.weather_pray_yield(camp_lv, weather_cat, 1)
+	var spec := GameCatalogView.weather_pray_yield(camp_lv, weather_cat, 1)
 	var mats: Dictionary = spec.mats
 	if String(spec.kind) == "rain":
 		return {

@@ -4,7 +4,9 @@ from pathlib import Path
 import unittest
 
 import check_content_pipeline
+import check_engineering_standards
 import check_export_budget
+import check_ratchet_monotonic
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fonts"))
 import subset_runtime_fonts
@@ -49,6 +51,59 @@ class ContentPipelineTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(stats["npcs"], 36)
         self.assertEqual(stats["stages"], 50)
+
+
+class GovernanceGateTests(unittest.TestCase):
+    def _sample_ratchet(self) -> dict:
+        return {
+            "max_large_script_count": 0,
+            "large_scripts_max_lines": {},
+            "core_hubs_max_lines": {"scripts/models/game_model.gd": 610},
+            "views_stylebox_flat_new_max": 4,
+            "views_bare_create_tween_max": 1,
+            "views_model_preload_max": 36,
+            "views_deep_node_path_max": 51,
+            "views_theme_override_max": 1925,
+        }
+
+    def test_ratchet_monotonic_allows_equal_or_tighter(self):
+        base = self._sample_ratchet()
+        tighter = dict(base, views_model_preload_max=30, views_deep_node_path_max=40)
+        self.assertEqual(check_ratchet_monotonic.compare_ratchets(base, base), [])
+        self.assertEqual(check_ratchet_monotonic.compare_ratchets(base, tighter), [])
+
+    def test_ratchet_monotonic_blocks_any_cap_increase_or_removal(self):
+        base = self._sample_ratchet()
+        looser = dict(base, views_model_preload_max=37)
+        self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, looser))
+
+        looser_hub = dict(base, core_hubs_max_lines={"scripts/models/game_model.gd": 615})
+        self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, looser_hub))
+
+        new_oversized = dict(base, large_scripts_max_lines={"scripts/views/foo.gd": 2050})
+        self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, new_oversized))
+
+        removed_key = dict(base)
+        del removed_key["views_theme_override_max"]
+        self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, removed_key))
+
+    def test_repo_passes_12_engineering_red_lines(self):
+        self.assertEqual(check_engineering_standards.check_hard_red_lines(), [])
+
+    def test_codex_hooks_config_and_anti_bypass_guard(self):
+        import json
+        root = Path(__file__).resolve().parents[1]
+        hooks_cfg = json.loads((root / ".codex" / "hooks.json").read_text(encoding="utf-8"))
+        for event in ("SessionStart", "PreToolUse", "Stop"):
+            self.assertIn(event, hooks_cfg["hooks"])
+        sys.path.insert(0, str(root / ".codex" / "hooks"))
+        import codex_guard
+        self.assertIsNotNone(codex_guard.check_shell_command("git commit --no-verify -m 'skip'"))
+        self.assertIsNotNone(codex_guard.check_shell_command("git commit -nm 'skip'"))
+        self.assertIsNotNone(codex_guard.check_shell_command("python3 tools/check_engineering_standards.py --update-ratchet --allow-increase"))
+        self.assertIsNotNone(codex_guard.check_shell_command("echo '{}' > tools/standards_ratchet.json"))
+        self.assertIsNone(codex_guard.check_shell_command("git commit -m 'normal commit'"))
+        self.assertIsNone(codex_guard.check_shell_command("python3 tools/run_qa.py"))
 
 
 if __name__ == "__main__":

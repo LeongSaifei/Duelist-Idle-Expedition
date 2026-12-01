@@ -18,6 +18,8 @@ const PolyphonicSfxPlayerScript = preload("res://scripts/views/shared/polyphonic
 const LitSpriteFactoryScript = preload("res://scripts/views/shared/lit_sprite_factory.gd")
 const ExpeditionDepartureLoaderScript = preload("res://scripts/views/expedition/expedition_departure_loader.gd")
 const RewardPipelineScript = preload("res://scripts/models/reward_pipeline.gd")
+const StatMapperScript = preload("res://scripts/models/stat_mapper.gd")
+const SettingsPageChromeScript = preload("res://scripts/views/shared/settings_page_chrome.gd")
 
 const SNAPSHOT_COLD_BUDGET_MS := 600
 const SNAPSHOT_WARM_20X_BUDGET_MS := 100
@@ -277,8 +279,25 @@ func _check_waves_2_to_4_capabilities() -> void:
 	_check(theme != null
 		and theme.has_color("font_color", "VermilionStampLabel")
 		and theme.has_color("font_color", "WashiCaptionMuted")
-		and theme.has_color("font_color", "InkSectionTitle"),
-		"wave4: game_theme.tres registers VermilionStampLabel, WashiCaptionMuted, InkSectionTitle Type Variations")
+		and theme.has_color("font_color", "InkSectionTitle")
+		and theme.has_color("font_color", "WashiInkBodyLabel")
+		and theme.has_color("font_color", "WashiGoldValueLabel"),
+		"wave4: game_theme.tres registers all 5 shared Washi/Ink/Vermilion Type Variations")
+
+	# Phase 2A-2C: SettingsPageChrome icon cache, StatMapper BattleUnitSpec, expanded GameCatalogView
+	var icon_a: ImageTexture = SettingsPageChromeScript.make_channel_icon()
+	var icon_b: ImageTexture = SettingsPageChromeScript.make_channel_icon()
+	_check(icon_a != null and icon_a == icon_b,
+		"phase2: SettingsPageChrome caches procedural icons cleanly via CacheRegistry")
+
+	var mapped_spec: RefCounted = StatMapperScript.to_unit_spec("knight", {"id": "knight_0", "level": 5, "gear": 2})
+	_check(mapped_spec != null and float(mapped_spec.max_hp) > 0.0 and float(mapped_spec.attack) > 0.0,
+		"phase2: StatMapper.to_unit_spec produces validated BattleUnitSpec DTO")
+
+	_check(GameCatalogViewScript.regions().size() >= 10
+		and GameCatalogViewScript.heroes().size() == 6
+		and GameCatalogViewScript.materials().size() > 0,
+		"phase2: GameCatalogView read-only facade exposes regions, heroes, and materials")
 
 
 func _check_cache_registry_roundtrip() -> void:

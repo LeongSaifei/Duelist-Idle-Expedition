@@ -5,7 +5,6 @@ extends VBoxContainer
 ## directly over the hearth-lit dark-walnut veranda of the full-bleed living Edo campfire courtyard.
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -231,8 +230,9 @@ func present(reward: Dictionary) -> void:
 	status.visible = false
 
 	# Restrained note: stay silent unless the 8-hour settlement cap was reached.
-	var capped := has_rewards and seconds >= Data.OFFLINE_CAP_SECONDS
-	UI.set_copy(note, GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS) if capped else "")
+	var cap_sec := GameCatalogView.offline_cap_seconds()
+	var capped := has_rewards and seconds >= cap_sec
+	UI.set_copy(note, GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(cap_sec) if capped else "")
 	note.visible = capped
 	UI.set_copy($Empty/Message, GameText.camp_ui("offline_receipt.present.message_text"))
 

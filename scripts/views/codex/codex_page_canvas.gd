@@ -543,7 +543,7 @@ static func _build_left_directory(host: Control) -> void:
 	UI.set_copy(empty_label, GameText.codex_ui("codex_page_canvas.build_left_directory.empty_label_text"))
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(empty_label, &"body")
-	empty_label.add_theme_color_override("font_color", UI.MUTED)
+	empty_label.theme_type_variation = &"WashiCaptionMuted"
 	host.empty_box.add_child(empty_label)
 	host.empty_reset = Button.new()
 	host.empty_reset.name = "ResetFilters"
@@ -860,9 +860,7 @@ static func _build_right_monograph(host: Control) -> void:
 	var slip_box: VBoxContainer = host.detail_margin_slip.get_content_box()
 	var slip_head := Label.new()
 	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.codex"))
-	Typography.apply(slip_head, &"section")
-	slip_head.add_theme_font_size_override("font_size", 12)
-	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	slip_head.theme_type_variation = &"VermilionStampLabel"
 	slip_box.add_child(slip_head)
 	slip_box.add_child(_hairline(host, Color(0.42, 0.34, 0.24, 0.18)))
 

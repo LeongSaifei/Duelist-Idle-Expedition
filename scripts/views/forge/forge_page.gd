@@ -24,12 +24,10 @@ signal sound_requested(kind: String)
 signal station_changed(station_key: String)
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeContract = preload("res://scripts/contracts/forge_contract.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
@@ -502,7 +500,7 @@ func _build_ui() -> void:
 		chip.add_theme_stylebox_override("focus", c_hov)
 		chip.add_theme_color_override("font_color", Color("f4e8d1"))
 		chip.add_theme_color_override("font_hover_color", Color("fff6e0"))
-		UI.set_copy(chip, "%s 0" % Data.material_name(mat_id))
+		UI.set_copy(chip, "%s 0" % GameCatalogView.material_name(mat_id))
 		var mid := mat_id
 		chip.pressed.connect(func(): open_smelt_for(mid))
 		mats_row.add_child(chip)
@@ -855,7 +853,7 @@ func _refresh_chrome() -> void:
 	for mat_id in mat_chips:
 		var chip: Button = mat_chips[mat_id]
 		var amt := int(mats.get(mat_id, 0))
-		UI.set_copy(chip, "%s %s" % [Data.material_name(mat_id), CopyFormat.amount_compact(amt)])
+		UI.set_copy(chip, "%s %s" % [GameCatalogView.material_name(mat_id), CopyFormat.amount_compact(amt)])
 	_sync_eave_tags()
 
 

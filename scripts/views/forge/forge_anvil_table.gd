@@ -433,7 +433,7 @@ func _build_table() -> void:
 		_rebuild_crest_rail())
 	_crest_header.add_child(_crest_next_btn)
 
-	_roster_book_btn = make_index_chip("名册 ▾")
+	_roster_book_btn = make_index_chip("名册 ▼")
 	_roster_book_btn.name = "OpenRosterBookButton"
 	_roster_book_btn.custom_minimum_size = Vector2(88, 24)
 	_roster_book_btn.pressed.connect(func(): open_roster_book())
@@ -876,7 +876,7 @@ func _rebuild_crest_rail() -> void:
 	style_index_chip(_crest_prev_btn, false)
 	style_index_chip(_crest_next_btn, false)
 	_roster_book_btn.visible = total_roster > RAIL_PAGE_SIZE
-	UI.set_copy(_roster_book_btn, "名册 %d ▾" % total_roster)
+	UI.set_copy(_roster_book_btn, "名册 %d ▼" % total_roster)
 	style_index_chip(_roster_book_btn, is_roster_book_open(), true)
 
 	for idx in range(start_idx, end_idx):

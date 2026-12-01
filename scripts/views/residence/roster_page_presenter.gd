@@ -6,7 +6,6 @@ extends RefCounted
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 
