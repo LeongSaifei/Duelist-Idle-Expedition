@@ -85,7 +85,7 @@ func clear() -> void:
 	dissolve_audio_fired.clear()
 
 
-func on_motion_disabled() -> void:
+func on_motion_disabled(_host: Control = null) -> void:
 	slash_ribbons.clear()
 	water_ripples.clear()
 	air_gusts.clear()
@@ -190,17 +190,17 @@ func register_hit(
 		while status_residuals.size() > MAX_STATUS_UNITS:
 			status_residuals.erase(status_residuals.keys()[0])
 
-	# 2. Guard / Parry / Shell deflection pixel seal ("挡" / "反" / "御")
+	# 2. Guard / Parry / Shell deflection pixel seal (CopyCatalog: battle_ui.json)
 	if not guard_clip.is_empty():
-		var glyph := "挡"
+		var glyph := GameText.battle_ui("expedition_vfx_depth.seal_guard")
 		var fill := Color("#546a78")
 		var rim := Color("#dbe7ee")
 		if guard_clip == "parry":
-			glyph = "反"
+			glyph = GameText.battle_ui("expedition_vfx_depth.seal_parry")
 			fill = Color("#b8862d")
 			rim = Color("#fff4c4")
 		elif guard_clip in ["shell_guard", "shield"]:
-			glyph = "御"
+			glyph = GameText.battle_ui("expedition_vfx_depth.seal_shell")
 			fill = Color("#3e7570")
 			rim = Color("#d2f0e6")
 		guard_seals.append({
@@ -356,6 +356,7 @@ func advance(delta: float) -> void:
 ## Draws water ripples, airborne projectile ground shadows, and boss danger ground telegraph rings (BEFORE actors).
 func draw_ground_depth(host: Control, cell: Vector2) -> void:
 	var origin: Vector2 = host._board_rect().position
+	var world_xform: Transform2D = host.world_draw_transform()
 
 	# 1. Expanding pixel water ripples on wet/water impacts
 	if host._motion_enabled:
@@ -366,15 +367,14 @@ func draw_ground_depth(host: Control, cell: Vector2) -> void:
 			var fade := 1.0 - smoothstep(0.30, 1.0, t)
 			if fade <= 0.02:
 				continue
-			var center: Vector2 = origin + (rip.get("world", Vector2.ZERO) as Vector2) * cell + host._shake_offset
+			var center: Vector2 = origin + (rip.get("world", Vector2.ZERO) as Vector2) * cell
 			var rad := float(rip.get("max_radius", 0.65)) * cell.x * (0.20 + 0.80 * ease_t)
-			host.draw_set_transform(center, 0.0, Vector2(1.0, 0.38))
+			host.draw_set_transform_matrix(world_xform * Transform2D(0.0, Vector2(1.0, 0.38), 0.0, center))
 			host.draw_arc(Vector2.ZERO, rad, 0.0, TAU, 20, Color("#20343a", fade * 0.42), 2.8, true)
 			host.draw_arc(Vector2.ZERO, rad, 0.0, TAU, 20, Color("#d4edf0", fade * 0.78), 1.4, true)
 			if bool(rip.get("double", false)) and t > 0.16:
 				var r2 := rad * 0.62
 				host.draw_arc(Vector2.ZERO, r2, 0.0, TAU, 16, Color("#e4f6f8", fade * 0.60), 1.1, true)
-		host.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 	# 2. Airborne projectile ground shadows (sells true 2.5D arc height!)
 	if not host.snapshot.get("finished", false):
@@ -385,14 +385,13 @@ func draw_ground_depth(host: Control, cell: Vector2) -> void:
 			var gw: Vector2 = shot.get("ground_world", Vector2.ZERO)
 			if gw == Vector2.ZERO:
 				continue
-			var gpos: Vector2 = origin + gw * cell + host._shake_offset
+			var gpos: Vector2 = origin + gw * cell
 			var h_factor := clampf(1.0 - lift * 0.42, 0.38, 1.0)
 			var rx := clampf(cell.x * 0.12 * h_factor, 2.5, 8.0)
 			var ry := maxf(1.2, rx * 0.38)
 			var alpha := clampf(0.32 * h_factor, 0.10, 0.34)
-			host.draw_set_transform(gpos, 0.0, Vector2(rx, ry))
+			host.draw_set_transform_matrix(world_xform * Transform2D(0.0, Vector2(rx, ry), 0.0, gpos))
 			host.draw_circle(Vector2.ZERO, 1.0, Color("#15110e", alpha))
-		host.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 	# 3. Boss windup ground ink-cinnabar danger telegraph ring
 	if host._motion_enabled and not host.snapshot.get("finished", false):
@@ -407,15 +406,16 @@ func draw_ground_depth(host: Control, cell: Vector2) -> void:
 			var k := smoothstep(DANGER_GLINT_THRESHOLD, 1.0, wp)
 			var id: String = host._unit_key(unit)
 			var sprite: AnimatedSprite2D = host._sprites.get(id)
-			var foot: Vector2 = (sprite.position if sprite != null else origin + Vector2(host._grounded_position(unit.get("position", Vector2.ZERO), unit.get("position", Vector2.ZERO))) * cell) + host._shake_offset
+			var foot: Vector2 = sprite.position if sprite != null else origin + Vector2(host._grounded_position(unit.get("position", Vector2.ZERO), unit.get("position", Vector2.ZERO))) * cell
 			var rad := cell.x * lerpf(0.86, 0.56, k)
 			var a := 0.28 + 0.46 * k
-			host.draw_set_transform(foot + Vector2(0.0, cell.y * 0.02), 0.0, Vector2(1.0, 0.38))
+			host.draw_set_transform_matrix(world_xform * Transform2D(0.0, Vector2(1.0, 0.38), 0.0, foot + Vector2(0.0, cell.y * 0.02)))
 			for seg in 6:
 				var a0: float = float(host._art_clock) * 1.4 + float(seg) * (TAU / 6.0)
 				host.draw_arc(Vector2.ZERO, rad, a0, a0 + 0.56, 6, Color("#241410", a * 0.62), 3.2, true)
 				host.draw_arc(Vector2.ZERO, rad, a0 + 0.03, a0 + 0.53, 6, Color("#d45238", a * 0.90), 1.6, true)
-		host.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+	host.draw_set_transform_matrix(world_xform)
 
 
 ## Draws curved projectile history trails, Ukiyo-e tapered slash ribbons, boss danger glints,

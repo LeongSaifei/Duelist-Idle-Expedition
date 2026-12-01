@@ -1682,16 +1682,20 @@ func _draw_arrivals(cell: Vector2) -> void:
 func _draw_wave_pause(cell: Vector2) -> void:
 	VfxCanvas._draw_wave_pause(self, cell)
 
-func _apply_world_shake() -> void:
+func world_draw_transform() -> Transform2D:
 	if _panning:
 		_shake_offset = Vector2.ZERO
 	var z := 1.0 + (_impact_polish.zoom_punch if (_motion_enabled and not _panning) else 0.0)
-	var zoom_shift := size * 0.5 * (1.0 - z)
-	var world_pos := _shake_offset + zoom_shift
+	return Transform2D(0.0, Vector2.ONE * z, 0.0, _shake_offset + size * 0.5 * (1.0 - z))
+
+
+func _apply_world_shake() -> void:
+	var xform := world_draw_transform()
+	var z := xform.x.x
 	for layer: Node2D in [_effects, _actors, _foreground, _overlay]:
 		if is_instance_valid(layer):
 			layer.scale = Vector2.ONE * z
-			layer.position = world_pos
+			layer.position = xform.origin
 
 
 func _draw_combat_foreground(canvas: CanvasItem) -> void:
@@ -1725,8 +1729,9 @@ func _draw() -> void:
 			hstate = _deploy_hover_state(_drag_hover_cell)
 		ArtRenderer.draw_deployment_zone(self, snapshot.get("map", {}), _board_rect(), _art_clock if _motion_enabled else 0.0, any_drag, drag_fixed, _drag_hover_cell, bool(hstate.valid), bool(hstate.swap), occupied)
 	if not _settlement_actors_hidden:
+		var world_xform := world_draw_transform()
 		_draw_arrivals(cell)
-		draw_set_transform(_shake_offset)
+		draw_set_transform_matrix(world_xform)
 		_impact_polish.draw_ground_scars(self, cell)
 		_vfx_depth.draw_ground_depth(self, cell)
 		_draw_ground_impacts(cell)
@@ -1734,18 +1739,18 @@ func _draw() -> void:
 		_draw_unit_shadows(cell)
 		_impact_polish.draw_midground_accents(self, cell)
 		_actor_motion.draw_ground_layer(self, cell)
-		draw_set_transform(_shake_offset)
+		draw_set_transform_matrix(world_xform)
 		_draw_unit_focus(cell)
 		_draw_hover_movement_path(cell)
 		_draw_wave_pause(cell)
 		_draw_spell_ground(cell)
 		_draw_final_falls(cell)
-		draw_set_transform(_shake_offset)
+		draw_set_transform_matrix(world_xform)
 		for unit in snapshot.get("units",[]):
 			if not unit is Dictionary or _sprites.has(_unit_key(unit)) or float(unit.get("hp",0.0))<=0.0:continue
 			var at:=_board_rect().position+_unit_center(unit,cell)
 			draw_circle(at-Vector2(0,cell.y*.22),cell.y*.18,FALLBACK_RED if String(unit.get("team","red"))=="red" else FALLBACK_BLUE)
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
 
 func _unit_key(unit: Dictionary) -> String:

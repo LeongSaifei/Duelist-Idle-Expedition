@@ -120,6 +120,19 @@
 - 先连接信号，再开放入口。点击开始后按钮立即禁用；需要重试时由 PvE 再次调用 `set_preparation(...)`。
 - 启动、读档、切页、修改成员不启动战斗。`game_model.gd` 的 `begin_battle()` 是旧原型入口，当前界面未调用。
 
+### 战斗表现与动画子系统契约（纯 View / Shader / Procedural Audio）
+
+正式战场视图 `expedition_battle.gd` 将动画状态机、打击爆发、光学深度与战斗音效解耦至四组独立模块，严守「零 `battle_core` 仿真影响、零 `view_zoom`/`view_pan` 改写、零额外 `_combat_light` 光槽占用、完整响应 `set_motion_enabled(false)`」约束；详细视觉与音频规则见 [正式远征角色与战斗表现](battle/COMBAT_PRESENTATION.md) 与 [游戏音频](development/audio.md)。
+
+| 模块 / 契约 | 路径 | 统一接口与职责 |
+| --- | --- | --- |
+| `CharacterMotionContract` | `scripts/contracts/character_motion_contract.gd`、`data/expedition/character_motion.json` | 100 名现役角色动作与表现参数唯一契约（`validate(lib)`、`hit_clip`、`guard_clip`、`dash_clip`、`skill_clip`、`weapon_socket`、`locomotion_spec`、`windup_spec`、`afterimage_spec` 及 74 名 `[NEW]` 角色 `v6` 连招接触帧） |
+| `ActorMotion` | `scripts/views/expedition/expedition_actor_motion.gd` | 生命周期：`clear()`、`on_motion_disabled(host = null)`、`erase_unit(id)`、`advance(host, delta)`；事件：`on_hit(...) -> String`（返回格挡动作名）、`on_swing(...)`、`resolve_override_clip(...)`、`apply_shader_motion(...)`、`draw_ground_layer(...)`、`draw_overlay_layer(...)` |
+| `ImpactPolish` | `scripts/views/expedition/expedition_impact_polish.gd` | 生命周期：`clear()`、`on_motion_disabled(host = null)`、`erase_unit(id)`、`advance(delta)`、`advance_hitstop_frame(delta)`；能力：三拍星芒爆发、重力弹跳碎屑、波次战场痕迹、双阶段闪光色 `flash_color_for(id)`、顿帧受击微震 `jitter_offset_for(host, id)`、强对比剑戟杀帧（38% / 26%）、地面冲击波与弹簧微缩放 `zoom_punch` |
+| `VfxDepth` | `scripts/views/expedition/expedition_vfx_depth.gd` | 生命周期：`clear()`、`on_motion_disabled(host = null)`、`erase_unit(id)`、`advance(delta)`；能力：浮世绘变宽新月斩波、6 点历史曲线拖尾与 2.5D 投射物地面投影、`_overlay` 子级高斯加法辉光层 `draw_bloom_layer`（`CombatBloom`）、水面涟漪/气浪、首领前摇危险闪星 `poll_danger_glints`、0.85s 元素残留态、和风墨烬粒子与 `GameText.battle_ui` 挡/反/御微印 |
+| `BattleSfx` | `scripts/views/expedition/battle_sfx.gd` | 战斗音效分类与 22.05 kHz 程序化合成（含 `parry_clang / guard_block / shell_deflect / heavy_sub / finisher_zing / danger_glint / dissolve_ash`）、5 档平滑立体声像 `side_sample(source, side)`（`-2..+2`）与 `DUCK_WINDOW_MS = 180` / `DUCK_DB = -3.5` 重击混音闪避常量 |
+| `ExpeditionBattle` 画布变换与着色器接口 | `scripts/views/expedition/expedition_battle.gd`、`assets/battle/shaders/actor.gdshader` | `world_draw_transform() -> Transform2D` 统一供应震屏与 `zoom_punch` 矩阵给四层节点及地面/阴影自绘；`actor.gdshader` 暴露 `hit_flash / hit_flash_color / reaction_pose / motion_pose / turn_squeeze / dissolve / dissolve_edge_color / low_hp_pulse / status_tint` 九组正交 uniform |
+
 ## PvE：小悬浮窗队伍状态与全入口契约
 
 入口为 `shell.floating_status`，实现位于 `scripts/views/shared/floating_status.gd`（无状态像素微景与竹筒水漏绘制拆分于 `scripts/views/shared/floating_diorama_art.gd`）。远征控制器转接每队的 `team_status_changed(team, snapshot)`，小悬浮窗调用 `set_expedition_team_status(team, snapshot)` 更新抬头；两队均闲置时显示「营地休整」。营地产出倒计时、竹筒水漏进度、金币/木材与秘银上限分别由 `set_camp_status()`、`set_metals_status(metals, metal_cap)` 更新，动画循环经 `PageRegistry` 的 `motion_method = &"set_motion_enabled"` 接入「减少动态效果」与可见性门控。

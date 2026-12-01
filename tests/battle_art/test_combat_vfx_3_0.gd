@@ -326,6 +326,30 @@ func _test_reduced_motion_and_invariants(battle: Battle, map: Dictionary) -> voi
 		and battle._sound_side(mid_r) == 1 and battle._sound_side(far_r) == 2,
 		"5-step _sound_side maps screen X smoothly to -2, -1, 0, +1, +2")
 
+	# world_draw_transform() lockstep invariant with _apply_world_shake() under shake + zoom_punch
+	battle._shake_offset = Vector2(3.0, -2.0)
+	battle._impact_polish.trigger_zoom_punch(0.024)
+	battle._apply_world_shake()
+	var wx: Transform2D = battle.world_draw_transform()
+	check(battle._actors.position.is_equal_approx(wx.origin) and is_equal_approx(battle._actors.scale.x, wx.x.x),
+		"world_draw_transform() shares exact origin & scale with world layers under shake + zoom_punch")
+	battle._shake_offset = Vector2.ZERO
+	battle._impact_polish.clear()
+	battle._apply_world_shake()
+
+	# Revival clears dissolve / dissolve_audio_fired / status_tint cleanly
+	var dead_b := b.duplicate()
+	dead_b["hp"] = 0.0
+	dead_b["phase"] = "dead"
+	battle.set_snapshot(_snap(map, [a, dead_b], [], [], 1))
+	battle._fade["b"] = 0.40
+	battle._apply_tint()
+	check(battle._vfx_depth.dissolve_audio_fired.has("b"), "Dead boss records dissolve_audio_fired")
+	battle.set_snapshot(_snap(map, [a, b], [], [], 1))
+	var b_mat := (battle._sprites["b"] as AnimatedSprite2D).material as ShaderMaterial
+	check(not battle._vfx_depth.dissolve_audio_fired.has("b") and is_zero_approx(float(b_mat.get_shader_parameter("dissolve"))),
+		"Revived unit clears dissolve uniform and dissolve_audio_fired cleanly")
+
 	# Reduced motion clears all 3.0 transient decorations cleanly
 	battle.set_motion_enabled(false)
 	check(battle._vfx_depth.slash_ribbons.is_empty(), "Reduced motion clears slash ribbons")

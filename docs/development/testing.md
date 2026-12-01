@@ -80,7 +80,7 @@ python3 tools/run_qa.py --full --native
 | 功绩阁绘马架、五态交互与 62 徽章 | `tools/ui/preview_achievement_page.gd -- --smoke-test`、`tests/ui/test_achievement_art.gd`、`tests/ui/test_achievement_layout.gd`、`Godot --path . -- --smoke-test --keyboard-smoke --achievements-only` |
 | 全局主题、字体与滚动条 | `tools/ui/preview_samurai_theme.gd -- --smoke-test`、`tests/ui/test_typography.gd`、`tests/ui/test_overlay_scroll.gd` |
 | 营地天气、日历与牌匾状态 | `Godot --headless --path . --script tests/ui/test_camp_dock.gd` |
-| 战斗美术主题、镜头与表现 | `tests/battle_art/test_map_themes.gd`、`test_combat_presentation.gd`、`test_battle_camera.gd` |
+| 战斗美术主题、镜头与表现 | `tests/battle_art/test_map_themes.gd`、`test_combat_presentation.gd`、`test_battle_camera.gd`、`test_actor_animation_v2.gd`、`test_impact_vfx_polish.gd`、`test_combat_vfx_3_0.gd` |
 | 角色图录与归档校验 | `Godot --headless --path . --script tests/sprites/test_gallery.gd`、`python3 tools/sprite_cleanup/verify_current.py --archive` |
 | 背景资源 | [背景制作与验证](../animation/background/README.md)，覆盖营地程序化装饰的帧、天气材质、播放控制与石井屋面几何 |
 | 战斗与开发工具 | `python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>` |

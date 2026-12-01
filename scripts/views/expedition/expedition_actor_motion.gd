@@ -48,12 +48,14 @@ func erase_unit(id: String) -> void:
 	afterimage_cooldown.erase(id)
 
 
-func on_motion_disabled(host: Control) -> void:
+func on_motion_disabled(host: Control = null) -> void:
 	stagger_hold.clear()
 	dash_hold.clear()
 	afterimages.clear()
 	gear_glints.clear()
 	guard_arcs.clear()
+	if host == null:
+		return
 	for sprite: AnimatedSprite2D in host._sprites.values():
 		if sprite is MovingSprite:
 			(sprite as MovingSprite).reset_motion_timers()
@@ -379,6 +381,7 @@ func draw_ground_layer(host: Control, cell: Vector2) -> void:
 
 func _draw_boss_auras(host: Control, origin: Vector2, cell: Vector2) -> void:
 	var clock: float = host._art_clock if host._motion_enabled else 0.0
+	var world_xform: Transform2D = host.world_draw_transform()
 	for unit in host.snapshot.get("units", []):
 		if not (unit is Dictionary) or not bool(unit.get("boss", false)):
 			continue
@@ -386,13 +389,13 @@ func _draw_boss_auras(host: Control, origin: Vector2, cell: Vector2) -> void:
 			continue
 		var id: String = host._unit_key(unit)
 		var sprite: AnimatedSprite2D = host._sprites.get(id)
-		var foot: Vector2 = (sprite.position if sprite != null else origin + Vector2(host._grounded_position(unit.get("position", Vector2.ZERO), unit.get("position", Vector2.ZERO))) * cell) + host._shake_offset
+		var foot: Vector2 = sprite.position if sprite != null else origin + Vector2(host._grounded_position(unit.get("position", Vector2.ZERO), unit.get("position", Vector2.ZERO))) * cell
 		var pulse := 0.5 + 0.5 * sin(clock * 2.6)
 		var radius := clampf(cell.x * 0.48, 16.0, 42.0) * (1.0 + (0.045 * pulse if host._motion_enabled else 0.0))
 		var alpha := 0.36 + 0.16 * pulse
 		var gold := Color("#d8b468", alpha)
 		var indigo := Color("#3a3248", alpha * 0.78)
-		host.draw_set_transform(foot + Vector2(0.0, cell.y * 0.03), 0.0, Vector2(1.0, 0.36))
+		host.draw_set_transform_matrix(world_xform * Transform2D(0.0, Vector2(1.0, 0.36), 0.0, foot + Vector2(0.0, cell.y * 0.03)))
 		# Soft dark-ink grounded seal beneath the gold strokes so it reads on bright snow/paper too.
 		host.draw_arc(Vector2.ZERO, radius * 1.03, 0.0, TAU, 24, indigo, 3.6, true)
 		var spin := clock * 0.42
@@ -401,7 +404,7 @@ func _draw_boss_auras(host: Control, origin: Vector2, cell: Vector2) -> void:
 			var a1 := a0 + TAU * 0.18
 			host.draw_arc(Vector2.ZERO, radius, a0, a1, 8, gold, 1.8, true)
 		host.draw_arc(Vector2.ZERO, radius * 0.72, -spin * 0.7, -spin * 0.7 + TAU * 0.82, 18, Color("#e8cf8e", alpha * 0.58), 1.2, true)
-		host.draw_set_transform_matrix(Transform2D.IDENTITY)
+		host.draw_set_transform_matrix(world_xform)
 		if host._motion_enabled:
 			var pixel := clampf(roundf(cell.x / 42.0), 1.5, 3.0)
 			for i in 4:
@@ -417,6 +420,7 @@ func _draw_boss_auras(host: Control, origin: Vector2, cell: Vector2) -> void:
 func _draw_afterimages(host: Control, origin: Vector2, cell: Vector2) -> void:
 	if not host._motion_enabled or afterimages.is_empty():
 		return
+	var world_xform: Transform2D = host.world_draw_transform()
 	for ghost: Dictionary in afterimages:
 		var dur := maxf(0.01, float(ghost.get("duration", AFTERIMAGE_LIFE)))
 		var t := clampf(float(ghost.get("age", 0.0)) / dur, 0.0, 1.0)
@@ -426,7 +430,7 @@ func _draw_afterimages(host: Control, origin: Vector2, cell: Vector2) -> void:
 		var tex: Texture2D = ghost.get("texture")
 		if tex == null:
 			continue
-		var pos: Vector2 = origin + (ghost.get("world", Vector2.ZERO) as Vector2) * cell + host._shake_offset
+		var pos: Vector2 = origin + (ghost.get("world", Vector2.ZERO) as Vector2) * cell
 		var sc: Vector2 = ghost.get("scale", Vector2.ONE)
 		var rot := float(ghost.get("rotation", 0.0))
 		var off: Vector2 = ghost.get("offset", Vector2.ZERO)
@@ -438,9 +442,9 @@ func _draw_afterimages(host: Control, origin: Vector2, cell: Vector2) -> void:
 		var draw_scale := Vector2(-sc.x if flip else sc.x, sc.y)
 		var draw_off := Vector2(-off.x if flip else off.x, off.y)
 		var rect := Rect2(draw_off - extent * 0.5, extent)
-		host.draw_set_transform(pos, rot, draw_scale)
+		host.draw_set_transform_matrix(world_xform * Transform2D(rot, draw_scale, 0.0, pos))
 		host.draw_texture_rect(tex, rect, false, col)
-	host.draw_set_transform_matrix(Transform2D.IDENTITY)
+	host.draw_set_transform_matrix(world_xform)
 
 
 ## Draws Windup Anticipation Rings, Forged Gear Weapon Shimmer/Glints, and Guard Deflect Arcs on CombatOverlay.
