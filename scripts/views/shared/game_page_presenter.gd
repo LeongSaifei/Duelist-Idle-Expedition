@@ -2,7 +2,9 @@ extends RefCounted
 ## Presents the persistent status surfaces shared by the management pages.
 
 const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
+const ForageContract = preload("res://scripts/contracts/camp_forage_contract.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
 static func bind_dock_signals(view: Control) -> void:
@@ -12,6 +14,74 @@ static func bind_dock_signals(view: Control) -> void:
 		view.camp_dock.festival_ritual_jump_requested.connect(open_festival_ritual_from_dock.bind(view))
 	if view.camp_dock.has_signal("mute_toggle_requested"):
 		view.camp_dock.mute_toggle_requested.connect(view._toggle_master_mute)
+	if view.camp_dock.has_signal("ambient_only_toggle_requested"):
+		view.camp_dock.ambient_only_toggle_requested.connect(toggle_ambient_only.bind(view))
+	if view.camp_dock.has_signal("zen_mode_toggle_requested"):
+		view.camp_dock.zen_mode_toggle_requested.connect(toggle_zen_mode.bind(view))
+	if view.camp_dock.has_signal("forage_requested"):
+		view.camp_dock.forage_requested.connect(func(action: String, payload: String):
+			view.action_requested.emit(action, payload))
+	if view.camp_dock.has_signal("companion_action_requested"):
+		view.camp_dock.companion_action_requested.connect(handle_companion_action.bind(view))
+
+
+static func toggle_ambient_only(view: Control) -> void:
+	var audio = view._services().audio
+	var cur_bgm: int = audio.get_bus_volume(AudioService.BUS_BGM)
+	var is_amb_only: bool = view.master_volume > 0 and cur_bgm <= 0 and bool(view.camp_dock.ambient_audio_enabled)
+	if is_amb_only:
+		var restored: int = clampi(int(view._last_nonzero_bgm), 15, 100)
+		audio.set_bus_volume(AudioService.BUS_BGM, restored)
+		if view.refs.has("bgm_volume"):
+			view.refs.bgm_volume.set_value_no_signal(float(restored))
+		view.pages.settings.show_bgm_volume(restored)
+	else:
+		if cur_bgm > 0:
+			view._last_nonzero_bgm = cur_bgm
+		if view.master_volume <= 0:
+			view.master_volume = clampi(int(view._last_nonzero_volume), 20, 100)
+			if view.refs.has("master_volume"):
+				view.refs.master_volume.set_value_no_signal(float(view.master_volume))
+			view._apply_master_volume()
+			view.pages.settings.show_volume(view.master_volume)
+		if not bool(view.camp_dock.ambient_audio_enabled):
+			view._apply_ambient_audio(true)
+			if view.refs.has("ambient_audio"):
+				view.refs.ambient_audio.set_pressed_no_signal(true)
+		audio.set_bus_volume(AudioService.BUS_BGM, 0)
+		if view.refs.has("bgm_volume"):
+			view.refs.bgm_volume.set_value_no_signal(0.0)
+		view.pages.settings.show_bgm_volume(0)
+	sync_audio_ribbon_state(view)
+	view._sync_audio_context()
+	view._save_settings()
+
+
+static func toggle_zen_mode(view: Control) -> void:
+	if is_instance_valid(view.camp_dock) and view.camp_dock.has_method("set_zen_mode"):
+		view.camp_dock.set_zen_mode(not bool(view.camp_dock.zen_mode))
+
+
+static func sync_audio_ribbon_state(view: Control) -> void:
+	if not is_instance_valid(view.camp_dock):
+		return
+	var audio = view._services().audio
+	var amb_only: bool = view.master_volume > 0 and audio.get_bus_volume(AudioService.BUS_BGM) <= 0 and bool(view.camp_dock.ambient_audio_enabled)
+	if view.camp_dock.has_method("set_ambient_only"):
+		view.camp_dock.set_ambient_only(amb_only)
+
+
+static func on_expedition_victory(view: Control, team: int, snapshot: Dictionary) -> void:
+	if not is_instance_valid(view.camp_dock):
+		return
+	if view.camp_dock.has_method("trigger_milestone_celebration"):
+		view.camp_dock.trigger_milestone_celebration("victory")
+	if view.camp_dock.has_method("show_expedition_pulse"):
+		var st_name := String(snapshot.get("stage_name", ""))
+		if not st_name.is_empty():
+			view.camp_dock.show_expedition_pulse(GameText.camp_ui("camp_forage.pulse.victory") % [Glossary.team_name(team), st_name])
+	if view.camp_dock.has_method("trigger_companion_whisper"):
+		view.camp_dock.trigger_companion_whisper("victory")
 
 
 static func reminder_snapshot(view: Control) -> Dictionary:
@@ -65,6 +135,11 @@ static func refresh_status(view: Control) -> void:
 			view.camp_dock.set_facility_attentions(bool(hints.upgrade_ready), bool(hints.neighbor_ready), bool(hints.achievement_ready))
 		if view.camp_dock.has_method("set_facility_whispers"):
 			view.camp_dock.set_facility_whispers(_facility_whispers(snapshot, hints, view.camp_dock))
+		if view.camp_dock.has_method("present_forage"):
+			view.camp_dock.present_forage(snapshot.get("camp_forage", {}))
+		if view.camp_dock.has_method("set_companion_state"):
+			view.camp_dock.set_companion_state(resolve_companion_state(snapshot))
+		sync_audio_ribbon_state(view)
 	view._refresh_floating_reminders()
 	view._sync_camp_page_environment()
 	view.camp_dock.set_headquarters_level(int(view.presentation.camp.level))
@@ -109,3 +184,85 @@ static func _facility_whispers(snapshot: Dictionary, hints: Dictionary, dock: Co
 		"achievements": ach_whisper,
 		"pvp": (GameText.camp_ui("camp_dock.whisper.pvp_wins") % wins) if wins > 0 else GameText.camp_ui("camp_dock.whisper.pvp_idle"),
 	}
+
+
+static func resolve_companion_state(snapshot: Dictionary) -> Dictionary:
+	var npcs_dict: Dictionary = snapshot.get("camp_npcs", {}) if snapshot.get("camp_npcs") is Dictionary else {}
+	var items: Array = npcs_dict.get("items", []) if npcs_dict.get("items") is Array else []
+	var picked: Dictionary = {}
+	var best_bond := -1
+	var best_rom := -1
+	for row_raw in items:
+		if not (row_raw is Dictionary):
+			continue
+		var row: Dictionary = row_raw
+		if not bool(row.get("unlocked", false)):
+			continue
+		if bool(row.get("is_spouse", false)):
+			picked = row
+			break
+		var bl := int(row.get("bond_level", 0))
+		if bl < 3:
+			continue
+		var b := int(row.get("bond", 0))
+		var r := int(row.get("romance", 0))
+		if b > best_bond or (b == best_bond and r > best_rom):
+			best_bond = b
+			best_rom = r
+			picked = row
+	if picked.is_empty():
+		return {}
+	var forage: Dictionary = snapshot.get("camp_forage", {}) if snapshot.get("camp_forage") is Dictionary else {}
+	var best_fish := _pick_best_gift_fish(forage)
+	return {
+		"npc_id": String(picked.get("id", "")),
+		"npc_name": String(picked.get("name", "")),
+		"is_spouse": bool(picked.get("is_spouse", false)),
+		"spouse_gift_ready": bool(picked.get("spouse_gift_ready", false)),
+		"bond_level": int(picked.get("bond_level", 0)),
+		"has_gift_fish": not best_fish.is_empty(),
+		"best_fish_id": best_fish,
+	}
+
+
+static func _pick_best_gift_fish(forage: Dictionary) -> String:
+	var bag: Dictionary = forage.get("fish_bag", {}) if forage.get("fish_bag") is Dictionary else {}
+	if bag.is_empty():
+		return ""
+	var locked: Array = forage.get("locked_fish", []) if forage.get("locked_fish") is Array else []
+	var rank := {"common": 0, "uncommon": 1, "rare": 2, "epic": 3, "legendary": 4}
+	var best_id := ""
+	var best_score := -1
+	for k in bag:
+		var fid := String(k)
+		if int(bag[k]) <= 0 or locked.has(fid):
+			continue
+		var def := ForageContract.fish_def(fid)
+		if def.is_empty() or bool(def.get("is_coffer", false)):
+			continue
+		var r := int(rank.get(String(def.get("rarity", "common")), 0))
+		var sc := 10 if r == 4 else (20 + r * 10)
+		if sc > best_score:
+			best_score = sc
+			best_id = fid
+	return best_id
+
+
+static func handle_companion_action(verb: String, npc_id: String, view: Control) -> void:
+	if npc_id.is_empty() or not is_instance_valid(view.camp_dock):
+		return
+	match verb:
+		"pat":
+			view.camp_dock.trigger_companion_whisper("pat")
+			view.camp_dock.scenery_audio_requested.emit("wind_chime")
+		"gift_fish":
+			var badge = view.camp_dock.companion_badge
+			var fid := String(badge.best_fish_id) if is_instance_valid(badge) else ""
+			if not fid.is_empty():
+				view.action_requested.emit("forage_gift_fish", "%s@%s" % [npc_id, fid])
+				view.camp_dock.trigger_companion_whisper("pat")
+				view.camp_dock.scenery_audio_requested.emit("festival_kagura_bell")
+		"spouse_gift":
+			view.action_requested.emit("npc_interact", "%s@spouse_gift" % npc_id)
+		"visit":
+			view._open_neighbor_from_dock(npc_id)

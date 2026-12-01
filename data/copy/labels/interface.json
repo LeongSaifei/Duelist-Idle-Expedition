@@ -14,7 +14,8 @@
 		"common": "凡品",
 		"uncommon": "雅物",
 		"rare": "名品",
-		"epic": "秘珍"
+		"epic": "秘珍",
+		"legendary": "传世"
 	},
 	"bag_shop.category_labels": {
 		"all": "全部",
@@ -24,6 +25,7 @@
 		"trinkets": "小物",
 		"curios": "珍玩",
 		"keepsakes": "信物",
+		"fish": "渔获",
 		"gear": "[[term:EQUIPMENT_NAME]]"
 	},
 	"economy_ledger.economy_channels": {
@@ -37,7 +39,8 @@
 		"forge": "[[term:VERBS/enhance]]",
 		"workshop": "锻造坊",
 		"shop": "[[term:PAGE_NAMES/shop]]",
-		"recruit": "[[term:VERBS/recruit]]"
+		"recruit": "[[term:VERBS/recruit]]",
+		"forage": "风物"
 	},
 	"character_library.actions": {
 		"acid_explode": "酸液溅射",

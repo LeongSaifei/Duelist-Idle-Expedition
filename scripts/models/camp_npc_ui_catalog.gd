@@ -632,10 +632,26 @@ static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Arra
 	for s_raw in bag.get("slots", []):
 		if not (s_raw is Dictionary):
 			continue
-		if String(s_raw.get("kind", "")) != "item":
-			continue
+		var skind := String(s_raw.get("kind", ""))
 		var qty := int(s_raw.get("qty", 0))
 		if qty <= 0:
+			continue
+		if skind == "fish":
+			if bool(s_raw.get("locked", false)) or bool(s_raw.get("is_coffer", false)):
+				continue
+			var frar := String(s_raw.get("rarity", "common"))
+			var ftag := "★珍鱼" if frar in ["rare", "epic", "legendary"] else "鲜鱼"
+			var frow := (s_raw as Dictionary).duplicate()
+			frow["id"] = "fish:" + String(s_raw.get("id", ""))
+			var fbase := "%s ×%d" % [String(frow.get("name", "")), qty]
+			frow["gift_tag"] = ftag
+			frow["menu_label"] = CopyFormat.meta(fbase, ftag)
+			if frar in ["rare", "epic", "legendary"]:
+				favs.append(frow)
+			else:
+				others.append(frow)
+			continue
+		if skind != "item":
 			continue
 		var uk := String(s_raw.get("use_kind", ""))
 		if uk != "gift_npc" and uk != "trinket":

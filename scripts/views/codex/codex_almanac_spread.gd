@@ -26,6 +26,7 @@ const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 const AlmanacArtHelper = preload("res://scripts/views/codex/codex_almanac_art.gd")
 const CampNpcTrinkets = preload("res://scripts/models/camp_npc_trinkets.gd")
+const ForageContract = preload("res://scripts/contracts/camp_forage_contract.gd")
 
 const SEASON_COLORS := [Color("a64253"), Color("396b4d"), Color("b05a28"), Color("3e6282")]
 const SEASON_TINTS := [Color("f5e5e7"), Color("e3efe7"), Color("f5e9db"), Color("e4edf3")]
@@ -81,6 +82,33 @@ var _last_wheel_ms := -1000
 var _apply_ink_tab_fn: Callable
 var _focus_ring_fn: Callable
 var _hairline_fn: Callable
+var forage_strip_btn: Button
+var forage_detail_box: PanelContainer
+var forage_detail_label: Label
+var _forage_snapshot: Dictionary = {}
+
+
+func set_forage_snapshot(snap: Dictionary) -> void:
+	_forage_snapshot = snap
+	if not is_instance_valid(forage_strip_btn):
+		return
+	var fc := int(snap.get("caught_count", 0))
+	var ft := maxi(1, int(snap.get("fish_total", ForageContract.fish_pool().size())))
+	var wc := int(snap.get("wood_count", 0))
+	var wt := maxi(1, int(snap.get("wood_total", ForageContract.wood_finds().size())))
+	UI.set_copy(forage_strip_btn, GameText.camp_ui("camp_forage.codex_strip") % [fc, ft, wc, wt])
+	if is_instance_valid(forage_detail_label):
+		var caught: Dictionary = snap.get("caught_species", {})
+		var woods: Dictionary = snap.get("collected_woods", {})
+		var fish_names: Array[String] = []
+		for row in ForageContract.fish_pool():
+			var fid := String(row.get("id", ""))
+			fish_names.append(String(row.get("name", "")) if caught.has(fid) else "？")
+		var wood_names: Array[String] = []
+		for wrow in ForageContract.wood_finds():
+			var wid := String(wrow.get("id", ""))
+			wood_names.append(String(wrow.get("name", "")) if woods.has(wid) else "？")
+		UI.set_copy(forage_detail_label, "%s\n%s" % [" ".join(fish_names), " ".join(wood_names)])
 
 
 func _init() -> void:
@@ -243,6 +271,35 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	events_grid.add_theme_constant_override("h_separation", 8)
 	events_grid.add_theme_constant_override("v_separation", 8)
 	occasions_box.add_child(events_grid)
+
+	left_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.14)))
+	forage_strip_btn = Button.new()
+	forage_strip_btn.name = "ForageJournalStrip"
+	forage_strip_btn.flat = true
+	forage_strip_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	forage_strip_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	Typography.apply(forage_strip_btn, &"caption")
+	forage_strip_btn.add_theme_font_size_override("font_size", 11)
+	forage_strip_btn.add_theme_color_override("font_color", Color("6f5d49"))
+	forage_strip_btn.add_theme_color_override("font_hover_color", UI.INK)
+	UI.set_copy(forage_strip_btn, GameText.camp_ui("camp_forage.codex_strip") % [0, ForageContract.fish_pool().size(), 0, ForageContract.wood_finds().size()])
+	forage_strip_btn.pressed.connect(func():
+		if is_instance_valid(forage_detail_box):
+			forage_detail_box.visible = not forage_detail_box.visible
+			sound_requested.emit("paper"))
+	left_page.add_child(forage_strip_btn)
+
+	forage_detail_box = PanelContainer.new()
+	forage_detail_box.name = "ForageJournalDetail"
+	forage_detail_box.add_theme_stylebox_override("panel", UI.floating_slip(8.0, 8.0, 5.0))
+	forage_detail_box.hide()
+	forage_detail_label = Label.new()
+	forage_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Typography.apply(forage_detail_label, &"caption")
+	forage_detail_label.add_theme_font_size_override("font_size", 11)
+	forage_detail_label.add_theme_color_override("font_color", Color("6f5d49"))
+	forage_detail_box.add_child(forage_detail_label)
+	left_page.add_child(forage_detail_box)
 
 	right_host = Control.new()
 	right_host.name = "AlmanacRightHost"

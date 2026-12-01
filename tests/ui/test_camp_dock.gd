@@ -914,3 +914,119 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 		check.call(not String(fbtn.hover_whisper).is_empty() and fbtn.tooltip_text.is_empty(), "facility: %s shows custom hover_whisper without native tooltip_text" % fkey)
 	dock.set_occasion_override("", "")
 	dock.set_dock_status_hints({"upgrade_ready": false, "neighbor_ready": false, "achievement_ready": false, "bag_unseen": false, "ritual_ready": false, "mithril_full": false, "birthday_ids": [], "story_ids": [], "spouse_id": ""})
+
+	# 7. Next-Phase Main UI: CampForageLayer pond & tree interactions, Zen mode, ambient-only toggle, expedition micro-pulse
+	check.call(is_instance_valid(dock.forage_layer) and dock.forage_layer.pond_rect.has_area(),
+		"forage ui: CampForageLayer mounts stone brook pond between Roster and Forge")
+	var pond_rect: Rect2 = dock.forage_layer.pond_rect
+	var forge_body: Control = dock.get_node("Forge/Forge")
+	var forge_vis: Rect2 = forge_body.get_meta("camp_visible_rect", Rect2(Vector2.ZERO, forge_body.size))
+	var forge_world_left: float = forge_body.global_position.x + forge_vis.position.x - dock.forage_layer.global_position.x
+	check.call(pond_rect.end.x <= forge_world_left + 2.0,
+		"forage ui: brook pond clears Forge architecture cleanly with zero overlap")
+
+	var forage_events: Array[String] = []
+	dock.forage_requested.connect(func(act: String, _pl: String): forage_events.append(act))
+	var pond_center: Vector2 = pond_rect.get_center()
+	dock.forage_layer.handle_click(pond_center, false, dock)
+	check.call(dock.forage_layer.fish_state == dock.forage_layer.FishState.CASTING,
+		"forage ui: clicking brook pond casts the bamboo fishing rod")
+	dock.forage_layer.fish_state = dock.forage_layer.FishState.BITING
+	dock.forage_layer.fish_timer = 2.0
+	dock.forage_layer.handle_click(pond_center, false, dock)
+	check.call(dock.forage_layer.fish_state == dock.forage_layer.FishState.REELING and forage_events.has("forage_fish"),
+		"forage ui: clicking biting pond reels in catch and emits forage_fish")
+	dock.forage_layer.fish_state = dock.forage_layer.FishState.IDLE
+	dock.forage_layer.handle_click(pond_center, true, dock)
+	check.call(dock.forage_layer.auto_casts_left == 3,
+		"forage ui: right-clicking pond enables 3-cast auto chain")
+	dock.forage_layer.auto_casts_left = 0
+	dock.forage_layer.fish_state = dock.forage_layer.FishState.IDLE
+
+	check.call(dock.forage_layer.tree_rects.size() == 4,
+		"forage ui: all 4 seasonal pixel trees register clickable forage hit rects")
+	if dock.forage_layer.tree_rects.has("CherryTree01"):
+		var tree_pt: Vector2 = (dock.forage_layer.tree_rects["CherryTree01"] as Rect2).get_center()
+		dock.forage_layer.handle_click(tree_pt, false, dock)
+		check.call(forage_events.has("forage_chop"),
+			"forage ui: clicking CherryTree01 shakes canopy and emits forage_chop")
+
+	var amb_hits := [0]
+	var zen_hits := [0]
+	dock.ambient_only_toggle_requested.connect(func(): amb_hits[0] += 1)
+	dock.zen_mode_toggle_requested.connect(func(): zen_hits[0] += 1)
+	dock._open_system_ribbon()
+	check.call(is_instance_valid(ribbons.system_ambient_btn) and is_instance_valid(ribbons.system_zen_btn),
+		"topbar: SystemRibbon exposes ambient-only (仅雨火) and Zen mode (隐字) toggles")
+	ribbons.system_ambient_btn.pressed.emit()
+	ribbons.system_zen_btn.pressed.emit()
+	check.call(amb_hits[0] == 1 and zen_hits[0] == 1,
+		"topbar: clicking ambient-only and Zen toggles emits respective signals")
+	dock.set_zen_mode(true)
+	check.call(dock.zen_mode and bool(dock.nav.forge.hover_only_plaque),
+		"topbar: Zen mode switches facility plaques to hover-only pure landscape view")
+	dock.set_zen_mode(false)
+	dock.show_expedition_pulse("甲队破第九关")
+	check.call(dock._expedition_pulse_text == "甲队破第九关",
+		"topbar: show_expedition_pulse sets non-intrusive expedition victory micro-pulse")
+	dock._expedition_pulse_text = ""
+	dock._expedition_pulse_alpha = 0.0
+
+	# 8. Top-Bar Companion Badge, CompanionRibbon, 800px/1280px zero overlap, FishIcons & spouse pond linkage
+	check.call(is_instance_valid(dock.companion_badge) and not dock.companion_badge.visible,
+		"companion ui: badge stays hidden when no neighbor reaches bond_level >= 3")
+	dock.set_companion_state({
+		"npc_id": "innkeeper_osuzu",
+		"npc_name": "铃子",
+		"is_spouse": true,
+		"spouse_gift_ready": true,
+		"bond_level": 5,
+		"has_gift_fish": true,
+		"best_fish_id": "kohaku_koi",
+	})
+	for w in [800.0, 1280.0]:
+		dock.size = Vector2(w, 160.0)
+		dock.arrange()
+		var alm_right: float = dock._almanac_plaque_rect.end.x
+		var bag_left: float = dock.nav.bag.position.x
+		var cb_rect := Rect2(dock.companion_badge.position, dock.companion_badge.size)
+		check.call(dock.companion_badge.visible and cb_rect.position.x >= alm_right and cb_rect.end.x <= bag_left,
+			"companion ui: top-bar badge integrates cleanly into top-left living zone with zero overlap at width %d" % int(w))
+		if int(w) == 800:
+			check.call(bool(dock.companion_badge.compact_only), "companion ui: collapses to frameless 16x16 pixel avatar at 800px narrow width")
+		else:
+			check.call(not bool(dock.companion_badge.compact_only), "companion ui: displays frameless avatar + name on 1280px desktop width")
+	var comp_verbs: Array[String] = []
+	dock.companion_action_requested.connect(func(verb: String, _nid: String): comp_verbs.append(verb))
+	ribbons.open_companion()
+	check.call(ribbons.is_companion_open() and not ribbons.is_materials_open() and not ribbons.is_system_open(),
+		"companion ui: CompanionRibbon opens exclusively in topbar 2nd sky row")
+	check.call(ribbons._companion_gift_fish_btn.visible and ribbons._companion_spouse_gift_btn.visible,
+		"companion ui: CompanionRibbon shows gift_fish and spouse_gift when ready")
+	ribbons._companion_spouse_gift_btn.pressed.emit()
+	check.call(comp_verbs == ["spouse_gift"] and not ribbons.is_companion_open(),
+		"companion ui: clicking CompanionRibbon action emits companion_action_requested and folds ribbon")
+	dock.trigger_companion_whisper("fish", "樱花鳟")
+	check.call(not String(dock.companion_badge._whisper_text).is_empty(),
+		"companion ui: highlight whisper displays spouse-specific text on rare fish catch")
+
+	# Spouse pond companionship linkage when married
+	dock.villagers.set_npc_highlights([], [], "innkeeper_osuzu")
+	dock.forage_layer.handle_click(dock.forage_layer.pond_rect.get_center(), false, dock)
+	check.call(bool(dock.villagers.fishing_companion_active),
+		"companion ui: casting at brook pond calls married spouse over to accompany fishing")
+	dock.forage_layer.fish_state = dock.forage_layer.FishState.IDLE
+	dock.forage_layer.fishing_state_changed.emit(false)
+	dock.set_companion_state({})
+	dock.villagers.set_npc_highlights([], [], "")
+
+	# Verify all 28 fish species resolve crisp 32x32 textures through ItemIcons
+	var forage_contract = preload("res://scripts/contracts/camp_forage_contract.gd")
+	var all_icons_ok := true
+	for frow in forage_contract.fish_pool():
+		var fid := "fish_" + String((frow as Dictionary).id)
+		var ftex := ItemIcons.texture(fid)
+		if not ItemIcons.has_icon(fid) or ftex == null or ftex.get_width() != 32:
+			all_icons_ok = false
+			break
+	check.call(all_icons_ok, "fish icons: all 28 species generate valid 32x32 pixel textures via ItemIcons")

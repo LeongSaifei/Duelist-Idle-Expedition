@@ -828,8 +828,7 @@ func _on_expedition_team_status_celebration(team: int, snapshot: Dictionary) -> 
 	var won := bool(snapshot.get("settlement", {}).get("won", false))
 	if won and not _team_won_flags[team]:
 		_team_won_flags[team] = true
-		if is_instance_valid(camp_dock) and camp_dock.has_method("trigger_milestone_celebration"):
-			camp_dock.trigger_milestone_celebration("victory")
+		PagePresenter.on_expedition_victory(self, team, snapshot)
 	elif not won:
 		_team_won_flags[team] = false
 
@@ -1200,7 +1199,7 @@ func _dispatch_npc_interact(npc_id: String, verb: String) -> void:
 	if verb.begins_with("bag_gift:"):
 		var gid := verb.substr(9)
 		if not gid.is_empty():
-			action_requested.emit("bag_use", "%s@%s" % [gid, npc_id])
+			action_requested.emit("forage_gift_fish" if gid.begins_with("fish:") else "bag_use", "%s@%s" % [npc_id, gid.substr(5)] if gid.begins_with("fish:") else "%s@%s" % [gid, npc_id])
 		return
 	action_requested.emit("npc_interact", "%s@%s" % [npc_id, verb])
 

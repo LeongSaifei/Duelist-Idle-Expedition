@@ -8,6 +8,7 @@ const Data = preload("res://scripts/models/game_data.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CampHub = preload("res://scripts/models/camp_hub.gd")
+const CampForage = preload("res://scripts/models/camp_forage.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const Cache = preload("res://scripts/models/game_snapshot_cache.gd")
@@ -234,6 +235,7 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 	return {
 		"gold": int(state.gold), "wood": int(state.wood), "metals": int(state.metals),
 		"pvp_wins": int(state.get("wins", 0)),
+		"camp_forage": CampForage.snapshot(state, model.journey_day()),
 		"party_cost": model.party_cost(), "party_budget": model.party_budget(),
 		"camp_cap": model.camp_cap(), "camp_at_cap": model.camp_at_cap(),
 		"camp_at_maximum": model.camp_at_maximum(),

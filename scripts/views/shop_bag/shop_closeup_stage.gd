@@ -1074,6 +1074,8 @@ func _execute_sell(kind: String, rid: String, ruid: int, sq: int, osuzu_note := 
 		shop_action_requested.emit("shop_sell_material", "%s@%d" % [rid, sq])
 	elif kind == "inscription":
 		shop_action_requested.emit("shop_sell_inscription", str(ruid))
+	elif kind == "fish":
+		shop_action_requested.emit("forage_sell_fish", "%s@%d" % [rid, sq])
 
 
 func _populate_caravan() -> void:

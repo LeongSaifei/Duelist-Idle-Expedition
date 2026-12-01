@@ -15,6 +15,9 @@ signal canopy_changed(value: float)
 signal storehouse_requested
 signal storehouse_focus_requested(mat_id: String)
 signal mute_toggle_requested
+signal ambient_only_toggle_requested
+signal zen_mode_toggle_requested
+signal companion_action_requested(verb: String)
 signal expedition_team_requested(team: int)
 signal utility_visibility_changed(active: bool)
 signal chrome_dirty
@@ -23,14 +26,22 @@ var host: Control
 var materials_ribbon: SkyHoverRibbon
 var system_ribbon: SkyHoverRibbon
 var expedition_ribbon: SkyHoverRibbon
+var companion_ribbon: SkyHoverRibbon
+var _companion_badge: Control
+var _companion_gift_fish_btn: Button
+var _companion_spouse_gift_btn: Button
 var _team_rows: Array[Dictionary] = []
 var system_menu_btn: Button
 var system_mute_btn: Button
+var system_ambient_btn: Button
+var system_zen_btn: Button
 var system_settings_btn: Button
 var system_save_row: Button
 var materials_rows: Dictionary = {}
 var canopy_expand := 0.0
 var _master_muted := false
+var _ambient_only := false
+var _zen_mode := false
 
 var _close_timer: Timer
 var _ribbon_tween: Tween
@@ -77,6 +88,7 @@ func setup(
 	_build_materials_ribbon(p_resources, p_base_keys)
 	_build_system_ribbon()
 	_build_expedition_ribbon()
+	_build_companion_ribbon()
 
 
 func _ensure_close_timer() -> void:
@@ -205,6 +217,20 @@ func _build_system_ribbon() -> void:
 	system_mute_btn.name = "MuteToggle"
 	system_ribbon.add_action(system_mute_btn)
 
+	system_ambient_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.system_ambient_only"), false, func():
+		close_all()
+		ambient_only_toggle_requested.emit(),
+		cancel_close_check, schedule_close_check)
+	system_ambient_btn.name = "AmbientOnlyToggle"
+	system_ribbon.add_action(system_ambient_btn)
+
+	system_zen_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.system_zen_on"), false, func():
+		close_all()
+		zen_mode_toggle_requested.emit(),
+		cancel_close_check, schedule_close_check)
+	system_zen_btn.name = "ZenModeToggle"
+	system_ribbon.add_action(system_zen_btn)
+
 	system_settings_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_settings_btn"), false, func():
 		close_all()
 		if _nav_refs.has("settings") and is_instance_valid(_nav_refs.settings):
@@ -240,12 +266,79 @@ func is_materials_open() -> bool:
 	return is_instance_valid(materials_ribbon) and materials_ribbon.visible
 
 
+func _build_companion_ribbon() -> void:
+	if is_instance_valid(companion_ribbon):
+		return
+	companion_ribbon = _create_ribbon("CompanionRibbon")
+	var pat_btn := Ribbon.make_action_button(GameText.camp_ui("camp_companion.ribbon.pat"), false, func():
+		close_all()
+		companion_action_requested.emit("pat"), cancel_close_check, schedule_close_check)
+	pat_btn.name = "CompanionPat"
+	companion_ribbon.add_action(pat_btn)
+
+	_companion_gift_fish_btn = Ribbon.make_action_button(GameText.camp_ui("camp_companion.ribbon.gift_fish"), false, func():
+		close_all()
+		companion_action_requested.emit("gift_fish"), cancel_close_check, schedule_close_check)
+	_companion_gift_fish_btn.name = "CompanionGiftFish"
+	_companion_gift_fish_btn.visible = false
+	companion_ribbon.add_action(_companion_gift_fish_btn)
+
+	_companion_spouse_gift_btn = Ribbon.make_action_button(GameText.camp_ui("camp_companion.ribbon.spouse_gift"), false, func():
+		close_all()
+		companion_action_requested.emit("spouse_gift"), cancel_close_check, schedule_close_check)
+	_companion_spouse_gift_btn.name = "CompanionSpouseGift"
+	_companion_spouse_gift_btn.add_theme_color_override("font_color", Color("ffe382"))
+	_companion_spouse_gift_btn.visible = false
+	companion_ribbon.add_action(_companion_spouse_gift_btn)
+
+	var visit_btn := Ribbon.make_action_button(GameText.camp_ui("camp_companion.ribbon.visit"), false, func():
+		close_all()
+		companion_action_requested.emit("visit"), cancel_close_check, schedule_close_check)
+	visit_btn.name = "CompanionVisit"
+	companion_ribbon.add_action(visit_btn)
+
+
+func bind_companion_badge(badge: Control) -> void:
+	_companion_badge = badge
+	if not is_instance_valid(badge):
+		return
+	badge.hover_entered.connect(open_companion)
+	badge.hover_exited.connect(schedule_close_check)
+	badge.clicked.connect(toggle_companion)
+
+
+func update_companion_actions(is_spouse: bool, spouse_gift_ready: bool, has_gift_fish: bool) -> void:
+	if is_instance_valid(_companion_gift_fish_btn):
+		_companion_gift_fish_btn.visible = has_gift_fish
+	if is_instance_valid(_companion_spouse_gift_btn):
+		_companion_spouse_gift_btn.visible = is_spouse and spouse_gift_ready
+	if is_companion_open():
+		arrange()
+
+
+func is_companion_open() -> bool:
+	return is_instance_valid(companion_ribbon) and companion_ribbon.visible
+
+
+func open_companion() -> void:
+	if not is_instance_valid(companion_ribbon) or not is_instance_valid(_companion_badge) or not _companion_badge.visible:
+		return
+	_open_exclusive(companion_ribbon)
+
+
+func toggle_companion() -> void:
+	if is_companion_open():
+		close_all()
+		return
+	open_companion()
+
+
 func is_system_open() -> bool:
 	return is_instance_valid(system_ribbon) and system_ribbon.visible
 
 
 func is_any_open() -> bool:
-	return is_materials_open() or is_system_open() or expedition_ribbon.visible
+	return is_materials_open() or is_system_open() or expedition_ribbon.visible or is_companion_open()
 
 
 func cancel_close_check() -> void:
@@ -270,6 +363,10 @@ func point_in_active_zone(p: Vector2) -> bool:
 	if is_system_open() and is_instance_valid(system_menu_btn):
 		var sys_rect := Rect2(system_menu_btn.position, system_menu_btn.size)
 		if system_ribbon.contains_hover_bridge(p, sys_rect):
+			return true
+	if is_companion_open() and is_instance_valid(_companion_badge):
+		var cb_rect := Rect2(_companion_badge.position, _companion_badge.size)
+		if companion_ribbon.contains_hover_bridge(p, cb_rect):
 			return true
 	return expedition_ribbon.contains_hover_bridge(p, _expedition_trigger_rect())
 
@@ -327,6 +424,10 @@ func arrange() -> void:
 		var util_rect: Rect2 = _utility_rect_fn.call() if _utility_rect_fn.is_valid() else Rect2()
 		var anchor_r := util_rect.end.x if util_rect.has_area() else (w - _utility_margin_r)
 		system_ribbon.arrange_in(w, anchor_r)
+	if is_instance_valid(companion_ribbon) and is_instance_valid(_companion_badge) and _companion_badge.visible:
+		var rw := companion_ribbon.get_combined_minimum_size().x
+		var anchor_r := clampf(_companion_badge.position.x + rw, rw + 8.0, w - 8.0)
+		companion_ribbon.arrange_in(w, anchor_r)
 	if is_instance_valid(expedition_ribbon) and not _team_rows.is_empty():
 		# Align the status text with the button caption even when its pie sits to the right.
 		var right_pie: Control = _team_rows.back().pie
@@ -372,12 +473,31 @@ func set_master_muted(muted: bool) -> void:
 			arrange()
 
 
+func set_ambient_only(active: bool) -> void:
+	_ambient_only = active
+	if is_instance_valid(system_ambient_btn):
+		system_ambient_btn.add_theme_color_override("font_color", Color("9cd9a8") if active else UI.SKY_INK)
+
+
+func set_zen_mode(active: bool) -> void:
+	_zen_mode = active
+	if is_instance_valid(system_zen_btn):
+		UI.set_copy(system_zen_btn, GameText.camp_ui("camp_topbar_ribbons.system_zen_off") if active else GameText.camp_ui("camp_topbar_ribbons.system_zen_on"))
+		system_zen_btn.add_theme_color_override("font_color", Color("ffe7b5") if active else UI.SKY_INK)
+		if is_instance_valid(system_ribbon) and system_ribbon.visible:
+			arrange()
+
+
 func open_system() -> void:
 	if not is_instance_valid(system_ribbon) or not is_instance_valid(system_menu_btn):
 		return
 	var cur_page: String = String(_active_page_fn.call()) if _active_page_fn.is_valid() else ""
 	if is_instance_valid(system_mute_btn):
 		system_mute_btn.add_theme_color_override("font_color", Color("ffae96") if _master_muted else UI.SKY_INK)
+	if is_instance_valid(system_ambient_btn):
+		system_ambient_btn.add_theme_color_override("font_color", Color("9cd9a8") if _ambient_only else UI.SKY_INK)
+	if is_instance_valid(system_zen_btn):
+		system_zen_btn.add_theme_color_override("font_color", Color("ffe7b5") if _zen_mode else UI.SKY_INK)
 	if is_instance_valid(system_settings_btn):
 		system_settings_btn.add_theme_color_override("font_color", Color("ffe7b5") if cur_page == "settings" else UI.SKY_INK)
 	_open_exclusive(system_ribbon)
@@ -393,9 +513,12 @@ func toggle_system() -> void:
 
 
 func _open_exclusive(active: SkyHoverRibbon) -> void:
-	for ribbon in [materials_ribbon, system_ribbon, expedition_ribbon]:
-		if ribbon != active:
+	for ribbon in [materials_ribbon, system_ribbon, expedition_ribbon, companion_ribbon]:
+		if is_instance_valid(ribbon) and ribbon != active:
 			ribbon.hide()
+	if is_instance_valid(_companion_badge) and _companion_badge.get("suppress_whisper") != null:
+		_companion_badge.suppress_whisper = true
+		_companion_badge.queue_redraw()
 	_show_ribbon(active)
 	utility_visibility_changed.emit(active == system_ribbon)
 	chrome_dirty.emit()
@@ -405,8 +528,12 @@ func close_all() -> bool:
 	cancel_close_check()
 	var changed := is_any_open()
 	if changed:
-		for ribbon in [materials_ribbon, system_ribbon, expedition_ribbon]:
-			ribbon.hide()
+		for ribbon in [materials_ribbon, system_ribbon, expedition_ribbon, companion_ribbon]:
+			if is_instance_valid(ribbon):
+				ribbon.hide()
+	if is_instance_valid(_companion_badge) and _companion_badge.get("suppress_whisper") != null:
+		_companion_badge.suppress_whisper = false
+		_companion_badge.queue_redraw()
 	if changed or canopy_expand > 0.001:
 		_animate_canopy(false)
 		utility_visibility_changed.emit(false)
@@ -425,5 +552,7 @@ func dismiss_on_outside_click(event: InputEvent) -> void:
 			var sys_rect := Rect2(system_menu_btn.position, system_menu_btn.size) if is_instance_valid(system_menu_btn) else Rect2()
 			var in_sys := is_system_open() and system_ribbon.contains_direct_hit(p, sys_rect)
 			var in_exp := expedition_ribbon.contains_direct_hit(p, _expedition_trigger_rect())
-			if not in_mat and not in_sys and not in_exp:
+			var cb_rect := Rect2(_companion_badge.position, _companion_badge.size) if is_instance_valid(_companion_badge) else Rect2()
+			var in_comp := is_companion_open() and companion_ribbon.contains_direct_hit(p, cb_rect)
+			if not in_mat and not in_sys and not in_exp and not in_comp:
 				close_all()

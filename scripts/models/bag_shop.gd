@@ -17,6 +17,7 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
+const CampForage = preload("res://scripts/models/camp_forage.gd")
 
 static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.season_names"])
 
@@ -55,9 +56,10 @@ const RARITY_COLORS := {
 	"uncommon": "466b43",
 	"rare": "486d8f",
 	"epic": "a8422b",
+	"legendary": "c98b1e",
 }
 
-const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "keepsakes", "gear"]
+const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "keepsakes", "fish", "gear"]
 static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.category_labels"])
 
 ## 材料回收单价基数（经 Data.price() 缩放，严禁出售秘银）
@@ -799,7 +801,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 	var in_season_disp: Array = curio_bon.in_season_ids
 	var locked_list: Array = inv.locked_items
 	var unseen_list: Array = inv.unseen
-	var unseen_by_cat := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "curios": 0, "keepsakes": 0, "gear": 0}
+	var unseen_by_cat := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "curios": 0, "keepsakes": 0, "fish": 0, "gear": 0}
 	for entry: Dictionary in ITEMS:
 		var iid := String(entry.id)
 		var qty := maxi(0, int(owned_map.get(iid, 0)))
@@ -959,8 +961,76 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"apply_actions": oil.get("apply_actions", []),
 		})
 
+	# 4b. Caught Pond Fish & Coffers (projected dynamically from camp_forage.fish_bag; keeps BagShop.ITEMS unchanged)
+	var forage_raw: Dictionary = st.get("camp_forage", {}) if st.get("camp_forage") is Dictionary else {}
+	var fish_bag: Dictionary = forage_raw.get("fish_bag", {}) if forage_raw.get("fish_bag") is Dictionary else {}
+	var fish_locked: Array = forage_raw.get("locked_fish", []) if forage_raw.get("locked_fish") is Array else []
+	var fish_released: Array = forage_raw.get("released_kings", []) if forage_raw.get("released_kings") is Array else []
+	var sell_bonus_rate := float(sell_bonus_pct(st)) / 100.0
+	var bulk_fish_count := 0
+	var bulk_fish_gold := 0
+	var fish_entries: Array[Dictionary] = []
+	for fraw in CampForage.fish_pool():
+		if not (fraw is Dictionary):
+			continue
+		var fid := String(fraw.get("id", ""))
+		var fqty := maxi(0, int(fish_bag.get(fid, 0)))
+		if fqty <= 0:
+			continue
+		fish_entries.append({"def": fraw, "qty": fqty})
+	fish_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra := int(CampForage.RARITY_ORDER.get(String(a.def.get("rarity", "common")), 0))
+		var rb := int(CampForage.RARITY_ORDER.get(String(b.def.get("rarity", "common")), 0))
+		if ra != rb:
+			return ra > rb
+		return float(a.def.get("gold_mult", 1.0)) > float(b.def.get("gold_mult", 1.0)))
+	for fe: Dictionary in fish_entries:
+		var fdef: Dictionary = fe.def
+		var fid := String(fdef.id)
+		var fqty := int(fe.qty)
+		var frar := String(fdef.get("rarity", "common"))
+		var is_lk := fish_locked.has(fid)
+		var is_king := bool(fdef.get("is_king", false))
+		var is_coffer := bool(fdef.get("is_coffer", false))
+		var is_rel := fish_released.has(fid)
+		var unit_p := CampForage.fish_sell_price(st, fid, sell_bonus_rate)
+		if (not is_lk) and (not is_coffer) and frar in ["common", "uncommon"]:
+			bulk_fish_count += fqty
+			bulk_fish_gold += fqty * unit_p
+		var short_txt := GameText.camp_ui("camp_forage.bag.coffer_short") if is_coffer else (GameText.camp_ui("camp_forage.bag.king_short") if is_king else GameText.camp_ui("camp_forage.bag.fish_short"))
+		var season_list: Array = fdef.get("seasons", [])
+		var s_tag := ""
+		if season_list.size() == 1:
+			var si := int(season_list[0])
+			if si >= 0 and si < SEASON_NAMES.size():
+				s_tag = GameText.interface("bag_shop.season_tag_for") % SEASON_NAMES[si]
+		slots_out.append({
+			"key": "fish:" + fid,
+			"kind": "fish",
+			"id": fid,
+			"icon_id": "fish_" + fid,
+			"name": String(fdef.name),
+			"category": "fish",
+			"rarity": frar,
+			"season_tag": s_tag,
+			"qty": fqty,
+			"owner": GameText.camp_ui("camp_forage.bag.btn_released") if is_rel else "",
+			"locked": is_lk,
+			"is_king": is_king,
+			"is_released": is_rel,
+			"is_coffer": is_coffer,
+			"sellable": (not is_lk) and unit_p > 0,
+			"sell_max_qty": 0 if is_lk else fqty,
+			"sell_unit": unit_p,
+			"short": short_txt,
+			"desc": short_txt,
+			"usable": is_coffer or (is_king and not is_rel),
+			"use_kind": "open_coffer" if is_coffer else ("release_king" if is_king else "fish_catch"),
+			"use_label": GameText.camp_ui("camp_forage.bag.btn_open_coffer") if is_coffer else (GameText.camp_ui("camp_forage.bag.btn_release") if is_king else ""),
+		})
+
 	# Counts per category & curio/keepsake/trinket collection progress
-	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "trinkets": 0, "curios": 0, "keepsakes": 0, "gear": 0}
+	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "trinkets": 0, "curios": 0, "keepsakes": 0, "fish": 0, "gear": 0}
 	for s: Dictionary in slots_out:
 		if int(s.qty) > 0:
 			counts["all"] = int(counts["all"]) + 1
@@ -1008,6 +1078,9 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		},
 		"curio_discovered": curio_disc,
 		"curio_total": curio_total,
+		"bulk_fish_count": bulk_fish_count,
+		"bulk_fish_gold": bulk_fish_gold,
+		"released_kings": fish_released.duplicate(),
 		"trinket_discovered": trinket_disc,
 		"trinket_total": trinket_total,
 		"displayed_curios": curio_disp,
@@ -1170,6 +1243,44 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 				"short": short_sell,
 				"osuzu_note": String(entry.get("osuzu_note", "")),
 			})
+	# 3b. Unlocked Pond Fish eligible for Yorozuya consignment (inherits Osuzu + Spouse sell bonuses)
+	var shop_forage: Dictionary = st.get("camp_forage", {}) if st.get("camp_forage") is Dictionary else {}
+	var shop_fish_bag: Dictionary = shop_forage.get("fish_bag", {}) if shop_forage.get("fish_bag") is Dictionary else {}
+	var shop_fish_locked: Array = shop_forage.get("locked_fish", []) if shop_forage.get("locked_fish") is Array else []
+	var shop_sell_rate := float(sell_bonus_pct(st)) / 100.0
+	var shop_bulk_fish_count := 0
+	var shop_bulk_fish_gold := 0
+	var shop_fish_rows: Array[Dictionary] = []
+	for fraw in CampForage.fish_pool():
+		if not (fraw is Dictionary):
+			continue
+		var fid := String(fraw.get("id", ""))
+		var fqty := maxi(0, int(shop_fish_bag.get(fid, 0)))
+		if fqty <= 0 or shop_fish_locked.has(fid):
+			continue
+		var unit_p := CampForage.fish_sell_price(st, fid, shop_sell_rate)
+		var frar := String(fraw.get("rarity", "common"))
+		if (not bool(fraw.get("is_coffer", false))) and frar in ["common", "uncommon"]:
+			shop_bulk_fish_count += fqty
+			shop_bulk_fish_gold += fqty * unit_p
+		shop_fish_rows.append({
+			"key": "fish:" + fid,
+			"kind": "fish",
+			"id": fid,
+			"icon_id": "fish_" + fid,
+			"name": String(fraw.name),
+			"category": "fish",
+			"rarity": frar,
+			"qty": fqty,
+			"unit_price": unit_p,
+			"short": GameText.camp_ui("camp_forage.bag.fish_short"),
+		})
+	shop_fish_rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra := int(CampForage.RARITY_ORDER.get(String(a.rarity), 0))
+		var rb := int(CampForage.RARITY_ORDER.get(String(b.rarity), 0))
+		return ra > rb if ra != rb else int(a.unit_price) > int(b.unit_price))
+	sell_out.append_array(shop_fish_rows)
+
 	for mid: String in ["wood", "iron", "hide", "dust", "ash", "amber"]:
 		var amt: int = int(st.wood) if mid == "wood" else int(model.material_amount(mid))
 		if amt <= 0:
@@ -1219,6 +1330,8 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		"dup_curio_gold": dup_curio_gold,
 		"dup_trinket_count": dup_trinket_count,
 		"dup_trinket_gold": dup_trinket_gold,
+		"bulk_fish_count": shop_bulk_fish_count,
+		"bulk_fish_gold": shop_bulk_fish_gold,
 		"restock": {
 			"cost": restock.gold_cost,
 			"used": restock.used,

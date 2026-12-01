@@ -460,6 +460,8 @@ static func curio_set_entries_for(bag: Dictionary, curio_id: String) -> Array[Di
 
 
 static func dup_batch_summary(bag: Dictionary, active_category: String) -> Dictionary:
+	if active_category == "fish":
+		return {"count": int(bag.get("bulk_fish_count", 0)), "gold": int(bag.get("bulk_fish_gold", 0))}
 	if active_category != "curios" and active_category != "trinkets":
 		return {"count": 0, "gold": 0}
 	var cnt := 0
@@ -517,6 +519,8 @@ static func append_provenance_rows(washi_back: VBoxContainer, bag: Dictionary, s
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_3")
 	elif kind == "oil":
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_4")
+	elif kind == "fish":
+		source_txt = GameText.camp_ui("camp_forage.bag.fish_short")
 	elif cat == "curios":
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_5")
 	elif cat == "trinkets":

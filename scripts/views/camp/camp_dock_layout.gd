@@ -2,9 +2,173 @@ extends RefCounted
 ## Sky chrome drawing, outer rim rendering, and headquarters procedural facility placement helpers for CampDock.
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const TAB_WIDTH := 96.0
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const ProceduralFacilities = preload("res://scripts/views/camp/camp_facilities_procedural.gd")
+const CampForageLayer = preload("res://scripts/views/camp/camp_forage_layer.gd")
+const CampCompanionBadge = preload("res://scripts/views/camp/camp_companion_badge.gd")
+const GameText = preload("res://scripts/contracts/game_text.gd")
+
+
+static func mount_forage_layer(host: Control) -> CampForageLayer:
+	var layer := CampForageLayer.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.offset_left = host.RAIL
+	layer.offset_top = 0.0
+	layer.offset_right = -host.RAIL
+	layer.offset_bottom = -1.0
+	layer.set_meta("camp_fx_motion", true)
+	host.add_child(layer)
+	if is_instance_valid(host.villagers):
+		host.move_child(layer, host.villagers.get_index())
+	elif host.has_node("Atmosphere"):
+		host.move_child(layer, host.get_node("Atmosphere").get_index())
+	layer.action_triggered.connect(func(action: String, payload: String): host.forage_requested.emit(action, payload))
+	layer.audio_cue_requested.connect(func(kind: String): host.scenery_audio_requested.emit(kind))
+	layer.fish_caught_highlight.connect(func(fname: String, _rar: String): trigger_companion_whisper(host, "fish", fname))
+	layer.fishing_state_changed.connect(func(active: bool):
+		var along := false
+		if is_instance_valid(host.villagers) and host.villagers.has_method("set_fishing_companion"):
+			var p_in_v := Vector2(layer.pond_rect.position.x, layer.pond_rect.position.y + layer.pond_rect.size.y - 32.0)
+			along = bool(host.villagers.set_fishing_companion(active, p_in_v))
+		layer.spouse_along = active and along)
+	return layer
+
+
+static func mount_companion_badge(host: Control) -> void:
+	if is_instance_valid(host.companion_badge):
+		return
+	var badge := CampCompanionBadge.new()
+	host.add_child(badge)
+	host.companion_badge = badge
+	if is_instance_valid(host._topbar_ribbons):
+		host._topbar_ribbons.bind_companion_badge(badge)
+		host._topbar_ribbons.companion_action_requested.connect(func(verb: String):
+			if is_instance_valid(host.companion_badge) and host.companion_badge.has_companion():
+				host.companion_action_requested.emit(verb, String(host.companion_badge.npc_id)))
+
+
+static func arrange_companion_badge(host: Control) -> void:
+	if not is_instance_valid(host.companion_badge):
+		return
+	var badge: CampCompanionBadge = host.companion_badge
+	if not badge.has_companion():
+		badge.visible = false
+		return
+	var left_anchor: float = (host._almanac_plaque_rect.end.x if host._almanac_plaque_rect.has_area() else 180.0) + 11.0
+	var center_left: float = roundf(host.size.x * 0.5 - TAB_WIDTH) - 8.0
+	var avail := center_left - left_anchor
+	if avail < 22.0:
+		badge.visible = false
+		return
+	badge.compact_only = host.size.x <= 860.0 or avail < 68.0
+	var bw := minf(avail, badge.preferred_width())
+	badge.position = Vector2(roundf(left_anchor), 4.0)
+	badge.size = Vector2(bw, 24.0)
+	badge.visible = true
+	badge.queue_redraw()
+
+
+static func set_companion_state(host: Control, info: Dictionary) -> void:
+	if not is_instance_valid(host.companion_badge):
+		return
+	var badge: CampCompanionBadge = host.companion_badge
+	badge.apply_state(info)
+	if is_instance_valid(host._topbar_ribbons):
+		host._topbar_ribbons.update_companion_actions(badge.is_spouse, badge.spouse_gift_ready, badge.has_gift_fish)
+	arrange_companion_badge(host)
+	if is_instance_valid(host._topbar_ribbons):
+		host._topbar_ribbons.arrange()
+
+
+static func trigger_companion_whisper(host: Control, kind: String, extra := "") -> void:
+	if not is_instance_valid(host.companion_badge):
+		return
+	var badge: CampCompanionBadge = host.companion_badge
+	if not badge.has_companion():
+		return
+	var is_sp := badge.is_spouse
+	var line := ""
+	var heart := false
+	match kind:
+		"pat":
+			line = GameText.camp_ui("camp_companion.whisper.spouse_pat" if is_sp else "camp_companion.whisper.friend_pat")
+			heart = true
+		"fish":
+			line = GameText.camp_ui("camp_companion.whisper.spouse_fish" if is_sp else "camp_companion.whisper.friend_fish") % extra
+			heart = true
+		"victory":
+			line = GameText.camp_ui("camp_companion.whisper.spouse_victory" if is_sp else "camp_companion.whisper.friend_victory")
+			heart = is_sp
+		"weather":
+			line = GameText.camp_ui("camp_companion.whisper.spouse_weather" if is_sp else "camp_companion.whisper.friend_weather")
+		"night":
+			line = GameText.camp_ui("camp_companion.whisper.spouse_night" if is_sp else "camp_companion.whisper.friend_night")
+			heart = is_sp
+		_:
+			line = extra
+	if not line.is_empty():
+		badge.show_whisper(line, heart)
+
+
+static func present_forage(host: Control, snap: Dictionary) -> void:
+	if not is_instance_valid(host.forage_layer) or snap.is_empty():
+		return
+	host.forage_layer.set_forage_snapshot(snap)
+	var seq: int = int(snap.get("feedback_seq", 0))
+	if seq > 0 and seq != int(host._last_forage_seq):
+		host._last_forage_seq = seq
+		var fb: Dictionary = snap.get("last_feedback", {})
+		if not fb.is_empty():
+			host.forage_layer.show_action_feedback(fb)
+
+
+static func show_expedition_pulse(host: Control, text: String) -> void:
+	var cleaned := text.strip_edges()
+	if cleaned.is_empty():
+		return
+	host._expedition_pulse_text = cleaned
+	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless" or not host.is_inside_tree():
+		host._expedition_pulse_alpha = 1.0
+		if is_instance_valid(host.sky_chrome_layer):
+			host.sky_chrome_layer.queue_redraw()
+		return
+	host._expedition_pulse_alpha = 0.0
+	var tw := TweenSlots.restart_tween(host, &"expedition_pulse")
+	tw.tween_method(func(v: float):
+		host._expedition_pulse_alpha = v
+		if is_instance_valid(host.sky_chrome_layer):
+			host.sky_chrome_layer.queue_redraw(), 0.0, 1.0, 0.22)
+	tw.tween_interval(1.85)
+	tw.tween_method(func(v: float):
+		host._expedition_pulse_alpha = v
+		if is_instance_valid(host.sky_chrome_layer):
+			host.sky_chrome_layer.queue_redraw(), 1.0, 0.0, 0.45)
+	tw.tween_callback(func():
+		host._expedition_pulse_text = ""
+		host._expedition_pulse_alpha = 0.0)
+
+
+static func sync_zen_chrome(host: Control) -> void:
+	var zen: bool = bool(host.zen_mode)
+	var ribbon_open: bool = is_instance_valid(host._topbar_ribbons) and host._topbar_ribbons.is_any_open()
+	var top_alpha: float = 0.0 if (zen and not bool(host._zen_top_reveal) and not ribbon_open) else 1.0
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		if host.nav.has(key) and is_instance_valid(host.nav[key]):
+			host.nav[key].hover_only_plaque = zen
+	var top_nodes: Array = [host.refs.get("camp_shortcut"), host.nav.get("almanac"), host.nav.get("bag"), host.nav.get("codex"), host.nav.get("expedition"), host.companion_badge, host.refs.get("gold"), host.refs.get("gold_icon"), host.refs.get("wood"), host.refs.get("wood_icon")]
+	for ctrl in top_nodes:
+		if ctrl is Control and is_instance_valid(ctrl):
+			(ctrl as Control).modulate.a = top_alpha
+	var util_alpha: float = 0.26 if (zen and not bool(host._zen_top_reveal) and not ribbon_open) else 0.90
+	for uctrl in [host.refs.get("compact_dock"), host._system_menu_btn]:
+		if uctrl is Control and is_instance_valid(uctrl):
+			(uctrl as Control).modulate.a = util_alpha
+	if host.has_node("CampBadge"):
+		(host.get_node("CampBadge") as Control).modulate.a = top_alpha
+	if is_instance_valid(host.sky_chrome_layer):
+		host.sky_chrome_layer.queue_redraw()
 
 
 static func _draw_sky_hairline(host, target: CanvasItem, x: float) -> void:
@@ -17,6 +181,10 @@ static func _draw_sky_chrome(host) -> void:
 	var target = host.sky_chrome_layer
 	var w = host.size.x
 	var dark = clampf(host.daylight.x, 0.0, 1.0)
+	var ribbon_open: bool = is_instance_valid(host._topbar_ribbons) and host._topbar_ribbons.is_any_open()
+	if bool(host.zen_mode) and not bool(host._zen_top_reveal) and not ribbon_open:
+		_draw_expedition_pulse(host, target)
+		return
 
 	# 0. Seamless atmospheric sky canopy fade — smoothly deepens from 1 row (36px) to 2 rows (72px) on hover with zero split boxes!
 	var exp_f = host._canopy_expand
@@ -69,6 +237,9 @@ static func _draw_sky_chrome(host) -> void:
 	if host._camp_plaque_rect.has_area() and host._almanac_plaque_rect.has_area():
 		var sep_x = (host._camp_plaque_rect.end.x + host._almanac_plaque_rect.position.x) * 0.5
 		_draw_sky_hairline(host, target, sep_x)
+	if host._almanac_plaque_rect.has_area() and is_instance_valid(host.companion_badge) and host.companion_badge.visible:
+		var comp_sep_x: float = (host._almanac_plaque_rect.end.x + host.companion_badge.position.x) * 0.5
+		_draw_sky_hairline(host, target, comp_sep_x)
 
 	# 2. Upper-Center Pure Frameless Sky-Ink Navigation: 行囊 | 图鉴 | 远征
 	var top_tabs: Array[Button] = []
@@ -131,6 +302,31 @@ static func _draw_sky_chrome(host) -> void:
 		if is_instance_valid(host._system_menu_btn) and host.active_page == "settings" and not sys_open:
 			var sr = Rect2(host._system_menu_btn.position, host._system_menu_btn.size)
 			target.draw_rect(Rect2(sr.position.x + 4.0, sr.end.y - 2.0, sr.size.x - 8.0, 2.0), Color("e86d4c"))
+	_draw_expedition_pulse(host, target)
+
+
+static func _draw_expedition_pulse(host, target: CanvasItem) -> void:
+	var txt: String = String(host._expedition_pulse_text)
+	var a: float = clampf(float(host._expedition_pulse_alpha), 0.0, 1.0)
+	if txt.is_empty() or a <= 0.02 or float(host._canopy_expand) >= 0.05:
+		return
+	if not host.nav.has("expedition") or not is_instance_valid(host.nav.expedition):
+		return
+	var font := ThemeDB.fallback_font
+	if font == null:
+		return
+	var exp_btn: Control = host.nav.expedition
+	var font_sz := 11
+	var tw := ceilf(UI.Typography.text_width(font, txt, font_sz))
+	var bw := tw + 14.0
+	var bh := 17.0
+	var cx: float = exp_btn.position.x + exp_btn.size.x * 0.5
+	var bx := clampf(roundf(cx - bw * 0.5), 8.0, maxf(8.0, float(host.size.x) - bw - 8.0))
+	var by := 29.0 + roundf((1.0 - a) * 3.0)
+	target.draw_rect(Rect2(bx, by, bw, bh), Color(0.08, 0.07, 0.06, 0.80 * a))
+	target.draw_rect(Rect2(bx, by + 2.0, 2.0, bh - 4.0), Color(0.95, 0.80, 0.42, 0.92 * a))
+	var ascent := font.get_ascent(font_sz)
+	UI.Typography.draw_text(target, font, Vector2(bx + 7.0, by + roundf((bh - font.get_height(font_sz)) * 0.5 + ascent)), txt, font_sz, Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, a))
 
 
 static func _draw_outer_rim(host) -> void:

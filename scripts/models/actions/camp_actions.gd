@@ -5,12 +5,25 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampForage = preload("res://scripts/models/camp_forage.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
 const Recruitment = preload("res://scripts/models/recruitment.gd")
 
 const DOMAIN := &"camp"
 const ACTIONS: Array[String] = [
 	"camp",
 	"lobby",
+	"forage_chop",
+	"forage_fish",
+	"forage_feed_cat",
+	"forage_leaf",
+	"forage_wish",
+	"forage_sell_fish",
+	"forage_sell_fish_all",
+	"forage_toggle_lock_fish",
+	"forage_release_fish",
+	"forage_open_coffer",
+	"forage_gift_fish",
 ]
 
 
@@ -35,10 +48,38 @@ static func availability(model: RefCounted, action: String, _raw_id: String) -> 
 					args = [price - int(state.gold)]
 		"camp":
 			return _expansion_offer(model, Data.camp_upgrade_cost(int(state.camp)))
+		"forage_chop", "forage_fish", "forage_leaf", "forage_wish", "forage_sell_fish", "forage_sell_fish_all", "forage_toggle_lock_fish", "forage_release_fish", "forage_open_coffer", "forage_gift_fish":
+			return {"ok": true, "code": &"", "args": [], "cost": 0, "gold_cost": 0}
+		"forage_feed_cat":
+			var fs := int(CampForage.ensure_state(state, model.journey_day()).get("fresh_fish", 0))
+			return {"ok": fs > 0, "code": &"" if fs > 0 else &"camp.no_fresh_fish", "args": [], "cost": 0, "gold_cost": 0}
 	return {"ok": code == &"", "code": code, "args": args, "cost": cost, "gold_cost": 0}
 
 
 static func execute(model: RefCounted, action: String, raw_id: String) -> Dictionary:
+	match action:
+		"forage_chop":
+			return CampForage.execute_chop(model, raw_id)
+		"forage_fish":
+			return CampForage.execute_fish(model, raw_id)
+		"forage_feed_cat":
+			return CampForage.execute_feed_cat(model)
+		"forage_leaf":
+			return CampForage.execute_leaf_sweep(model)
+		"forage_wish":
+			return CampForage.execute_star_wish(model)
+		"forage_sell_fish":
+			return CampForage.sell_fish(model, raw_id, float(BagShop.sell_bonus_pct(model.state)) / 100.0)
+		"forage_sell_fish_all":
+			return CampForage.sell_fish_bulk(model, float(BagShop.sell_bonus_pct(model.state)) / 100.0)
+		"forage_toggle_lock_fish":
+			return CampForage.toggle_lock_fish(model, raw_id)
+		"forage_release_fish":
+			return CampForage.release_king_fish(model, raw_id)
+		"forage_open_coffer":
+			return CampForage.open_coffer(model)
+		"forage_gift_fish":
+			return CampForage.gift_fish_to_npc(model, raw_id)
 	if action == "camp":
 		var expansion := expand(model)
 		if expansion.ok:

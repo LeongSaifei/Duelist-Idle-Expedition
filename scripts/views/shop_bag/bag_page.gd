@@ -334,9 +334,10 @@ func _build_ui() -> void:
 	lock_item_btn.motion_enabled = motion_enabled
 	lock_item_btn.pressed.connect(func():
 		var cur_slot := _find_selected()
-		if not cur_slot.is_empty() and String(cur_slot.get("kind", "")) == "item":
+		var ckind := String(cur_slot.get("kind", ""))
+		if not cur_slot.is_empty() and ckind in ["item", "fish"]:
 			sound_requested.emit("brass_latch")
-			bag_action_requested.emit("bag_toggle_lock", String(cur_slot.id)))
+			bag_action_requested.emit("forage_toggle_lock_fish" if ckind == "fish" else "bag_toggle_lock", String(cur_slot.id)))
 	mat_wrap.add_child(lock_item_btn)
 
 	codex_jump_btn = BagDeskChrome.build_codex_jump_button(func():
@@ -1210,7 +1211,7 @@ func _rebuild_detail() -> void:
 	var kind := String(slot.get("kind", ""))
 	if codex_jump_btn != null:
 		codex_jump_btn.visible = kind in ["item", "material", "oil", "inscription"]
-	if lock_item_btn != null and kind == "item" and qty > 0:
+	if lock_item_btn != null and kind in ["item", "fish"] and qty > 0:
 		var is_lk := bool(slot.get("locked", false))
 		lock_item_btn.visible = true
 		lock_item_btn.is_locked = is_lk
@@ -1285,6 +1286,8 @@ func _rebuild_detail() -> void:
 		_build_inscription_controls(slot)
 	elif kind == "oil":
 		_build_oil_controls(slot)
+	elif kind == "fish":
+		_build_fish_controls(slot)
 
 	# Sync appraisal fukusa direct-activation & accurate hover whisper with final seal availability!
 	var can_direct := mat_interactive and _primary_cb.is_valid() and not primary_seal_btn.disabled
@@ -1794,6 +1797,30 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		forge_requested.emit("oils"), "cedar")
 
 
+func _build_fish_controls(slot: Dictionary) -> void:
+	var fid := String(slot.id)
+	_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), func():
+		shop_bell_btn.ring()
+		sound_requested.emit("lucky_bell")
+		shop_requested.emit("sell"))
+	if bool(slot.get("is_coffer", false)):
+		_set_seal(GameText.camp_ui("camp_forage.bag.btn_open_coffer"), true, func():
+			sound_requested.emit("wood")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_2"))
+			bag_action_requested.emit("forage_open_coffer", fid), "gold")
+	elif bool(slot.get("is_king", false)):
+		var is_rel := bool(slot.get("is_released", false))
+		_set_seal(GameText.camp_ui("camp_forage.bag.btn_released" if is_rel else "camp_forage.bag.btn_release"), not is_rel, func():
+			sound_requested.emit("seal")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
+			bag_action_requested.emit("forage_release_fish", fid), "gold" if not is_rel else "cedar")
+	else:
+		_set_seal(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), true, func():
+			shop_bell_btn.ring()
+			sound_requested.emit("lucky_bell")
+			shop_requested.emit("sell"), "cedar")
+
+
 func _quick_sell_quantity(slot: Dictionary) -> int:
 	if not bool(slot.get("sellable", false)) or int(slot.get("sell_unit", 0)) <= 0:
 		return 0
@@ -1851,6 +1878,8 @@ func _on_quick_sell_pressed() -> void:
 			bag_action_requested.emit("shop_sell_material", "%s@%d" % [String(slot.id), qty])
 		elif kind == "inscription":
 			bag_action_requested.emit("shop_sell_inscription", str(int(slot.uid)))
+		elif kind == "fish":
+			bag_action_requested.emit("forage_sell_fish", "%s@1" % String(slot.id))
 	else:
 		_sell_armed_key = skey
 		_sell_armed_qty = qty
@@ -1907,7 +1936,8 @@ func _on_clear_dups_pressed() -> void:
 		if quick_sell_btn != null:
 			quick_sell_btn.trigger_bounce()
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
-		bag_action_requested.emit("shop_sell_trinkets_all" if active_category == "trinkets" else "shop_sell_curios_all", "")
+		var bulk_act := "forage_sell_fish_all" if active_category == "fish" else ("shop_sell_trinkets_all" if active_category == "trinkets" else "shop_sell_curios_all")
+		bag_action_requested.emit(bulk_act, "")
 	else:
 		_clear_dups_armed_cat = active_category
 		_sell_armed_key = ""

@@ -1129,6 +1129,8 @@ func set_climate_chronicle(chronicle: Dictionary) -> void:
 	climate_chronicle = chronicle.duplicate(true)
 	if almanac_spread != null:
 		almanac_spread.climate_chronicle = climate_chronicle
+		if presentation.has("camp_forage") and almanac_spread.has_method("set_forage_snapshot"):
+			almanac_spread.set_forage_snapshot(presentation.get("camp_forage", {}))
 	if active_volume == CodexContract.VOLUME_ALMANAC:
 		_refresh_header()
 		_refresh_almanac_view(false)

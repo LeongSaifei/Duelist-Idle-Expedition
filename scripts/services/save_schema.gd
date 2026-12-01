@@ -14,6 +14,7 @@ const DOMAINS := [
 	preload("res://scripts/services/save_validation/forge.gd"),
 	preload("res://scripts/services/save_validation/formations.gd"),
 	preload("res://scripts/services/save_validation/camp_hub.gd"),
+	preload("res://scripts/services/save_validation/camp_forage.gd"),
 	preload("res://scripts/services/save_validation/bag_shop.gd"),
 ]
 
