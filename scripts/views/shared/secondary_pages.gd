@@ -161,8 +161,6 @@ static func bind_codex(view: Control, page: Control) -> void:
 			view._save_settings())
 	if page.has_signal("almanac_showcase_requested"):
 		page.almanac_showcase_requested.connect(view._replay_codex_almanac_showcase)
-	if page.has_signal("almanac_showcase_requested"):
-		page.almanac_showcase_requested.connect(view._replay_codex_almanac_showcase)
 	if page.has_method("set_favorites") and not view.codex_favorites.is_empty():
 		page.set_favorites(view.codex_favorites)
 	if page.has_method("set_item_jumps"):
