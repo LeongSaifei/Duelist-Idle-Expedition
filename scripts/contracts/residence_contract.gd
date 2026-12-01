@@ -5,9 +5,10 @@ extends RefCounted
 const SLOTS_PER_FLOOR := 6
 const UNIFORM_HERO_ZOOM := 1.25
 const DRAWER_WIDTH_PX := 396.0
-const BACK_ROW_NY := 0.705
-const FRONT_ROW_NY := 0.848
-const SINGLE_ROW_NY := 0.790
+const BACK_ROW_NY := 0.680
+const FRONT_ROW_NY := 0.818
+const SINGLE_ROW_NY := 0.775
+const NAMEPLATE_MIN_FONT_PX := 10
 
 # Canonical Residence audio cues routed through UIAudio.play_residence(kind).
 const SOUND_HALL_HOVER := "hall_hover"

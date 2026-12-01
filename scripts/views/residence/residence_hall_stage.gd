@@ -303,13 +303,16 @@ func set_drawer_inset(is_open: bool, target_width: float, animate := true) -> vo
 	var target_t := 1.0 if is_open else 0.0
 	if animate and motion_enabled and is_inside_tree():
 		if is_open:
+			if not selected_visual.is_empty():
+				wake_visual(selected_visual, false)
 			_trigger_focus_pulse(selected_visual, true)
+		var dur := float(Contract.MOTION.drawer_open_sec if is_open else Contract.MOTION.drawer_close_sec)
 		_fallback_drawer_tween = TweenSlots.restart_tween(self, &"fallback_drawer_tween").set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
 		_fallback_drawer_tween.tween_method(func(val: float):
 			_selection_t = val
 			drawer_width = target_width * val
 			_layout_floor_actors()
-			_redraw_all(), _selection_t, target_t, 0.17)
+			_redraw_all(), _selection_t, target_t, dur)
 	else:
 		_selection_t = target_t
 		drawer_width = _target_drawer_width
@@ -894,7 +897,7 @@ func _trigger_celebration(visual_id: String, kind: String, headline: String, sub
 		"headline": headline,
 		"subline": subline,
 		"time": 0.0,
-		"duration": 0.95,
+		"duration": float(Contract.MOTION.celebration_sec),
 	})
 	play_reaction(visual_id)
 	if motion_enabled and _actor_foot_points.has(visual_id):
@@ -961,7 +964,7 @@ func _sync_floor_actors() -> void:
 func _slot_formation(count: int) -> Array[Dictionary]:
 	# Returns [{nx, ny, depth_scale, is_back}] for 1..6 characters in a compact, 3D-layered troupe formation:
 	# - Up to 4 front-row heroes grouped cleanly across the center tatami mat;
-	# - At most 2 back-row heroes stepped forward onto the mid-tatami (ny=0.705) between front-row gaps,
+	# - At most 2 back-row heroes stepped forward onto the mid-tatami (Contract.BACK_ROW_NY=0.680) between front-row gaps,
 	#   dropping heads below shoji lattices, courtyard vista, Fuji round window, katana rack & staircase.
 	var out: Array[Dictionary] = []
 	var front_xs: Array[float] = []
@@ -993,10 +996,10 @@ func _slot_formation(count: int) -> Array[Dictionary]:
 			]
 			back_xs = [lerpf(0.306, 0.275, spread), lerpf(0.614, 0.725, spread)]
 	# Order back row FIRST so front-row actors naturally Z-sort in front of back-row actors!
-	# Two-row troupe depth (back ny=0.680, front ny=0.818) keeps front-row nameplates cleanly above 1F strolling visiting neighbors.
-	var front_ny := 0.818 if not back_xs.is_empty() else 0.775
+	# Two-row troupe depth (Contract.BACK_ROW_NY / FRONT_ROW_NY) keeps front-row nameplates cleanly above 1F strolling visiting neighbors.
+	var front_ny := Contract.FRONT_ROW_NY if not back_xs.is_empty() else Contract.SINGLE_ROW_NY
 	for bx in back_xs:
-		out.append({"nx": bx, "ny": 0.680, "depth_scale": 0.86, "is_back": true})
+		out.append({"nx": bx, "ny": Contract.BACK_ROW_NY, "depth_scale": 0.86, "is_back": true})
 	for fx in front_xs:
 		out.append({"nx": fx, "ny": front_ny, "depth_scale": 1.02, "is_back": false})
 	return out
@@ -1441,7 +1444,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _wheel_ready() -> bool:
 	var now := Time.get_ticks_msec()
-	if now - _last_wheel_ms < 185:
+	if now - _last_wheel_ms < int(Contract.MOTION.wheel_debounce_ms):
 		return false
 	_last_wheel_ms = now
 	return true
@@ -1738,16 +1741,17 @@ func _draw_empty_floor_whisper(room_r: Rect2) -> void:
 	var r := Rect2(roundf(cx - card_w * 0.5), roundf(cy - card_h * 0.5), card_w, card_h)
 
 	var night := clampf(daylight.x, 0.0, 1.0)
-	var paper_bg := Color("fbf2dbf5").lerp(Color("2b2119f2"), night * 0.92)
-	var top_hi := Color(1.0, 0.99, 0.94, 0.80) if night < 0.5 else Color(0.95, 0.84, 0.64, 0.24)
-	var bot_lip := Color(0.46, 0.34, 0.21, 0.28) if night < 0.5 else Color(0.05, 0.03, 0.01, 0.52)
-	var rule_c := Color(0.56, 0.44, 0.29, 0.24) if night < 0.5 else Color(0.82, 0.72, 0.56, 0.20)
-	var head_c := Color("2b2016") if night < 0.5 else Color("f6ebd2")
-	var sub_c := Color("5d4a36") if night < 0.5 else Color("cbb99a")
+	# Warm lantern-tinted handmade washi slip: preserves >= 6.5:1 espresso ink contrast at dawn, noon, dusk, and midnight.
+	var paper_bg := Color("f6edd8f4").lerp(Color("e8dac0f0"), night * 0.72)
+	var top_hi := Color(1.0, 0.99, 0.94, lerpf(0.84, 0.52, night))
+	var bot_lip := Color(0.42, 0.30, 0.18, lerpf(0.28, 0.40, night))
+	var rule_c := Color(0.54, 0.42, 0.28, 0.26)
+	var head_c := Color("2b2016")
+	var sub_c := Color("52402e")
 
 	# Soft two-layer ambient occlusion shadow onto tatami (zero outer borders)
-	_markers_layer.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 4.0, r.size.x - 2.0, r.size.y), Color(0.09, 0.06, 0.03, 0.11))
-	_markers_layer.draw_rect(Rect2(r.position.x + 1.0, r.position.y + 2.0, r.size.x - 1.0, r.size.y), Color(0.08, 0.05, 0.03, 0.17))
+	_markers_layer.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 4.0, r.size.x - 2.0, r.size.y), Color(0.09, 0.06, 0.03, 0.12))
+	_markers_layer.draw_rect(Rect2(r.position.x + 1.0, r.position.y + 2.0, r.size.x - 1.0, r.size.y), Color(0.08, 0.05, 0.03, 0.19))
 	# Borderless handmade warm-washi slip with stepped 2px corners
 	_markers_layer.draw_rect(Rect2(r.position.x + 2.0, r.position.y, r.size.x - 4.0, r.size.y), paper_bg)
 	_markers_layer.draw_rect(Rect2(r.position.x + 1.0, r.position.y + 1.0, r.size.x - 2.0, r.size.y - 2.0), paper_bg)
@@ -1759,7 +1763,7 @@ func _draw_empty_floor_whisper(room_r: Rect2) -> void:
 	var row1_x := roundf(cx - row1_w * 0.5)
 	var head_mid_y := r.position.y + 23.0
 	var head_base_y := roundf(head_mid_y + (hfont.get_ascent(head_fs) - hfont.get_descent(head_fs)) * 0.5)
-	_markers_layer.draw_rect(Rect2(row1_x, roundf(head_mid_y - seal_sz * 0.5), seal_sz, seal_sz), VERMILION_HI if night >= 0.5 else VERMILION)
+	_markers_layer.draw_rect(Rect2(row1_x, roundf(head_mid_y - seal_sz * 0.5), seal_sz, seal_sz), VERMILION)
 	UI.Typography.draw_text(_markers_layer, hfont, Vector2(row1_x + seal_sz + seal_gap, head_base_y), headline, head_fs, head_c)
 
 	# Subtle centered hairline divider
@@ -2153,21 +2157,22 @@ func _fit_nameplate(font: Font, hero_name: String, is_owned: bool, level: int, m
 	var full_w := UI.Typography.text_width(font, candidates[0], 12)
 	if full_w + 20.0 <= max_pill_w:
 		return {"structured": false, "text": candidates[0], "font_size": 12, "text_w": full_w, "pill_w": roundf(maxf(62.0, full_w + 20.0))}
-	for fsize in [11, 10, 9]:
-		var pad_x := 14.0 if fsize >= 10 else 8.0
+	var min_fs := Contract.NAMEPLATE_MIN_FONT_PX
+	for fsize in [11, min_fs]:
+		var pad_x := 14.0 if fsize >= 11 else 10.0
 		for cand in candidates:
 			var cw := UI.Typography.text_width(font, cand, fsize)
 			if cw + pad_x <= max_pill_w:
 				return {"structured": false, "text": cand, "font_size": fsize, "text_w": cw, "pill_w": roundf(cw + pad_x)}
 	var fallback := candidates[candidates.size() - 1]
-	var max_text_w := maxf(16.0, max_pill_w - 6.0)
+	var max_text_w := maxf(16.0, max_pill_w - 8.0)
 	var trimmed := fallback
-	while trimmed.length() > 1 and UI.Typography.text_width(font, trimmed + "…", 9) > max_text_w:
+	while trimmed.length() > 1 and UI.Typography.text_width(font, trimmed + "…", min_fs) > max_text_w:
 		trimmed = trimmed.substr(0, trimmed.length() - 1)
 	if trimmed != fallback:
 		trimmed += "…"
-	var tw := UI.Typography.text_width(font, trimmed, 9)
-	return {"structured": false, "text": trimmed, "font_size": 9, "text_w": tw, "pill_w": minf(max_pill_w, roundf(tw + 6.0))}
+	var tw := UI.Typography.text_width(font, trimmed, min_fs)
+	return {"structured": false, "text": trimmed, "font_size": min_fs, "text_w": tw, "pill_w": minf(max_pill_w, roundf(tw + 8.0))}
 
 
 func compute_nameplate_layouts() -> Array[Dictionary]:

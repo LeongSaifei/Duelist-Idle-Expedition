@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 const ResidenceHallStage = preload("res://scripts/views/residence/residence_hall_stage.gd")
+const Contract = preload("res://scripts/contracts/residence_contract.gd")
 const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
@@ -27,6 +28,7 @@ var talent_talisman_btn: Button
 var talent_signature := ""
 
 signal visual_shortcut_requested(id: String)
+signal sound_requested(kind: String)
 signal floor_audio_requested(kind: String)
 signal npc_interact_requested(npc_id: String, verb: String)
 signal npc_codex_requested(npc_id: String)
@@ -64,8 +66,8 @@ func _build_hall_shell() -> void:
 	hall_stage = ResidenceHallStage.new()
 	hall_stage.name = "ResidenceHallStage"
 	hall_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
-	hall_stage.prop_interacted.connect(func(kind: String): floor_audio_requested.emit(kind))
-	hall_stage.feedback_audio_requested.connect(func(kind: String): floor_audio_requested.emit(kind))
+	hall_stage.prop_interacted.connect(_emit_sound)
+	hall_stage.feedback_audio_requested.connect(_emit_sound)
 	hall_host.add_child(hall_stage)
 
 	# 1b. Scheduled visiting neighbors strolling the 1F Machiya bottom wooden corridor (strictly below front-row nameplates & clear of right drawer!)
@@ -80,13 +82,13 @@ func _build_hall_shell() -> void:
 		if residence_neighbors != null:
 			residence_neighbors.handle_escape())
 	residence_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
-		floor_audio_requested.emit("wood" if verb == "wake" else "paper")
+		_emit_sound(Contract.SOUND_WOOD if verb == "wake" else Contract.SOUND_PAPER)
 		npc_interact_requested.emit(npc_id, verb))
 	residence_neighbors.codex_jump_requested.connect(func(npc_id: String):
-		floor_audio_requested.emit("wood")
+		_emit_sound(Contract.SOUND_WOOD)
 		npc_codex_requested.emit(npc_id))
 	residence_neighbors.veranda_jump_requested.connect(func(npc_id: String):
-		floor_audio_requested.emit("wood")
+		_emit_sound(Contract.SOUND_WOOD)
 		npc_veranda_requested.emit(npc_id))
 	hall_host.add_child(residence_neighbors)
 
@@ -155,7 +157,7 @@ func _build_hall_shell() -> void:
 	floor_row.add_theme_constant_override("separation", 8)
 	floor_pill.add_child(floor_row)
 
-	floor_down_btn = _create_wood_plaque_button("FloorDown", GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn"), GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn_2"))
+	floor_down_btn = _create_wood_plaque_button("FloorDown", GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn"))
 	floor_down_btn.pressed.connect(func():
 		if hall_stage != null and hall_stage.current_floor > 0:
 			hall_stage.go_to_floor(hall_stage.current_floor - 1, true))
@@ -168,7 +170,7 @@ func _build_hall_shell() -> void:
 	UI.set_copy(floor_title_lbl, GameText.residence_ui("residence_page.build_hall_shell.floor_title_lbl_text"))
 	floor_row.add_child(floor_title_lbl)
 
-	floor_up_btn = _create_wood_plaque_button("FloorUp", GameText.residence_ui("residence_page.build_hall_shell.floor_up_btn"), GameText.residence_ui("residence_page.build_hall_shell.floor_up_btn_2"))
+	floor_up_btn = _create_wood_plaque_button("FloorUp", GameText.residence_ui("residence_page.build_hall_shell.floor_up_btn"))
 	floor_up_btn.pressed.connect(func():
 		if hall_stage != null and hall_stage.current_floor < hall_stage.floor_count() - 1:
 			hall_stage.go_to_floor(hall_stage.current_floor + 1, true))
@@ -180,13 +182,22 @@ func _build_hall_shell() -> void:
 
 	hall_stage.floor_changed.connect(_on_floor_changed)
 	roster.bind_hall_stage(hall_stage, top_bar)
+	if roster.has_signal("tab_audio_requested"):
+		roster.tab_audio_requested.connect(_emit_sound)
 	if roster.has_signal("drawer_progress_changed"):
 		roster.drawer_progress_changed.connect(func(_avail_w: float):
 			if is_instance_valid(residence_neighbors) and is_instance_valid(hall_stage):
 				residence_neighbors.offset_right = -hall_stage.drawer_width)
 
 
-func _create_wood_plaque_button(node_name: String, label_text: String, tip: String) -> Button:
+func _emit_sound(kind: String) -> void:
+	if kind.is_empty():
+		return
+	floor_audio_requested.emit(kind)
+	sound_requested.emit(kind)
+
+
+func _create_wood_plaque_button(node_name: String, label_text: String) -> Button:
 	var btn := Button.new()
 	btn.name = node_name
 	btn.theme_type_variation = "CaptionLabel"
@@ -204,29 +215,12 @@ func _create_wood_plaque_button(node_name: String, label_text: String, tip: Stri
 	btn.add_theme_color_override("font_color", Color("f7efdd"))
 	btn.add_theme_color_override("font_hover_color", Color("f7dc8d"))
 	btn.add_theme_color_override("font_pressed_color", Color("f4d88c"))
-	btn.add_theme_color_override("font_disabled_color", Color("8a7865"))
-	btn.draw.connect(_draw_plaque_studs.bind(btn))
+	btn.add_theme_color_override("font_disabled_color", Color("a6947c"))
 	return btn
 
 
 func _wood_plaque_style(bg_hex: String, hi_hex: String) -> StyleBox:
 	return UI.padded_ornament(bg_hex, hi_hex, 12.0, 4.0, "plaque", false)
-
-
-func _draw_plaque_studs(btn: Button) -> void:
-	if not is_instance_valid(btn) or btn.size.x < 16.0 or btn.size.y < 14.0:
-		return
-	var r := Rect2(Vector2.ZERO, btn.size)
-	var stud := Color("75624e") if btn.disabled else (Color("f7dc8d") if btn.is_hovered() else Color("d9ad52"))
-	btn.draw_rect(Rect2(r.position.x + 2.0, r.position.y, r.size.x - 4.0, 1.5), Color(1.0, 0.92, 0.76, 0.24 if btn.disabled else 0.42))
-	btn.draw_rect(Rect2(r.position.x + 2.0, r.end.y - 1.5, r.size.x - 4.0, 1.5), Color(0.08, 0.05, 0.03, 0.42))
-	for pt in [
-		Vector2(4.0, 4.0),
-		Vector2(r.size.x - 6.0, 4.0),
-		Vector2(4.0, r.size.y - 6.0),
-		Vector2(r.size.x - 6.0, r.size.y - 6.0),
-	]:
-		btn.draw_rect(Rect2(Vector2(pt), Vector2(2.0, 2.0)), stud)
 
 
 func _floating_pill_style(pad_x := 8.0, pad_y := 4.0) -> StyleBox:
@@ -289,7 +283,7 @@ func _on_floor_changed(floor_index: int, _total: int) -> void:
 		residence_neighbors.visible = floor_index == 0
 	_sync_floor_button_states()
 	var dir := int(hall_stage.last_floor_direction) if hall_stage != null else 0
-	floor_audio_requested.emit("stair_up" if dir > 0 else ("stair_down" if dir < 0 else "wood"))
+	_emit_sound(Contract.SOUND_STAIR_UP if dir > 0 else (Contract.SOUND_STAIR_DOWN if dir < 0 else Contract.SOUND_WOOD))
 
 
 func _sync_floor_button_states(_avail_w := -1.0) -> void:
@@ -393,6 +387,7 @@ func _build_talent_block() -> void:
 	heading.add_child(talent_attempt)
 	talent_talisman_btn = Button.new()
 	talent_talisman_btn.name = "TalentTalismanButton"
+	talent_talisman_btn.set_meta("ui_custom_audio", true)
 	UI.set_copy(talent_talisman_btn, GameText.residence_ui("residence_page.build_talent_block.talent_talisman_btn_text"))
 	talent_talisman_btn.visible = false
 	talent_talisman_btn.focus_mode = Control.FOCUS_NONE
@@ -402,8 +397,7 @@ func _build_talent_block() -> void:
 	talent_talisman_btn.pressed.connect(func():
 		var tid := str(visual_members.get(selected_visual, ""))
 		if not tid.is_empty():
-			if ui_audio != null:
-				ui_audio.play("seal", -14.0)
+			_emit_sound(Contract.SOUND_RECRUIT_SEAL)
 			action_requested.emit("bag_use", "reroll_talisman@" + tid))
 	heading.add_child(talent_talisman_btn)
 	block.add_child(heading)
@@ -502,15 +496,15 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 		if hall.current_floor < hall.floor_count() - 1:
 			hall.go_to_floor(hall.current_floor + 1, true)
 			return true
-		if hall.floor_count() > 1 and ui_audio != null:
-			ui_audio.play_residence("locked_thud")
+		if hall.floor_count() > 1:
+			_emit_sound(Contract.SOUND_LOCKED_THUD)
 			return true
 	elif kc == KEY_DOWN or kc == KEY_S:
 		if hall.current_floor > 0:
 			hall.go_to_floor(hall.current_floor - 1, true)
 			return true
-		if hall.floor_count() > 1 and ui_audio != null:
-			ui_audio.play_residence("locked_thud")
+		if hall.floor_count() > 1:
+			_emit_sound(Contract.SOUND_LOCKED_THUD)
 			return true
 	elif kc == KEY_LEFT or kc == KEY_A or kc == KEY_RIGHT or kc == KEY_D:
 		var vids: Array[String] = hall.ordered_floor_visuals()
@@ -524,16 +518,13 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 				target_idx = (0 if step > 0 else vids.size() - 1) if cur_idx < 0 else posmod(cur_idx + step, vids.size())
 			var target_vid: String = vids[target_idx]
 			if drawer_was_open and target_vid == selected_visual:
-				if ui_audio != null:
-					ui_audio.play_residence("locked_thud")
+				_emit_sound(Contract.SOUND_LOCKED_THUD)
 			else:
 				hall.play_reaction(target_vid)
-				if ui_audio != null:
-					ui_audio.play_residence("focus_tick" if drawer_was_open else "drawer_open")
+				_emit_sound(Contract.SOUND_FOCUS_TICK if drawer_was_open else Contract.SOUND_DRAWER_OPEN)
 				visual_shortcut_requested.emit(target_vid)
 			return true
-		if ui_audio != null:
-			ui_audio.play_residence("locked_thud")
+		_emit_sound(Contract.SOUND_LOCKED_THUD)
 		return true
 	elif InputActions.tab_step(event) != 0 or (kc == KEY_TAB and not (focus_owner is TabBar)):
 		if drawer_was_open and browser.journal_tabs != null:
@@ -543,8 +534,8 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 					if focus_owner != null and focus_owner is BaseButton:
 						focus_owner.release_focus()
 					tabs.current_tab = 1 - tabs.current_tab
-				elif ui_audio != null:
-					ui_audio.play_residence("locked_thud")
+				else:
+					_emit_sound(Contract.SOUND_LOCKED_THUD)
 				return true
 	elif (kc == KEY_SPACE or kc == KEY_ENTER) and not (focus_owner is BaseButton):
 		if drawer_was_open:
@@ -556,8 +547,7 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 						browser.pulse_action_button(tab_idx)
 					btn.pressed.emit()
 				else:
-					if ui_audio != null:
-						ui_audio.play_residence("locked_thud")
+					_emit_sound(Contract.SOUND_LOCKED_THUD)
 					if browser.has_method("nudge_blocked_action"):
 						browser.nudge_blocked_action(tab_idx)
 				return true

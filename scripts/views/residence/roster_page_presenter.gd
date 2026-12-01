@@ -205,7 +205,7 @@ static func refresh_details(view: Control) -> void:
 	for attribute in refs.stat_values:
 		UI.set_copy(refs.stat_values[attribute], GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2") % stats[attribute] if attribute == "interval" else str(int(stats[attribute])))
 	var team_label := team_label_of(presentation, view.selected_hero)
-	UI.set_copy(refs.member_status, (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text") + team_label) if not team_label.is_empty() else (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text_2") if owned else GameText.residence_ui("roster_page_presenter.card_status_3")))
+	UI.set_copy(refs.member_status, CopyFormat.meta(GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text"), team_label) if not team_label.is_empty() else (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text_2") if owned else GameText.residence_ui("roster_page_presenter.card_status_3")))
 	UI.set_copy(refs.hero_move, str(hero.skill))
 	refs.hero_move.visible = not refs.hero_move.text.is_empty()
 	if not owned and not bool(data.get("unlocked", true)):

@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 		if _hold_btn == null or not is_instance_valid(_hold_btn) or _hold_btn.disabled:
 			_stop_hold_repeat()
 			return
-		_hold_interval = maxf(0.085, _hold_interval * 0.84)
+		_hold_interval = maxf(float(Contract.MOTION.hold_min_interval_sec), _hold_interval * float(Contract.MOTION.hold_decel_factor))
 		_hold_wait = _hold_interval
 
 
@@ -181,8 +181,8 @@ func _bind_hold_repeat(btn: Button, tab_index: int) -> void:
 		if btn.disabled or not drawer_open or not bool(growth_data.get("owned", false)):
 			return
 		_hold_btn = btn
-		_hold_wait = 0.30
-		_hold_interval = 0.15
+		_hold_wait = float(Contract.MOTION.hold_initial_wait_sec)
+		_hold_interval = float(Contract.MOTION.hold_start_interval_sec)
 		_hold_elapsed = 0.0
 		set_process(true)
 		btn.queue_redraw())
@@ -195,7 +195,9 @@ func _bind_hold_repeat(btn: Button, tab_index: int) -> void:
 	btn.focus_exited.connect(func(): _set_action_hover_preview(tab_index, false))
 	btn.draw.connect(func():
 		if _hold_btn == btn and not btn.disabled and btn.size.x > 20.0:
-			var frac := clampf(1.0 - (_hold_wait / maxf(0.085, _hold_interval if _hold_elapsed > 0.30 else 0.30)), 0.0, 1.0)
+			var wait_base := float(Contract.MOTION.hold_initial_wait_sec)
+			var denom := maxf(float(Contract.MOTION.hold_min_interval_sec), _hold_interval if _hold_elapsed > wait_base else wait_base)
+			var frac := clampf(1.0 - (_hold_wait / denom), 0.0, 1.0)
 			var w := roundf((btn.size.x - 16.0) * frac)
 			if w > 2.0:
 				btn.draw_rect(Rect2(8.0, btn.size.y - 3.0, w, 2.0), Color("f7dc8d", 0.78)))
@@ -542,7 +544,35 @@ func _style_journal() -> void:
 		heading_lbl.draw.connect(_draw_section_stamp_rule.bind(heading_lbl))
 	if content.has_node("Rule1"):
 		content.get_node("Rule1").add_theme_stylebox_override("separator", StyleBoxEmpty.new())
-		content.get_node("Rule1").custom_minimum_size.y = 4
+		content.get_node("Rule1").custom_minimum_size.y = 2
+	if content.has_node("MoveName"):
+		var move_lbl := content.get_node("MoveName") as Label
+		var move_idx := move_lbl.get_index()
+		var skill_card := PanelContainer.new()
+		skill_card.name = "SkillStrip"
+		skill_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		skill_card.add_theme_stylebox_override("panel", _bamboo_slot_style())
+		var skill_row := HBoxContainer.new()
+		skill_row.add_theme_constant_override("separation", 8)
+		skill_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var skill_cap := Label.new()
+		skill_cap.name = "SkillCaption"
+		skill_cap.theme_type_variation = "CaptionLabel"
+		skill_cap.add_theme_color_override("font_color", Color("665644"))
+		skill_cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		UI.set_copy(skill_cap, GameText.residence_ui("roster_page.style_journal.skill_caption"))
+		skill_row.add_child(skill_cap)
+		skill_card.add_child(skill_row)
+		content.add_child(skill_card)
+		content.move_child(skill_card, move_idx)
+		move_lbl.reparent(skill_row, false)
+		move_lbl.theme_type_variation = "BodyLabel"
+		move_lbl.add_theme_color_override("font_color", Color("2c2117"))
+		move_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		skill_card.visible = move_lbl.visible
+		move_lbl.visibility_changed.connect(func():
+			if is_instance_valid(skill_card):
+				skill_card.visible = move_lbl.visible)
 	content.child_entered_tree.connect(_on_journal_content_child_entered)
 	if content.has_node("TalentBlock"):
 		call_deferred("_style_talent_block", content.get_node("TalentBlock"))
@@ -576,7 +606,7 @@ func _build_growth_tabs() -> void:
 	journal_tabs.add_theme_color_override("font_selected_color", UI.INK)
 	journal_tabs.add_theme_color_override("font_hovered_color", Color("fae9c6"))
 	journal_tabs.add_theme_color_override("font_unselected_color", Color("d8c5a5"))
-	journal_tabs.add_theme_color_override("font_disabled_color", Color("7e6d5a"))
+	journal_tabs.add_theme_color_override("font_disabled_color", Color("a6947c"))
 	for key in ["tab_selected", "tab_unselected", "tab_hovered", "tab_disabled"]:
 		var is_sel: bool = str(key) == "tab_selected"
 		var is_dis: bool = str(key) == "tab_disabled"
@@ -834,6 +864,7 @@ func _draw_stat_ledger(grid: GridContainer) -> void:
 
 func _style_ledge_action_button(button: Button) -> void:
 	UI.style_ledge_seal_button(button, 18.0, 6.0)
+	button.add_theme_color_override("font_disabled_color", Color("b29f87"))
 
 func _wood_drawer_style() -> StyleBox:
 	return UI.padded_ornament("3b291cf7", "8c6645", 12.0, 10.0, "panel", false, "wood_drawer")
@@ -862,15 +893,15 @@ static func _equipment_gain_label() -> Label:
 
 
 func _bamboo_slot_style() -> StyleBox:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("ece2cd")
-	sb.set_border_width_all(0)
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 4.0
-	return sb
+	return UI.flat_box({
+		"bg_color": Color("ece2cd"),
+		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"content_margin_left": 8.0,
+		"content_margin_right": 8.0,
+		"content_margin_top": 4.0,
+		"content_margin_bottom": 4.0,
+	})
 
 func _ledger_table_style() -> StyleBox:
 	return UI.padded_ornament("eae0c8", "9c734b", 8.0, 8.0, "panel", false, "estate_cubby")
@@ -908,6 +939,7 @@ func _style_talent_block(block: Node) -> void:
 		var heading := vb.get_child(1) as HBoxContainer
 		if not heading.draw.is_connected(_draw_talent_heading_rule):
 			heading.draw.connect(_draw_talent_heading_rule.bind(heading))
+			heading.sort_children.connect(heading.queue_redraw)
 	if vb.get_child_count() >= 3 and vb.get_child(2) is BoxContainer and not vb.has_node("TalentLedgerCard"):
 		var rows := vb.get_child(2) as BoxContainer
 		rows.add_theme_constant_override("separation", 10)
@@ -934,14 +966,24 @@ func _draw_talent_heading_rule(heading: HBoxContainer) -> void:
 	if not is_instance_valid(heading) or heading.get_child_count() < 2:
 		return
 	var left_lbl := heading.get_child(0) as Label
-	var right_lbl := heading.get_child(1) as Label
-	if left_lbl == null or right_lbl == null:
+	if left_lbl == null:
 		return
-	var rfont := right_lbl.get_theme_font("font")
-	var rfs := right_lbl.get_theme_font_size("font_size")
-	var rw := UI.Typography.text_width(rfont, right_lbl.text, rfs) if rfont != null else 28.0
 	var x0 := left_lbl.position.x + left_lbl.size.x + 8.0
-	var x1 := heading.size.x - rw - 8.0
+	var x1 := heading.size.x
+	for idx in range(1, heading.get_child_count()):
+		var child := heading.get_child(idx) as Control
+		if child == null or not child.visible:
+			continue
+		if child is Label:
+			var lbl := child as Label
+			if lbl.text.is_empty():
+				continue
+			var rfont := lbl.get_theme_font("font")
+			var rfs := lbl.get_theme_font_size("font_size")
+			var rw := UI.Typography.text_width(rfont, lbl.text, rfs) if rfont != null else lbl.size.x
+			x1 = minf(x1, lbl.position.x + lbl.size.x - rw - 8.0)
+		else:
+			x1 = minf(x1, child.position.x - 8.0)
 	if x1 <= x0 + 8.0:
 		return
 	var cy := roundf(heading.size.y * 0.5)
@@ -1255,13 +1297,20 @@ func _refresh_action_costs() -> void:
 		var offer: Dictionary=growth_data.get("actions",{}).get(entry[1],{})
 		var capped:=bool(growth_data.get(entry[2],false))
 		preview.visible=not capped
+		var has_shortage := false
 		if not capped:
 			var costs: Dictionary={"gold":int(offer.get("cost",0))} if entry[1]=="upgrade" else {"gold":int(offer.get("gold_cost",0)),str(growth_data.get("material","wood")):int(offer.get("cost",0))}
 			preview.set_costs(costs, stock, COST_SHORTAGE_COLOR)
+			for cost_key in costs:
+				if int(costs[cost_key]) > int(stock.get(cost_key, 0)):
+					has_shortage = true
+					break
 		var reason: ResourceText=group.get_node("Reason")
-		# The price hover shows shortages. The cap bar covers the expansion reason.
-		var suppressed_by_cap: bool = str(entry[1]) == "upgrade" and cap_redirect_active
-		reason.visible = not suppressed_by_cap and not reason.source_text.is_empty() and not reason.source_text.begins_with("还差")
+		# The price hover shows shortages; the cap bar covers expansion; maxed gear button already states the cap.
+		var offer_code := StringName(offer.get("code", &""))
+		var is_shortage := has_shortage or offer_code in [&"resource.gold_shortfall", &"resource.mithril_shortfall"]
+		var suppressed_by_cap: bool = (str(entry[1]) == "upgrade" and cap_redirect_active) or (str(entry[1]) == "forge" and capped)
+		reason.visible = not suppressed_by_cap and not reason.source_text.is_empty() and not is_shortage
 
 func _build_display() -> void:
 	var content := portrait_view.get_node("Content")
@@ -1325,7 +1374,7 @@ func _build_display() -> void:
 func _sync_identity() -> void:
 	if info_rail == null or sizing_info:return
 	sizing_info = true
-	portrait_view.badge.add_theme_color_override("font_color", Color("b7d9a0") if portrait_view.badge.text == "已招募" else Color("ccb89a"))
+	portrait_view.badge.add_theme_color_override("font_color", Color("b7d9a0") if bool(growth_data.get("owned", false)) else Color("ccb89a"))
 	for label in [portrait_view.title,portrait_view.subtitle]:
 		var font: Font=label.get_theme_font("font")
 		var font_size: int=label.get_theme_font_size("font_size")
