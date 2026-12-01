@@ -1,14 +1,14 @@
 {
-  "max_large_script_count": 1,
-  "large_scripts_max_lines": {
-    "scripts/views/shared/game_view.gd": 2293
-  },
+  "max_large_script_count": 0,
+  "large_scripts_max_lines": {},
   "core_hubs_max_lines": {
     "scripts/models/game_model.gd": 610,
-    "scripts/views/shared/game_view.gd": 2293,
+    "scripts/views/shared/game_view.gd": 1950,
     "scripts/views/camp/camp_villagers.gd": 1522,
     "scripts/views/camp/camp_management.gd": 1972
   },
   "views_stylebox_flat_new_max": 14,
-  "views_bare_create_tween_max": 2
+  "views_bare_create_tween_max": 2,
+  "views_model_preload_max": 78,
+  "views_deep_node_path_max": 159
 }

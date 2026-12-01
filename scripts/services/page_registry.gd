@@ -87,6 +87,27 @@ func focus_page(key: String, changed: bool) -> void:
 		node.on_page_focused(changed)
 
 
+func active_music_context(active_key: String) -> Dictionary:
+	var node := get_node_by_key(active_key)
+	if node != null and node.has_method("battle_music_context"):
+		return node.battle_music_context()
+	return {}
+
+
+func has_audible_battle(active_key: String) -> bool:
+	var node := get_node_by_key(active_key)
+	return node != null and node.has_method("has_audible_battle") and bool(node.has_audible_battle())
+
+
+func dispatch_active_back(active_key: String, from_keyboard := false) -> bool:
+	var node := get_node_by_key(active_key)
+	if node == null:
+		return false
+	if from_keyboard and node.has_method("handle_keyboard_back") and bool(node.handle_keyboard_back()):
+		return true
+	return node.has_method("handle_back") and bool(node.handle_back())
+
+
 func _disconnect_audio(key: String) -> void:
 	var entry: Dictionary = _entries.get(key, {})
 	if entry.has("sound_callback") and is_instance_valid(entry.node):

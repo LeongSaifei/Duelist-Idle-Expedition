@@ -895,7 +895,7 @@ func _set_closeup_open(open: bool) -> void:
 	if open:
 		closeup_host.visible = true
 	if motion_enabled and is_inside_tree():
-		_drawer_tween = TweenSlots.restart(self, &"_drawer_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_drawer_tween = TweenSlots.restart_tween(self, &"_drawer_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_drawer_tween.tween_method(_apply_zoom_t, _zoom_t, target, 0.24)
 		_drawer_tween.finished.connect(func():
 			_drawer_tween = null
@@ -923,7 +923,7 @@ func _pulse_folio_sheet() -> void:
 		return
 	_folio_tween = _kill_tween(_folio_tween)
 	closeup_host.modulate.a = 0.78
-	_folio_tween = TweenSlots.restart(self, &"_folio_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_folio_tween = TweenSlots.restart_tween(self, &"_folio_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_folio_tween.tween_property(closeup_host, "modulate:a", 1.0, 0.14)
 	_folio_tween.finished.connect(func(): _folio_tween = null)
 

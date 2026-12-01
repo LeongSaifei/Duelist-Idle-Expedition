@@ -150,6 +150,10 @@ def measure_ratchet_metrics() -> dict:
     large_scripts: dict[str, int] = {}
     stylebox_flat_count = 0
     bare_tween_count = 0
+    view_model_preload_count = 0
+    view_deep_node_path_count = 0
+    model_preload_re = re.compile(r'preload\(\s*["\']res://scripts/models/')
+    deep_path_re = re.compile(r'\$[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+){3,}')
 
     for gd in _iter_gd_files("scripts"):
         rel = gd.relative_to(ROOT).as_posix()
@@ -166,6 +170,9 @@ def measure_ratchet_metrics() -> dict:
                     stylebox_flat_count += 1
                 if "create_tween()" in line and rel != "scripts/views/shared/ui_motion.gd":
                     bare_tween_count += 1
+                if model_preload_re.search(line):
+                    view_model_preload_count += 1
+                view_deep_node_path_count += len(deep_path_re.findall(line))
 
     # Also track the 4 core refactored hubs explicitly even after they drop below 2,000 lines
     tracked_hubs = {}
@@ -185,6 +192,8 @@ def measure_ratchet_metrics() -> dict:
         "core_hubs_max_lines": tracked_hubs,
         "views_stylebox_flat_new_max": stylebox_flat_count,
         "views_bare_create_tween_max": bare_tween_count,
+        "views_model_preload_max": view_model_preload_count,
+        "views_deep_node_path_max": view_deep_node_path_count,
     }
 
 
@@ -218,6 +227,18 @@ def check_ratchet(current: dict, baseline: dict) -> list[str]:
         errors.append(
             f"Bare create_tween() in scripts/views/ grew: {current['views_bare_create_tween_max']} > "
             f"baseline {baseline['views_bare_create_tween_max']} (use UIMotion.restart_tween)"
+        )
+
+    if "views_model_preload_max" in baseline and current["views_model_preload_max"] > baseline["views_model_preload_max"]:
+        errors.append(
+            f"Direct scripts/views -> scripts/models preload grew: {current['views_model_preload_max']} > "
+            f"baseline {baseline['views_model_preload_max']} (route through scripts/contracts/)"
+        )
+
+    if "views_deep_node_path_max" in baseline and current["views_deep_node_path_max"] > baseline["views_deep_node_path_max"]:
+        errors.append(
+            f"Deep $A/B/C/D+ node paths in scripts/views/ grew: {current['views_deep_node_path_max']} > "
+            f"baseline {baseline['views_deep_node_path_max']} (prefer %UniqueName or @export)"
         )
 
     return errors

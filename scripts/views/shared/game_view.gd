@@ -2,6 +2,8 @@ extends Control
 @export var defer_secondary_pages := false
 const SecondaryPages = preload("res://scripts/views/shared/secondary_pages.gd")
 const PagePresenter = preload("res://scripts/views/shared/game_page_presenter.gd")
+const GameViewSeasonalSlips = preload("res://scripts/views/shared/game_view_seasonal_slips.gd")
+const GameViewPreferences = preload("res://scripts/views/shared/game_view_preferences.gd")
 const Motion = preload("res://scripts/views/shared/ui_motion.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 ## View: display snapshots and emit user intentions; no gameplay or disk access.
@@ -236,6 +238,8 @@ func _ready() -> void:
 	pages.roster.bind_presentation(refs.roster_browser.cards, visual_members, character_library, ui_audio)
 	pages.roster.action_requested.connect(action_requested.emit)
 	_register_core_services()
+	if ui_audio != null and ui_audio.has_method("warm_common_cues_async"):
+		ui_audio.warm_common_cues_async(_services().workers)
 	if not defer_secondary_pages:
 		for key in SecondaryPages.SCENES:
 			_services().pages.mount_page(key)
@@ -342,7 +346,7 @@ func _register_back_handlers(router: InputRouter) -> void:
 	router.register_back_handler(&"expedition_formation", InputRouter.PRIORITY_OVERLAY, func() -> bool:
 		if not management_window.visible:
 			return false
-		if active_page == "expedition" and expedition != null and expedition.has_method("handle_back") and expedition.handle_back():
+		if _services().pages.dispatch_active_back(active_page, false):
 			return true
 		if expedition != null and expedition.formation != null and expedition.formation.is_visible_in_tree():
 			expedition.close_formation()
@@ -904,11 +908,11 @@ func _sync_audio_context() -> void:
 	var compact_only := window_mode.compact and not window_mode.concealed and not management_open and not dialog_open
 	audio.set_window_silent(concealed_silent)
 	audio.set_compact_quiet(compact_only)
+	if is_instance_valid(motion_feedback) and motion_feedback.has_method("set_concealed"):
+		motion_feedback.set_concealed(concealed_silent)
 	if is_instance_valid(expedition):
 		expedition.set_audio_window_visible(not concealed_silent and not compact_only and (management_open or headless))
-	var battle := false
-	if active_page == "expedition" and (management_open or headless):
-		battle = expedition.has_audible_battle()
+	var battle := (management_open or headless) and _services().pages.has_audible_battle(active_page)
 	var audible := visible_window and master_volume > 0 and audio.get_bus_volume(AudioService.BUS_BGM) > 0
 	var location := active_page if management_open or headless else "dock"
 	if location == "camp" and not pages.camp.active_drawer.is_empty():
@@ -922,8 +926,11 @@ func _sync_audio_context() -> void:
 		camp_dock.ambient_audio.set_space(space, visible_window and master_volume > 0)
 		if space == "forge" and pages.has("forge") and "active_station" in pages.forge:
 			camp_dock.ambient_audio.set_forge_station(String(pages.forge.active_station))
+		var indoor_space: bool = management_open and not space.is_empty() and space not in ["dock", "camp", "pvp"]
+		audio.set_indoor_muffle(indoor_space, 1350.0 if space in ["codex", "almanac", "settings", "store"] else 1650.0)
+		audio.set_room_reverb(space in ["achievements", "shrine", "forge", "roster"], 0.11 if space in ["achievements", "shrine"] else 0.08)
 	var route_moving := Callable(expedition, &"is_music_route_moving") if location.begins_with("region_") and not battle else Callable()
-	var battle_cue: Dictionary = expedition.battle_music_context() if active_page == "expedition" and (management_open or headless) else {}
+	var battle_cue: Dictionary = _services().pages.active_music_context(active_page) if (management_open or headless) else {}
 	var active_occ := ""
 	if is_instance_valid(camp_dock):
 		active_occ = camp_dock.active_festival_id if not camp_dock.active_festival_id.is_empty() else camp_dock.active_event_id
@@ -1081,36 +1088,7 @@ func _sync_camp_page_environment(event: StringName = &"", minute := -1) -> void:
 
 
 func _mount_seasonal_slips() -> void:
-	if seasonal_showcase_window == null:
-		seasonal_showcase_window = Window.new()
-		seasonal_showcase_window.name = "SeasonalShowcaseWindow"
-		seasonal_showcase_window.visible = false
-		seasonal_showcase_window.borderless = true
-		seasonal_showcase_window.transparent = true
-		seasonal_showcase_window.transparent_bg = true
-		seasonal_showcase_window.always_on_top = true
-		seasonal_showcase_window.unresizable = true
-		seasonal_showcase_window.unfocusable = true
-		seasonal_showcase_window.gui_embed_subwindows = true
-		seasonal_showcase_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		seasonal_showcase_window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-		add_child(seasonal_showcase_window)
-	if seasonal_slip_mgmt == null:
-		seasonal_slip_mgmt = SeasonalSlipToast.new()
-		seasonal_slip_mgmt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		seasonal_slip_mgmt.almanac_requested.connect(_navigate.bind("almanac"))
-		seasonal_slip_mgmt.dismissed.connect(func():
-			if is_instance_valid(seasonal_showcase_window) and not seasonal_slip_mgmt.is_showing():
-				seasonal_showcase_window.visible = false)
-		seasonal_showcase_window.add_child(seasonal_slip_mgmt)
-	if npc_overlays == null and refs.has("management_surface"):
-		npc_overlays = CampNpcOverlays.new()
-		npc_overlays.interact_requested.connect(_dispatch_npc_interact)
-		npc_overlays.sound_requested.connect(func(kind: String):
-			if ui_audio != null:
-				ui_audio.play_camp_npc(kind))
-		refs.management_surface.add_child(npc_overlays)
-	seasonal_slip_dock = null
+	GameViewSeasonalSlips.mount_seasonal_slips(self)
 
 
 func show_seasonal_slip(title: String, subtitle: String, stamp_tex: Texture2D, accent := Color("9c3e2e"), duration := 5.5, context: Dictionary = {}) -> void:
@@ -1118,213 +1096,19 @@ func show_seasonal_slip(title: String, subtitle: String, stamp_tex: Texture2D, a
 
 
 func _present_seasonal_slip(title: String, subtitle: String, stamp_tex: Texture2D, accent := Color("9c3e2e"), duration := 5.5, context: Dictionary = {}) -> void:
-	if window_mode.is_hidden_to_tray():
-		return
-	_mount_seasonal_slips()
-	if seasonal_slip_mgmt == null or seasonal_showcase_window == null:
-		return
-	var ctx := context.duplicate(true)
-	if not ctx.has("scene_state"):
-		ctx["scene_state"] = _live_showcase_scene_state()
-	seasonal_slip_mgmt.set_daylight(camp_dock.daylight if is_instance_valid(camp_dock) else Vector3.ZERO)
-	window_mode.sync_showcase()
-	seasonal_showcase_window.unfocusable = true
-	seasonal_showcase_window.visible = true
-	seasonal_slip_mgmt.present_slip(title, subtitle, stamp_tex, accent, duration, ctx)
-	call_deferred("_sync_window_shape")
-	if ui_audio != null and ui_audio.has_method("play_almanac"):
-		ui_audio.play_almanac("ink_brush")
+	GameViewSeasonalSlips.present_seasonal_slip(self, title, subtitle, stamp_tex, accent, duration, context)
 
 
 func _live_showcase_scene_state() -> Dictionary:
-	if not is_instance_valid(camp_dock) or camp_dock.conditions.is_empty():
-		return {"season": 0, "weather": 0, "day_num": 1, "minute": 600.0}
-	var cond: Dictionary = camp_dock.conditions
-	var day_num := maxi(1, int(cond.get("day", 1)))
-	var s_idx := clampi(int(cond.get("season", 0)), 0, 3)
-	var w_idx := clampi(int(cond.get("weather", 0)), 0, camp_dock.Calendar.WEATHERS.size() - 1)
-	var minute := float(camp_dock.preview_minute) if camp_dock.preview_minute >= 0 else float(camp_dock.current_minute)
-	var sun: Dictionary = camp_dock.Calendar.sun_window_at(day_num, s_idx)
-	var dl: Vector3 = camp_dock.Calendar.daylight_at_minute(minute, float(sun.sunrise), float(sun.sunset))
-	var wind := float(camp_dock.wind)
-	var cel: Dictionary = camp_dock.Calendar.celestial_at(day_num, s_idx, minute)
-	var phen: Dictionary = camp_dock.Calendar.phenomena_at(day_num, s_idx, w_idx, minute, wind, float(camp_dock.temperature), dl.x)
-	var term: Dictionary = camp_dock.Calendar.solar_term_at(day_num, s_idx)
-	return {
-		"season": s_idx,
-		"weather": w_idx,
-		"day_num": day_num,
-		"minute": minute,
-		"daylight": dl,
-		"wind": wind,
-		"celestial": cel,
-		"phenomena": phen,
-		"festival_id": String(cond.get("festival_id", "")),
-		"event_id": String(cond.get("special_event_id", "")),
-		"term_decor": String(term.get("decor", "")),
-	}
+	return GameViewSeasonalSlips.live_showcase_scene_state(self)
 
 
 func _build_showcase_scene_state(day_num: int, s_idx: int, w_idx: int, minute: float, fest_id := "", ev_id := "", term_decor := "", boost_phenom := "") -> Dictionary:
-	var Cal = camp_dock.Calendar
-	var sun: Dictionary = Cal.sun_window_at(day_num, s_idx)
-	var dl: Vector3 = Cal.daylight_at_minute(minute, float(sun.sunrise), float(sun.sunset))
-	var cel: Dictionary = Cal.celestial_at(day_num, s_idx, minute)
-	var wind := 0.16
-	var phen: Dictionary = Cal.phenomena_at(day_num, s_idx, w_idx, minute, wind, 16.0, dl.x).duplicate(true)
-	if not boost_phenom.is_empty():
-		phen[boost_phenom] = 1.0
-	var atmo: Dictionary = Cal.vista_atmosphere(w_idx)
-	var snow := maxf(float(atmo.snow), 0.85 if boost_phenom == "first_snow" else 0.0)
-	var rain := maxf(float(atmo.rain), 0.45 if boost_phenom == "sunshower" else 0.0)
-	return {
-		"season": s_idx,
-		"weather": w_idx,
-		"day_num": day_num,
-		"minute": minute,
-		"daylight": dl,
-		"wind": wind,
-		"rain": rain,
-		"snow": snow,
-		"hail": float(atmo.hail),
-		"mist": float(atmo.mist),
-		"frost": float(atmo.frost),
-		"celestial": cel,
-		"phenomena": phen,
-		"festival_id": fest_id,
-		"event_id": ev_id,
-		"term_decor": term_decor,
-	}
+	return GameViewSeasonalSlips.build_showcase_scene_state(self, day_num, s_idx, w_idx, minute, fest_id, ev_id, term_decor, boost_phenom)
 
 
 func _check_seasonal_arrival_slips() -> void:
-	if not is_instance_valid(camp_dock) or camp_dock.conditions.is_empty():
-		return
-	var stamp_size := SeasonalSlipToast.stamp_size(false)
-	var cond: Dictionary = camp_dock.conditions
-	var day_num := int(cond.get("day", 1))
-	var s_idx := clampi(int(cond.get("season", 0)), 0, 3)
-	var w_idx := clampi(int(cond.get("weather", 0)), 0, camp_dock.Calendar.WEATHERS.size() - 1)
-	var occ_id := String(cond.get("occasion_id", ""))
-	var term_name := String(cond.get("solar_term_name", ""))
-	var term_decor := String(camp_dock.Calendar.solar_term_at(day_num, s_idx).get("decor", ""))
-	var active_ids: Array = camp_dock.phenomena.get("active_ids", [])
-	var dev_preview: bool = (pages.has("settings") and bool(pages.settings.get("advanced_open"))) or camp_dock.preview_minute >= 0
-	if not _seasonal_slip_primed or dev_preview:
-		_seasonal_slip_primed = true
-		_last_slip_day = day_num
-		_last_slip_occ = occ_id
-		_last_slip_term = term_name
-		_last_slip_spell = String(cond.get("spell_id", ""))
-		for pid in active_ids:
-			_seen_phenom_slips["%d:%s" % [day_num, String(pid)]] = true
-		return
-	if day_num != _last_slip_day:
-		_last_slip_day = day_num
-		_seen_phenom_slips.clear()
-
-	# Priority 1: Festival / Special Event natural arrival
-	if not occ_id.is_empty() and occ_id != _last_slip_occ:
-		_last_slip_occ = occ_id
-		_last_slip_term = term_name
-		if occ_id == "caravan_market":
-			return
-		var occ_name := String(cond.get("occasion_name", ""))
-		var occ_kind := String(cond.get("occasion_kind", "festival"))
-		var fest_d: Dictionary = cond.get("festival", {})
-		var ev_d: Dictionary = cond.get("special_event", {})
-		var occ_col := Color(String(fest_d.get("color", ev_d.get("color", "9c3e2e"))))
-		var bl_short := String(camp_dock.climate_blessing.get("short", ""))
-		var occ_desc := String(fest_d.get("desc", ev_d.get("desc", "")))
-		var night_occasions := ["summer_matsuri", "mid_autumn", "halloween", "christmas", "new_years_eve", "tanabata", "lantern_night", "bonfire_feast", "starlight_watch"]
-		var show_min := 21.5 * 60.0 if occ_id in night_occasions else 10.5 * 60.0
-		var fx_theme := "blossom" if occ_id == "hanami" else ("snow" if occ_id in ["christmas", "new_years_eve"] else ("meteors" if occ_id == "starlight_watch" else "default"))
-		var scene_st := _build_showcase_scene_state(day_num, s_idx, 0 if occ_id in ["hanami", "mid_autumn", "starlight_watch"] else w_idx, show_min, occ_id if occ_kind == "festival" else "", occ_id if occ_kind != "festival" else "", term_decor)
-		show_seasonal_slip(occ_name, occ_desc, AlmanacArt.occasion_stamp_texture(occ_id, true, stamp_size), occ_col, 5.5, {
-			"category": GameText.interface("seasonal_slip_toast.category.festival" if occ_kind == "festival" else "seasonal_slip_toast.category.event"),
-			"blessing": bl_short,
-			"fx_theme": fx_theme,
-			"scene_state": scene_st,
-		})
-		return
-	if occ_id.is_empty():
-		_last_slip_occ = ""
-
-	# Priority 2: Major Solar Term first day (立春/春分/立夏/夏至/立秋/秋分/立冬/冬至)
-	if bool(cond.get("solar_term_major", false)) and int(cond.get("solar_term_day", 0)) == 1 and term_name != _last_slip_term and not term_name.is_empty():
-		_last_slip_term = term_name
-		var season_accents: Array[Color] = [Color("9e4d5e"), Color("43684a"), Color("a05030"), Color("3d6278")]
-		var season_fx: Array[String] = ["blossom", "fireflies", "default", "snow"]
-		var t_hint := String(cond.get("solar_term_hint", ""))
-		var t_phen := String(cond.get("solar_term_phenology", ""))
-		var t_custom := String(cond.get("solar_term_custom", ""))
-		var scene_st := _build_showcase_scene_state(day_num, s_idx, w_idx, 9.5 * 60.0, "", "", term_decor)
-		show_seasonal_slip(term_name, t_phen if not t_phen.is_empty() else t_hint, AlmanacArt.solar_term_stamp_texture(s_idx, stamp_size), season_accents[s_idx], 5.5, {
-			"category": GameText.interface("seasonal_slip_toast.category.term"),
-			"tag": t_hint,
-			"blessing": t_custom,
-			"fx_theme": season_fx[s_idx],
-			"scene_state": scene_st,
-		})
-		return
-	_last_slip_term = term_name
-
-	# Priority 2b: Multi-Day Synoptic Weather Spell Day-1 natural arrival
-	var spell_id := String(cond.get("spell_id", ""))
-	if not spell_id.is_empty() and int(cond.get("spell_day", 0)) == 1 and spell_id != _last_slip_spell:
-		_last_slip_spell = spell_id
-		var spell_d: Dictionary = cond.get("synoptic_spell", {})
-		var sp_name := String(cond.get("spell_name", ""))
-		var sp_dur := int(cond.get("spell_duration", 3))
-		var sp_phase := String(cond.get("spell_phase", ""))
-		var sp_bl: Dictionary = spell_d.get("blessing", {})
-		var sp_short := String(sp_bl.get("short", ""))
-		var sp_col := Color(String(spell_d.get("color", "5c7a8a")))
-		var scene_st := _build_showcase_scene_state(day_num, s_idx, w_idx, 15.5 * 60.0, "", "", term_decor)
-		show_seasonal_slip(sp_name, String(spell_d.get("desc", sp_phase)), AlmanacArt.spell_stamp_texture(spell_id, true, stamp_size), sp_col, 5.5, {
-			"category": GameText.interface("seasonal_slip_toast.category.spell"),
-			"tag": GameText.interface("seasonal_slip_toast.spell_days") % sp_dur,
-			"blessing": sp_short,
-			"fx_theme": "snow" if spell_id == "cold_snap" else "default",
-			"scene_state": scene_st,
-		})
-		return
-	if spell_id.is_empty():
-		_last_slip_spell = ""
-
-	# Priority 3: Rare visual phenomenon first arrival on this day
-	const RARE_PHENOMS := ["blood_moon", "aurora", "rainbow", "meteors", "first_snow", "sunshower", "fireflies"]
-	for pid: String in RARE_PHENOMS:
-		if active_ids.has(pid):
-			var dedup_key := "%d:%s" % [day_num, pid]
-			if not _seen_phenom_slips.has(dedup_key):
-				_seen_phenom_slips[dedup_key] = true
-				var p_name := ""
-				var p_hint := ""
-				if pid == "aurora":
-					p_name = GameText.camp_ui("camp_calendar_model.phenomena_at.aurora_name")
-					p_hint = GameText.camp_ui("camp_calendar_model.phenomena_at.aurora_hint")
-				else:
-					for spec: Dictionary in camp_dock.Calendar.PHENOMENA_CATALOG:
-						if String(spec.id) == pid:
-							p_name = String(spec.name)
-							p_hint = String(spec.hint)
-							break
-				if not p_name.is_empty():
-					var p_col := Color("9c3e2e") if pid == "blood_moon" else (Color("2b7a68") if pid == "aurora" else (Color("43684a") if pid == "fireflies" else Color("3d6278")))
-					var p_min := 22.5 * 60.0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15.5 * 60.0 if pid in ["rainbow", "sunshower"] else 16.5 * 60.0)
-					var p_w := 0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15 if pid in ["rainbow", "sunshower"] else 4)
-					var p_fx := "aurora" if pid == "aurora" else ("meteors" if pid == "meteors" else ("blood_moon" if pid == "blood_moon" else ("fireflies" if pid == "fireflies" else ("rainbow" if pid in ["rainbow", "sunshower"] else "snow"))))
-					var bl_short := String(camp_dock.climate_blessing.get("short", ""))
-					var scene_st := _build_showcase_scene_state(day_num, 3 if pid == "aurora" else s_idx, p_w, p_min, "", "", term_decor, pid)
-					var stamp_tex := AlmanacArt.phenomenon_stamp_texture("meteors" if pid == "aurora" else pid, true, stamp_size)
-					show_seasonal_slip(p_name, p_hint, stamp_tex, p_col, 5.5, {
-						"category": GameText.interface("seasonal_slip_toast.category.phenomenon"),
-						"blessing": bl_short,
-						"fx_theme": p_fx,
-						"scene_state": scene_st,
-					})
-					return
+	GameViewSeasonalSlips.check_seasonal_arrival_slips(self)
 
 func _display_conditions(_state: Dictionary) -> void:
 	_sync_camp_page_environment(&"conditions")
@@ -2033,104 +1817,7 @@ func set_save_status(text: String, failed: bool) -> void:
 		_present_page("settings")
 
 func apply_preferences(values: Dictionary) -> void:
-	var environment: Variant = values.get("camp_environment", {})
-	pages.settings.set_developer_mode(environment is Dictionary and environment.get("developer", false) == true)
-	var thunder: Variant = values.get("thunder_enabled", true)
-	refs.thunder.set_pressed_no_signal(thunder if thunder is bool else true)
-	camp_dock.set_thunder_enabled(refs.thunder.button_pressed)
-	var precip: Variant = values.get("precipitation_enabled", true)
-	var precip_on: bool = precip if precip is bool else true
-	if refs.has("precipitation"): refs.precipitation.set_pressed_no_signal(precip_on)
-	camp_dock.set_precipitation_enabled(precip_on)
-	var leaves: Variant = values.get("seasonal_particles_enabled", true)
-	var leaves_on: bool = leaves if leaves is bool else true
-	if refs.has("seasonal_particles"): refs.seasonal_particles.set_pressed_no_signal(leaves_on)
-	camp_dock.set_seasonal_particles_enabled(leaves_on)
-	var fdecor: Variant = values.get("festival_decor_enabled", true)
-	var fdecor_on: bool = fdecor if fdecor is bool else true
-	if refs.has("festival_decor"): refs.festival_decor.set_pressed_no_signal(fdecor_on)
-	camp_dock.set_festival_decor_enabled(fdecor_on)
-	if pages.has("camp") and pages.camp.has_method("set_festival_decor_enabled"):
-		pages.camp.set_festival_decor_enabled(fdecor_on)
-	var dl_mode := String(values.get("daylight_mode", "cycle"))
-	camp_dock.set_daylight_mode(dl_mode)
-	pages.settings.show_daylight_mode(camp_dock.daylight_mode)
-	var bubbles_pref: Variant = values.get("villager_bubbles_enabled", true)
-	villager_bubbles_enabled = bubbles_pref if bubbles_pref is bool else true
-	if refs.has("villager_bubbles"): refs.villager_bubbles.set_pressed_no_signal(villager_bubbles_enabled)
-	camp_dock.set_villager_bubbles_enabled(villager_bubbles_enabled)
-	var sc_pref: Variant = values.get("start_compact", false)
-	start_compact_enabled = sc_pref if sc_pref is bool else false
-	if refs.has("start_compact"): refs.start_compact.set_pressed_no_signal(start_compact_enabled)
-	var ambient_audio_pref: Variant = values.get("ambient_audio_enabled", true)
-	var amb_on: bool = ambient_audio_pref if ambient_audio_pref is bool else true
-	if refs.has("ambient_audio"):
-		refs.ambient_audio.set_pressed_no_signal(amb_on)
-	_apply_ambient_audio(amb_on)
-	var stored_chronicle: Variant = values.get("climate_chronicle", {})
-	if stored_chronicle is Dictionary:
-		var ph: Variant = stored_chronicle.get("phenomena", [])
-		var tm: Variant = stored_chronicle.get("terms", [])
-		var oc: Variant = stored_chronicle.get("occasions", [])
-		climate_chronicle = {
-			"phenomena": ph.duplicate() if ph is Array else [],
-			"terms": tm.duplicate() if tm is Array else [],
-			"occasions": oc.duplicate() if oc is Array else [],
-		}
-		if codex_page != null and codex_page.has_method("set_climate_chronicle"):
-			codex_page.set_climate_chronicle(climate_chronicle)
-	camp_dock.restore_environment(values)
-	var pinned: Variant = values.get("pinned", false)
-	var dock_pin: Variant = values.get("dock_pinned", true)
-	var motion: Variant = values.get("reduce_motion", false)
-	var saved_fps: Variant = values.get("fps_cap", 60)
-	var saved_vol: Variant = values.get("master_volume", 100)
-	var saved_sfx: Variant = values.get("ui_sfx_enabled", true)
-	fps_cap = 30 if (saved_fps is int or saved_fps is float) and int(saved_fps) <= 30 else 60
-	master_volume = clampi(int(saved_vol), 0, 100) if (saved_vol is int or saved_vol is float) else 100
-	if master_volume > 0:
-		_last_nonzero_volume = master_volume
-	ui_sfx_enabled = saved_sfx if saved_sfx is bool else true
-	pages.settings.show_fps(fps_cap)
-	if refs.has("dock_pinned"):
-		refs.dock_pinned.set_pressed_no_signal(dock_pin if dock_pin is bool else true)
-	refs.pinned.set_pressed_no_signal(pinned if pinned is bool else false)
-	refs.motion.set_pressed_no_signal(motion if motion is bool else false)
-	if refs.has("master_volume"):
-		refs.master_volume.set_value_no_signal(float(master_volume))
-	if refs.has("ui_sfx"):
-		refs.ui_sfx.set_pressed_no_signal(ui_sfx_enabled)
-	pages.settings.sync_switches()
-	pages.settings.show_volume(master_volume)
-	var sound_preferences := {
-		"master_volume": master_volume,
-		"ui_volume": int(values.get("ui_volume", 100)),
-		"sfx_volume": int(values.get("sfx_volume", 100)),
-		"ambient_volume": int(values.get("ambient_volume", 100)),
-		"ui_sfx_enabled": ui_sfx_enabled,
-		"ambient_audio_enabled": amb_on,
-		"thunder_enabled": refs.thunder.button_pressed,
-	}
-	for key in ["bgm_volume", "battle_audio_enabled"]:
-		if values.has(key): sound_preferences[key] = values[key]
-	_services().audio.apply_preferences(sound_preferences)
-	_show_audio_channels()
-	_apply_fps_cap()
-	_sync_portrait_playback()
-	window_mode.set_dock_pinned(refs.dock_pinned.button_pressed if refs.has("dock_pinned") else true)
-	window_mode.set_pinned(management_window, refs.pinned.button_pressed)
-	# Old DPI overrides must not become camp-size preferences.
-	var scale: Variant = values.get("dock_scale", 0.0)
-	var index := SCALE_OPTIONS.find(float(scale)) if scale is float or scale is int else 0
-	refs.ui_scale.select(maxi(index, 0))
-	window_mode.set_scale(SCALE_OPTIONS[maxi(index, 0)])
-	pages.settings.sync_display_preview(
-		SCALE_OPTIONS[maxi(index, 0)],
-		refs.pinned.button_pressed,
-		refs.motion.button_pressed,
-		refs.dock_pinned.button_pressed if refs.has("dock_pinned") else true)
-	window_mode.start_at_bottom()
-	_sync_dock_mode()
+	GameViewPreferences.apply_preferences(self, values)
 
 func _save_settings() -> void:
 	var values := get_preferences()
@@ -2143,37 +1830,7 @@ func _sync_portrait_playback() -> void:
 	_sync_audio_context()
 
 func get_preferences() -> Dictionary:
-	var amb_enabled: bool = refs.ambient_audio.button_pressed if refs.has("ambient_audio") else camp_dock.ambient_audio_enabled
-	var audio_prefs := _services().audio.export_preferences()
-	return {
-		"pinned": refs.pinned.button_pressed,
-		"dock_pinned": refs.dock_pinned.button_pressed if refs.has("dock_pinned") else true,
-		"start_compact": start_compact_enabled,
-		"villager_bubbles_enabled": villager_bubbles_enabled,
-		"daylight_mode": camp_dock.daylight_mode,
-		"thunder_enabled": refs.thunder.button_pressed,
-		"precipitation_enabled": refs.precipitation.button_pressed if refs.has("precipitation") else camp_dock.precipitation_enabled,
-		"seasonal_particles_enabled": refs.seasonal_particles.button_pressed if refs.has("seasonal_particles") else camp_dock.seasonal_particles_enabled,
-		"festival_decor_enabled": refs.festival_decor.button_pressed if refs.has("festival_decor") else camp_dock.festival_decor_enabled,
-		"ambient_audio_enabled": amb_enabled,
-		"reduce_motion": refs.motion.button_pressed,
-		"dock_scale": window_mode.ui_scale,
-		"fps_cap": fps_cap,
-		"master_volume": master_volume,
-		"ui_volume": int(audio_prefs.get("ui_volume", 100)),
-		"sfx_volume": int(audio_prefs.get("sfx_volume", 100)),
-		"ambient_volume": int(audio_prefs.get("ambient_volume", 100)),
-		"battle_audio_enabled": audio_prefs.battle_audio_enabled,
-		"bgm_volume": int(audio_prefs.get("bgm_volume", 100)),
-		"ui_sfx_enabled": ui_sfx_enabled,
-		"camp_clock_offset": camp_dock.clock_offset_seconds,
-		"climate_chronicle": climate_chronicle.duplicate(true),
-		"camp_environment": {"calendar_version": 2, "origin": camp_dock.calendar.origin, "developer": pages.settings.advanced_open,
-			"season": camp_dock.calendar.season_override, "weather": camp_dock.calendar.weather_override,
-			"overrides": camp_dock.calendar.overrides.duplicate(),
-			"weather_prayer": camp_dock.calendar.weather_prayer_state(),
-			"leaf_piles": camp_dock.scenery.get_node("FallingLeaves").snapshot(camp_dock.conditions.day),
-			"transition": camp_dock.weather.snapshot(camp_dock.conditions.day)}}
+	return GameViewPreferences.get_preferences(self)
 
 var _chrome_frames: Dictionary = {}
 var _empty_chrome_box := StyleBoxEmpty.new()
