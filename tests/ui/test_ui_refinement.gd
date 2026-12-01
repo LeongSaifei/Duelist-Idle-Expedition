@@ -457,7 +457,7 @@ func run() -> void:
  craft_hall.go_to_floor(0, false); await settle()
  game._select_hero("knight"); await settle()
  var rb = game.refs.roster_browser
- check(is_equal_approx(rb.drawer_panel.custom_minimum_size.x, 396.0) and game.talent_rows is HBoxContainer and rb.journal_view.content.get_node("SkillHeading").text.begins_with("战技 "),"residence drawer compacts to 396px single-shell with 3-col horizontal talent strip and merged skill heading")
+ check(is_equal_approx(rb.drawer_panel.custom_minimum_size.x, 396.0) and game.talent_rows is HBoxContainer and rb.journal_view.content.has_node("SkillStrip") and not game.refs.hero_move.text.is_empty(),"residence drawer compacts to 396px single-shell with 3-col horizontal talent strip and recessed skill strip")
  check(game.refs.upgrade.icon == null and game.refs.forge.icon == null,"residence primary lacquer buttons omit stranded far-left icons for pure centered typography")
  check(game.talent_attempt.text.is_empty() and game.talent_attempt.tooltip_text.is_empty() and rb.identity_header.get_node_or_null("OpenHumanCodex") == null,"residence subtracts repeated fixed-talent noise and keeps codex navigation out of the drawer header")
  rb._set_action_hover_preview(0, true)

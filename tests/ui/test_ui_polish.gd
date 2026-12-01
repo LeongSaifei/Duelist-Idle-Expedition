@@ -167,6 +167,24 @@ func run() -> void:
    for pr in plates.values():
     if nr.intersects(Rect2(pr)):npc_clear=false
  check(npc_clear,"1F visiting neighbors stay below front-row hero nameplates and clear of the open dossier drawer")
+ # Residence polish & compliance regression checks: 50-hero weapon classification, contract row sync, unified PageRegistry audio, Lv N forge banner, SkillStrip, and maxed-gear reason suppression.
+ var ResContract=preload("res://scripts/contracts/residence_contract.gd")
+ var wf_ok: bool = WeaponArt._classify("Humans/Ranger/Windrunner","风行者")=="archer" and WeaponArt._classify("Humans/Knight/Inquisitor","异端审判")=="paladin" and WeaponArt._classify("Humans/Knight/Banneret","执旗官")=="commander" and WeaponArt._classify("Humans/Alchemist/Bapper","投弹工匠")=="musketeer" and WeaponArt._classify("Humans/Assassin/Duelist","决斗家")=="samurai" and WeaponArt._classify("Humans/Monk/ZenMaster","禅心尊者")=="samurai" and WeaponArt._classify("Humans/Alchemist/PlagueDoctor","鸟嘴医者")=="sorcerer"
+ check(wf_ok,"weapon forge classifies modern Ranger, Knight, Alchemist, Monk, and Duelist classes accurately without retired terms")
+ var slots_6: Array=hall._slot_formation(6)
+ var contract_sync: bool = is_equal_approx(float(slots_6[0].ny), ResContract.BACK_ROW_NY) and is_equal_approx(float(slots_6[2].ny), ResContract.FRONT_ROW_NY) and ResContract.NAMEPLATE_MIN_FONT_PX >= 10
+ var tiny_plate: Dictionary = hall._fit_nameplate(ThemeDB.fallback_font, "极其漫长的测试姓名", true, 99, 44.0)
+ check(contract_sync and int(tiny_plate.font_size) >= ResContract.NAMEPLATE_MIN_FONT_PX,"ResidenceContract row ratios match hall stage and nameplate fallback never drops below 10px")
+ game.ui_audio.clear_requested_log()
+ game.pages.roster._emit_sound(ResContract.SOUND_RECRUIT_SEAL)
+ var talisman_btn: Button = game.pages.roster.talent_talisman_btn
+ check(game.ui_audio.last_requested_kind == ResContract.SOUND_RECRUIT_SEAL and talisman_btn != null and bool(talisman_btn.get_meta("ui_custom_audio", false)),"ResidencePage routes audio through PageRegistry DOMAIN_RESIDENCE and TalentTalismanButton avoids double-fire audio")
+ hall.play_forge_effect(game.selected_visual, 5, "")
+ var forge_headline: String = String(hall._celebrations[-1].headline) if not hall._celebrations.is_empty() else ""
+ var skill_strip: Node = browser.journal_view.content.get_node_or_null("SkillStrip")
+ res_model.state.roster[0].gear = Data.MAX_GEAR
+ game.render(res_model.snapshot()); browser.set_growth_tab_silent(1); await frame()
+ check(forge_headline.contains("Lv 5") and not forge_headline.contains("+5") and skill_strip != null and not game.refs.forge_reason.visible,"forge celebration uses Lv N typography, archive wraps hero skill in SkillStrip, and maxed gear hides duplicate reason text")
  game.free();await process_frame
  print("RESULT: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

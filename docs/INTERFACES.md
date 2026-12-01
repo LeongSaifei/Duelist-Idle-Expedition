@@ -337,6 +337,19 @@
 | `AlmanacArt` (`scripts/views/camp/almanac_art.gd`) / `SeasonalSlipToast` (`scripts/views/shared/seasonal_slip_toast.gd`) / `WindowMode` (`scripts/views/shared/window_mode.gd`) / `CampTactileFx` (`scripts/views/camp/camp_tactile_fx.gd`) | `AlmanacVistaWindow`、`AlmanacThermalCurve`（信号 `scrub_hour_changed(hour)` / `scrub_changed(active, min, pinned)`，方法 `set_phenomena_windows` / `pin_minute` / `unpin`）、`AlmanacCraftButtonBox`、`teru_bozu_icon_texture`、`calendar_icon_texture(id)`、`spell_stamp_texture`、`solar_term_stamp_texture`、`distant_cloud_watermark_texture`、`hanko_today_texture`、`phenomenon_stamp_texture`、`occasion_stamp_texture`、`moon_phase_icon_texture`；`SeasonalSlipToast.present_slip(..., context)` / `dismiss(...)`；`WindowMode.sync_showcase()`；`CampTactileFx.brush_at(...)` / `set_motion_enabled(...)` | 承载 2× `NEAREST` 浮世绘风物窗、24h 水墨曲线、浅色桧木和纸拟物按钮、独立无焦透明 `SeasonalShowcaseWindow` 居中立绘告知卡（详见 [天象告知窗与观天排版规范](UI/weather-showcase.md)）及桌面 100% 静音微互动 |
 | `UiAudio` / `CampAmbientAudio` | `UiAudio.ALMANAC_VOLUME_DB`、`play_almanac(kind)`；`CampAmbientAudio.set_conditions(...)` / `target_levels()` | 响应 `AlmanacContract.VALID_SOUNDS` 全部 8 类书房拟音（`book_open / month / day / seal / ink_brush / focus_tick / curve_tick / boundary`）；桌面营地条按实时天气、风力、季节、气温、昼夜与节庆驱动 7 层零外部素材自然白噪音 |
 
+## 居所契约与接口
+
+居所跨舞台布局、2.5D 室内光影、右侧卷宗、昼夜活态与 16 组程序化拟音的常量与校验统一收口于 `scripts/contracts/residence_contract.gd`（唯一契约真相源）；完整画布几何、排版规范、图标表面适配与动效矩阵见 [居所界面设计、排版规范与接口契约](UI/roster-preparation.md)。
+
+| 模块 | 接口 / 信号 | 方向与约定 |
+| --- | --- | --- |
+| `ResidenceContract` (`scripts/contracts/residence_contract.gd`) | `SLOTS_PER_FLOOR`、`UNIFORM_HERO_ZOOM`、`DRAWER_WIDTH_PX`、`BACK_ROW_NY / FRONT_ROW_NY / SINGLE_ROW_NY`、`NAMEPLATE_MIN_FONT_PX`、`VALID_SOUNDS`（16 项）、`AUDIO_SPECS`、`MOTION`、`VALID_LIFE_STATES`、`VALID_EMOTES`、`make_hall_entry`、`validate_hall_entry`、`validate_stage_state` | 定义每层 6 席双排纵深、铭牌 `>= 10 px` 字号底线、16 组拟音规格与昼夜生活态合法集合 |
+| `ResidencePage` (`scripts/views/residence/residence_page.gd`) | 信号：`action_requested(action, id)`、`visual_shortcut_requested(id)`、`sound_requested(kind)`（经 `PageRegistry` 注册 `AudioService.DOMAIN_RESIDENCE`）、`npc_{interact,codex,veranda}_requested`；方法：`snapshot_domains()`（`["common", "roster", "bag", "neighbors"]`）、`present_snapshot`、`apply_environment_context`、`set_npc_motion_enabled`、`handle_escape`、`handle_shortcut`、`finish_session_reset` | 由 `GameView` 与 `PageRegistry` 统一管理生命周期、气候环境与音效域路由，与远征编队严格解耦 |
+| `ResidenceHallStage` (`scripts/views/residence/residence_hall_stage.gd`) | `present_roster`、`go_to_floor`、`focus_visual`、`set_drawer_transition / inset`、`play_reaction`、`play_{level_up,forge,recruit}_effect`、`ordered_floor_visuals`、`actor_nameplate_rects`、`wall_plaque_rect`、`get_stage_state`、`trigger_life_beat`、`wake_visual`、`get_actor_life_state`、`active_life_emote_count` | 承载 560×350 2× `NEAREST` 多楼层室内、真比例立绘、2.5D 光影/轮廓影与零自动音频原地生活态 |
+| `RosterPage` / `RosterPagePresenter` | `set_drawer_open`、`set_growth_tab_silent`、`present_growth`、`pulse_action_button`、`nudge_blocked_action`；`refresh_roster`、`refresh_details`、`refresh_equipment`、`bind_availability` | 承载 396 px 单层胡桃木和纸卷宗、档案/装备折耳木签、洗髓符、战技条、资材短缺悬停与长按连点加速 |
+| `ResidenceInteriorArt` / `WeaponForgeArt` | `get_room_texture(floor, tier, db, season, stairs, moon_phase)`、`clear_cache()`；`present(visual_id, job, level, cap, mat)`、`_classify(visual_id, job)` | 室内四季昼夜月相合成（含 1F/2F/3F 室外窗景）与覆盖 50 名同伴的 8 系 4 阶像素武器展台 |
+| `UiAudio` (`scripts/views/shared/ui_audio.gd`) | `RESIDENCE_VOLUME_DB`、`play_residence(kind: String)` | 响应 `ResidenceContract.VALID_SOUNDS` 全部 16 组居所程序化拟音，经 `AudioService.DOMAIN_RESIDENCE` 统一调度 |
+
 ## 统一术语与文案契约（`Glossary` / `CopyFormat` / `CopyCatalog`）
 
 模型与视图共用以下语言接口。

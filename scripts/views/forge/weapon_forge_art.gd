@@ -75,21 +75,23 @@ func present(visual_id: String, job_name: String, level: int, cap: int, mat_name
 
 static func _classify(visual_id: String, job_name: String) -> String:
 	var low := (visual_id + " " + job_name).to_lower()
-	if low.contains("bulwark") or low.contains("重卫"):
+	if low.contains("bulwark") or low.contains("guardian") or low.contains("cavalry") or low.contains("重卫") or low.contains("禁卫") or low.contains("重骑"):
 		return "bulwark"
-	if low.contains("paladin") or low.contains("crusader") or low.contains("祈师") or low.contains("十字军"):
+	if low.contains("paladin") or low.contains("crusader") or low.contains("inquisitor") or low.contains("誓卫") or low.contains("十字军") or low.contains("审判"):
 		return "paladin"
-	if low.contains("commander") or low.contains("统帅"):
+	if low.contains("commander") or low.contains("banneret") or low.contains("统帅") or low.contains("执旗"):
 		return "commander"
-	if low.contains("musketeer") or low.contains("cannon") or low.contains("gunner") or low.contains("火炮"):
+	if low.contains("musketeer") or low.contains("cannon") or low.contains("gunner") or low.contains("bapper") or low.contains("pyromaniac") or low.contains("火炮") or low.contains("投弹") or low.contains("纵火"):
 		return "musketeer"
-	if low.contains("marksman") or low.contains("windwalker") or low.contains("sniper") or low.contains("sharpshooter") or low.contains("archer") or low.contains("射") or low.contains("弓") or low.contains("狙"):
+	if low.contains("marksman") or low.contains("windrunner") or low.contains("windwalker") or low.contains("sniper") or low.contains("sharpshooter") or low.contains("archer") or low.contains("ballista") or low.contains("falconer") or low.contains("trapper") or low.contains("skirmisher") or low.contains("ranger") or low.contains("射") or low.contains("弓") or low.contains("狙") or low.contains("弩") or low.contains("标枪"):
 		return "archer"
-	if low.contains("assassin") or low.contains("rogue") or low.contains("刺") or low.contains("忍"):
+	if low.contains("duelist") or low.contains("决斗"):
+		return "samurai"
+	if low.contains("assassin") or low.contains("rogue") or low.contains("shinobi") or low.contains("shadowblade") or low.contains("nightstalker") or low.contains("phantomthief") or low.contains("poisoner") or low.contains("刺") or low.contains("忍"):
 		return "assassin"
-	if low.contains("warlock") or low.contains("sorcerer") or low.contains("pyromancer") or low.contains("mage") or low.contains("法") or low.contains("术"):
+	if low.contains("warlock") or low.contains("sorcerer") or low.contains("pyromancer") or low.contains("chronomancer") or low.contains("archon") or low.contains("evoker") or low.contains("necromancer") or low.contains("electromancer") or low.contains("alchemist") or low.contains("plaguedoctor") or low.contains("madchemist") or low.contains("toxicologist") or low.contains("mage") or low.contains("法") or low.contains("术") or low.contains("医") or low.contains("药"):
 		return "sorcerer"
-	if low.contains("warlord") or low.contains("samurai") or low.contains("duelist") or low.contains("决斗") or low.contains("狂") or low.contains("武") or low.contains("战将"):
+	if low.contains("warlord") or low.contains("samurai") or low.contains("blademaster") or low.contains("swordsaint") or low.contains("kensei") or low.contains("berserker") or low.contains("executioner") or low.contains("spellblade") or low.contains("ronin") or low.contains("monk") or low.contains("zenmaster") or low.contains("ironfist") or low.contains("drunkenfist") or low.contains("winddancer") or low.contains("tigerclaw") or low.contains("狂") or low.contains("武") or low.contains("战将") or low.contains("剑") or low.contains("破军") or low.contains("浪人") or low.contains("拳") or low.contains("禅"):
 		return "samurai"
 	return "bulwark"
 

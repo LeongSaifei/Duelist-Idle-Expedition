@@ -311,7 +311,7 @@ func _register_core_services() -> void:
 			svc.pages.register(key, pages[key], config)
 	pages.camp.shop_factory = svc.pages.mount_page.bind("shop")
 	if pages.has("roster"):
-		svc.pages.register("roster", pages.roster, {"extra_motion_method": &"set_npc_motion_enabled"})
+		svc.pages.register("roster", pages.roster, {"audio_domain": AudioService.DOMAIN_RESIDENCE, "extra_motion_method": &"set_npc_motion_enabled"})
 	if pages.has("settings"):
 		svc.pages.register("settings", pages.settings)
 	svc.pages.register_factory("achievements", _build_achievement_panel, {"audio_domain": AudioService.DOMAIN_ACHIEVEMENT})
@@ -389,10 +389,6 @@ func _bind_scene() -> void:
 	pages = Bindings.collect(self, "game_page")
 	camp_dock = $CampDock
 	PagePresenter.bind_camp_signals(self)
-	if pages.has("roster") and pages.roster.has_signal("floor_audio_requested"):
-		pages.roster.floor_audio_requested.connect(func(kind: String):
-			if ui_audio != null:
-				ui_audio.play_residence(kind))
 	if pages.has("roster") and pages.roster.has_signal("npc_interact_requested"):
 		pages.roster.npc_interact_requested.connect(_dispatch_npc_interact)
 	if pages.has("roster") and pages.roster.has_signal("npc_codex_requested"):
@@ -409,10 +405,6 @@ func _bind_scene() -> void:
 				_roster_drawer_pinned = false
 				refs.roster_browser.set_drawer_open(false, true))
 	if refs.has("roster_browser"):
-		if refs.roster_browser.has_signal("tab_audio_requested"):
-			refs.roster_browser.tab_audio_requested.connect(func(kind: String):
-				if ui_audio != null:
-					ui_audio.play_residence(kind))
 		refs.roster_browser.drawer_closed.connect(func():
 			_roster_drawer_pinned = false
 			if ui_audio != null:

@@ -202,7 +202,7 @@ static func _draw_floor1_vista(img: Image, db: int, season: int, moon_phase := 0
 	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh))
 
 
-static func _draw_floor2_vista(img: Image, db: int, season: int) -> void:
+static func _draw_floor2_vista(img: Image, db: int, season: int, moon_phase := 0.5) -> void:
 	# Circular Marumado window vista: cx=262, cy=115, r=44
 	var cx := 262
 	var cy := 115
@@ -237,6 +237,39 @@ static func _draw_floor2_vista(img: Image, db: int, season: int) -> void:
 				col = InteriorStage.shade_environment(PINE_DARK, db, DUSK_TINT, NIGHT_TINT)
 				col.a = 245.0 / 255.0
 			PixelPainter.pixel(img, cx + dx, cy + dy, col)
+	# Crisp night stars & phase-accurate moon inside upper-right sky of Marumado (db == 2)
+	if db == 2:
+		var moon_lum := 0.5 * (1.0 - cos(fposmod(moon_phase, 1.0) * TAU))
+		for st: Vector2i in [Vector2i(-14, -26), Vector2i(2, -32), Vector2i(-24, -10), Vector2i(28, -8), Vector2i(-6, -18), Vector2i(14, -30)]:
+			var sx: int = cx + st.x
+			var sy: int = cy + st.y
+			if st.x * st.x + st.y * st.y <= (r - 3) * (r - 3):
+				PixelPainter.pixel(img, sx, sy, Color("fff8e0", 240.0 / 255.0) if moon_lum < 0.35 else Color("f7f1d7", 240.0 / 255.0))
+		var mx := cx + 16
+		var my := cy - 18
+		var halo_c := top_c.lerp(Color("9db5dc"), lerpf(0.06, 0.34, moon_lum))
+		halo_c.a = 238.0 / 255.0
+		var dark_moon_c := top_c.lerp(Color("2c3e5e"), 0.52)
+		dark_moon_c.a = 240.0 / 255.0
+		var moon_r := 6.0
+		for mdy in range(-8, 9):
+			for mdx in range(-8, 9):
+				var px := mx + mdx
+				var py := my + mdy
+				if (px - cx) * (px - cx) + (py - cy) * (py - cy) > (r - 2) * (r - 2):
+					continue
+				var d2 := mdx * mdx + mdy * mdy
+				if d2 <= 64 and d2 > 36:
+					if moon_lum > 0.12:
+						PixelPainter.pixel(img, px, py, halo_c)
+				elif d2 <= 36:
+					var lit: float = Calendar.moon_lit_at(float(mdx) / moon_r, float(mdy) / moon_r, moon_phase)
+					if lit > 0.02:
+						var mc := Color("fff8dc") if lit > 0.45 else Color("e8dcb2")
+						mc.a = 245.0 / 255.0
+						PixelPainter.pixel(img, px, py, mc)
+					else:
+						PixelPainter.pixel(img, px, py, dark_moon_c)
 	# Organic overhanging seasonal branch curving across upper-left window edge (strictly inside circular cutout)
 	var b_leaf := InteriorStage.shade_environment(SAKURA_HI if season == 0 else (MAPLE_HI if season == 2 else (SNOW_HI if season == 3 else PINE_HI)), db, DUSK_TINT, NIGHT_TINT)
 	var b_leaf_m := InteriorStage.shade_environment(SAKURA_MID if season == 0 else (MAPLE_MID if season == 2 else PINE_MID), db, DUSK_TINT, NIGHT_TINT)
@@ -337,7 +370,7 @@ static func _compose_room(floor_idx: int, tier: int, db: int, season: int, has_u
 	if floor_idx == 0:
 		_draw_floor1_vista(img, db, season, moon_phase)
 	elif floor_idx == 1:
-		_draw_floor2_vista(img, db, season)
+		_draw_floor2_vista(img, db, season, moon_phase)
 	else:
 		_draw_floor3_vista(img, db, moon_phase)
 

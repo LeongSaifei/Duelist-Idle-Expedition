@@ -304,13 +304,16 @@ func set_drawer_inset(is_open: bool, target_width: float, animate := true) -> vo
 	var target_t := 1.0 if is_open else 0.0
 	if animate and motion_enabled and is_inside_tree():
 		if is_open:
+			if not selected_visual.is_empty():
+				wake_visual(selected_visual, false)
 			_trigger_focus_pulse(selected_visual, true)
+		var dur := float(Contract.MOTION.drawer_open_sec if is_open else Contract.MOTION.drawer_close_sec)
 		_fallback_drawer_tween = TweenSlots.restart_tween(self, &"fallback_drawer_tween").set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
 		_fallback_drawer_tween.tween_method(func(val: float):
 			_selection_t = val
 			drawer_width = target_width * val
 			_layout_floor_actors()
-			_redraw_all(), _selection_t, target_t, 0.17)
+			_redraw_all(), _selection_t, target_t, dur)
 	else:
 		_selection_t = target_t
 		drawer_width = _target_drawer_width
@@ -895,7 +898,7 @@ func _trigger_celebration(visual_id: String, kind: String, headline: String, sub
 		"headline": headline,
 		"subline": subline,
 		"time": 0.0,
-		"duration": 0.95,
+		"duration": float(Contract.MOTION.celebration_sec),
 	})
 	play_reaction(visual_id)
 	if motion_enabled and _actor_foot_points.has(visual_id):
@@ -962,7 +965,7 @@ func _sync_floor_actors() -> void:
 func _slot_formation(count: int) -> Array[Dictionary]:
 	# Returns [{nx, ny, depth_scale, is_back}] for 1..6 characters in a compact, 3D-layered troupe formation:
 	# - Up to 4 front-row heroes grouped cleanly across the center tatami mat;
-	# - At most 2 back-row heroes stepped forward onto the mid-tatami (ny=0.705) between front-row gaps,
+	# - At most 2 back-row heroes stepped forward onto the mid-tatami (Contract.BACK_ROW_NY=0.680) between front-row gaps,
 	#   dropping heads below shoji lattices, courtyard vista, Fuji round window, katana rack & staircase.
 	var out: Array[Dictionary] = []
 	var front_xs: Array[float] = []
@@ -994,10 +997,10 @@ func _slot_formation(count: int) -> Array[Dictionary]:
 			]
 			back_xs = [lerpf(0.306, 0.275, spread), lerpf(0.614, 0.725, spread)]
 	# Order back row FIRST so front-row actors naturally Z-sort in front of back-row actors!
-	# Two-row troupe depth (back ny=0.680, front ny=0.818) keeps front-row nameplates cleanly above 1F strolling visiting neighbors.
-	var front_ny := 0.818 if not back_xs.is_empty() else 0.775
+	# Two-row troupe depth (Contract.BACK_ROW_NY / FRONT_ROW_NY) keeps front-row nameplates cleanly above 1F strolling visiting neighbors.
+	var front_ny := Contract.FRONT_ROW_NY if not back_xs.is_empty() else Contract.SINGLE_ROW_NY
 	for bx in back_xs:
-		out.append({"nx": bx, "ny": 0.680, "depth_scale": 0.86, "is_back": true})
+		out.append({"nx": bx, "ny": Contract.BACK_ROW_NY, "depth_scale": 0.86, "is_back": true})
 	for fx in front_xs:
 		out.append({"nx": fx, "ny": front_ny, "depth_scale": 1.02, "is_back": false})
 	return out
@@ -1442,7 +1445,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _wheel_ready() -> bool:
 	var now := Time.get_ticks_msec()
-	if now - _last_wheel_ms < 185:
+	if now - _last_wheel_ms < int(Contract.MOTION.wheel_debounce_ms):
 		return false
 	_last_wheel_ms = now
 	return true
@@ -1704,6 +1707,10 @@ func compute_nameplate_layouts() -> Array[Dictionary]:
 
 func actor_nameplate_rects() -> Dictionary:
 	return HallCanvas.actor_nameplate_rects(self)
+
+
+func _fit_nameplate(font: Font, hero_name: String, is_owned: bool, level: int, max_pill_w: float) -> Dictionary:
+	return HallCanvas._fit_nameplate(self, font, hero_name, is_owned, level, max_pill_w)
 
 
 func wall_plaque_rect() -> Rect2:
