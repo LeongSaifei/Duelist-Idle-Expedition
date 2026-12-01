@@ -2704,36 +2704,36 @@ func _test_expedition_deployment() -> void:
 	provider.reset_deployment()
 	check(PartyRosterRules.formation_for_map(model.state, map_id).is_empty(),
 		"deploy: reset_deployment clears saved custom formation for that map")
-	# 2b) 关卡内纯备战席直拖上阵、原地替换、下阵与空二队进关
+	# 2b) 关卡内当前队点将木案：仅含当前队伍成员，暂撤保留队籍、可拖回或换位，禁止非本队成员混入
 	var recall_one := provider.recall_deployed_hero("knight")
-	check(bool(recall_one.ok) and model.party_of(0) == ["ranger"],
-		"deploy: recalling a deployed hero returns them to the pure bench")
+	check(bool(recall_one.ok) and model.party_of(0) == ["knight", "ranger"] and not provider._deploy_cells.has("knight"),
+		"deploy: recalling a deployed hero stages them on the bench while preserving current-team membership")
 	var recall_last := provider.recall_deployed_hero("ranger")
-	check(not bool(recall_last.ok) and model.party_of(0) == ["ranger"],
-		"deploy: team one preserves at least one hero unless replaced in-place")
-	var replace_res := provider.deploy_bench_hero("cleric", provider._deploy_cells.get("ranger", Vector2i(0, 2)))
-	check(bool(replace_res.ok) and model.party_of(0) == ["cleric"],
-		"deploy: dropping a bench hero onto the sole teammate replaces them atomically")
+	check(not bool(recall_last.ok) and provider._deploy_cells.has("ranger"),
+		"deploy: team one preserves at least one deployed hero on the board")
+	var foreign_res := provider.deploy_bench_hero("cleric", provider._deploy_cells.get("ranger", Vector2i(0, 2)))
+	check(not bool(foreign_res.ok) and model.party_of(0) == ["knight", "ranger"],
+		"deploy: heroes outside the current team cannot be deployed from the in-stage bench")
 	var add_res := provider.deploy_bench_hero("knight", Vector2i(2, 3))
-	check(bool(add_res.ok) and model.party_of(0).has("knight") and provider._deploy_cells.get("knight") == Vector2i(2, 3),
-		"deploy: dropping a bench hero onto an open red cell deploys them at that exact cell")
+	check(bool(add_res.ok) and provider._deploy_cells.get("knight") == Vector2i(2, 3),
+		"deploy: dropping a staged current-team hero onto an open red cell deploys them at that exact cell")
 	provider.cancel_deployment()
 	check(not provider._deploying and not model.expedition_party_locked(0),
 		"deploy: cancel_deployment returns to map cleanly")
-	# 空二队允许直接进入布阵态再拖人上阵
+	# 二队部署：只操作已编入乙队的成员
 	model.state.camp = 12
-	model.state.party_b = []
+	model.state.party_b = ["cleric"]
 	var prov_b = Provider.new(model, 1)
 	prov_b.request_stage(Expedition.stage_id_at(0))
 	prov_b.request_deploy()
-	check(prov_b._deploying and model.party_of(1).is_empty(),
-		"deploy: an empty second team can enter deployment directly to draft from the bench")
-	var b_add := prov_b.deploy_bench_hero("ranger", Vector2i(1, 3))
-	check(bool(b_add.ok) and model.party_of(1) == ["ranger"],
-		"deploy: dragging from bench into empty team two deploys onto the battlefield")
-	var b_recall := prov_b.recall_deployed_hero("ranger")
-	check(bool(b_recall.ok) and model.party_of(1).is_empty(),
-		"deploy: team two can recall down to zero heroes cleanly")
+	check(prov_b._deploying and prov_b._deploy_cells.has("cleric"),
+		"deploy: team two enters deployment with its assigned members")
+	var b_recall := prov_b.recall_deployed_hero("cleric")
+	check(bool(b_recall.ok) and model.party_of(1) == ["cleric"] and prov_b._deploy_cells.is_empty(),
+		"deploy: team two can stage its member off-board while keeping team two membership")
+	var b_redeploy := prov_b.deploy_bench_hero("cleric", Vector2i(1, 3))
+	check(bool(b_redeploy.ok) and prov_b._deploy_cells.get("cleric") == Vector2i(1, 3),
+		"deploy: dragging staged team-two hero back onto battlefield restores placement")
 	prov_b.cancel_deployment()
 
 	# 3) SaveStore v11 -> v12 迁移与 formations 校验往返。

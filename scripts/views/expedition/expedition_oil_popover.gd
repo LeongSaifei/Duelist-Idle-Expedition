@@ -14,10 +14,12 @@ signal closed
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
+const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
-const SLIP_WIDTH := 360.0
+const SLIP_WIDTH := 364.0
 const OIL_NAME_FONT_SIZE := 12
 const OIL_DETAIL_FONT_SIZE := 11
 
@@ -34,34 +36,42 @@ var forge_link_button: Button
 func _init() -> void:
 	name = "ExpeditionOilSlip"
 	visible = false
+	clip_contents = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = Vector2(SLIP_WIDTH, 0)
-	var sheet := UI.flat_box({
-		"bg_color": Color("f6f0e2", 0.97),
-		"corner_radius_top_left": 4, "corner_radius_top_right": 4,
-		"corner_radius_bottom_left": 4, "corner_radius_bottom_right": 4,
-		"shadow_size": 14,
-		"shadow_offset": Vector2(0, 5),
-		"shadow_color": Color(0.10, 0.07, 0.04, 0.26),
-		"content_margin_left": 12,
-		"content_margin_right": 12,
-		"content_margin_top": 12,
-		"content_margin_bottom": 10,
-	})
-	add_theme_stylebox_override("panel", sheet)
+	var sheet_pad := StyleBoxEmpty.new()
+	sheet_pad.content_margin_left = 14.0
+	sheet_pad.content_margin_right = 14.0
+	sheet_pad.content_margin_top = 18.0
+	sheet_pad.content_margin_bottom = 16.0
+	add_theme_stylebox_override("panel", sheet_pad)
 	draw.connect(_draw_slip_chrome)
 	_build()
 
 
 func _draw_slip_chrome() -> void:
 	var s := size
-	if s.x < 24.0 or s.y < 24.0:
+	if s.x < 24.0 or s.y < 36.0:
 		return
-	draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(0.96, 0.92, 0.80, 0.44))
-	var brow: Color = TEAM_COLORS[clampi(_selected_team, 0, TEAM_COLORS.size() - 1)]
-	draw_rect(Rect2(0.0, 0.0, s.x, 3.0), brow)
-	draw_rect(Rect2(0.0, 3.0, s.x, 1.0), Color(1.0, 0.99, 0.95, 0.78))
-	draw_rect(Rect2(0.0, s.y - 2.0, s.x, 2.0), Color(0.36, 0.27, 0.16, 0.14))
+	var paper_rect := Rect2(2.0, 6.0, s.x - 4.0, s.y - 11.0)
+	# 1. 柔和双层接地投影
+	draw_rect(Rect2(paper_rect.position + Vector2(2.0, 5.0), paper_rect.size), Color(0.08, 0.05, 0.02, 0.28))
+	draw_rect(Rect2(paper_rect.position + Vector2(1.0, 2.0), paper_rect.size), Color(0.10, 0.07, 0.04, 0.16))
+	# 2. 手抄古纸药帖主体 + 和纸纤维 + 顶轴投影 + 暗金乌丝细线
+	draw_rect(paper_rect, Color("f3ead5", 0.98))
+	draw_texture_rect(WASHI_TEX, paper_rect, true, Color(0.95, 0.89, 0.74, 0.48))
+	draw_rect(Rect2(paper_rect.position.x, paper_rect.position.y, paper_rect.size.x, 3.0), Color(0.10, 0.06, 0.03, 0.20))
+	draw_rect(Rect2(paper_rect.position.x + 8.0, paper_rect.position.y + 5.0, paper_rect.size.x - 16.0, 1.0), Color("b89254", 0.44))
+	draw_rect(Rect2(paper_rect.position.x + 8.0, paper_rect.end.y - 4.0, paper_rect.size.x - 16.0, 1.0), Color("b89254", 0.44))
+	# 3. 顶部竹木卷轴杆 + 鎏金铜头 + 队色丝绳系结（甲朱红 / 乙靛蓝）
+	HudSpecs.draw_wood_roller_h(self, -5.0, 0.0, s.x + 10.0, 7.0, 6.0, true)
+	var knot_col: Color = TEAM_COLORS[clampi(_selected_team, 0, TEAM_COLORS.size() - 1)]
+	var mid_x := roundf(s.x * 0.5)
+	draw_rect(Rect2(mid_x - 4.0, -1.0, 8.0, 8.5), knot_col)
+	draw_rect(Rect2(mid_x - 2.0, 0.0, 4.0, 2.0), knot_col.lightened(0.32))
+	# 4. 底部压纸竹条 + 右下角火漆小印
+	HudSpecs.draw_wood_roller_h(self, -1.0, s.y - 5.5, s.x + 2.0, 5.0, 4.0, true)
+	HudSpecs.draw_wax_seal(self, Vector2(s.x - 14.0, s.y - 12.0), 4.2)
 
 
 func _build() -> void:
@@ -70,11 +80,12 @@ func _build() -> void:
 	add_child(col)
 
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
+	head.set_meta("ui_text_icon_row", false)
+	head.add_theme_constant_override("separation", 7)
 	col.add_child(head)
 
-	team_icon = UI.texture_rect(UIIcons.team_banner(0, 16), 16)
-	team_icon.custom_minimum_size = Vector2(16, 16)
+	team_icon = UI.texture_rect(UIIcons.team_banner(0, 20), 20)
+	team_icon.custom_minimum_size = Vector2(20, 20)
 	head.add_child(team_icon)
 
 	title_label = Label.new()
@@ -130,7 +141,7 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func present(forge_snap: Dictionary, selected_team: int) -> void:
 	_selected_team = clampi(selected_team, 0, TEAM_COLORS.size() - 1)
-	team_icon.texture = UIIcons.team_banner(_selected_team, 16)
+	team_icon.texture = UIIcons.team_banner(_selected_team, 20)
 	var tname := Glossary.team_name(_selected_team)
 	UI.set_copy(title_label, GameText.battle_ui("expedition_oil_popover.present.title_label_text") % tname)
 	title_label.add_theme_color_override("font_color", TEAM_COLORS[_selected_team])
@@ -173,7 +184,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ok else Control.CURSOR_ARROW
 
 	var norm := UI.flat_box({
-		"bg_color": Color("edf1e3") if is_active else (Color("f0e7d4") if ok else Color("eee7d8", 0.62)),
+		"bg_color": Color("e8efe0") if is_active else (Color("f3ead7") if ok else Color("ede6d7", 0.50)),
 		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
 		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
 		"content_margin_left": 7,
@@ -196,8 +207,9 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 		var bs := btn.size
 		if bs.y < 10.0:
 			return
-		var bar_col := UI.GREEN if is_active else (accent if ok else accent.lerp(Color("9a9082"), 0.65))
-		btn.draw_rect(Rect2(0.0, 5.0, 2.5, bs.y - 10.0), bar_col))
+		# 克制重点突出：仅当前生效药油显露苔松绿竖标，未持有项安静退后不再抢眼
+		if is_active:
+			btn.draw_rect(Rect2(0.0, 5.0, 2.5, bs.y - 10.0), UI.GREEN))
 
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -209,30 +221,37 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	row.add_theme_constant_override("separation", 8)
 	btn.add_child(row)
 
-	# 左侧专属像素药瓶图章
+	# 左侧专属药瓶木龛（生效中采用深胡桃漆木槽配鎏金底沿托起釉彩药瓶，可涂抹用暖杉木槽，未持有自然退隐）
 	var flask_wrap := PanelContainer.new()
 	flask_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flask_wrap.custom_minimum_size = Vector2(32, 32)
+	flask_wrap.custom_minimum_size = Vector2(34, 34)
 	flask_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fbox := UI.flat_box({
-		"bg_color": Color("e5dac0") if ok or is_active else Color("e8e1d2", 0.72),
+		"bg_color": Color("312319") if is_active else (Color("dfd0ae") if ok else Color("e5decb", 0.68)),
 		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
 		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"content_margin_left": 2,
-		"content_margin_top": 2,
-		"content_margin_right": 2,
-		"content_margin_bottom": 2,
+		"content_margin_left": 4,
+		"content_margin_top": 4,
+		"content_margin_right": 4,
+		"content_margin_bottom": 4,
 	})
 	flask_wrap.add_theme_stylebox_override("panel", fbox)
+	flask_wrap.draw.connect(func():
+		var fs := flask_wrap.size
+		if is_active:
+			flask_wrap.draw_texture_rect(WALNUT_TEX, Rect2(Vector2.ZERO, fs), true, Color(0.88, 0.74, 0.58, 0.30))
+			flask_wrap.draw_rect(Rect2(2.0, fs.y - 1.5, fs.x - 4.0, 1.5), Color("d6a856", 0.72))
+		else:
+			flask_wrap.draw_rect(Rect2(1.0, 0.0, fs.x - 2.0, 1.5), Color(0.22, 0.15, 0.08, 0.16)))
 	row.add_child(flask_wrap)
 
 	var flask := TextureRect.new()
 	flask.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flask.texture = UIIcons.item_at("oil_" + oid, 26)
+	flask.texture = UIIcons.item_at("oil_" + oid, 24, &"dark" if is_active else &"light")
 	flask.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	flask.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	flask.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	flask.custom_minimum_size = Vector2(26, 26)
+	flask.custom_minimum_size = Vector2(24, 24)
 	flask.modulate = Color.WHITE if (ok or is_active) else Color(0.70, 0.66, 0.60, 0.72)
 	flask_wrap.add_child(flask)
 
@@ -319,9 +338,10 @@ func open_above(anchor_ctrl: Control, forge_snap: Dictionary, selected_team: int
 		_open_tween.kill()
 		_open_tween = null
 	if _motion_enabled and is_inside_tree():
+		sound_requested.emit("scroll_unfurl", -18.0)
 		modulate.a = 0.0
 		_open_tween = TweenSlots.restart_tween(self, &"open_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_open_tween.tween_property(self, "modulate:a", 1.0, 0.12)
+		_open_tween.tween_property(self, "modulate:a", 1.0, 0.14)
 	else:
 		modulate.a = 1.0
 

@@ -109,24 +109,26 @@ func _skin_button(button: Button) -> void:
 	empty.content_margin_right = 6
 	empty.content_margin_top = 2
 	empty.content_margin_bottom = 2
-	var hover := StyleBoxFlat.new()
-	hover.set_border_width_all(0)
-	hover.set_corner_radius_all(2)
-	hover.content_margin_left = 6
-	hover.content_margin_right = 6
-	hover.content_margin_top = 2
-	hover.content_margin_bottom = 2
-	var pressed := hover.duplicate() as StyleBoxFlat
+	var hover := UI.flat_box({
+		"bg_color": Color("dfd0b0", 0.65) if _in_battle else Color("dccfb4", 0.55),
+		"corner_radius_top_left": 2, "corner_radius_top_right": 2,
+		"corner_radius_bottom_left": 2, "corner_radius_bottom_right": 2,
+		"content_margin_left": 6, "content_margin_right": 6,
+		"content_margin_top": 2, "content_margin_bottom": 2,
+	})
+	var pressed := UI.flat_box({
+		"bg_color": Color("d8c59e", 0.82) if _in_battle else Color("d8c59e", 0.80),
+		"corner_radius_top_left": 2, "corner_radius_top_right": 2,
+		"corner_radius_bottom_left": 2, "corner_radius_bottom_right": 2,
+		"content_margin_left": 6, "content_margin_right": 6,
+		"content_margin_top": 2, "content_margin_bottom": 2,
+	})
 	if _in_battle:
-		hover.bg_color = Color("dfd0b0", 0.65)
-		pressed.bg_color = Color("d8c59e", 0.82)
 		button.add_theme_color_override("font_color", Color("3b2e22"))
 		for st in ["font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 			button.add_theme_color_override(st, Color("221810"))
 		button.add_theme_color_override("font_pressed_color", Color("9e3d2d"))
 	else:
-		hover.bg_color = Color("dccfb4", 0.55)
-		pressed.bg_color = Color("d8c59e", 0.80)
 		button.add_theme_color_override("font_color", Color("5e4b36"))
 		for st in ["font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 			button.add_theme_color_override(st, Color("291d13"))

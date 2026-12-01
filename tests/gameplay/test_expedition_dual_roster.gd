@@ -395,32 +395,24 @@ func _check_deployment_bench(model: Model, page: Control, provider: Provider) ->
 	var bench_by_id := {}
 	for card in page.battle_layer.deploy_bench_row.get_children():
 		bench_by_id[card.hero_id] = card
-	for blocked_id in ["ranger", "rogue"]:
-		var blocked_card: Button = bench_by_id[blocked_id]
-		var portrait: ShaderMaterial = blocked_card._actor.actor.material
-		check(blocked_card.disabled and blocked_card._get_drag_data(Vector2.ZERO) == null
-			and blocked_card._name_tag.text == model.hero_of(blocked_id).name
-			and blocked_card._name_tag.get_theme_color("font_color") != UI.INK
-			and portrait != null and portrait.get_shader_parameter("muted") == true,
-			"ui: a member away with Team B or over budget retains their name in a fully gray disabled bench card")
-	var cleric_card: Button = bench_by_id.cleric
-	check(not cleric_card.disabled and not cleric_card._can_quick_deploy, "ui: a full team still allows valid replacements without enabling quick add")
-	var battle_view: Control = page.battle_layer.battle_view
-	var bench_payload := {"kind": "bench_hero", "hero_id": "cleric"}
-	var donor_cell: Vector2i = provider._deploy_cells.mage
-	var empty_cell: Vector2i = Expedition.deployable_cells(Expedition.map_of(0)).all.filter(
-		func(cell: Vector2i) -> bool: return not provider._deploy_cells.values().has(cell))[0]
-	check(battle_view._bench_hover_state(donor_cell, bench_payload).swap and not battle_view._bench_hover_state(empty_cell, bench_payload).valid,
-		"ui: a full team highlights only replaceable cells for the available reserve")
-	page.deployment_bench_quick_requested.emit("cleric")
-	check(not page.battle_layer.deploy_feedback_pill.visible and not model.party_of(0).has("cleric"),
-		"ui: a blocked quick add neither changes the team nor displays the full-team message")
-	check(provider.recall_deployed_hero("mage").ok, "model: recalling a member frees a seat")
+	check(bench_by_id.size() == 2 and bench_by_id.has("knight") and bench_by_id.has("mage")
+		and not bench_by_id.has("ranger") and not bench_by_id.has("cleric") and not bench_by_id.has("rogue"),
+		"ui: deployment bench lists ONLY current-team members, excluding Team B and unassigned heroes")
+	check(bool(bench_by_id.knight.is_deployed) and bool(bench_by_id.mage.is_deployed),
+		"ui: active current-team members show as deployed on the walnut bench")
+	check(not provider.deploy_bench_hero("cleric", provider._deploy_cells.mage).ok and model.party_of(0) == ["knight", "mage"],
+		"model: unassigned heroes cannot be injected through the deployment bench")
+	check(provider.recall_deployed_hero("mage").ok and model.party_of(0) == ["knight", "mage"] and not provider._deploy_cells.has("mage"),
+		"model: recalling a current-team member stages them off-board while preserving their team membership")
 	await _frames(3)
+	var mage_card: Button = null
 	for card in page.battle_layer.deploy_bench_row.get_children():
-		if card.hero_id == "cleric":
-			cleric_card = card
-	check(not cleric_card.disabled and cleric_card._can_quick_deploy, "ui: the bench immediately enables quick add when a seat opens")
+		if card.hero_id == "mage":
+			mage_card = card
+	check(mage_card != null and not mage_card.is_deployed and mage_card._can_quick_deploy,
+		"ui: recalled current-team member waits on the bench ready for quick redeploy")
+	check(provider.quick_deploy_bench_hero("mage").ok and provider._deploy_cells.has("mage"),
+		"model: quick redeploy returns the staged current-team member onto the battlefield")
 	provider.cancel_deployment()
 	model.set_expedition_party_locked(1, false)
 	model.state.camp = 12

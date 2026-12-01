@@ -5,6 +5,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
+const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
@@ -12,6 +13,8 @@ const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
+const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
+const BAMBOO_TEX = preload("res://assets/ui/textures/bamboo_grain.png")
 const MAP_OVERLAY_Z = Specs.MAP_OVERLAY_Z
 static var CHAPTER_NUMERALS := Specs.CHAPTER_NUMERALS
 const REGION_UI_THEMES = Specs.REGION_UI_THEMES
@@ -145,38 +148,91 @@ static func _skin(host: Control) -> void:
 	host.war_letter = PanelContainer.new()
 	host.war_letter.name = "WarLetter"
 	host.war_letter.z_index = MAP_OVERLAY_Z
+	host.war_letter.clip_contents = false
 	host.war_letter.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.war_letter.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	host.war_letter.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	host.war_letter.grow_vertical = Control.GROW_DIRECTION_END
 	host.war_letter.offset_right = -18.0
 	host.war_letter.offset_top = 16.0
-	host.war_letter.offset_left = -196.0
-	var letter_box := UI.flat_box({
-		"bg_color": Color("f6efe0", 0.93),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"shadow_size": 6,
-		"shadow_offset": Vector2(0, 2),
-		"shadow_color": Color(0.12, 0.08, 0.05, 0.16),
-		"content_margin_left": 12.0,
-		"content_margin_right": 12.0,
-		"content_margin_top": 9.0,
-		"content_margin_bottom": 9.0,
-	}).duplicate() as StyleBoxFlat
-	host.war_letter.add_theme_stylebox_override("panel", letter_box)
+	host.war_letter.offset_left = -208.0
+	var letter_pad := StyleBoxEmpty.new()
+	letter_pad.content_margin_left = 14.0
+	letter_pad.content_margin_right = 14.0
+	letter_pad.content_margin_top = 16.0
+	letter_pad.content_margin_bottom = 14.0
+	host.war_letter.add_theme_stylebox_override("panel", letter_pad)
 	host.war_letter.draw.connect(func():
-		var s  = host.war_letter.size
-		if s.x < 40.0 or s.y < 30.0:
+		var s: Vector2 = host.war_letter.size
+		if s.x < 40.0 or s.y < 36.0:
 			return
-		var t  = host._active_ui_theme()
-		host.war_letter.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(t.washi_tint))
-		host.war_letter.draw_rect(Rect2(3.0, 0.0, s.x - 6.0, 1.0), Color(t.top_hi))
-		host.war_letter.draw_rect(Rect2(3.0, s.y - 2.0, s.x - 6.0, 2.0), Color(t.bottom_shade)))
+		var t: Dictionary = host._active_ui_theme()
+		var dark_ui := bool(t.get("dark", false))
+		var paper_col := Color("231e21", 0.94) if dark_ui else Color("f3ead4", 0.96)
+		var paper_rect := Rect2(2.0, 6.0, s.x - 4.0, s.y - 11.0)
+		# 1. 柔和双层投影（贴合浮世绘长卷纸面）
+		host.war_letter.draw_rect(Rect2(paper_rect.position + Vector2(2.0, 4.0), paper_rect.size), Color(0.08, 0.05, 0.03, 0.24 if not dark_ui else 0.36))
+		host.war_letter.draw_rect(Rect2(paper_rect.position + Vector2(1.0, 2.0), paper_rect.size), Color(0.10, 0.07, 0.04, 0.16))
+		# 2. 手抄和纸卷身 + 纤维纹理 + 卷轴下方阴影与古金乌丝内衬
+		host.war_letter.draw_rect(paper_rect, paper_col)
+		host.war_letter.draw_texture_rect(WASHI_TEX, paper_rect, true, Color(t.washi_tint) if not dark_ui else Color(0.65, 0.58, 0.52, 0.18))
+		host.war_letter.draw_rect(Rect2(paper_rect.position.x, paper_rect.position.y, paper_rect.size.x, 3.0), Color(0.10, 0.06, 0.03, 0.22))
+		var rule_col := Color("c69c56", 0.42) if dark_ui else Color("9e7a48", 0.36)
+		host.war_letter.draw_rect(Rect2(paper_rect.position.x + 8.0, paper_rect.position.y + 5.0, paper_rect.size.x - 16.0, 1.0), rule_col)
+		host.war_letter.draw_rect(Rect2(paper_rect.position.x + 8.0, paper_rect.end.y - 4.0, paper_rect.size.x - 16.0, 1.0), rule_col)
+		# 3. 顶部竹木卷轴杆（略宽于纸身 + 鎏金铜轴头 + 中央朱绳系结）
+		HudSpecs.draw_wood_roller_h(host.war_letter, -4.0, 0.0, s.x + 8.0, 7.0, 6.0, true)
+		var mid_x := roundf(s.x * 0.5)
+		host.war_letter.draw_rect(Rect2(mid_x - 3.0, -1.0, 6.0, 8.5), Color("9e3226"))
+		host.war_letter.draw_rect(Rect2(mid_x - 1.5, 0.0, 3.0, 2.0), Color("df6d54"))
+		# 4. 底部细圆压纸竹条 + 右下角微缩朱红火漆小印
+		HudSpecs.draw_wood_roller_h(host.war_letter, -1.0, s.y - 5.5, s.x + 2.0, 5.0, 4.0, true)
+		HudSpecs.draw_wax_seal(host.war_letter, Vector2(s.x - 15.0, s.y - 16.0), 5.0))
 	host.war_letter.visible = false
 	host.map_view.add_child(host.war_letter)
 	host.war_letter.minimum_size_changed.connect(host._pin_war_letter_top_right)
 	host.map_view.resized.connect(host._pin_war_letter_top_right)
+
+	# 卷起收拢态：点击舆图空白时，军情卷轴卷成一支精致小竹卷挂在右上角，悬停/点击即重新展卷
+	var rolled := Button.new()
+	rolled.name = "WarLetterRolled"
+	rolled.z_index = MAP_OVERLAY_Z
+	rolled.focus_mode = Control.FOCUS_NONE
+	rolled.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	rolled.set_meta("ui_custom_feedback", true)
+	rolled.custom_minimum_size = Vector2(78, 22)
+	rolled.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	rolled.offset_right = -18.0
+	rolled.offset_left = -96.0
+	rolled.offset_top = 16.0
+	rolled.offset_bottom = 38.0
+	var empty_roll := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		rolled.add_theme_stylebox_override(st, empty_roll)
+	rolled.draw.connect(func():
+		var rs := rolled.size
+		var lift := -1.5 if rolled.is_hovered() else 0.0
+		var body := Rect2(5.0, 5.0 + lift, rs.x - 10.0, 11.0)
+		rolled.draw_rect(Rect2(body.position + Vector2(1.0, 3.0), body.size), Color(0.08, 0.05, 0.02, 0.28))
+		rolled.draw_rect(body, Color("e6d8b9"))
+		rolled.draw_texture_rect(WASHI_TEX, body, true, Color(0.95, 0.88, 0.72, 0.45))
+		rolled.draw_rect(Rect2(body.position.x, body.position.y + 1.0, body.size.x, 3.0), Color("faf2dc", 0.75))
+		rolled.draw_rect(Rect2(body.position.x, body.end.y - 3.0, body.size.x, 3.0), Color("8c7250", 0.48))
+		for end_x in [0.0, rs.x - 6.0]:
+			rolled.draw_rect(Rect2(end_x, 4.0 + lift, 6.0, 13.0), Color("4a3423"))
+			rolled.draw_rect(Rect2(end_x + 1.0, 5.0 + lift, 4.0, 11.0), Color("c9a057"))
+			rolled.draw_rect(Rect2(end_x + 1.0, 6.0 + lift, 4.0, 2.0), Color("f7e09f"))
+		var cx := roundf(rs.x * 0.5)
+		rolled.draw_rect(Rect2(cx - 4.0, 4.0 + lift, 8.0, 13.0), Color("a63627"))
+		rolled.draw_rect(Rect2(cx - 2.0, 5.0 + lift, 4.0, 3.0), Color("e07058"))
+		rolled.draw_circle(Vector2(cx, 10.5 + lift), 3.8, Color("b83e2d"))
+		rolled.draw_rect(Rect2(cx - 1.0, 9.5 + lift, 2.0, 2.0), Color("f5da9d", 0.85)))
+	rolled.mouse_entered.connect(func(): rolled.queue_redraw())
+	rolled.mouse_exited.connect(func(): rolled.queue_redraw())
+	rolled.pressed.connect(func(): host._set_war_letter_folded(false, true))
+	rolled.visible = false
+	host.war_letter_rolled_btn = rolled
+	host.map_view.add_child(rolled)
 
 	var letter_col  := VBoxContainer.new()
 	letter_col.add_theme_constant_override("separation", 6)
@@ -223,15 +279,15 @@ static func _skin(host: Control) -> void:
 	_build_chapter_plaque(host)
 
 
-static func _draw_stage_beads(host: Control, canvas: Control, cleared: int, total: int, unlocked: bool, bead_px := 5.0, gap := 4.0) -> void:
+static func _draw_stage_beads(host: Control, canvas: Control, cleared: int, total: int, unlocked: bool, bead_px := 5.0, gap := 4.0, on_dark_wood := false) -> void:
 	var t  = host._active_ui_theme()
 	var count  := maxi(1, total)
 	var cy  := roundf(canvas.size.y * 0.5)
 	var x  := 1.0
-	var acc: Color = t.accent
-	var boss_c: Color = t.boss
-	var empty_c: Color = t.bead_empty
-	var core_c: Color = t.bead_core
+	var acc: Color = Color("dc563c") if on_dark_wood else Color(t.accent)
+	var boss_c: Color = Color("e8bd63") if on_dark_wood else Color(t.boss)
+	var empty_c: Color = Color("7a644b") if on_dark_wood else Color(t.bead_empty)
+	var core_c: Color = Color("2a1d13") if on_dark_wood else Color(t.bead_core)
 	var hi_c  := acc.lightened(0.28)
 	for i in count:
 		var is_boss  := (i == count - 1 and count >= 5)
@@ -259,36 +315,43 @@ static func _draw_stage_beads(host: Control, canvas: Control, cleared: int, tota
 
 
 static func _build_chapter_plaque(host: Control) -> void:
-	# 左上极简单签：仅保留「30×30 地域像素章印 + 2字简洁地名 + 5颗进度珠」，点击展开十章印谱。
+	# 左上「垂穗漆木章牌」：顶部细胡桃木挂杆 + 鎏金铜轴头 + 朱绳垂穗，内嵌地域像素章印、暖象牙地名与朱漆进度珠。
 	host.chapter_bar = PanelContainer.new()
 	host.chapter_bar.name = "ChapterPlaque"
 	host.chapter_bar.z_index = MAP_OVERLAY_Z
+	host.chapter_bar.clip_contents = false
 	host.chapter_bar.position = Vector2(18, 16)
-	var box := UI.flat_box({
-		"bg_color": Color("f6efe0", 0.94),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"shadow_size": 7,
-		"shadow_offset": Vector2(0, 2),
-		"shadow_color": Color(0.12, 0.08, 0.05, 0.18),
-		"content_margin_left": 0.0,
-		"content_margin_right": 0.0,
-		"content_margin_top": 0.0,
-		"content_margin_bottom": 0.0,
-	}).duplicate() as StyleBoxFlat
-	host.chapter_bar.add_theme_stylebox_override("panel", box)
+	var plaque_pad := StyleBoxEmpty.new()
+	plaque_pad.content_margin_left = 0.0
+	plaque_pad.content_margin_right = 0.0
+	plaque_pad.content_margin_top = 5.0
+	plaque_pad.content_margin_bottom = 0.0
+	host.chapter_bar.add_theme_stylebox_override("panel", plaque_pad)
 	host.chapter_bar.draw.connect(func():
-		var ps  = host.chapter_bar.size
-		if ps.x < 24.0 or ps.y < 20.0:
+		var ps: Vector2 = host.chapter_bar.size
+		if ps.x < 24.0 or ps.y < 24.0:
 			return
-		var t  = host._active_ui_theme()
-		host.chapter_bar.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, ps), true, Color(t.washi_tint))
-		host.chapter_bar.draw_rect(Rect2(3.0, 0.0, ps.x - 6.0, 1.0), Color(t.top_hi))
-		host.chapter_bar.draw_rect(Rect2(3.0, ps.y - 2.0, ps.x - 6.0, 2.0), Color(t.bottom_shade)))
+		var hovered: bool = host.chapter_button != null and host.chapter_button.is_hovered()
+		var body_y := 5.0
+		var body_h := ps.y - body_y
+		var body := Rect2(0.0, body_y, ps.x, body_h)
+		# 1. 柔和接地投影
+		host.chapter_bar.draw_rect(Rect2(2.0, body_y + 4.0, ps.x - 2.0, body_h), Color(0.07, 0.04, 0.02, 0.30))
+		# 2. 切角深胡桃漆木牌身 + 木纹 + 四角古铜铆钉（共用 HudSpecs 原语）
+		var wood_col := Color("3b2a1d", 0.97) if hovered else Color("302218", 0.96)
+		HudSpecs.draw_chamfer_wood_panel(host.chapter_bar, body, wood_col, true, 2.0, true, Color("c99c58", 0.56 if hovered else 0.38))
+		host.chapter_bar.draw_rect(Rect2(3.0, body_y + 1.0, ps.x - 6.0, 1.5), Color("c99c58", 0.56 if hovered else 0.38))
+		# 3. 顶部胡桃挂杆 + 鎏金铜头 + 双朱绳吊环
+		HudSpecs.draw_wood_roller_h(host.chapter_bar, -4.0, 0.0, ps.x + 8.0, 5.0, 5.0, false)
+		for knot_x in [14.0, ps.x - 18.0]:
+			host.chapter_bar.draw_rect(Rect2(knot_x, -0.5, 4.0, 6.5), Color("a63626"))
+			host.chapter_bar.draw_rect(Rect2(knot_x + 1.0, 0.5, 2.0, 2.0), Color("e07058"))
+		# 4. 右端悬垂朱红丝穗（精致不拖沓，与下方展开印谱留出清晰呼吸间距）
+		HudSpecs.draw_silk_tassel(host.chapter_bar, Vector2(ps.x - 7.0, ps.y - 1.0), 4.0, 7.0))
 	host.chapter_bar.visible = false
 	host.map_view.add_child(host.chapter_bar)
 
-	# 唯一主触发按钮（点整枚签即可展开/收起十章印谱）
+	# 唯一主触发按钮（点整枚漆木牌即可展开/收起十章印谱）
 	host.chapter_button = Button.new()
 	host.chapter_button.name = "ChapterTrigger"
 	UI.set_copy(host.chapter_button, "")
@@ -296,8 +359,11 @@ static func _build_chapter_plaque(host: Control) -> void:
 	host.chapter_button.set_meta("ui_custom_feedback", true)
 	_style_cedar_action(host, host.chapter_button)
 	host.chapter_button.remove_theme_stylebox_override("focus")
-	var hover := host.chapter_button.get_theme_stylebox("hover") as StyleBoxFlat
-	hover.set_corner_radius_all(3)
+	var empty_hov := StyleBoxEmpty.new()
+	for st in ["hover", "pressed", "hover_pressed"]:
+		host.chapter_button.add_theme_stylebox_override(st, empty_hov)
+	host.chapter_button.mouse_entered.connect(func(): host.chapter_bar.queue_redraw())
+	host.chapter_button.mouse_exited.connect(func(): host.chapter_bar.queue_redraw())
 	host.chapter_button.pressed.connect(host._toggle_chapter_popup)
 	host.chapter_bar.add_child(host.chapter_button)
 
@@ -306,23 +372,24 @@ static func _build_chapter_plaque(host: Control) -> void:
 	trigger_row.add_theme_constant_override("separation", 8)
 	host.chapter_button.add_child(trigger_row)
 
-	# 左侧 32×32 像素风貌章印（无角标，纯粹清透）
+	# 左侧 34×34 木质内凹山川纹章槽
 	host._chapter_crest_frame = Control.new()
-	host._chapter_crest_frame.custom_minimum_size = Vector2(32, 32)
+	host._chapter_crest_frame.custom_minimum_size = Vector2(34, 34)
 	host._chapter_crest_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host._chapter_crest_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host._chapter_crest_frame.draw.connect(func():
-		var t  = host._active_ui_theme()
-		host._chapter_crest_frame.draw_rect(Rect2(Vector2.ZERO, host._chapter_crest_frame.size), Color(t.crest_bg))
-		host._chapter_crest_frame.draw_rect(Rect2(0.0, host._chapter_crest_frame.size.y - 1.0, host._chapter_crest_frame.size.x, 1.0), Color(t.top_hi)))
+		var fs: Vector2 = host._chapter_crest_frame.size
+		host._chapter_crest_frame.draw_rect(Rect2(Vector2.ZERO, fs), Color("1a120b"))
+		host._chapter_crest_frame.draw_rect(Rect2(1.0, 1.0, fs.x - 2.0, fs.y - 2.0), Color("281c13"))
+		host._chapter_crest_frame.draw_rect(Rect2(1.0, fs.y - 1.0, fs.x - 2.0, 1.0), Color("cfa65e", 0.55)))
 	trigger_row.add_child(host._chapter_crest_frame)
 
 	host.chapter_crest = UI.texture_rect(null, 30)
-	host.chapter_crest.position = Vector2(1, 1)
+	host.chapter_crest.position = Vector2(2, 2)
 	host.chapter_crest.size = Vector2(30, 30)
 	host._chapter_crest_frame.add_child(host.chapter_crest)
 
-	# 右侧两行：2字简洁地名 + 5颗极微进度珠
+	# 右侧两行：暖象牙地名 + 5颗鎏金朱漆进度珠
 	var text_col  := VBoxContainer.new()
 	text_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -333,48 +400,49 @@ static func _build_chapter_plaque(host: Control) -> void:
 	host.chapter_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.Typography.apply(host.chapter_label, &"heading")
 	host.chapter_label.add_theme_font_size_override("font_size", 15)
-	host.chapter_label.add_theme_color_override("font_color", Color("2b1e14"))
+	host.chapter_label.add_theme_color_override("font_color", Color("f6ebd2"))
+	host.chapter_label.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.01, 0.78))
+	host.chapter_label.add_theme_constant_override("shadow_offset_x", 0)
+	host.chapter_label.add_theme_constant_override("shadow_offset_y", 1)
 	text_col.add_child(host.chapter_label)
 
 	host.chapter_beads = Control.new()
-	host.chapter_beads.custom_minimum_size = Vector2(46, 8)
+	host.chapter_beads.custom_minimum_size = Vector2(48, 8)
 	host.chapter_beads.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.chapter_beads.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.chapter_beads.draw.connect(func():
-		_draw_stage_beads(host, host.chapter_beads, host._chapter_cleared, host._chapter_total, true, 4.5, 3.5))
+		_draw_stage_beads(host, host.chapter_beads, host._chapter_cleared, host._chapter_total, true, 4.5, 3.5, true))
 	text_col.add_child(host.chapter_beads)
 
-	# 十章山川画卷印谱（双卷轴 + 顶部内置「前沿」直达钮 + 2×5 简洁地域卡）
+	# 十章山川画卷印谱（双胡桃木轴 + 顶部内置「前沿」直达钮 + 2×5 简洁地域卡）
 	host.chapter_popup = PanelContainer.new()
 	host.chapter_popup.name = "ChapterPopup"
 	host.chapter_popup.z_index = MAP_OVERLAY_Z + 1
-	host.chapter_popup.position = Vector2(18, 66)
+	host.chapter_popup.clip_contents = false
+	host.chapter_popup.position = Vector2(18, 82)
 	var popup_box := UI.flat_box({
 		"bg_color": Color("f7f0e2", 0.97),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"corner_radius_top_left": 2, "corner_radius_top_right": 2,
+		"corner_radius_bottom_left": 2, "corner_radius_bottom_right": 2,
 		"shadow_size": 12,
 		"shadow_offset": Vector2(0, 4),
 		"shadow_color": Color(0.10, 0.07, 0.04, 0.26),
-		"content_margin_left": 14.0,
-		"content_margin_right": 14.0,
+		"content_margin_left": 16.0,
+		"content_margin_right": 16.0,
 		"content_margin_top": 10.0,
 		"content_margin_bottom": 11.0,
 	}).duplicate() as StyleBoxFlat
 	host.chapter_popup.add_theme_stylebox_override("panel", popup_box)
 	host.chapter_popup.draw.connect(func():
-		var ps  = host.chapter_popup.size
+		var ps: Vector2 = host.chapter_popup.size
 		if ps.x < 24.0 or ps.y < 24.0:
 			return
 		var t  = host._active_ui_theme()
 		host.chapter_popup.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, ps), true, Color(t.washi_tint))
 		host.chapter_popup.draw_rect(Rect2(6.0, 0.0, ps.x - 12.0, 1.0), Color(t.top_hi))
 		host.chapter_popup.draw_rect(Rect2(6.0, ps.y - 2.0, ps.x - 12.0, 2.0), Color(t.bottom_shade))
-		for rx in [0.0, ps.x - 5.0]:
-			host.chapter_popup.draw_rect(Rect2(rx, 0.0, 5.0, ps.y), Color(t.scroll_rod))
-			host.chapter_popup.draw_rect(Rect2(rx + 1.0, 0.0, 1.0, ps.y), Color(t.scroll_hi))
-			host.chapter_popup.draw_rect(Rect2(rx, 0.0, 5.0, 3.0), Color(t.rod_cap))
-			host.chapter_popup.draw_rect(Rect2(rx, ps.y - 3.0, 5.0, 3.0), Color(t.rod_cap)))
+		HudSpecs.draw_wood_roller_v(host.chapter_popup, -4.0, -2.0, ps.y + 4.0, 8.0, 1.0)
+		HudSpecs.draw_wood_roller_v(host.chapter_popup, ps.x - 4.0, -2.0, ps.y + 4.0, 8.0, -1.0))
 	host.chapter_popup.visible = false
 	host.map_view.add_child(host.chapter_popup)
 
@@ -540,23 +608,17 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 	var t: Dictionary = REGION_UI_THEMES[idx]
 	host._ui_theme = t
 
-	# 1) 左上极简单签
+	# 1) 左上垂穗漆木章牌（全十章恒保深胡桃漆与暖象牙铭文高对比）
 	if host.chapter_bar != null:
-		var cbox  := host.chapter_bar.get_theme_stylebox("panel") as StyleBoxFlat
-		if cbox != null:
-			cbox.bg_color = t.bg
-			cbox.shadow_color = t.shadow
 		host.chapter_bar.queue_redraw()
 	if host._chapter_crest_frame != null:
 		host._chapter_crest_frame.queue_redraw()
 	if host.chapter_label != null:
-		host.chapter_label.add_theme_color_override("font_color", t.ink)
-	if host.chapter_button != null:
-		var chov  := host.chapter_button.get_theme_stylebox("hover") as StyleBoxFlat
-		if chov != null:
-			chov.bg_color = t.hover
+		host.chapter_label.add_theme_color_override("font_color", Color("f6ebd2"))
 	if host.chapter_beads != null:
 		host.chapter_beads.queue_redraw()
+	if host.chapter_popup != null:
+		host.chapter_popup.position = Vector2(18, 82)
 
 	# 2) 十章印谱浮卷
 	if host.chapter_popup != null:
@@ -595,9 +657,13 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 	if host.status != null:
 		host.status.add_theme_color_override("font_color", t.muted)
 	if host.reward_label != null:
-		host.reward_label.add_theme_color_override("default_color", t.ink if bool(t.dark) else Color("4c3b29"))
+		var dark_r := bool(t.get("dark", false))
+		host.reward_label.add_theme_color_override("default_color", t.ink if dark_r else Color("4c3b29"))
+		UIIcons.set_surface(host.reward_label, &"dark" if dark_r else &"light")
 	if host.enemy_strip != null:
 		var hab_tint: Color = Color(t.habitat_tint) if t.has("habitat_tint") else Color.WHITE
+		if bool(t.get("dark", false)):
+			hab_tint = hab_tint.lerp(Color("5c4f49"), 0.36)
 		for slot in host.enemy_strip.get_children():
 			if slot is Button:
 				var nb  := slot.get_theme_stylebox("normal") as StyleBoxFlat
@@ -650,9 +716,9 @@ static func _refresh_start_button_theme(host: Control) -> void:
 		art_btn.whisper_text = host.start_button.text
 		art_btn.accessibility_name = host.start_button.text
 		var glyph := GameText.battle_ui("expedition_artifacts.seal_march")
-		if host._start_button_mode == "retry":
-			glyph = GameText.battle_ui("expedition_artifacts.seal_locked") if not host._locked_preview.is_empty() else GameText.battle_ui("expedition_artifacts.seal_battle")
-		elif host._start_button_mode == "occupied":
+		if not host._locked_preview.is_empty():
+			glyph = GameText.battle_ui("expedition_artifacts.seal_locked")
+		elif host._start_button_mode in ["retry", "occupied"]:
 			glyph = GameText.battle_ui("expedition_artifacts.seal_battle")
 		art_btn.seal_glyph = glyph
 		art_btn.seal_glyph_color = Color("fff7df") if not host.start_button.disabled else Color("e8dfd0")
@@ -740,7 +806,10 @@ static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:
 		habitat_rect.offset_top = 1.0
 		habitat_rect.offset_bottom = -1.0
 		habitat_rect.texture = Habitat.card_texture(group, is_human, masked, false)
-		habitat_rect.modulate = Color(t.habitat_tint) if t.has("habitat_tint") else Color.WHITE
+		var h_tint := Color(t.habitat_tint) if t.has("habitat_tint") else Color.WHITE
+		if bool(t.get("dark", false)):
+			h_tint = h_tint.lerp(Color("5c4f49"), 0.36)
+		habitat_rect.modulate = h_tint
 		slot.add_child(habitat_rect)
 
 		# Exact CodexCard PixelActor framing (ground_ratio = 0.84, calm at rest, wakes softly on hover!).

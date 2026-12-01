@@ -26,6 +26,7 @@ const UnitInspectCard = preload("res://scripts/views/expedition/expedition_hud_w
 
 
 const STATUS_COPY_SIZE := 14
+const TEAM_FLAG_SIZE := 24
 static var _mist_cache: Dictionary = {}
 
 
@@ -79,7 +80,7 @@ static func _build_hud(host: Control) -> void:
 		var dark_ui := bool(palette.get("dark", false))
 		var mist_col: Color = palette.get("bg", Color("f4ede0"))
 		var mist_key := "mist_%s_%s" % [mist_col.to_html(false), "d" if dark_ui else "l"]
-		var peak := 0.84 if dark_ui else 0.80
+		var peak := 0.78 if dark_ui else 0.66
 		var mist_tex := _get_mist_veil(mist_key, mist_col, peak)
 		host.hud.draw_texture_rect(mist_tex, Rect2(-68.0, -12.0, hs.x + 136.0, hs.y + 26.0), false)
 		# 波次降临干刷朱金墨痕
@@ -119,31 +120,36 @@ static func _build_hud(host: Control) -> void:
 	host._hud_face = col
 
 	var caption_frame := Control.new()
-	caption_frame.custom_minimum_size.y = 24
+	caption_frame.custom_minimum_size.y = 26
 	caption_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(caption_frame)
 
-	# 绝对中轴对称三段布局：左翼队旗 · 正中关卡名（水平+垂直绝对居中） · 右翼波次与倒计时
-	host.team_flag = UI.Icons.make_texture_rect(UIIcons.text_texture("expedition/team_banner_0", STATUS_COPY_SIZE), STATUS_COPY_SIZE)
-	host.team_flag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-	host.team_flag.offset_left = 0.0
-	host.team_flag.offset_right = float(STATUS_COPY_SIZE)
-	host.team_flag.offset_top = -float(STATUS_COPY_SIZE) * 0.5
-	host.team_flag.offset_bottom = float(STATUS_COPY_SIZE) * 0.5
-	caption_frame.add_child(host.team_flag)
-
+	# 顶部中央合体排版：「大号甲/乙风动军旗 + 关卡名」紧凑居中成一体，右翼从容承接波次与倒计时
 	var stage_center := CenterContainer.new()
 	stage_center.name = "StageTitleCenter"
 	stage_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption_frame.add_child(stage_center)
 
-	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), STATUS_COPY_SIZE, UI.INK)
+	var title_cluster := HBoxContainer.new()
+	title_cluster.name = "StageTitleCluster"
+	title_cluster.set_meta("ui_text_icon_row", false)
+	title_cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_cluster.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_cluster.add_theme_constant_override("separation", 7)
+	stage_center.add_child(title_cluster)
+
+	host.team_flag = UI.Icons.make_texture_rect(UIIcons.team_banner(0, TEAM_FLAG_SIZE), TEAM_FLAG_SIZE)
+	host.team_flag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_cluster.add_child(host.team_flag)
+
+	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), STATUS_COPY_SIZE + 1, UI.INK)
 	host.stage_label.add_theme_font_override("font", UI.Typography.HEADING)
 	host.stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	host.stage_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	host.stage_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage_center.add_child(host.stage_label)
+	title_cluster.add_child(host.stage_label)
 
 	var wave_right := HBoxContainer.new()
 	wave_right.name = "WaveRightWing"
@@ -456,9 +462,16 @@ static func _build_hud(host: Control) -> void:
 	bench_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bench_center.size_flags_vertical = Control.SIZE_SHRINK_END
 	host.deploy_dock.add_child(bench_center)
-	host.deploy_hint_label = _hud_label(host, "", 11, Color("f0d79a"))
+	host.deploy_hint_label = _hud_label(host, "", 11, Color("f0e2c4"))
 	host.deploy_hint_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	host.deploy_hint_label.size_flags_vertical = Control.SIZE_SHRINK_END
+	host.deploy_hint_label.add_theme_stylebox_override("normal", UI.flat_box({
+		"bg_color": Color("2a1f17", 0.78),
+		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"content_margin_left": 8, "content_margin_right": 8,
+		"content_margin_top": 3, "content_margin_bottom": 3,
+	}))
 	host.deploy_hint_label.visible = false
 	host.deploy_dock.add_child(host.deploy_hint_label)
 
@@ -799,8 +812,15 @@ static func _sync_deploy_bench(host: Control, snapshot: Dictionary) -> void:
 			continue
 		var card  := DeployBenchCard.new(host._library, entry, host._motion_enabled)
 		card.quick_deploy_requested.connect(func(hid: String):
-			host.sound_requested.emit("wood", -15.0)
+			host.sound_requested.emit("plaque_tap", -15.0)
 			host.deployment_bench_quick_requested.emit(hid))
+		card.locate_requested.connect(func(hid: String):
+			host.sound_requested.emit("plaque_tap", -17.5)
+			if host.battle_view != null:
+				for unit in host._latest.get("units", []):
+					if unit is Dictionary and String(unit.get("team", "")) == "red" and String(unit.get("hero_id", "")) == hid:
+						host.battle_view.set_pinned_unit(String(unit.get("id", "")))
+						break)
 		host.deploy_bench_row.add_child(card)
 	var has_bench  := not bench.is_empty()
 	host.deploy_bench_row.visible = has_bench
@@ -1091,7 +1111,7 @@ static func _update_status_caption(host: Control, snapshot: Dictionary, wave: in
 		resting: bool, timeout_warn: bool) -> void:
 	var team := int(snapshot.get("team", 0))
 	var surface := &"dark" if host._hud_palette.dark else &"light"
-	host.team_flag.texture = UIIcons.text_texture("expedition/team_banner_%d" % team, STATUS_COPY_SIZE, surface)
+	host.team_flag.texture = UIIcons.team_banner(team, TEAM_FLAG_SIZE)
 	host.team_flag.accessibility_name = Glossary.team_name(team)
 	var ink: Color = Color(host._hud_palette.ink).lerp(Color(host._hud_palette.muted), 0.25)
 	if resting:
@@ -1180,6 +1200,8 @@ static func _apply_battle_palette(host: Control, map_data: Dictionary) -> void:
 		lbl.add_theme_constant_override("shadow_offset_y", 1)
 		lbl.add_theme_constant_override("shadow_outline_size", 3)
 
+	if host.unit_inspect_card is UnitInspectCard:
+		(host.unit_inspect_card as UnitInspectCard).set_palette(palette)
 	var acc := Color(palette.accent)
 	for ctrl in [host.map_button, host.gunbai_button, host.reset_cam_button, host.speed_button, host.pause_button, host.abort_button, host.pause_redeploy_button, host.deploy_reset_button]:
 		if ctrl is ArtifactBtn:
