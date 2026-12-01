@@ -66,5 +66,8 @@
 	"settings_page.format_backup_hint_2": "已有上次[[term:GUILD_NAME]]备份，可随时恢复",
 	"settings_page.present_archive_meta": "建营第 %d 日 [[term:CAMPFIRE_NAME]] [[level:%d]] [[term:GUILD_NAME]] %d 人 第 %d-%d 关",
 	"settings_page.controls.camp_toys_heading": "[[term:SETTLEMENT_NAME]]微互动",
-	"settings_page.controls.camp_toys_note": "左键轻点：抚摸街猫柴犬、拨旺石灯铁炉、节庆点天空放烟花/天灯　｜　右键小动物直达茶亭"
+	"settings_page.controls.camp_toys_note": "左键轻点：抚摸街猫柴犬、拨旺石灯铁炉、节庆点天空放烟花/天灯　｜　右键小动物直达茶亭",
+	"settings_page.diagnostic_export.button": "导出诊断包",
+	"settings_page.diagnostic_export.ok": "已导出诊断包至 %s",
+	"settings_page.diagnostic_export.fail": "诊断包导出失败（错误码 %d）。"
 }

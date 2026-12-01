@@ -28,7 +28,10 @@
   - 全局切页动作在 `InputActions.PAGE_BY_ACTION` 中显式绑定页面 ID。页内前后切换通过 `InputActions.tab_step()` 匹配当前绑定，返回键匹配完整修饰键状态。历书明确支持 Shift 加速翻季。页内键由当前页实现 `handle_shortcut(event, viewport) -> bool`，返回是否消费；独立预览通过 `PageContract.route_standalone_shortcut()` 调用同一入口。替换、注销页面和清理注册表时，由注册表断开该次注册的音效连接。
   - 桌面营地天气按墙钟采样。营地条或所在窗口隐藏时暂停其逐帧天气绘制，环境定时器继续同步游戏时间，重新显示时立即采样积水、积雪和降水。开启「减少动态效果」后继续暂停逐帧刷新。
   - `ActionRegistry`（`scripts/services/action_registry.gd` + `scripts/models/actions/*_actions.gd`）：新增玩法动作必须按业务域（`archive / npc / forge / bag_shop / roster / camp` 或新域）注册为独立 `*_actions.gd` 处理器，禁止往 `game_model.gd` 的 `availability()` / `execute()` 重新塞入巨型 `match` 分支。 注册动作和远征复合操作使用可嵌套的变更批次。模型通知和动作事件在外层提交后发送，控制器据此安排刷新和持久化。
-  - `NotificationService` & `GameLogger`（`scripts/services/notification_service.gd`、`game_logger.gd`）：用户提示走 `NotificationService`（分级、冷却去重、64 条历史），调试与诊断日志走 `GameLogger`（512 条环形缓冲，可通过 `AppServices.export_diagnostic_bundle(path)` 导出）。
+  - `NotificationService` & `GameLogger`（`scripts/services/notification_service.gd`、`game_logger.gd`）：用户提示走 `NotificationService`（分级、冷却去重、64 条历史），调试与诊断日志走 `GameLogger`（512 条环形缓冲，可通过 `AppServices.export_diagnostic_bundle(path)` 或设置页开发者分区「导出诊断包」按钮导出）。
+  - 战斗地形导航核已拆分为三层无环协作模块：`terrain.gd`（门面与查询入口）、`terrain_graph.gd`（静态可见性图与 APSP）与 `terrain_solver.gd`（攻击路由求解与热缓存验证）。
+  - 界面与战斗拟音拆分至 `ui_audio.gd`（回放调度与领域音量）、`ui_audio_synth.gd`（纯程序化界面拟音合成）及 `battle_sfx.gd`（战斗优先级混音准入、声像与战鼓合成）。
+  - 居所大厅与营地条的绘制与布局分别抽离至 `residence_hall_canvas.gd` 与 `camp_dock_layout.gd`；邻里情缘、12 节庆与闲趣小物文案外置至 `data/copy/npc_{romance,festivals,trinkets}.json`。
   - 诊断包保留最近 120 条日志。页面切换经事件总线记录来源页与目标页。读档记录来源、迁移前后版本、备份恢复原因或版本保护；写入失败记录错误码和失败阶段。远征记录队伍、关卡、随机种子、战果和实际入账。读档与写入诊断事件不附带存档原文或文件路径。
 
 ---
@@ -116,7 +119,16 @@
   - `RosterPagePresenter`（`scripts/views/residence/roster_page_presenter.gd`）：点将筛选排序、居所楼层分区、角色详情与装备强化面板刷新。
 - **`CampVillagers`（`scripts/views/camp/camp_villagers.gd`）**：
   - `CampVillagersSpecs`（`scripts/views/camp/camp_villagers_specs.gd`）：调色板、常驻/过路小人人口规格表与节庆穿戴覆写；
+  - `CampVillagersSim`（`scripts/views/camp/camp_villagers_sim.gd`）：常驻居民、过路行人、宠物、巡夜人与环境粒子的帧步进模拟；
   - `CampVillagersRenderer`（`scripts/views/camp/camp_villagers_renderer.gd`）：纯像素 CanvasItem 绘制层（小人、宠物、巡夜人、粒子、和纸气泡）。
+- **`AlmanacPage`（`scripts/views/camp/almanac_page.gd`）**：
+  - `AlmanacDaySheet`（`scripts/views/camp/almanac_day_sheet.gd`）：左页日签构建与刷新、月历格线与日格装饰、观景角标绘制。
+- **`ResidenceHallStage`（`scripts/views/residence/residence_hall_stage.gd`）与 `CampDock`（`scripts/views/camp/camp_dock.gd`）**：
+  - `ResidenceHallCanvas`（`scripts/views/residence/residence_hall_canvas.gd`）：居所地面标识、角色投影、名牌与匾额自绘；
+  - `CampDockLayout`（`scripts/views/camp/camp_dock_layout.gd`）：桌面营地条建筑档位、顶部导航与天气热区排布。
+- **`UIAudio`（`scripts/views/shared/ui_audio.gd`）与 `Terrain`（`scripts/battle_core/point_circle/terrain.gd`）**：
+  - `UiAudioSynth`（`scripts/views/shared/ui_audio_synth.gd`）与 `BattleSfx`（`scripts/views/expedition/battle_sfx.gd`）：分离界面程序化波形合成与战斗打击/声道拟音；
+  - `TerrainGraph`（`scripts/battle_core/point_circle/terrain_graph.gd`）与 `TerrainSolver`（`scripts/battle_core/point_circle/terrain_solver.gd`）：分离棋盘几何可视图构建与路由求解。
 - **`CampManagement`（`scripts/views/camp/camp_management.gd`）**：
   - `CampManagementInteriors`（`scripts/views/camp/camp_management_interiors.gd`）：五厅室内结构、顶栏木牌导航、预览条与庭院热区构建；
   - `CampManagementPresenter`（`scripts/views/camp/camp_management_presenter.gd`）：扩建收益/耗材/容量卡片、库房货位木牌与账簿浮窗刷新；

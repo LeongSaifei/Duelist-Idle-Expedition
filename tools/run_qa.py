@@ -120,6 +120,9 @@ def _static_gates() -> list[Gate]:
         Gate("character_names", [py, "tools/check_characters.py"]),
         Gate("glossary", [py, "tools/check_glossary.py", "--docs"]),
         Gate("engineering_standards", [py, "tools/check_engineering_standards.py"]),
+        Gate("export_budget", [py, "tools/check_export_budget.py"]),
+        Gate("content_pipeline", [py, "tools/check_content_pipeline.py"]),
+        Gate("p2_gate_tests", _unittest("tools", "test_p2_gates.py")),
         Gate("tooltip_policy", [py, "tools/check_tooltip_policy.py"]),
         Gate("icon_registration_tests", _unittest("tools", "test_asset_layout.py")),
         Gate("glossary_tests", _unittest("tools", "test_glossary_markdown.py")),
@@ -136,6 +139,7 @@ def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> li
     suites = (
         ("mixed_copy_layout", "ui/test_mixed_copy_layout", f"MIXED_COPY_LAYOUT: {CHECKS}$"),
         ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
+        ("test_perf_budget", "architecture/test_perf_budget", r"PERF_BUDGET_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_expedition_dual_roster", "gameplay/test_expedition_dual_roster", f"RESULT: {CHECKS}$"),
         ("test_settings_redesign", "ui/test_settings_redesign", f"RESULT: {CHECKS} \\(headless\\)$"),
         ("test_offline_receipt", "ui/test_offline_receipt", f"OFFLINE_RECEIPT: {CHECKS} \\(headless\\)$"),

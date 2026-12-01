@@ -89,6 +89,8 @@ def main() -> int:
         package.mkdir()
         product = package / ("ExpeditionGuild.zip" if mac else "ExpeditionGuild.exe")
         base = [engine, "--headless", "--path", str(project)]
+        if not run(Gate("export_budget", [sys.executable, "tools/check_export_budget.py"])):
+            return 1
         if not run(Gate("package_import", base + ["--import"], True, r"\[ DONE \].*first_scan_filesystem", 300)):
             return 1
         if not run(Gate("package_export", base + ["--export-release", preset, str(product)], True, timeout=360)):
