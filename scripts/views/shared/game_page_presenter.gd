@@ -5,6 +5,15 @@ const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd
 const GameText = preload("res://scripts/contracts/game_text.gd")
 
 
+static func bind_dock_signals(view: Control) -> void:
+	if view.camp_dock.has_signal("storehouse_focus_requested"):
+		view.camp_dock.storehouse_focus_requested.connect(open_storehouse_focus_from_dock.bind(view))
+	if view.camp_dock.has_signal("festival_ritual_jump_requested"):
+		view.camp_dock.festival_ritual_jump_requested.connect(open_festival_ritual_from_dock.bind(view))
+	if view.camp_dock.has_signal("mute_toggle_requested"):
+		view.camp_dock.mute_toggle_requested.connect(view._toggle_master_mute)
+
+
 static func reminder_snapshot(view: Control) -> Dictionary:
 	var snapshot: Dictionary = view.presentation
 	if view._project_domains.is_valid() and not view._domain_rev.is_empty():

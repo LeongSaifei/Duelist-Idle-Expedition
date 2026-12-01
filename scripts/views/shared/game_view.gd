@@ -508,12 +508,7 @@ func _bind_scene() -> void:
 		nav[key].pressed.connect(_toggle_navigate.bind(key))
 	if camp_dock.has_signal("storehouse_requested"):
 		camp_dock.storehouse_requested.connect(_open_storehouse_from_dock)
-	if camp_dock.has_signal("storehouse_focus_requested"):
-		camp_dock.storehouse_focus_requested.connect(PagePresenter.open_storehouse_focus_from_dock.bind(self))
-	if camp_dock.has_signal("festival_ritual_jump_requested"):
-		camp_dock.festival_ritual_jump_requested.connect(PagePresenter.open_festival_ritual_from_dock.bind(self))
-	if camp_dock.has_signal("mute_toggle_requested"):
-		camp_dock.mute_toggle_requested.connect(_toggle_master_mute)
+	PagePresenter.bind_dock_signals(self)
 	camp_dock.expedition_team_requested.connect(_open_expedition_team_from_dock)
 	if camp_dock.has_signal("npc_clicked"):
 		camp_dock.npc_clicked.connect(_open_neighbor_from_dock)
