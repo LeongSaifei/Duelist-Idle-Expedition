@@ -8,7 +8,7 @@ extends RefCounted
 const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
 const W := 560
 const H := 350
-const Calendar := preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
 const BASE_TEX: Texture2D = preload("res://assets/forge/smithy_base.png")
 const TIER_MID_TEX: Texture2D = preload("res://assets/forge/smithy_tier_mid.png")

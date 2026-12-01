@@ -14,7 +14,7 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
+const VenueNeighbors = preload("res://scripts/views/camp/neighbors/camp_venue_neighbors.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 

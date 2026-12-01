@@ -3,11 +3,11 @@
   "large_scripts_max_lines": {},
   "large_scripts_1500_max_lines": {
     "scripts/battle_core/point_circle/sim.gd": 1533,
-    "scripts/views/camp/almanac_art.gd": 1909,
-    "scripts/views/camp/almanac_page.gd": 1724,
-    "scripts/views/camp/camp_festival_decor.gd": 1591,
+    "scripts/views/camp/almanac/almanac_art.gd": 1909,
+    "scripts/views/camp/almanac/almanac_page.gd": 1724,
+    "scripts/views/camp/atmosphere/camp_festival_decor.gd": 1591,
     "scripts/views/camp/camp_management.gd": 1855,
-    "scripts/views/camp/camp_villagers.gd": 1555,
+    "scripts/views/camp/courtyard/camp_villagers.gd": 1555,
     "scripts/views/codex/achievement_page.gd": 1705,
     "scripts/views/codex/codex_page.gd": 1815,
     "scripts/views/expedition/expedition_battle.gd": 1770,
@@ -20,14 +20,13 @@
     "scripts/models/game_model.gd": 610,
     "scripts/models/camp_calendar_model.gd": 1309,
     "scripts/views/shared/game_view.gd": 1899,
-    "scripts/views/camp/camp_villagers.gd": 1555,
+    "scripts/views/camp/courtyard/camp_villagers.gd": 1555,
     "scripts/views/camp/camp_management.gd": 1855,
-    "scripts/views/camp/camp_dock.gd": 1435,
+    "scripts/views/camp/dock/camp_dock.gd": 1435,
     "scripts/views/shop_bag/bag_page.gd": 1352
   },
   "code_dir_max_files": {
     "scripts/models": 57,
-    "scripts/views/camp": 75,
     "scripts/views/expedition": 48,
     "scripts/views/shared": 73
   },

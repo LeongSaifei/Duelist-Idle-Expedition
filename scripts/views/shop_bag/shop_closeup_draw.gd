@@ -11,7 +11,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-const CampNpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
+const CampNpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 
 const TEX_COUNTER: Texture2D = preload("res://assets/shop/closeup/closeup_counter.png")

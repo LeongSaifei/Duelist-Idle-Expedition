@@ -40,7 +40,7 @@
 
 - **配乐。** 在 `music_scores.gd` 的 `TRACKS` 中编写曲谱，并核对 `GameView._sync_audio_context()` 选用的地点键。每格是一个八分音符。主旋律与应答用正数表示 MIDI 音高，`0` 休止，`-1` 延音。场景曲的低音按根音偏移记谱，`-1` 休止，琶音与鼓点的格数须匹配拍号。战斗曲逐小节写钢琴、低音、风琴和弦、应答和鼓型，低音直接记 MIDI 音高，`0` 休止。场景曲以十六小节为一轮，可用 `loop: false` 播放一轮后收尾。战斗曲按波次进入不同乐句并循环。[乐谱及记谱说明](../../scripts/views/shared/music_scores.gd) · [合奏与打击乐](../../scripts/views/shared/music_ensemble.gd)
 - **器物。** 对连续接触的声音，在 `ProceduralFoley.CONTACTS` 编写各次接触的起音秒数、材质、力度和调音倍率。例如 `coin_spill` 有三次依次变轻的钱币碰响。常用接触音轮换三个变体，每个变体在首次用到时合成并缓存。将动作接到页面已有的 `sound_requested`，并核对所属页面契约与路由。战场声音由 `play_expedition()` 分到 `SFX`，远征整备操作走 `UI`。[材质与接触序列](../../scripts/views/shared/procedural_foley.gd) · [本阵事件契约](../../scripts/contracts/camp_contract.gd)
-- **环境。** 营地与远征各有环境声后端。天气底噪、檐滴、雷声和地域声景从各自后端进入 `Ambient`，单独调低背景音乐仍能听清环境。[营地环境声](../../scripts/views/camp/camp_ambient_audio.gd) · [雷鸣](../../scripts/views/camp/camp_thunder.gd) · [远征环境声](../../scripts/views/expedition/expedition_ambient_audio.gd)
+- **环境。** 营地与远征各有环境声后端。天气底噪、檐滴、雷声和地域声景从各自后端进入 `Ambient`，单独调低背景音乐仍能听清环境。[营地环境声](../../scripts/views/camp/atmosphere/camp_ambient_audio.gd) · [雷鸣](../../scripts/views/camp/atmosphere/camp_thunder.gd) · [远征环境声](../../scripts/views/expedition/expedition_ambient_audio.gd)
 
 ## 验收
 

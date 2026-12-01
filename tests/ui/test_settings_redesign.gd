@@ -82,7 +82,7 @@ func check_camp_time(game: Control, prefs: Array) -> void:
  viewport.push_input(drag,true)
  await frame()
  check(slider.value==1439 and game.refs.camp_time_label.text=="23:59" and game.camp_dock.daylight.x>.99 and prefs.size()==initial,"drag previews midnight lighting and time without writing preferences")
- var expected: float = preload("res://scripts/views/camp/camp_calendar.gd").temperature_at(game.camp_dock.conditions.season, 1439, game.camp_dock.conditions.day, game.camp_dock.conditions.weather, game.camp_dock.wind)
+ var expected: float = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd").temperature_at(game.camp_dock.conditions.season, 1439, game.camp_dock.conditions.day, game.camp_dock.conditions.weather, game.camp_dock.wind)
  check(is_equal_approx(game.camp_dock.temperature, expected) and game.pages.settings.almanac.get_node("Summary/Report/DateTime").text.contains("%.1f °C" % expected), "time preview updates the seasonal temperature displayed in the almanac")
  var release:=InputEventMouseButton.new()
  release.position=end;release.button_index=MOUSE_BUTTON_LEFT

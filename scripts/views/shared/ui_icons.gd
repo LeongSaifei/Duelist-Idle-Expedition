@@ -9,7 +9,7 @@ const AchievementContract = preload("res://scripts/contracts/achievement_contrac
 
 const Index = preload("res://assets/icons/_generated/index.gd")
 const Sizes = preload("res://assets/icons/_generated/sizes.gd")
-const Stamps = preload("res://scripts/views/camp/almanac_stamp_textures.gd")
+const Stamps = preload("res://scripts/views/camp/almanac/almanac_stamp_textures.gd")
 const SYMBOLS := Index.SYMBOLS
 
 const RESOURCE_ALIASES := Index.RESOURCE_ALIASES

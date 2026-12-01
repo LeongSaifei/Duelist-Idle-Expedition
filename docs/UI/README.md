@@ -37,7 +37,7 @@
 
 | 视图目录 | 职责域 | 脚本数 | 关联着色器 |
 | --- | --- | --- | --- |
-| `scripts/views/camp/` | 营地、本阵、历书、邻里与天气 | **75** 份脚本 | **14** 份 |
+| `scripts/views/camp/` | 营地、本阵、历书、邻里与天气 | **6** 份脚本 | **14** 份 |
 | `scripts/views/codex/` | 图鉴与功绩阁 | **24** 份脚本 | **2** 份 |
 | `scripts/views/expedition/` | 远征地图、双队整备、战场与演武沙盘 | **48** 份脚本 | **7** 份 |
 | `scripts/views/forge/` | 锻造坊与近景工位 | **10** 份脚本 | **2** 份 |
@@ -62,12 +62,12 @@
 | 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/materials/portrait_stage_light.gdshader` |
 | 独立历书、天象告知窗与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`scripts/views/shared/seasonal_slip_toast.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/almanac/shaders/almanac_book.gdshader`、`assets/settings/shaders/settings_desk.gdshader` |
 | 功绩阁绘马挂架与五态绘马牌 | `scripts/contracts/achievement_contract.gd`、`scripts/views/codex/achievement_{page,card,badge}.gd`、`assets/icons/achievements/`、`assets/icons/achievements/categories/` |
-| 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/camp_facility.gd`、`scripts/views/camp/camp_dock.gd`、`scripts/views/camp/camp_villagers.gd`、`assets/camp/shaders/camp_building.gdshader` |
-| 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/camp/shaders/camp_*.gdshader` |
+| 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/dock/camp_facility.gd`、`scripts/views/camp/dock/camp_dock.gd`、`scripts/views/camp/courtyard/camp_villagers.gd`、`assets/camp/shaders/camp_building.gdshader` |
+| 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/dock/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/camp/shaders/camp_*.gdshader` |
 | 远征舆图与战斗拟物器物层 | `scripts/views/expedition/expedition_{artifacts,artifact_btn,battle_layer,battle_hud,hud_widgets,deploy_bench_card,report_presenter}.gd` |
 | 案头演武对阵沙盘（PvP） | `scripts/views/expedition/pvp_page.gd`、`scenes/ui/pages/pvp_page.tscn` |
 | 图鉴对开博物帖、栖境与契约 | `scripts/contracts/codex_contract.gd`、`scripts/models/codex.gd`、`scripts/views/codex/codex_{page,page_canvas,book_chrome,desk_art,icons,margin_slip,interactive_layer,items_spread,regions_spread,almanac_spread,card,habitat}.gd`、`assets/codex/shaders/{codex_book,codex_figure_depth}.gdshader` |
-| 手抄和纸弹窗与离线「归营围炉」明信片 | `scripts/views/shared/confirmation_dialog.gd`、`scripts/views/camp/offline_receipt.gd`、`scripts/views/camp/offline_camp_vignette.gd` |
+| 手抄和纸弹窗与离线「归营围炉」明信片 | `scripts/views/shared/confirmation_dialog.gd`、`scripts/views/camp/halls/offline_receipt.gd`、`scripts/views/camp/halls/offline_camp_vignette.gd` |
 | 公共按钮反馈、微音效与减少动态 | `scripts/views/shared/ui_motion.gd`、`scripts/views/shared/ui_button_feedback.gd`、`scripts/views/shared/ui_audio.gd` |
 
 原生窗口预览和回归命令见 [检查与验收](../development/testing.md)。界面图片、动画和 Shader 的放置规则见 [素材规范](../ASSET_ORGANIZATION.md)。

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Facilities = preload("res://scripts/views/camp/camp_facilities_procedural.gd")
+const Facilities = preload("res://scripts/views/camp/dock/camp_facilities_procedural.gd")
 
 func _initialize() -> void:
 	for level in range(1, 40):

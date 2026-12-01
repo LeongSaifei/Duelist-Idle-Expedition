@@ -129,15 +129,15 @@
   - `assets/ui/game_theme.tres`：声明共享 `Theme` Type Variations（`VermilionStampLabel`、`WashiCaptionMuted`、`InkSectionTitle`、`WashiInkBodyLabel`、`WashiGoldValueLabel`），新控件优先声明 `theme_type_variation` 而非零散 `add_theme_*_override`；
   - `SettingsPage`（`scripts/views/shared/settings_page.gd`）：已拆分为页面主体、`SettingsPageChrome`（`settings_page_chrome.gd`，自定义 `StyleBox` 与接入 `CacheRegistry` 的像素图标缓存）与 `SettingsPageAlmanac`（`settings_page_almanac.gd`，开发者天象校准），消除深层 `$Main/Body/Pages/...` 节点路径；
   - `InputActions` 与 `GameText`：统一键鼠与手柄（`InputEventJoypadButton`）语义动作，并为 `GameText` 接入 `TranslationServer` 多语言叠加回退桥接；运行时字库由 `tools/fonts/subset_runtime_fonts.py --apply-runtime` 子集化（保留全部 `uid://`），并由 `export/convert_text_resources_to_binary=true` 导出二进制资源。
-- **`CampVillagers`（`scripts/views/camp/camp_villagers.gd`）**：
-  - `CampVillagersSpecs`（`scripts/views/camp/camp_villagers_specs.gd`）：调色板、常驻/过路小人人口规格表与节庆穿戴覆写；
-  - `CampVillagersSim`（`scripts/views/camp/camp_villagers_sim.gd`）：常驻居民、过路行人、宠物、巡夜人与环境粒子的帧步进模拟；
-  - `CampVillagersRenderer`（`scripts/views/camp/camp_villagers_renderer.gd`）：纯像素 CanvasItem 绘制层（小人、宠物、巡夜人、粒子、和纸气泡）。
-- **`AlmanacPage`（`scripts/views/camp/almanac_page.gd`）**：
-  - `AlmanacDaySheet`（`scripts/views/camp/almanac_day_sheet.gd`）：左页日签构建与刷新、月历格线与日格装饰、观景角标绘制。
-- **`ResidenceHallStage`（`scripts/views/residence/residence_hall_stage.gd`）、`CampDock`（`scripts/views/camp/camp_dock.gd`）、`BagPage`（`scripts/views/shop_bag/bag_page.gd`）与 `CampCalendarModel`（`scripts/models/camp_calendar_model.gd`）**：
+- **`CampVillagers`（`scripts/views/camp/courtyard/camp_villagers.gd`）**：
+  - `CampVillagersSpecs`（`scripts/views/camp/courtyard/camp_villagers_specs.gd`）：调色板、常驻/过路小人人口规格表与节庆穿戴覆写；
+  - `CampVillagersSim`（`scripts/views/camp/courtyard/camp_villagers_sim.gd`）：常驻居民、过路行人、宠物、巡夜人与环境粒子的帧步进模拟；
+  - `CampVillagersRenderer`（`scripts/views/camp/courtyard/camp_villagers_renderer.gd`）：纯像素 CanvasItem 绘制层（小人、宠物、巡夜人、粒子、和纸气泡）。
+- **`AlmanacPage`（`scripts/views/camp/almanac/almanac_page.gd`）**：
+  - `AlmanacDaySheet`（`scripts/views/camp/almanac/almanac_day_sheet.gd`）：左页日签构建与刷新、月历格线与日格装饰、观景角标绘制。
+- **`ResidenceHallStage`（`scripts/views/residence/residence_hall_stage.gd`）、`CampDock`（`scripts/views/camp/dock/camp_dock.gd`）、`BagPage`（`scripts/views/shop_bag/bag_page.gd`）与 `CampCalendarModel`（`scripts/models/camp_calendar_model.gd`）**：
   - `ResidenceHallCanvas`（`scripts/views/residence/residence_hall_canvas.gd`）：居所地面标识、角色投影、名牌与匾额自绘；
-  - `CampDockLayout`（`scripts/views/camp/camp_dock_layout.gd`）与 `CampDockChrome`（`scripts/views/camp/camp_dock_chrome.gd`）：桌面营地条建筑档位、顶栏装饰样式、街灯/地面光源与节庆徽章排布；
+  - `CampDockLayout`（`scripts/views/camp/dock/camp_dock_layout.gd`）与 `CampDockChrome`（`scripts/views/camp/dock/camp_dock_chrome.gd`）：桌面营地条建筑档位、顶栏装饰样式、街灯/地面光源与节庆徽章排布；
   - `BagDetailPresenter`（`scripts/views/shop_bag/bag_detail_presenter.gd`）：行囊右页详单、情境操作印章、挚友信物丝绦架与快捷寄售交互；
   - `CampCalendarPhenomena`（`scripts/models/camp_calendar_phenomena.gd`）：无状态天文日月、日内微气候、天象奇观与时令祝福求值。
 - **`UIAudio`（`scripts/views/shared/ui_audio.gd`）与 `Terrain`（`scripts/battle_core/point_circle/terrain.gd`）**：

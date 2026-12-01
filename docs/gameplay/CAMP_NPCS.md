@@ -5,7 +5,7 @@
 
 营地 NPC 系统采用 **「桌面活态生态 × 全建筑漫游 × 36 位具名邻里情谊与信物」** 一体化架构，所有跨层常量、动作协议与快照校验统一收口于契约真相源 [`scripts/contracts/camp_npc_contract.gd`](../../scripts/contracts/camp_npc_contract.gd)：
 
-1. **桌面活态小人表现层（`scripts/views/camp/camp_villagers.gd`）**：在桌面营地条（`CampDock`）运行像素城镇生态，覆盖男女老少四类人群、16 种服饰与四季/天气/风力/气温/昼夜/节庆/天象行为响应，与 36 位具名邻里 1:1 映射，并支持无遮挡悬停微回应与点击寻人。
+1. **桌面活态小人表现层（`scripts/views/camp/courtyard/camp_villagers.gd`）**：在桌面营地条（`CampDock`）运行像素城镇生态，覆盖男女老少四类人群、16 种服饰与四季/天气/风力/气温/昼夜/节庆/天象行为响应，与 36 位具名邻里 1:1 映射，并支持无遮挡悬停微回应与点击寻人。
 2. **具名邻里、小物、情缘与节日玩法层（`scripts/models/camp_npcs.gd`、`camp_npc_roster_ext.gd`、`camp_npc_keepsakes.gd`、`camp_npc_trinkets.gd`、`camp_npc_romance.gd`、`camp_npc_festivals.gd`）**：围绕 **36 位**有名有姓的营地邻里与村落宠物（5 档营地阶梯解锁 `Lv.1 [20] → Lv.6 [+4] → Lv.12 [+4] → Lv.21 [+4] → Lv.30 [+4]`），提供情谊等级（Lv 0–Lv 5）、每日茶兴（默认 6 盏，可借信物升至 8 盏）、20 项互动动作（含全 36 人专属「结伴同游」与 12 大节庆 0 茶兴专属互动）、22 对活态社交与双人茶话评理（覆盖全 36 人）、四大派系 Lv 3 差异化常驻赋能、每日择一送行御守、**54 件闲趣小物与节庆限定物品**（36 签名 + 6 可陈设稀有珍品 + 12 节庆限定）、21 位适龄邻里情缘约会与和风祝言成婚、**36 件 Lv 5 满级亲赠挚友信物**（收录常驻光环 + 最多 3 件随身佩带特技）、全 9 处建筑场所（含锻造坊与商铺专属驻场交互）零分身漫游与三进实景障子茶亭、双段迎新入场演出及图鉴 **「邻里卷」**（36 条完整收录）。
 
 ---
@@ -47,9 +47,9 @@ flowchart LR
 | 互动执行 | `scripts/models/actions/npc_actions.gd`、`scripts/models/neighbor_interaction.gd` | 动作层校验 `npc_interact`，通过后分别处理围炉煮茶（含节庆茶宴升级）、双人评理或单人互动（含同游、节庆、约会、成婚、解缘、伴侣手作）。单人互动在回写情谊、心动、小物与图鉴后通知界面刷新 |
 | 模型 | `scripts/models/game_model.gd`、`scripts/models/bag_shop.gd`、`scripts/models/bag_item_use.gd`、`scripts/models/shop_transactions.gd` | 处理茶兴、资材、信物佩卸、小物转赠与一键留一寄售（`shop_sell_trinkets_all`），将派系、御守、信物、床之间共鸣与伴侣羁绊接入营产、强化、远征、沙漏与商铺 |
 | 模型/存档 | `scripts/models/codex.gd`、`scripts/models/achievements.gd`、`scripts/services/save_validation/neighbors.gd` | 图鉴「邻里卷」36 条收录与 5 档里程碑；4 项邻里成就；`npc_bonds`（含 `keepsakes`、`equipped_keepsakes`、`dilemmas_done`、`seen_pairs`、`charm_npc_id`、`welcomed_tiers`、`spouse_id`、`married_day`、`divorce_day`、`festival_item_day` 及单人 `romance / date_day / spouse_gift_day / stroll_day / festival_day / festival_last / trinkets_given`）白名单防篡改校验与旧档平滑迁移 |
-| 视图（像素画与器物） | `scripts/views/camp/camp_npc_sprites.gd`、`camp_npc_portrait.gd`、`camp_tea_artifacts.gd`、`camp_tea_artifact_btn.gd`、`assets/icons/keepsakes/keepsake_icons.gd`、`assets/icons/items/trinket_icons.gd` | 36 位 `28×36`（猫犬 `28×26`）四态立绘 + 12 节庆头饰；19 件非矩形物理器物（含动态着色 `festival_lantern`、`stroll_parasol`、`romance_fan`、`red_knot`、`spouse_box`）与代价签绘制；36 枚挚友信物 + 55 枚小物/节庆物品/同心结 `32×32` 像素图标（均经 `assets/icons/*/provider.json` 正式登记） |
-| 视图（交互与演出） | `scripts/views/camp/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_npc_date_tray.gd`、`camp_wedding_ceremony.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托（含节庆提灯与送礼小物）、双人茶话轻抉择托盘、三选一约会折帖、营地祝言成婚演出与本阵升级非阻塞迎新演出 |
-| 视图（三进茶亭与全场景） | `scripts/views/camp/camp_neighbors_art.gd`、`camp_neighbors_stage.gd`、`camp_neighbor_dossier.gd`、`camp_npc_panel.gd`、`camp_courtyard_neighbors.gd`、`camp_venue_neighbors.gd`、`camp_villagers.gd` | 三进专属 `560×350` 茶亭画卷 + 线性实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）、底部素面漆木茶案器物台、全 6 处建筑实时漫游邻里与桌面小人映射 |
+| 视图（像素画与器物） | `scripts/views/camp/neighbors/camp_npc_sprites.gd`、`camp_npc_portrait.gd`、`camp_tea_artifacts.gd`、`camp_tea_artifact_btn.gd`、`assets/icons/keepsakes/keepsake_icons.gd`、`assets/icons/items/trinket_icons.gd` | 36 位 `28×36`（猫犬 `28×26`）四态立绘 + 12 节庆头饰；19 件非矩形物理器物（含动态着色 `festival_lantern`、`stroll_parasol`、`romance_fan`、`red_knot`、`spouse_box`）与代价签绘制；36 枚挚友信物 + 55 枚小物/节庆物品/同心结 `32×32` 像素图标（均经 `assets/icons/*/provider.json` 正式登记） |
+| 视图（交互与演出） | `scripts/views/camp/neighbors/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_npc_date_tray.gd`、`camp_wedding_ceremony.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托（含节庆提灯与送礼小物）、双人茶话轻抉择托盘、三选一约会折帖、营地祝言成婚演出与本阵升级非阻塞迎新演出 |
+| 视图（三进茶亭与全场景） | `scripts/views/camp/neighbors/camp_neighbors_art.gd`、`camp_neighbors_stage.gd`、`camp_neighbor_dossier.gd`、`camp_npc_panel.gd`、`camp_courtyard_neighbors.gd`、`camp_venue_neighbors.gd`、`camp_villagers.gd` | 三进专属 `560×350` 茶亭画卷 + 线性实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）、底部素面漆木茶案器物台、全 6 处建筑实时漫游邻里与桌面小人映射 |
 | 视图（跨页联动） | `scripts/views/expedition/expedition_page.gd`、`codex_page.gd`、`bag_page.gd`（主工作区） | 远征页右上角随风微摆送行御守；图鉴邻里卷「邻里羁绊」与「挚友信物」状态；行囊「信物」专属分类与 3 格「随身佩带」暗胡桃木条 |
 | 美术与测试 | `assets/icons/achievements/npc_*.png`、`tests/ui/test_camp_npcs.gd` | 4 枚 96×96 邻里成就徽章；全链路模型、契约、UI、信物与存档防篡改自动化回归 |
 

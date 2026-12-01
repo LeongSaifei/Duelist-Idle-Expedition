@@ -13,7 +13,7 @@
     },
     {
       "id": "audio_system",
-      "paths": ["scripts/services/audio_service.gd", "scripts/views/shared/ui_audio*.gd", "scripts/views/shared/polyphonic_sfx_player.gd", "scripts/views/shared/camp_music.gd", "scripts/views/camp/camp_ambient_audio.gd", "assets/audio/**"],
+      "paths": ["scripts/services/audio_service.gd", "scripts/views/shared/ui_audio*.gd", "scripts/views/shared/polyphonic_sfx_player.gd", "scripts/views/shared/camp_music.gd", "scripts/views/camp/atmosphere/camp_ambient_audio.gd", "assets/audio/**"],
       "docs": ["docs/development/audio.md", "docs/UI/motion.md"]
     },
     {

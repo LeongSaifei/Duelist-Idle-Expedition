@@ -13,7 +13,7 @@ signal feedback_audio_requested(kind: String)
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
-const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
+const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const FORGE_SHADER: Shader = preload("res://assets/forge/shaders/forge_interior.gdshader")
 

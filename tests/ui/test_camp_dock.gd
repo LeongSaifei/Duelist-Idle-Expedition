@@ -1,5 +1,5 @@
 extends RefCounted
-const CalendarForTest = preload("res://scripts/views/camp/camp_calendar.gd")
+const CalendarForTest = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
@@ -187,7 +187,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 
 func _test_weather_transition(check: Callable) -> void:
-	var blend := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var blend := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	blend.settle(0)
 	blend.change_to(6, 100.0)
 	blend.sample(104.0)
@@ -210,21 +210,21 @@ func _test_weather_transition(check: Callable) -> void:
 	check.call(blend.sky.y == 0 and blend.sky.x > 0 and blend.wetness > 0.95, "rain stops while clouds and standing water still remain")
 	var saved := blend.snapshot(100)
 	blend.sample(235.0)
-	var reopened := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var reopened := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	check.call(reopened.restore(saved, 100, 0, 235.0) and is_equal_approx(reopened.wetness, blend.wetness) and reopened.wetness > 0 and reopened.wetness < 0.5, "reopening during drying preserves the elapsed wall-clock time")
 	blend.sample(260.0)
 	check.call(not blend.active and blend.wetness == 0 and blend.sky == Vector3.ZERO, "the path eventually dries completely")
 
 func _test_snow_transition(check: Callable) -> void:
-	var mixed := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var mixed := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	mixed.settle(0)
 	var amounts := Vector2(1.1, 1.6)
 	mixed.change_to(0, 100.0, amounts)
 	mixed.sample(124.0)
 	check.call(mixed.rates == amounts and mixed.wetness > 0 and mixed.snow_depth.y > 0, "rain and snow accumulate water and snow simultaneously even on a clear forecast")
-	var restored := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var restored := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	check.call(restored.restore(mixed.snapshot(1), 1, 0, 124.0, amounts) and restored.rates == amounts and restored.snow_depth == mixed.snow_depth, "mixed precipitation resumes with both rates and surface accumulation intact")
-	var blend := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var blend := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	blend.settle(0)
 	blend.change_to(11, 100.0)
 	blend.sample(108.0)
@@ -243,7 +243,7 @@ func _test_snow_transition(check: Callable) -> void:
 	check.call(blend.roof_drip > 0.9 and blend.wetness > 0.1 and blend.sky.y == 0.0, "melting snow feeds eave drops and standing water in dry weather")
 	var saved := blend.snapshot(17)
 	blend.sample(275.0)
-	var reopened := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var reopened := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	check.call(reopened.restore(saved, 17, 0, 275.0) and reopened.snow_depth == blend.snow_depth and blend.snow_depth.x == 0.0 and blend.snow_depth.y > 0.0, "offline melting clears roofs before the remaining ground snow")
 	check.call(reopened.roof_drip == 0.0 and reopened.wetness == blend.wetness, "the eaves stop dripping while meltwater remains on the ground after reopening")
 	var remnant := blend.snow_depth
@@ -259,7 +259,7 @@ func _test_snow_transition(check: Callable) -> void:
 	check.call(reopened.wetness > 0.0 and reopened.wetness < puddle, "meltwater puddles gradually shrink after the thaw")
 	reopened.sample(365.0)
 	check.call(reopened.wetness == 0.0 and not reopened.active, "the ground dries completely after melting")
-	var interrupted := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var interrupted := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	interrupted.restore(saved, 17, 0, 240.0)
 	var flow := interrupted.roof_drip
 	var water := interrupted.wetness
@@ -280,7 +280,7 @@ func _test_temperature(check: Callable) -> void:
 	var winter_night := CalendarForTest.temperature_at(3, 240)
 	var winter_day := CalendarForTest.temperature_at(3, 960)
 	check.call(winter_night < 0 and winter_day > 0 and CalendarForTest.temperature_at(1, 240) > winter_day, "the winter day crosses freezing and even summer nights are warmer")
-	var weather := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var weather := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	weather.season = 3
 	weather.held_minute = 240
 	weather.settle(11, Vector2(1.5, 2.6))
@@ -292,13 +292,13 @@ func _test_temperature(check: Callable) -> void:
 	weather.sample(435)
 	var cool_snow := weather.snow_depth
 	check.call(weather.ice < frozen.ice and weather.wetness > 0 and weather.roof_drip > 0, "a winter afternoon thaws ice into puddles and restarts eave runoff in the same forecast")
-	var warm := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var warm := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	warm.season = 1
 	warm.held_minute = 960
 	warm.restore(frozen, 20, 0, 435)
 	check.call(warm.snow_depth.y < cool_snow.y and warm.ice == 0, "equal time in summer warmth melts more snow and ice")
 	warm.sample(475)
-	var reopened := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var reopened := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	reopened.season = warm.season
 	reopened.held_minute = warm.held_minute
 	reopened.restore(frozen, 20, 0, 475)
@@ -393,7 +393,7 @@ func _test_leaf_piles(emitter: Node2D, check: Callable) -> void:
 
 func _test_leaf_pile_weather(dock: Control, emitter: Node2D, check: Callable) -> void:
 	var previous = dock.weather
-	var weather := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
+	var weather := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
 	dock.weather = weather
 	weather.held_temperature = 8.0
 	weather.settle(0, Vector2.ZERO, 100.0)
@@ -469,7 +469,7 @@ func _test_night_schedule_and_streetlamps(dock: Control, check: Callable) -> voi
 	check.call(noren_px.r < 0.05, "Roster Inn cloth noren clears light_mask.r so it stays crisp over the lit doorway at night")
 	var plaques_snow_free := true
 	for lvl in [1, 6, 9, 12, 21, 30]:
-		var hp: Dictionary = preload("res://scripts/views/camp/camp_buildings_procedural.gd").headquarters_pack(lvl)
+		var hp: Dictionary = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd").headquarters_pack(lvl)
 		var rm: Image = hp.roof_mask.get_image()
 		var pp: Vector2i = hp.plaque_pos
 		if rm.get_pixel(pp.x, pp.y + 2).r > 0.5:

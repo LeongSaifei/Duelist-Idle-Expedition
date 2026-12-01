@@ -604,9 +604,9 @@ def measure_ratchet_metrics() -> dict:
         "scripts/models/game_model.gd",
         "scripts/models/camp_calendar_model.gd",
         "scripts/views/shared/game_view.gd",
-        "scripts/views/camp/camp_villagers.gd",
+        "scripts/views/camp/courtyard/camp_villagers.gd",
         "scripts/views/camp/camp_management.gd",
-        "scripts/views/camp/camp_dock.gd",
+        "scripts/views/camp/dock/camp_dock.gd",
         "scripts/views/shop_bag/bag_page.gd",
     ):
         p = ROOT / rel

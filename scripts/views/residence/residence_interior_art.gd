@@ -11,7 +11,7 @@ const NIGHT_TINT := Vector4(0.52, 0.58, 0.76, 0.65)
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 const W := 560
 const H := 350
-const Calendar := preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
 const ROOM_F1_TEX: Texture2D = preload("res://assets/residence/room_floor1.png")
 const ROOM_F2_TEX: Texture2D = preload("res://assets/residence/room_floor2.png")

@@ -10,17 +10,17 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
-const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.gd")
-const StorehouseBayContainer = preload("res://scripts/views/camp/storehouse_bay_container.gd")
-const TeahouseStage = preload("res://scripts/views/camp/recruit_teahouse_stage.gd")
-const RecruitDossier = preload("res://scripts/views/camp/camp_recruit_dossier.gd")
-const CourtyardHeroes = preload("res://scripts/views/camp/camp_courtyard_heroes.gd")
-const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
-const CampNpcPanel = preload("res://scripts/views/camp/camp_npc_panel.gd")
-const CourtyardNeighbors = preload("res://scripts/views/camp/camp_courtyard_neighbors.gd")
-const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
-const WelcomeCeremony = preload("res://scripts/views/camp/camp_welcome_ceremony.gd")
+const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
+const StorehouseStage = preload("res://scripts/views/camp/halls/camp_storehouse_stage.gd")
+const StorehouseBayContainer = preload("res://scripts/views/camp/halls/storehouse_bay_container.gd")
+const TeahouseStage = preload("res://scripts/views/camp/halls/recruit_teahouse_stage.gd")
+const RecruitDossier = preload("res://scripts/views/camp/halls/camp_recruit_dossier.gd")
+const CourtyardHeroes = preload("res://scripts/views/camp/courtyard/camp_courtyard_heroes.gd")
+const CraftButtons = preload("res://scripts/views/camp/halls/camp_craft_buttons.gd")
+const CampNpcPanel = preload("res://scripts/views/camp/neighbors/camp_npc_panel.gd")
+const CourtyardNeighbors = preload("res://scripts/views/camp/courtyard/camp_courtyard_neighbors.gd")
+const VenueNeighbors = preload("res://scripts/views/camp/neighbors/camp_venue_neighbors.gd")
+const WelcomeCeremony = preload("res://scripts/views/camp/halls/camp_welcome_ceremony.gd")
 const ROOM_ORDER := {"store": 0, "expansion": 1, "visitors": 2, "neighbors": 3, "shop": 4}
 const MAIN_HALL_DRAWER_W := 396.0
 const RECRUIT_DRAWER_W := 332.0
@@ -803,7 +803,7 @@ static func _style_room_plaque(button: Button, icon_id: String) -> void:
 
 
 static func _attach_room_plaque_caption(button: Button, motion_enabled: bool) -> Control:
-	var caption := preload("res://scripts/views/camp/camp_room_plaque_caption.gd").new()
+	var caption := preload("res://scripts/views/camp/halls/camp_room_plaque_caption.gd").new()
 	caption.motion_enabled = motion_enabled
 	button.add_child(caption)
 	return caption

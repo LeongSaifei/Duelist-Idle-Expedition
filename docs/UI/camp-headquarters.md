@@ -77,7 +77,7 @@
 
 ### 1.4 专属像素器物按钮谱系（`CampCraftButtons`）
 
-本阵所有专属按钮与印章统一由 `scripts/views/camp/camp_craft_buttons.gd` 以 `2px` 阶梯像素轮廓、顶沿方向高光、底部投落 AO 与无外描边材质绘制，每个控件仅保留**一种器物语义**（不叠画多余图标）：
+本阵所有专属按钮与印章统一由 `scripts/views/camp/halls/camp_craft_buttons.gd` 以 `2px` 阶梯像素轮廓、顶沿方向高光、底部投落 AO 与无外描边材质绘制，每个控件仅保留**一种器物语义**（不叠画多余图标）：
 
 | 样式名（`camp_button_kind`） | 静态入口 | 器物意象与用途 |
 | --- | --- | --- |

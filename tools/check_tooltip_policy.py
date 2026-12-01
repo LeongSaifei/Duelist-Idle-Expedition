@@ -8,18 +8,18 @@ ROOT = Path(__file__).resolve().parents[1]
 SHORTAGE_API = "scripts/views/shared/resource_tooltip.gd"
 SHORTAGE_LABEL = "scripts/views/shared/resource_text.gd"
 APPROVED_SLIPS = {
-    "scripts/views/camp/camp_neighbor_dossier.gd",
-    "scripts/views/camp/camp_npc_dilemma_tray.gd",
-    "scripts/views/camp/camp_npc_panel.gd",
-    "scripts/views/camp/camp_npc_quick_menu.gd",
-    "scripts/views/camp/camp_tea_artifacts.gd",
+    "scripts/views/camp/neighbors/camp_neighbor_dossier.gd",
+    "scripts/views/camp/neighbors/camp_npc_dilemma_tray.gd",
+    "scripts/views/camp/neighbors/camp_npc_panel.gd",
+    "scripts/views/camp/neighbors/camp_npc_quick_menu.gd",
+    "scripts/views/camp/neighbors/camp_tea_artifacts.gd",
     "scripts/views/forge/forge_workshop_stage.gd",
     "scripts/views/shop_bag/shop_stage.gd",
 }
 COURTYARD_NAME_SOURCES = {
-    "scripts/views/camp/camp_courtyard_neighbors.gd",
-    "scripts/views/camp/camp_courtyard_heroes.gd",
-    "scripts/views/camp/camp_overview_art.gd",
+    "scripts/views/camp/courtyard/camp_courtyard_neighbors.gd",
+    "scripts/views/camp/courtyard/camp_courtyard_heroes.gd",
+    "scripts/views/camp/atmosphere/camp_overview_art.gd",
 }
 NATIVE = re.compile(
     r'\b(?:tooltip_text|tooltip)\s*(?:=|\+=)(?!=)|["\']tooltip_text["\']'

@@ -1480,7 +1480,7 @@ func _test_achievements() -> void:
 	check(not ach_src.contains("res://scripts/views/"),
 		"achievement architecture: scripts/models/achievements.gd has zero dependency on scripts/views/")
 	var CalModel := preload("res://scripts/models/camp_calendar_model.gd")
-	var CalView := preload("res://scripts/views/camp/camp_calendar.gd")
+	var CalView := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 	check(CalModel.new().conditions(15, false) == CalView.new().conditions(15, false),
 		"achievement architecture: CampCalendar view re-export matches CampCalendarModel identically")
 	Achievements._weather_count_cache.clear()

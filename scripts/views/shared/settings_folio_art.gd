@@ -7,7 +7,7 @@ signal triple_clicked
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
 const PW := 112
 const PH := 76

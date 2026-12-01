@@ -30,7 +30,7 @@
 
 营地设计画布固定为 **1280×160（8:1）**，定义在 `window_layout.gd::DOCK_CANVAS`。正常营地窗口按这个比例贴底显示，设置中的大小选项只做等比缩放。所有管理页面统一锁定为唯一固定画布尺寸 **`1120 × 700`**（`window_layout.gd::MANAGEMENT_SIZE` / `MAP_SIZE`，管理窗口 `unresizable = true`），小屏显示器整体等比缩放画布而不重排布局，不再新增 `760×300` 等窄窗口重排分支（见 [设计理念与视觉规范](design-principles.md)）。修改设计比例时同步更新 `project.godot` 的 viewport 宽高。
 
-- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时按入口宽度和地面基线排列程序化建筑，刷新和缩放会保留运行中相对于计算位置的手工偏移。桌面营地条上的活态像素小人由 `scripts/views/camp/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
+- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时按入口宽度和地面基线排列程序化建筑，刷新和缩放会保留运行中相对于计算位置的手工偏移。桌面营地条上的活态像素小人由 `scripts/views/camp/courtyard/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
 - 管理页面主要使用 Container 与全幅自绘舞台组合排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
 - 管理窗口采用无顶栏纯净壳，所有页面自顶边全幅通铺，依靠顶沿透明拖带拖动、桌面主条或快捷键 `1–9` / `0`（商铺）/ `B`（行囊）切页、`Esc` 或右上角悬停浮现的 `CloseWindow` 关闭。窗口尺寸和缩放逻辑集中在 `window_mode.gd` / `window_layout.gd`。
 - 资源数值、成员名称、按钮可用状态等由数据刷新；静态布局和说明文字在场景中编辑。

@@ -7,7 +7,7 @@ const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const ShopArt = preload("res://scripts/views/shop_bag/shop_interior_art.gd")
-const CampNpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
+const CampNpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 

@@ -15,7 +15,7 @@ const CharacterLibrary = preload("res://scripts/views/shared/character_library.g
 ## 界面只读定义表里的"常量名"（比如刷新天赋的默认价），不自己去算数值。
 const CharacterBrowser = preload("res://scripts/views/shared/character_browser.gd")
 const SeasonalSlipToast = preload("res://scripts/views/shared/seasonal_slip_toast.gd")
-const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
+const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
@@ -136,7 +136,7 @@ var talent_talisman_btn: Button:
 
 const SHELL_DOMAINS := ["common", "calendar", "clock", "roster", "neighbors", "achievements", "economy"]
 const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
-const CampNpcOverlays = preload("res://scripts/views/camp/camp_npc_overlays.gd")
+const CampNpcOverlays = preload("res://scripts/views/camp/neighbors/camp_npc_overlays.gd")
 var npc_overlays: CampNpcOverlays
 var _project_domains := Callable()
 var _visual_catalog: Array = []

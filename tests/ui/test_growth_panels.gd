@@ -292,7 +292,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book._on_bookmark_input(season_click)
 	check.call(book.selected_day_num == 120 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年" and book.season_tabs[3].modulate.a == 1.0, "clicking the crimson silk bookmark returns immediately to today")
 	# Lunar phase system verification (30-day synodic cycle aligned with seasons + global sync to 本阵/居所/历书/桌面条)
-	var Cal := preload("res://scripts/views/camp/camp_calendar.gd")
+	var Cal := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 	var m1 := Cal.moon_phase_at(1)
 	var m8 := Cal.moon_phase_at(8)
 	var m15 := Cal.moon_phase_at(15)
@@ -469,7 +469,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(sig_bl_id[0] == "occasion_caravan_market" and game.pages.settings.almanac.get_node("BlessingLine").text.contains("商队惠市"), "CampDock emits environment_changed after updating climate_blessing and Settings reflects active occasion override")
 	game.camp_dock.set_occasion_override("christmas", "")
 	await tree.process_frame
-	var Art := preload("res://scripts/views/camp/almanac_art.gd")
+	var Art := preload("res://scripts/views/camp/almanac/almanac_art.gd")
 	var icon_ids: Array[String] = []
 	for term_index in Cal.SOLAR_TERMS.size():
 		icon_ids.append("solar_%02d" % term_index)
@@ -631,7 +631,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.camp_dock.trigger_festival_celebration("summer_matsuri")
 	check.call(game.camp_dock.building_fx.is_celebrating(), "triggering a festival ritual activates the camp-wide celebration burst")
 	# 3c) Living camp FX: 4-tier growth ornaments, dusk West->East lamp stagger, desk-toy interactions, courtyard celebration sync & reduced motion
-	var LivingFxCls := preload("res://scripts/views/camp/camp_living_fx.gd")
+	var LivingFxCls := preload("res://scripts/views/camp/atmosphere/camp_living_fx.gd")
 	check.call(LivingFxCls.growth_tier(1, 0) == 0 and LivingFxCls.growth_tier(5, 0) == 1 and LivingFxCls.growth_tier(1, 8) == 2 and LivingFxCls.growth_tier(16, 0) == 3 and LivingFxCls.growth_tier(22, 0) == 4 and LivingFxCls.growth_tier(1, 24) == 4, "4-tier camp growth/achievement ornament thresholds resolve deterministically")
 	game.camp_dock.set_growth_progress(22, 24)
 	game.pages.camp.set_growth_progress(22, 24)

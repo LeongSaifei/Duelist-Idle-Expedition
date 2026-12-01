@@ -83,7 +83,7 @@ flowchart LR
 2. **模型层**（`scripts/models/camp_calendar_model.gd`，视图薄继承 `camp_calendar.gd`）
    - 零 `scripts/views/` 依赖，供成就与图鉴纯模型直接复用。
    - 核心方法：`date_dict`、`format_date`、`solar_term_at`、`moon_phase_at`、`celestial_at`、`phenomena_at`、`camp_festival_at`、`camp_special_event_at`、`real_world_festival_for_date`、`synoptic_spell_at`、`set_weather_prayer`、`clear_expired_prayer`、`weather_prayer_state`、`restore_weather_prayer`、`climate_blessing_at`、`conditions`、`daily_temperature_bounds`、`hourly_temperature_curve`、`shichen_at`、`feels_like_at`。
-3. **视图层**（`scripts/views/camp/almanac_page.gd` + `almanac_art.gd`）
+3. **视图层**（`scripts/views/camp/almanac/almanac_page.gd` + `almanac_art.gd`）
    - **信号**：`page_turned(kind)`、`codex_chronicle_requested(sub_filter)`、`weather_prayer_toggled(mode)`。
    - **公共方法**：`bind_window`、`present`、`play_book_open`、`show_today`、`select_day`、`set_view_mode`、`set_motion_enabled`、`set_chronicle_open`、`handle_shortcut`、`handle_escape`。
    - **音频与动效**：8 类零外部素材书房拟音经 `UiAudio.play_almanac(kind)` 统一路由（自定义按钮均标 `ui_custom_audio = true`，悬停全程静音）；微动效含双层卷页、左页淡入、书签阻尼轻拉，隐藏窗口或开启减少动态时立即清场。

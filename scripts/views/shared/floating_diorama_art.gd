@@ -4,7 +4,7 @@ extends RefCounted
 ## companion ("案头微景漆木匣", 360x176). Zero RefCounted back-references.
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
 const LACQUER_OUTER := Color("2b2019")
 const LACQUER_MID := Color("3b2c22")

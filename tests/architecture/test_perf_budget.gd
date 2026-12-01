@@ -4,7 +4,7 @@ extends SceneTree
 ## full-year calendar evaluation, and CacheRegistry reset cleanliness.
 
 const GameModel = preload("res://scripts/models/game_model.gd")
-const CampCalendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const CampCalendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const Terrain = preload("res://scripts/battle_core/point_circle/terrain.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const PresentationCaches = preload("res://scripts/views/shared/presentation_caches.gd")
@@ -308,7 +308,7 @@ func _check_waves_2_to_4_capabilities() -> void:
 	_check(motion_off == 0.0 and motion_on == 1.0,
 		"phase4A: global uniform ui_motion_enabled roundtrips cleanly through UIMotion & RenderingServer")
 
-	var ambient_cls: GDScript = load("res://scripts/views/camp/camp_ambient_audio.gd")
+	var ambient_cls: GDScript = load("res://scripts/views/camp/atmosphere/camp_ambient_audio.gd")
 	var ambient: Node = ambient_cls.new()
 	root.add_child(ambient)
 	_check(ambient.get_node_or_null("SynchronizedBeds") is AudioStreamPlayer

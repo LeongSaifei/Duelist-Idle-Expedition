@@ -8,9 +8,9 @@ extends Control
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
+const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 const WindowLayout = preload("res://scripts/views/shared/window_layout.gd")
-const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
 signal almanac_requested
 signal dismissed

@@ -3,7 +3,7 @@ extends VBoxContainer
 
 const ResidenceHallStage = preload("res://scripts/views/residence/residence_hall_stage.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
-const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
+const VenueNeighbors = preload("res://scripts/views/camp/neighbors/camp_venue_neighbors.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")

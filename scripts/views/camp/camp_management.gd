@@ -1,6 +1,6 @@
 extends Control
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const LobbyPresenter = preload("res://scripts/views/camp/camp_lobby_presenter.gd")
+const LobbyPresenter = preload("res://scripts/views/camp/halls/camp_lobby_presenter.gd")
 const RoomTransitions = preload("res://scripts/views/camp/camp_room_transitions.gd")
 const InputHelper = preload("res://scripts/views/camp/camp_management_input.gd")
 ## Immersive Headquarters Courtyard & 5 Full-Bleed Skeuomorphic Interiors (1120x700):
@@ -35,18 +35,18 @@ const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
-const MainHallStage = preload("res://scripts/views/camp/camp_main_hall_stage.gd")
-const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.gd")
-const StorehouseBayContainer = preload("res://scripts/views/camp/storehouse_bay_container.gd")
-const TeahouseStage = preload("res://scripts/views/camp/recruit_teahouse_stage.gd")
-const RecruitDossier = preload("res://scripts/views/camp/camp_recruit_dossier.gd")
-const CourtyardHeroes = preload("res://scripts/views/camp/camp_courtyard_heroes.gd")
-const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
-const CampNpcPanel = preload("res://scripts/views/camp/camp_npc_panel.gd")
-const CourtyardNeighbors = preload("res://scripts/views/camp/camp_courtyard_neighbors.gd")
-const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
-const WelcomeCeremony = preload("res://scripts/views/camp/camp_welcome_ceremony.gd")
+const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
+const MainHallStage = preload("res://scripts/views/camp/halls/camp_main_hall_stage.gd")
+const StorehouseStage = preload("res://scripts/views/camp/halls/camp_storehouse_stage.gd")
+const StorehouseBayContainer = preload("res://scripts/views/camp/halls/storehouse_bay_container.gd")
+const TeahouseStage = preload("res://scripts/views/camp/halls/recruit_teahouse_stage.gd")
+const RecruitDossier = preload("res://scripts/views/camp/halls/camp_recruit_dossier.gd")
+const CourtyardHeroes = preload("res://scripts/views/camp/courtyard/camp_courtyard_heroes.gd")
+const CraftButtons = preload("res://scripts/views/camp/halls/camp_craft_buttons.gd")
+const CampNpcPanel = preload("res://scripts/views/camp/neighbors/camp_npc_panel.gd")
+const CourtyardNeighbors = preload("res://scripts/views/camp/courtyard/camp_courtyard_neighbors.gd")
+const VenueNeighbors = preload("res://scripts/views/camp/neighbors/camp_venue_neighbors.gd")
+const WelcomeCeremony = preload("res://scripts/views/camp/halls/camp_welcome_ceremony.gd")
 
 const ROOM_ORDER := CampContract.ROOM_ORDER
 const MAIN_HALL_DRAWER_W := 396.0
@@ -815,7 +815,7 @@ var _growth_tier := 0
 
 
 func set_growth_progress(camp_lv: int, unlocked_ach: int) -> void:
-	const LivingFx := preload("res://scripts/views/camp/camp_living_fx.gd")
+	const LivingFx := preload("res://scripts/views/camp/atmosphere/camp_living_fx.gd")
 	_growth_tier = LivingFx.growth_tier(camp_lv, unlocked_ach)
 	if backdrop != null and backdrop.has_method("set_growth_tier"):
 		backdrop.set_growth_tier(_growth_tier)
@@ -1723,7 +1723,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	for holder in courtyard_visitors.get_children():
 		if holder.get_child_count() > 0 and holder.get_child(0).has_method("set_motion_enabled"):
 			holder.get_child(0).set_motion_enabled(enabled)
-	preload("res://scripts/views/camp/camp_texture_motion.gd").apply(self, enabled)
+	preload("res://scripts/views/camp/atmosphere/camp_texture_motion.gd").apply(self, enabled)
 	if not enabled:
 		var pending := _pending_room if transition_active else ""
 		if _transition_tween != null:

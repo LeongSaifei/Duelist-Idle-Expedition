@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Art = preload("res://scripts/views/camp/camp_decoration_art.gd")
+const Art = preload("res://scripts/views/camp/dock/camp_decoration_art.gd")
 
 func _initialize() -> void:
 	var first_frames := {}

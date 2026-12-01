@@ -1,16 +1,16 @@
 [gd_scene format=3 uid="uid://du3llfgiq1xm8"]
 
-[ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp/camp_scenery.gd" id="script"]
+[ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp/dock/camp_scenery.gd" id="script"]
 
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_sky.gdshader" id="sky_shader"]
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_ground.gdshader" id="ground_shader"]
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_foliage.gdshader" id="foliage_shader"]
 
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
-[ext_resource type="Script" path="res://scripts/views/camp/camp_falling_leaves.gd" id="leaf_script"]
+[ext_resource type="Script" path="res://scripts/views/camp/atmosphere/camp_falling_leaves.gd" id="leaf_script"]
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_leaf_piles.gdshader" id="pile_shader"]
-[ext_resource type="Script" path="res://scripts/views/camp/camp_pixel_vista.gd" id="pixel_vista_script"]
-[ext_resource type="Script" path="res://scripts/views/camp/camp_pixel_trees.gd" id="pixel_trees_script"]
+[ext_resource type="Script" path="res://scripts/views/camp/dock/camp_pixel_vista.gd" id="pixel_vista_script"]
+[ext_resource type="Script" path="res://scripts/views/camp/dock/camp_pixel_trees.gd" id="pixel_trees_script"]
 
 [sub_resource type="ShaderMaterial" id="pile_material"]
 resource_local_to_scene = true

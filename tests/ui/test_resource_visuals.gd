@@ -4,7 +4,7 @@ const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const ResourceText=preload("res://scripts/views/shared/resource_text.gd")
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const Dock=preload("res://scripts/views/camp/camp_dock.gd")
+const Dock=preload("res://scripts/views/camp/dock/camp_dock.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 func run(tree: SceneTree,check: Callable) -> void:
  var paths: Dictionary={}

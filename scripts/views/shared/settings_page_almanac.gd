@@ -4,7 +4,7 @@ extends RefCounted
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const Chrome = preload("res://scripts/views/shared/settings_page_chrome.gd")
 
 

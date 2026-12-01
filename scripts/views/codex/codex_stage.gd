@@ -1,6 +1,6 @@
 extends PanelContainer
 ## The character and its procedural landscape occupy the same panel content rect.
-const FrameShadow = preload("res://scripts/views/camp/camp_frame_shadow.gd")
+const FrameShadow = preload("res://scripts/views/camp/dock/camp_frame_shadow.gd")
 
 @export_range(0.0, 1.0) var ground_ratio := 0.80:
 	set(value):

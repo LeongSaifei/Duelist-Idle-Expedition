@@ -14,8 +14,8 @@ const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CampNpcContract = preload("res://scripts/contracts/camp_npc_contract.gd")
 const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
 const KeepsakeIcons = preload("res://assets/icons/keepsakes/keepsake_icons.gd")
-const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
-const TeaArtifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
+const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
+const TeaArtifacts = preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const NeighborSave = preload("res://scripts/services/save_validation/neighbors.gd")
@@ -790,7 +790,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	check.call(not summary_tags.is_empty(),
 		"keepsakes summary: CampNpcKeepsakes.active_bonus_summary() formats live bonuses cleanly")
 
-	var qm_test := preload("res://scripts/views/camp/camp_npc_quick_menu.gd").new()
+	var qm_test := preload("res://scripts/views/camp/neighbors/camp_npc_quick_menu.gd").new()
 	tree.root.add_child(qm_test)
 	qm_test.size = Vector2(1120, 700)
 	# Give 2 tea_spirit_max keepsakes (so _tea_max == 8!)
@@ -950,7 +950,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		"npc 3.1: 22 social pairs (all 36 neighbors) each share a room awake in at least one time slot")
 
 	var emoji_free := true
-	for vpath in ["res://scripts/views/camp/camp_neighbor_dossier.gd", "res://scripts/views/camp/camp_venue_neighbors.gd", "res://scripts/views/camp/camp_courtyard_neighbors.gd", "res://scripts/views/camp/camp_npc_quick_menu.gd"]:
+	for vpath in ["res://scripts/views/camp/neighbors/camp_neighbor_dossier.gd", "res://scripts/views/camp/neighbors/camp_venue_neighbors.gd", "res://scripts/views/camp/courtyard/camp_courtyard_neighbors.gd", "res://scripts/views/camp/neighbors/camp_npc_quick_menu.gd"]:
 		var src := FileAccess.get_file_as_string(vpath)
 		if src.contains("🌙"):
 			emoji_free = false
@@ -1183,7 +1183,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		"npc 4.1 codex: Neighbor Codex renders habit/trinket/keepsake/relations/romance and Item Codex renders trinket regift match")
 
 	# ── NPC 5.0: 12-Festival Exclusive Interactions & Items, 36-NPC Stroll, Festive Tea Party & UI ──
-	var Artifacts5 := preload("res://scripts/views/camp/camp_tea_artifacts.gd")
+	var Artifacts5 := preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
 	var all_12_fest_ok := CampNpcs.Festivals.FESTIVAL_SPECS.size() == 12
 	for occ_k: String in CampNpcs.Festivals.FESTIVAL_SPECS:
 		var fid := CampNpcs.Festivals.festival_item_id(occ_k)
@@ -1369,8 +1369,8 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		"npc 6.0 save: SaveStore persists birthday_day/story_stage/festivals_celebrated and rejects tampered values")
 
 	# UI 2.0 checks: DateTray Story mode, WeddingCeremony ToriiBackdrop, Dossier 2-step Divorce & Birthday/Story, QuickMenu Romance/Story, Codex Chronicles
-	const DateTray6 = preload("res://scripts/views/camp/camp_npc_date_tray.gd")
-	const WeddingCeremony6 = preload("res://scripts/views/camp/camp_wedding_ceremony.gd")
+	const DateTray6 = preload("res://scripts/views/camp/neighbors/camp_npc_date_tray.gd")
+	const WeddingCeremony6 = preload("res://scripts/views/camp/neighbors/camp_wedding_ceremony.gd")
 	var snap6 := m6.snapshot()
 	var dt6 := DateTray6.new()
 	tree.root.add_child(dt6)

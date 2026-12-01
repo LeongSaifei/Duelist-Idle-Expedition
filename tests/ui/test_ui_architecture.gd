@@ -14,12 +14,12 @@ const Expedition = preload("res://scripts/models/expedition.gd")
 const GameViewScene = preload("res://scenes/ui/game_view.tscn")
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
 const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
-const CampTopbarRibbonsRef = preload("res://scripts/views/camp/camp_topbar_ribbons.gd")
-const AlmanacPageRef = preload("res://scripts/views/camp/almanac_page.gd")
-const AlmanacChromeRef = preload("res://scripts/views/camp/almanac_chrome.gd")
-const AlmanacChronicleRef = preload("res://scripts/views/camp/almanac_chronicle_overlay.gd")
-const AlmanacForecastRef = preload("res://scripts/views/camp/almanac_forecast_view.gd")
-const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const CampTopbarRibbonsRef = preload("res://scripts/views/camp/dock/camp_topbar_ribbons.gd")
+const AlmanacPageRef = preload("res://scripts/views/camp/almanac/almanac_page.gd")
+const AlmanacChromeRef = preload("res://scripts/views/camp/almanac/almanac_chrome.gd")
+const AlmanacChronicleRef = preload("res://scripts/views/camp/almanac/almanac_chronicle_overlay.gd")
+const AlmanacForecastRef = preload("res://scripts/views/camp/almanac/almanac_forecast_view.gd")
+const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
 
 func run(tree: SceneTree, check: Callable) -> void:
@@ -122,11 +122,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"res://scripts/views/shop_bag/shop_craft_chrome.gd",
 		"res://scripts/views/codex/codex_items_spread.gd",
 		"res://scripts/views/codex/codex_book_chrome.gd",
-		"res://scripts/views/camp/almanac_page.gd",
+		"res://scripts/views/camp/almanac/almanac_page.gd",
 		"res://scripts/views/camp/camp_management.gd",
 		"res://scripts/views/residence/roster_page.gd",
-		"res://scripts/views/camp/offline_receipt.gd",
-		"res://scripts/views/camp/camp_recruit_dossier.gd",
+		"res://scripts/views/camp/halls/offline_receipt.gd",
+		"res://scripts/views/camp/halls/camp_recruit_dossier.gd",
 	]:
 		var src := FileAccess.get_file_as_string(migrated)
 		check.call(not src.contains("const WASHI_TEX") and not src.contains("const RESOURCE_SPECS") and not src.contains("UI.ICONS.get("), "arch: migrated view uses unified UI.Icons/UI.Resources/UI.draw_washi_grain: " + migrated.get_file())
@@ -234,8 +234,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(overlay.grid.get_child_count() == Calendar.OCCASIONS_CATALOG.size(), "arch: AlmanacChronicleOverlay switches to occasions stamp grid cleanly")
 	overlay.free()
 	check.call(AlmanacForecastRef.format_clock_min(510.0) == "08:30" and AlmanacForecastRef.format_clock_min(1440.0) == "00:00", "arch: AlmanacForecastView formats 24h clock minutes cleanly")
-	var almanac_lines := FileAccess.get_file_as_string("res://scripts/views/camp/almanac_page.gd").split("\n").size()
-	var dock_lines := FileAccess.get_file_as_string("res://scripts/views/camp/camp_dock.gd").split("\n").size()
+	var almanac_lines := FileAccess.get_file_as_string("res://scripts/views/camp/almanac/almanac_page.gd").split("\n").size()
+	var dock_lines := FileAccess.get_file_as_string("res://scripts/views/camp/dock/camp_dock.gd").split("\n").size()
 	check.call(almanac_lines < 2500 and dock_lines < 2300, "arch: almanac_page (%dL) and camp_dock (%dL) stay slimmed after modular extraction" % [almanac_lines, dock_lines])
 
 	# 11. Global :focus-visible gate, refined TooltipPanel & tactile hover styles

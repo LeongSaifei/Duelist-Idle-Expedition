@@ -115,7 +115,7 @@ def validate(root: Path) -> list[str]:
         errors.append(str(exc))
     pattern = re.compile(r"""res://assets/icons/[^"'\s)\]>]+""")
     native_icon_access = {
-        "scripts/views/camp/almanac_art.gd",  # Cropped 1:1 calendar label artwork.
+        "scripts/views/camp/almanac/almanac_art.gd",  # Cropped 1:1 calendar label artwork.
         "scripts/views/shared/icon_animation_player.gd",  # Original artwork for authoring previews.
         "scripts/views/shared/window_mode.gd",  # Native application and status indicators.
     }

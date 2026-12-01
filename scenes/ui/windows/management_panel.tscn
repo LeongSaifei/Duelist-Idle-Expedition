@@ -10,8 +10,8 @@
 
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_sky.gdshader" id="sky"]
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_air.gdshader" id="air"]
-[ext_resource type="Script" path="res://scripts/views/camp/almanac_rain.gd" id="rain"]
-[ext_resource type="Script" path="res://scripts/views/camp/camp_estate_backdrop.gd" id="camp_backdrop"]
+[ext_resource type="Script" path="res://scripts/views/camp/almanac/almanac_rain.gd" id="rain"]
+[ext_resource type="Script" path="res://scripts/views/camp/dock/camp_estate_backdrop.gd" id="camp_backdrop"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 resource_local_to_scene = true

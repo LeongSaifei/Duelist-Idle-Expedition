@@ -78,7 +78,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(unchanged, "running the camp preserves editor-authored building sizes: " + key)
 	var icon: TextureRect = facility.get_node("Plaque/Content/Icon")
 	check.call(icon.mouse_filter == Control.MOUSE_FILTER_IGNORE and flower.mouse_filter == Control.MOUSE_FILTER_IGNORE, "decorative nodes pass input through to the building entrance")
-	var texture_motion = preload("res://scripts/views/camp/camp_texture_motion.gd")
+	var texture_motion = preload("res://scripts/views/camp/atmosphere/camp_texture_motion.gd")
 	texture_motion.apply(dock, false)
 	facility.set_motion_enabled(false)
 	check.call(flower.texture.pause and flower.texture.current_frame == 0, "reduced motion freezes native scenic animation without moving it")

@@ -56,7 +56,7 @@
   - 成就连领（`CLAIM_PITCHES`，5 阶，`2.4s` 连击窗）：`claim_celebrate`、`claim_secret`
   - 养成 / 锻造连点（`GROWTH_PITCHES`，7 阶，`1.4s` 连击窗）：`level_up`、`forge_anvil`、`furnace_bellows`、`oil_brew`
   - 连续滑过微触（`HOVER_GLIDE_PITCHES`，5 阶，`220ms` 连击窗）：`ema_hover`、`hall_hover`、`focus_tick`
-- **自然白噪音环境音（`scripts/views/camp/camp_ambient_audio.gd`）**：11.025kHz 无缝循环合成檐下雨声、竹松微风/寒风与平静夏夜虫鸣，按营地实时降水、风力、季节与昼夜平滑混音。
+- **自然白噪音环境音（`scripts/views/camp/atmosphere/camp_ambient_audio.gd`）**：11.025kHz 无缝循环合成檐下雨声、竹松微风/寒风与平静夏夜虫鸣，按营地实时降水、风力、季节与昼夜平滑混音。
 
 ---
 

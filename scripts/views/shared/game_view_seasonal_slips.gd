@@ -2,8 +2,8 @@ extends RefCounted
 ## Seasonal arrival slips, showcase window mounting, and rare-phenomenon toast triggers for GameView.
 
 const SeasonalSlipToast = preload("res://scripts/views/shared/seasonal_slip_toast.gd")
-const CampNpcOverlays = preload("res://scripts/views/camp/camp_npc_overlays.gd")
-const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
+const CampNpcOverlays = preload("res://scripts/views/camp/neighbors/camp_npc_overlays.gd")
+const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 
 
 static func mount_seasonal_slips(view: Control) -> void:

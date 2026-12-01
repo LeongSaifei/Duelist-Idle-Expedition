@@ -69,7 +69,7 @@ func _capture() -> void:
 	quit()
 
 func _compare_lighting(window: Window, dock: Control) -> void:
-	var motion = preload("res://scripts/views/camp/camp_texture_motion.gd")
+	var motion = preload("res://scripts/views/camp/atmosphere/camp_texture_motion.gd")
 	motion.apply(dock, false)
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		dock.nav[key].set_motion_enabled(false)

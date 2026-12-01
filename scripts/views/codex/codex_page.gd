@@ -39,9 +39,9 @@ const ItemsSpread = preload("res://scripts/views/codex/codex_items_spread.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProjectileDemo = preload("res://scripts/views/codex/codex_projectile_demo.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
+const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
-const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/codex/shaders/codex_figure_depth.gdshader")
 
 static var STAT_LABELS := Specs.STAT_LABELS

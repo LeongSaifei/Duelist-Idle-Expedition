@@ -1,0 +1,1435 @@
+@tool
+extends Control
+const DockLayout = preload("res://scripts/views/camp/dock/camp_dock_layout.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+## Scene strip composition. Seasonal background and facility textures are replaceable.
+const TOP := 32.0
+const RAIL := 0.0
+const TAB_WIDTH := 96.0
+const TAB_COUNT := 2
+const UTILITY_BTN_SIZE := 24.0
+const UTILITY_GAP := 4.0
+const UTILITY_PAD := 2.0
+const UTILITY_MARGIN_R := 10.0
+const RIBBON_Y := 26.0
+const RIBBON_HEIGHT := preload("res://scripts/views/shared/sky_hover_ribbon.gd").ACTION_HEIGHT
+signal clock_updated(minute: int)
+signal storehouse_requested
+signal storehouse_focus_requested(mat_id: String)
+signal festival_ritual_jump_requested
+signal mute_toggle_requested
+signal ambient_only_toggle_requested
+signal zen_mode_toggle_requested
+signal forage_requested(action: String, payload: String)
+signal companion_action_requested(verb: String, npc_id: String)
+signal expedition_team_requested(team: int)
+signal dock_snap_requested
+signal npc_clicked(npc_id: String)
+signal npc_quick_greet_requested(npc_id: String)
+signal weather_prayer_changed(mode: String, target_day: int)
+signal occasion_changed(festival_id: String, event_id: String)
+signal scenery_audio_requested(kind: String)
+const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
+const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
+const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
+const ProceduralFacilities = preload("res://scripts/views/camp/dock/camp_facilities_procedural.gd")
+const CampVillagers = preload("res://scripts/views/camp/courtyard/camp_villagers.gd")
+const CampBuildingFx = preload("res://scripts/views/camp/dock/camp_building_fx.gd")
+const CampTactileFx = preload("res://scripts/views/camp/atmosphere/camp_tactile_fx.gd")
+const CampLivingFx = preload("res://scripts/views/camp/atmosphere/camp_living_fx.gd")
+const CampAmbientAudio = preload("res://scripts/views/camp/atmosphere/camp_ambient_audio.gd")
+const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
+const ExpeditionCaption = preload("res://scripts/views/camp/dock/camp_expedition_caption.gd")
+const TopbarRibbons = preload("res://scripts/views/camp/dock/camp_topbar_ribbons.gd")
+const BUILDING_SHADER = preload("res://assets/camp/shaders/camp_building.gdshader")
+const BACKDROP_SHADER = preload("res://assets/camp/shaders/camp_backdrop.gdshader")
+signal environment_changed(conditions: Dictionary)
+const DAY_CYCLE_SECONDS := Calendar.CYCLE
+const FACILITY_STAGGER := {
+	"pvp": 0.0,
+	"forge": 0.25,
+	"achievements": 0.50,
+	"roster": 0.75,
+	"camp": 1.0,
+}
+const STREETLAMP_SLOTS := [0.020, 0.218, 0.412, 0.598, 0.792]
+var calendar := Calendar.new()
+var weather := preload("res://scripts/views/camp/atmosphere/camp_weather_transition.gd").new()
+const TextureMotion = preload("res://scripts/views/camp/atmosphere/camp_texture_motion.gd")
+const FoliageShader = preload("res://assets/camp/shaders/camp_foliage.gdshader")
+var thunder_enabled := true
+var precipitation_enabled := true
+var seasonal_particles_enabled := true
+var festival_decor_enabled := true
+var daylight_mode := "cycle"
+var ambient_audio_enabled := true
+var ambient_audio: Node
+var living_fx: Control
+var _streetlamp_lit := PackedFloat32Array()
+var _unlocked_achievements := 0
+var temperature := 0.0
+var wind := 0.0
+var current_minute := 480.0
+var foliage: Array[TextureRect] = []
+var conditions := {}
+var phenomena := {}
+var phenomena_vec := Vector4.ZERO
+var phenomena_ext := Vector4.ZERO
+var rare_weather_vec := Vector4.ZERO
+var _intraday_weather := -1
+var celestial := {}
+var celestial_vec := Vector4(0.5, 0.72, 0.25, -0.5)
+var climate_blessing := {}
+var _gameplay_calendar := {}
+var active_festival_id := ""
+var active_event_id := ""
+var active_term_decor := ""
+const MINUTES_PER_DAY := 1440
+const STARTING_GAME_SECONDS := 400.0
+var game_seconds := STARTING_GAME_SECONDS
+var _clock_synced := false
+var _ambient_weather_wait := 0.0
+var clock_offset_seconds := 0.0
+var preview_minute := -1
+## 顶栏仅展示基础货币，其余高级资材由悬停展开的第二行呈现；术语与顺序统一取自 UI.Resources / Glossary。
+var RESOURCES: Array[Dictionary] = UI.Resources.entries()
+const BASE_RESOURCES := UI.Resources.BASE_KEYS
+var refs := {}
+var nav := {}
+var background_texture: Texture2D
+var daylight := Vector3.ZERO
+var scenery: Control
+const WeatherMotion = preload("res://scripts/views/shared/motion_guard.gd")
+var _weather_motion_enabled := true
+var _weather_sample_clock := 0.0
+const WEATHER_SAMPLE_INTERVAL := 1.0 / 15.0
+var foreground_scenery: Control
+var building_fx: Control
+var tactile_fx: Control
+var teru_bozu_hit: Control
+var villagers: Control
+var streetlamps_layer: Control
+var sky_chrome_layer: Control
+var outer_rim_layer: Control
+var _last_chime_poke_ms := -1000
+var streetlamps: Array[TextureRect] = []
+var streetlamp_pack := {}
+var contact_shadow_material: ShaderMaterial
+var ground_light_receivers: Array[Control] = []
+var ground_light_sources: Array[TextureRect] = []
+var resource_width := 524.0
+var resource_dividers: Array[Rect2] = []
+var camp_progress_fraction := 0.0
+var camp_upgrade_ready := false
+var expedition_active := false
+var expedition_failed := false
+var _expedition_team_fighting := [false, false]
+var _expedition_team_failed := [false, false]
+var _expedition_caption: ExpeditionCaption
+var active_page := ""
+var _camp_plaque_rect := Rect2()
+var _almanac_plaque_rect := Rect2()
+var _resource_strip_rect := Rect2()
+var _utility_strip_rect := Rect2()
+var _resources_hovered := false
+var _dock_hovered := false
+var _utility_alpha := 0.88
+var _utility_tween: Tween
+var _occasion_pill: PanelContainer
+var _occasion_pill_style: StyleBoxFlat
+var _occasion_badge_icon: TextureRect
+var _occasion_badge_label: Label
+var _climate_full_text := ""
+var _climate_compact_text := ""
+var _topbar_ribbons: CampTopbarRibbons
+var _materials_popup: PanelContainer
+var _materials_rows: Dictionary = {}
+var _materials_stocked_count := 0
+var _materials_mithril_full := false
+var _system_menu_btn: Button
+var _system_popup: PanelContainer
+var _canopy_expand := 0.0
+
+func set_active_page(key: String) -> void:
+	if active_page == key:
+		return
+	active_page = key
+	for facility_key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		if nav.has(facility_key):
+			var btn: Control = nav[facility_key]
+			if btn.get("window_active") != null:
+				btn.window_active = (facility_key == key)
+			btn.self_modulate = Color.WHITE
+	_sync_utility_visibility(false)
+	queue_redraw()
+
+func set_camp_upgrade_ready(ready: bool) -> void:
+	if camp_upgrade_ready == ready:
+		return
+	camp_upgrade_ready = ready
+	_sync_facility_attentions_visuals()
+	queue_redraw()
+
+var _neighbor_wish_ready := false
+var _achievement_claim_ready := false
+var _bag_unseen := false
+var _ritual_ready := false
+var _caravan_ready := false
+var _hub_event_ready := false
+var _expedition_progress := 0.0
+var _expedition_team_progress := [0.0, 0.0]
+var _master_muted := false
+var _ambient_only := false
+var zen_mode := false
+var _zen_top_reveal := false
+var _last_forage_seq := 0
+var _expedition_pulse_text := ""
+var _expedition_pulse_alpha := 0.0
+var forage_layer: Control
+var companion_badge: Control
+
+func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievement_ready: bool, hub_event_ready := false) -> void:
+	var changed := camp_upgrade_ready != camp_upgrade or _neighbor_wish_ready != neighbor_wish or _achievement_claim_ready != achievement_ready or _hub_event_ready != hub_event_ready
+	camp_upgrade_ready = camp_upgrade
+	_neighbor_wish_ready = neighbor_wish
+	_achievement_claim_ready = achievement_ready
+	_hub_event_ready = hub_event_ready
+	if changed:
+		_sync_facility_attentions_visuals()
+		queue_redraw()
+
+
+func set_dock_status_hints(hints: Dictionary) -> void:
+	var upg := bool(hints.get("upgrade_ready", camp_upgrade_ready))
+	var nb := bool(hints.get("neighbor_ready", _neighbor_wish_ready)) or bool(hints.get("ritual_ready", false)) or bool(hints.get("caravan_ready", false))
+	var ach := bool(hints.get("achievement_ready", _achievement_claim_ready))
+	set_facility_attentions(upg, nb, ach)
+	var next_bag := bool(hints.get("bag_unseen", false))
+	var next_rit := bool(hints.get("ritual_ready", false))
+	var next_car := bool(hints.get("caravan_ready", false))
+	var next_mit := bool(hints.get("mithril_full", _materials_mithril_full))
+	var dirty := next_bag != _bag_unseen or next_rit != _ritual_ready or next_car != _caravan_ready or next_mit != _materials_mithril_full
+	_bag_unseen = next_bag
+	_ritual_ready = next_rit
+	_caravan_ready = next_car
+	_materials_mithril_full = next_mit
+	if is_instance_valid(_occasion_pill):
+		_occasion_pill.mouse_filter = Control.MOUSE_FILTER_STOP if _ritual_ready else Control.MOUSE_FILTER_IGNORE
+		SkyRibbon.set_cursor_safe(_occasion_pill, Control.CURSOR_POINTING_HAND if _ritual_ready else Control.CURSOR_ARROW)
+	if dirty and is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
+	if is_instance_valid(villagers) and villagers.has_method("set_npc_highlights"):
+		villagers.set_npc_highlights(
+			hints.get("birthday_ids", []),
+			hints.get("story_ids", []),
+			String(hints.get("spouse_id", ""))
+		)
+
+
+func set_facility_whispers(whispers: Dictionary) -> void:
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var btn: Variant = nav.get(key)
+		if is_instance_valid(btn) and btn.has_method("set_hover_whisper"):
+			btn.set_hover_whisper(String(whispers.get(key, "")))
+
+
+func set_master_muted(muted: bool) -> void:
+	if _master_muted == muted: return
+	_master_muted = muted
+	if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_master_muted"): _topbar_ribbons.set_master_muted(muted)
+func set_ambient_only(active: bool) -> void:
+	_ambient_only = active; if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_ambient_only"): _topbar_ribbons.set_ambient_only(active)
+func set_zen_mode(active: bool) -> void:
+	zen_mode = active; if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_zen_mode"): _topbar_ribbons.set_zen_mode(active)
+	DockLayout.sync_zen_chrome(self)
+func present_forage(snap: Dictionary) -> void: DockLayout.present_forage(self, snap)
+func show_expedition_pulse(text: String) -> void: DockLayout.show_expedition_pulse(self, text)
+func set_companion_state(info: Dictionary) -> void: DockLayout.set_companion_state(self, info)
+func trigger_companion_whisper(kind: String, extra := "") -> void: DockLayout.trigger_companion_whisper(self, kind, extra)
+
+func _sync_facility_attentions_visuals() -> void:
+	if nav.has("camp") and nav.camp.has_method("set_attention"):
+		if camp_upgrade_ready:
+			nav.camp.set_attention(true, Color("e66248"))
+		elif _neighbor_wish_ready or _hub_event_ready:
+			nav.camp.set_attention(true, Color("e8b95a"))
+		else:
+			nav.camp.set_attention(false)
+	if nav.has("achievements") and nav.achievements.has_method("set_attention"):
+		nav.achievements.set_attention(_achievement_claim_ready, Color("e8b95a"))
+
+
+func is_resource_strip_point(point: Vector2) -> bool:
+	return _resource_strip_rect.has_area() and _resource_strip_rect.has_point(point)
+
+func _ready() -> void:
+	set_process(false)
+	focus_mode = Control.FOCUS_CLICK
+	refs = Bindings.collect(self, "dock_ref")
+	nav = Bindings.collect(self, "dock_nav")
+	scenery = $Scenery
+	foreground_scenery = $ForegroundScenery
+	_upgrade_contact_shadows()
+	_mount_building_fx()
+	_mount_streetlamps()
+	_mount_villagers()
+	_mount_tactile_fx()
+	ambient_audio = CampAmbientAudio.new()
+	ambient_audio.name = "AmbientAudio"
+	add_child(ambient_audio)
+	ground_light_receivers.assign([
+		scenery.get_node("GrassGround"),
+		scenery.get_node("Path"),
+		scenery.get_node("LeafPiles"),
+	])
+	if foreground_scenery != null and foreground_scenery.has_node("MossRock01"):
+		var rock: TextureRect = foreground_scenery.get_node("MossRock01")
+		var rock_mat := ShaderMaterial.new()
+		rock_mat.shader = BACKDROP_SHADER
+		rock_mat.set_shader_parameter("receive_ground_light", true)
+		rock_mat.set_shader_parameter("ground_decoration", true)
+		rock.material = rock_mat
+		ground_light_receivers.append(rock)
+	for art in find_children("*", "TextureRect", true, false):
+		if art.name == "TownLantern":
+			continue
+		if art.texture is AnimatedTexture and art.material is ShaderMaterial and art.material.shader == FoliageShader:
+			foliage.append(art)
+		if art.material is ShaderMaterial and art.material.shader == FoliageShader and not ground_light_receivers.has(art):
+			ground_light_receivers.append(art)
+		if (art.get_meta("camp_artwork", false) or art.has_meta("ground_light")) and not ground_light_receivers.has(art):
+			ground_light_receivers.append(art)
+		if art.has_meta("ground_light") and not ground_light_sources.has(art):
+			ground_light_sources.append(art)
+	_ensure_extra_resources()
+	_mount_teru_bozu_hit()
+	_mount_sky_layers()
+	_style_chrome()
+	draw.connect(_sync_overlay_redraws)
+	if not Engine.is_editor_hint():
+		calendar.origin = 0
+		$DaylightTimer.timeout.connect(_sync_daylight)
+		WeatherMotion.bind(self, _sync_weather_visibility, false)
+		$DaylightTimer.start()
+		_sync_daylight()
+	for button in [nav.get("bag"), nav.codex, nav.expedition, refs.camp_shortcut, nav.almanac, nav.settings, refs.compact_dock, refs.hide_dock, refs.quit, _system_menu_btn]:
+		if not is_instance_valid(button):
+			continue
+		button.mouse_entered.connect(_on_dock_hover_changed)
+		button.mouse_exited.connect(_on_dock_hover_changed)
+		button.focus_entered.connect(_on_dock_hover_changed)
+		button.focus_exited.connect(_on_dock_hover_changed)
+		button.mouse_entered.connect(queue_redraw)
+		button.mouse_exited.connect(queue_redraw)
+		button.focus_entered.connect(queue_redraw)
+		button.focus_exited.connect(queue_redraw)
+		button.button_down.connect(queue_redraw)
+		button.button_up.connect(queue_redraw)
+		if button.toggle_mode:
+			button.toggled.connect(func(_pressed): queue_redraw())
+	for fkey in ["roster", "forge", "camp", "achievements", "pvp"]:
+		if nav.has(fkey):
+			nav[fkey].mouse_entered.connect(_on_dock_hover_changed)
+			nav[fkey].mouse_exited.connect(_on_dock_hover_changed)
+	mouse_entered.connect(_on_dock_hover_changed)
+	mouse_exited.connect(func():
+		if _resources_hovered:
+			_resources_hovered = false
+			_sync_resource_colors()
+			queue_redraw()
+		_on_dock_hover_changed())
+	_sync_utility_visibility(true)
+	resized.connect(arrange)
+	arrange()
+
+
+func _sync_overlay_redraws() -> void:
+	if is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
+	if is_instance_valid(outer_rim_layer):
+		outer_rim_layer.queue_redraw()
+
+
+func _mount_sky_layers() -> void:
+	CampDockChrome.mount_sky_layers(self)
+
+
+func _on_dock_hover_changed() -> void:
+	var over := false
+	var det := get_global_transform_with_canvas().determinant()
+	if not is_zero_approx(det):
+		over = Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
+	for btn in [refs.get("compact_dock"), _system_menu_btn]:
+		if is_instance_valid(btn) and (btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())):
+			over = true
+			break
+	if over != _dock_hovered:
+		_dock_hovered = over
+		_sync_utility_visibility(false)
+
+
+func _sync_utility_visibility(instant := false) -> void:
+	var pop_open := is_instance_valid(_system_popup) and _system_popup.visible
+	var revealed := _dock_hovered or active_page == "settings" or pop_open
+	var target := 1.0 if revealed else 0.88
+	if _utility_tween != null:
+		_utility_tween.kill()
+		_utility_tween = null
+	if instant or not is_inside_tree() or Engine.is_editor_hint():
+		_set_utility_alpha(target)
+		return
+	_utility_tween = TweenSlots.restart_tween(self, &"utility_tween")
+	_utility_tween.tween_method(_set_utility_alpha, _utility_alpha, target, 0.14 if revealed else 0.20).set_trans(Tween.TRANS_SINE)
+
+
+func _set_utility_alpha(value: float) -> void:
+	_utility_alpha = clampf(value, 0.0, 1.0)
+	var pop_open := is_instance_valid(_system_popup) and _system_popup.visible
+	for btn in [refs.get("compact_dock"), _system_menu_btn]:
+		if is_instance_valid(btn):
+			var bright: bool = btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible()) or (btn == _system_menu_btn and (active_page == "settings" or pop_open))
+			btn.modulate = Color(1.0, 1.0, 1.0, 1.0 if bright else _utility_alpha)
+	if is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
+
+
+func _upgrade_contact_shadows() -> void:
+	contact_shadow_material = ShaderMaterial.new()
+	contact_shadow_material.shader = BACKDROP_SHADER
+	contact_shadow_material.set_shader_parameter("contact_shadow", true)
+	for node in find_children("ContactShadow", "ColorRect", true, false):
+		node.material = contact_shadow_material
+
+
+func _mount_building_fx() -> void:
+	if is_instance_valid(building_fx):
+		return
+	var layer: Control = CampBuildingFx.new()
+	layer.name = "CampBuildingFx"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.offset_left = RAIL
+	layer.offset_top = 0.0
+	layer.offset_right = -RAIL
+	layer.offset_bottom = -1.0
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.set_meta("camp_fx_motion", true)
+	add_child(layer)
+	if has_node("Atmosphere"):
+		move_child(layer, $Atmosphere.get_index())
+	building_fx = layer
+
+
+func _mount_streetlamps() -> void:
+	CampDockChrome.mount_streetlamps(self)
+
+## X is darkness, Y is twilight and Z is the direction of the low sun.
+## When sunrise_min & sunset_min are provided (> 0), warps the diurnal curve to match real seasonal day length
+## (summer ~14.3h long day vs winter ~9.7h short day) while keeping noon=0.0, midnight=1.0, and peak twilight at sunrise/sunset.
+static func daylight_at(seconds: float, sunrise_min := -1.0, sunset_min := -1.0) -> Vector3:
+	var angle := fposmod(seconds, DAY_CYCLE_SECONDS) * TAU / DAY_CYCLE_SECONDS
+	if sunrise_min > 60.0 and sunset_min > sunrise_min + 120.0 and sunset_min < 1380.0:
+		var m := fposmod((seconds / DAY_CYCLE_SECONDS + 0.5) * 1440.0, 1440.0)
+		var half_day_am := maxf(60.0, 720.0 - sunrise_min)
+		var half_day_pm := maxf(60.0, sunset_min - 720.0)
+		if m >= sunrise_min and m <= 720.0:
+			angle = -PI * 0.5 * (720.0 - m) / half_day_am
+		elif m > 720.0 and m <= sunset_min:
+			angle = PI * 0.5 * (m - 720.0) / half_day_pm
+		elif m > sunset_min:
+			angle = PI * 0.5 + PI * 0.5 * (m - sunset_min) / maxf(60.0, 1440.0 - sunset_min)
+		else:
+			angle = -PI + PI * 0.5 * m / sunrise_min
+	var darkness := (1.0 - cos(angle)) * 0.5
+	var twilight := 1.0 - smoothstep(0.0, 0.46, absf(darkness - 0.48))
+	return Vector3(darkness, twilight, sin(angle))
+
+# The existing cycle starts at noon. The settings control uses midnight as zero.
+static func _phase_for_minute(minute: int) -> float:
+	return (float(minute) / MINUTES_PER_DAY - 0.5) * DAY_CYCLE_SECONDS
+
+func set_game_clock(seconds: float, gameplay_calendar: Dictionary = {}) -> void:
+	var calendar_changed := _gameplay_calendar != gameplay_calendar
+	_gameplay_calendar = gameplay_calendar
+	var clamped := maxf(0.0, seconds)
+	var day_before := int(conditions.get("day", -1))
+	var first_sync := not _clock_synced
+	var moved := absf(clamped - game_seconds) >= 0.25
+	game_seconds = clamped
+	_clock_synced = true
+	var base_day := Calendar.game_day(maxf(0.0, game_seconds + clock_offset_seconds))
+	if calendar.origin != 0 and base_day + calendar.origin < 1:
+		# Heal legacy or out-of-range offsets instead of locking the player on Day 1 forever.
+		calendar.origin = 0
+	var next_day := maxi(1, base_day + calendar.origin)
+	if first_sync or moved or calendar_changed or next_day != day_before:
+		_sync_daylight(-1.0, false, {}, gameplay_calendar)
+
+
+func advance_game_clock(delta: float) -> void:
+	if delta <= 0.0 or not _clock_synced:
+		return
+	var prev_day := Calendar.game_day(maxf(0.0, game_seconds + clock_offset_seconds))
+	game_seconds += delta
+	var curr_day := Calendar.game_day(maxf(0.0, game_seconds + clock_offset_seconds))
+	if preview_minute < 0 and curr_day != prev_day:
+		_sync_daylight()
+	elif not is_processing() and weather.active and is_instance_valid(ambient_audio) and ambient_audio.has_audible_space():
+		_ambient_weather_wait -= delta
+		if _ambient_weather_wait <= 0.0:
+			_ambient_weather_wait = 0.5
+			weather.sample(Time.get_unix_time_from_system())
+			_sync_ambient_conditions()
+
+
+func restore_environment(values: Dictionary) -> void:
+	var stored: Variant = values.get("camp_environment", {})
+	var state: Dictionary = stored if stored is Dictionary else {}
+	preview_minute = -1
+	calendar.apply_gameplay_settings(values)
+	clock_offset_seconds = calendar.clock_offset_seconds
+	calendar.overrides.clear()
+	var overrides: Variant = state.get("overrides", {})
+	if overrides is Dictionary and state.get("developer", false) == true:
+		for key in ["wind", "direction", "rain", "snow", "temperature"]:
+			var value: Variant = overrides.get(key)
+			var low := -20 if key == "temperature" else 0
+			var high := 40 if key == "temperature" else (1 if key == "direction" else 100)
+			if value is int and value >= low and value <= high:
+				calendar.overrides[key] = value
+	conditions = {}
+	var saved: Variant = state.get("transition", {})
+	_sync_daylight(-1.0, false, saved if saved is Dictionary else {})
+	scenery.get_node("FallingLeaves").restore(state.get("leaf_piles"), conditions.day, calendar.season_override >= 0)
+
+func refresh_environment() -> void:
+	_sync_daylight(-1.0, true)
+
+func set_calendar_date(date: Dictionary) -> void:
+	var target_day := Calendar.date_number(date)
+	var base_day := Calendar.game_day(maxf(0.0, game_seconds + clock_offset_seconds))
+	calendar.origin = target_day - base_day
+	refresh_environment()
+
+func preview_clock(minute: int) -> void:
+	preview_minute = clampi(minute, 0, MINUTES_PER_DAY - 1)
+	_sync_daylight()
+
+func resume_clock() -> void:
+	var target_frac := float(preview_minute) / float(MINUTES_PER_DAY)
+	var selected_day := int(conditions.get("day", 1))
+	clock_offset_seconds = fposmod(target_frac * DAY_CYCLE_SECONDS - game_seconds, DAY_CYCLE_SECONDS)
+	var effective := maxf(0.0, game_seconds + clock_offset_seconds)
+	calendar.origin = selected_day - Calendar.game_day(effective)
+	preview_minute = -1
+	_sync_daylight()
+
+func _process(delta: float) -> void:
+	_weather_sample_clock += delta
+	var effective := maxf(0.0, game_seconds + clock_offset_seconds)
+	if preview_minute < 0 and maxi(1, Calendar.game_day(effective) + calendar.origin) != conditions.get("day", 1):
+		_sync_daylight()
+	elif _weather_sample_clock >= WEATHER_SAMPLE_INTERVAL:
+		_weather_sample_clock = fposmod(_weather_sample_clock, WEATHER_SAMPLE_INTERVAL)
+		_update_weather(Time.get_unix_time_from_system())
+
+func set_thunder_enabled(enabled: bool) -> void:
+	thunder_enabled = enabled; $Thunder.set_strength(weather.storm.z if enabled else 0.0)
+func set_precipitation_enabled(enabled: bool) -> void:
+	precipitation_enabled = enabled; _update_weather(Time.get_unix_time_from_system())
+func set_seasonal_particles_enabled(enabled: bool) -> void:
+	seasonal_particles_enabled = enabled
+	if is_instance_valid(scenery):
+		var fl := scenery.get_node("FallingLeaves")
+		fl.visible = enabled; fl.set_motion_enabled(_weather_motion_enabled and enabled)
+		scenery.get_node("LeafPiles").visible = enabled
+
+func set_festival_decor_enabled(enabled: bool) -> void:
+	festival_decor_enabled = enabled
+	if is_instance_valid(building_fx): building_fx.decor_enabled = enabled; building_fx.queue_redraw()
+func set_daylight_mode(mode: String) -> void:
+	daylight_mode = mode if mode in ["cycle", "realtime", "day", "night"] else "cycle"
+	_sync_daylight()
+func set_villager_bubbles_enabled(enabled: bool) -> void:
+	if not is_instance_valid(villagers): return
+	villagers.bubbles_enabled = enabled; villagers.queue_redraw()
+	if not enabled: villagers.speech_bubbles.clear()
+
+func set_ambient_audio_enabled(enabled: bool) -> void:
+	ambient_audio_enabled = enabled
+	if is_instance_valid(ambient_audio):
+		ambient_audio.set_enabled(enabled)
+		if enabled:
+			_sync_ambient_conditions()
+
+func _sync_ambient_conditions() -> void:
+	if is_instance_valid(ambient_audio):
+		ambient_audio.set_conditions(weather.rates.x, wind, int(conditions.get("season", 0)), daylight.x,
+			weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature,
+			int(conditions.get("weather", 0)))
+
+
+func _sync_weather_visibility() -> void:
+	if WeatherMotion.visible(self) and not conditions.is_empty():
+		_sync_daylight()
+	else:
+		set_process(false)
+
+
+func _update_weather(now: float) -> void:
+	weather.sample(now)
+	_sync_ambient_conditions()
+	var dock_visible := WeatherMotion.visible(self)
+	if dock_visible:
+		scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
+		var cur_w := int(conditions.get("weather", 0))
+		if $Thunder.has_method("set_mode"):
+			$Thunder.set_mode("crimson_epic" if cur_w == 32 else ("winter_muffled" if cur_w == 26 else ("distant_heat" if cur_w == 27 else "sharp")))
+		var thunder_str := maxf(weather.storm.z, 0.28 if cur_w == 27 else 0.0) if thunder_enabled else 0.0
+		$Thunder.set_strength(thunder_str)
+	RenderingServer.global_shader_parameter_set(&"camp_precipitation", weather.rates if precipitation_enabled else Vector2.ZERO)
+	RenderingServer.global_shader_parameter_set(&"camp_storm", weather.storm if thunder_enabled else Vector3(weather.storm.x, weather.storm.y, 0.0))
+	RenderingServer.global_shader_parameter_set(&"camp_wetness", weather.wetness if precipitation_enabled else 0.0)
+	RenderingServer.global_shader_parameter_set(&"camp_ice", Vector2(weather.ice, weather.crust) if precipitation_enabled else Vector2.ZERO)
+	RenderingServer.global_shader_parameter_set(&"camp_roof_drip", weather.roof_drip if precipitation_enabled else 0.0)
+	RenderingServer.global_shader_parameter_set(&"camp_snow_depth", weather.snow_depth if precipitation_enabled else Vector2.ZERO)
+	RenderingServer.global_shader_parameter_set(&"camp_climate", Vector4(conditions.season, weather.sky.x, weather.sky.y, weather.sky.z))
+	if dock_visible:
+		_sync_facility_lighting()
+	set_process(weather.active and dock_visible and _weather_motion_enabled)
+
+func _update_wind(value: float) -> void:
+	wind = value
+	RenderingServer.global_shader_parameter_set(&"camp_wind", value)
+	if not WeatherMotion.visible(self):
+		return
+	scenery.get_node("FallingLeaves").set_conditions(conditions.season, value)
+	_sync_villagers_env()
+	for plant in foliage:
+		var speed := absf(value) * 1.6
+		if plant.get_meta("camp_wind_speed", -1.0) != speed:
+			plant.set_meta("camp_wind_speed", speed)
+			TextureMotion.configure_texture(plant, plant.get_meta("camp_motion_enabled", true))
+			plant.texture.speed_scale = speed
+
+func set_motion_enabled(enabled: bool) -> void:
+	_weather_motion_enabled = enabled
+	_expedition_caption.set_playing(expedition_active and enabled)
+	WeatherMotion.sync(self, weather.active and enabled)
+	if is_instance_valid(ambient_audio):
+		ambient_audio.set_ornaments(enabled)
+	TextureMotion.apply(self, enabled)
+	if is_instance_valid(scenery) and scenery.has_method("set_motion_enabled"):
+		scenery.set_motion_enabled(enabled)
+	scenery.get_node("FallingLeaves").set_motion_enabled(enabled and seasonal_particles_enabled)
+	if is_instance_valid(building_fx):
+		building_fx.set_motion_enabled(enabled)
+	if is_instance_valid(tactile_fx):
+		tactile_fx.set_motion_enabled(enabled)
+	if is_instance_valid(villagers):
+		villagers.set_motion_enabled(enabled)
+
+func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dictionary = {}, daily: Dictionary = {}) -> void:
+	var wall_now := Time.get_unix_time_from_system()
+	var base_seconds := explicit_game_seconds if explicit_game_seconds >= 0.0 else game_seconds
+	var effective_seconds := maxf(0.0, base_seconds + clock_offset_seconds)
+	var day := maxi(1, Calendar.game_day(effective_seconds) + calendar.origin)
+	if preview_minute >= 0 and not manual:
+		day = int(conditions.get("day", day))
+	var has_model_day: bool = daily.get("day") == day
+	var env_dirty: bool = manual or int(conditions.get("day", -1)) != day or (has_model_day and conditions != daily)
+	if env_dirty:
+		var previous_day: int = int(conditions.get("day", day + 1))
+		calendar.clear_expired_prayer(day)
+		conditions = daily if has_model_day else calendar.conditions(day)
+		_sync_teru_bozu_visual()
+		var forecast: int = int(conditions.weather)
+		var rates := calendar.precipitation(forecast)
+		if manual:
+			weather.sample(wall_now)
+			_set_thermal_clock(int(conditions.season), effective_seconds, wall_now, day, forecast, wind)
+			weather.change_to(forecast, wall_now, rates)
+		else:
+			_resume_weather(previous_day, day, wall_now, effective_seconds, saved)
+	var day_frac := fposmod(effective_seconds, DAY_CYCLE_SECONDS) / DAY_CYCLE_SECONDS
+	var minute := floori(day_frac * MINUTES_PER_DAY + 0.000001) % MINUTES_PER_DAY
+	var phase := fposmod((day_frac - 0.5) * DAY_CYCLE_SECONDS, DAY_CYCLE_SECONDS)
+	if preview_minute >= 0:
+		minute = preview_minute
+		phase = _phase_for_minute(minute)
+	elif daylight_mode != "cycle":
+		minute = CampLivingFx.resolve_daylight_minute(daylight_mode, minute)
+		phase = _phase_for_minute(minute)
+	current_minute = float(minute)
+	var season: int = int(conditions.season)
+	var base_weather := int(conditions.weather)
+	var eff_weather := base_weather
+	if calendar.weather_override < 0 and preview_minute < 0 and not calendar.overrides.has("rain") and not calendar.overrides.has("snow"):
+		eff_weather = Calendar.intraday_weather_at(day, base_weather, season, current_minute)
+		if _intraday_weather != eff_weather and not env_dirty:
+			_intraday_weather = eff_weather
+			weather.change_to(eff_weather, wall_now, calendar.precipitation(eff_weather))
+	else:
+		_intraday_weather = base_weather
+	var sun_sr := float(conditions.get("sunrise", -1.0))
+	var sun_ss := float(conditions.get("sunset", -1.0))
+	# Compute intraday microclimate BEFORE weather.sample() so real afternoon showers drive live rain & surface wetness!
+	var intra_pre := Calendar.intraday_profile(day, eff_weather, season, current_minute)
+	if calendar.weather_override < 0 and not calendar.overrides.has("rain") and not calendar.overrides.has("snow"):
+		var sh_str := float(intra_pre.get("shower_strength", 0.0))
+		weather.intraday_rain = sh_str * 1.18
+		weather.intraday_cloud = sh_str * 0.36
+	else:
+		weather.intraday_rain = 0.0
+		weather.intraday_cloud = 0.0
+	var raw_wind := calendar.wind_at(day, minute)
+	_update_wind(raw_wind if calendar.overrides.has("wind") else Calendar.effective_wind_for_weather(raw_wind, eff_weather))
+	var desired_thermal_offset := effective_seconds - wall_now - DAY_CYCLE_SECONDS * 0.5
+	if weather.held_minute != preview_minute or not is_equal_approx(weather.clock_offset, desired_thermal_offset):
+		weather.sample(wall_now)
+	_set_thermal_clock(season, effective_seconds, wall_now, day, eff_weather, wind)
+	_update_weather(wall_now)
+	temperature = weather.temperature_at(wall_now)
+	var term_name: String = String(conditions.get("solar_term_name", ""))
+	var hh := (minute / 60) % 24
+	var mm := minute % 60
+	var season_char: String = String(Calendar.SEASONS[season]).left(1)
+	_climate_full_text = CopyFormat.meta("%s %d°C" % [season_char, roundi(temperature)], "%02d:%02d" % [hh, mm])
+	_climate_compact_text = CopyFormat.meta(season_char, "%02d:%02d" % [hh, mm])
+	var weather_name: String = Calendar.WEATHERS[eff_weather].name
+	var dock_visible := WeatherMotion.visible(self)
+	if dock_visible:
+		$Almanac/Summary/SeasonIcon.season = season
+		$Almanac/Summary/SeasonIcon.visible = false
+		UI.set_copy($Almanac/Summary/Temperature, _climate_full_text)
+		$Almanac/Summary/WeatherIcon.weather = eff_weather
+		UI.set_copy($Almanac/Summary/Forecast, weather_name)
+		$Almanac/Summary/Forecast.visible = false
+	daylight = daylight_at(phase, sun_sr, sun_ss)
+	if is_instance_valid(companion_badge): companion_badge.on_environment_tick(day, eff_weather, current_minute)
+	celestial = Calendar.celestial_at(day, season, current_minute)
+	celestial_vec = celestial.vector
+	var prev_fest := active_festival_id
+	var prev_ev := active_event_id
+	active_festival_id = String(conditions.get("festival_id", ""))
+	active_event_id = String(conditions.get("special_event_id", ""))
+	active_term_decor = String(conditions.get("solar_term_decor", ""))
+	if active_festival_id != prev_fest or active_event_id != prev_ev:
+		occasion_changed.emit(active_festival_id, active_event_id)
+	phenomena = Calendar.phenomena_at(day, season, eff_weather, current_minute, wind, temperature, daylight.x)
+	phenomena_vec = phenomena.vector
+	var phenomena_ext_vec: Vector4 = phenomena.get("ext_vector", Vector4.ZERO)
+	var micro_vec: Vector4 = phenomena.get("microclimate_vector", Vector4(Calendar.season_progress_at(day, current_minute), 0.0, 0.0, 0.0))
+	# Also surface a natural post-rain rainbow (+ faint secondary rainbow) whenever rain clears in daytime while ground stays damp.
+	if eff_weather in [0, 1] and weather.wetness >= 0.14 and weather.rates.x <= 0.35 and weather.target_rates.x < 0.12 and daylight.x < 0.58:
+		var wet_rb := clampf(smoothstep(0.14, 0.45, weather.wetness) * (1.0 - smoothstep(0.32, 0.58, daylight.x)), 0.0, 1.0)
+		phenomena_vec.x = maxf(phenomena_vec.x, wet_rb)
+		phenomena_ext_vec.z = maxf(phenomena_ext_vec.z, smoothstep(0.50, 0.92, phenomena_vec.x) * 0.85)
+	phenomena_ext = phenomena_ext_vec
+	rare_weather_vec = phenomena.get("rare_vector", Vector4.ZERO)
+	if is_instance_valid(living_fx) and living_fx.has_method("sync_weather_ecology"):
+		living_fx.sync_weather_ecology(eff_weather, season, daylight, wind, temperature, weather.wetness, weather.snow_depth.x, weather.frost)
+	if is_instance_valid(forage_layer):
+		forage_layer.set_environment(daylight, season, eff_weather, current_minute, wind, weather.rates.x, weather.snow_depth.y)
+	climate_blessing = conditions.blessing
+	var occ_name := String(conditions.get("occasion_name", ""))
+	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
+	var occ_acc := ("，%s" % occ_name) if not occ_name.is_empty() else ""
+	if dock_visible:
+		nav.almanac.accessibility_name = GameText.camp_ui("camp_dock.sync_daylight.nav_almanac_accessibility_name") % [Calendar.SEASONS[season], term_name, occ_acc, moon_name, weather_name, temperature]
+		$Almanac/Summary/WeatherIcon.night = daylight.x >= 0.5
+		_sync_occasion_badge()
+		_arrange_top_left()
+	RenderingServer.global_shader_parameter_set(&"camp_daylight", daylight)
+	RenderingServer.global_shader_parameter_set(&"camp_moon", Vector2(float(conditions.get("moon_phase", 0.5)), float(conditions.get("moon_illumination", 1.0))))
+	RenderingServer.global_shader_parameter_set(&"camp_phenomena", phenomena_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_phenomena_ext", phenomena_ext_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_microclimate", micro_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_rare_weather", rare_weather_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_celestial", celestial_vec)
+	var intra_dict: Dictionary = phenomena.get("intraday", {})
+	var eff_frost := maxf(weather.frost, float(intra_dict.get("frost_now", 0.0)) * 0.65)
+	RenderingServer.global_shader_parameter_set(&"camp_frost", clampf(eff_frost, 0.0, 1.0))
+	var intra_mist: float = float(intra_dict.get("mist_boost", 0.0))
+	if intra_mist > 0.01 and calendar.weather_override < 0:
+		RenderingServer.global_shader_parameter_set(&"camp_climate", Vector4(conditions.season, weather.sky.x, weather.sky.y, clampf(weather.sky.z + intra_mist, 0.0, 2.0)))
+	_sync_ambient_conditions()
+	var n_sched: Vector4 = Calendar.night_schedule_vec4(current_minute, 0.5, sun_sr, sun_ss)
+	if absf(rare_weather_vec.x - 1.0) < 0.25 and rare_weather_vec.y > 0.15:
+		var ec_lamp := clampf(rare_weather_vec.z * 0.95 + rare_weather_vec.y * 0.35, 0.0, 1.0)
+		n_sched.x = maxf(n_sched.x, ec_lamp * 0.90)
+		n_sched.y = maxf(n_sched.y, ec_lamp)
+		n_sched.z = maxf(n_sched.z, ec_lamp)
+	RenderingServer.global_shader_parameter_set(&"camp_night_schedule", n_sched)
+	if dock_visible:
+		_sync_facility_lighting()
+	if env_dirty:
+		environment_changed.emit(conditions)
+	clock_updated.emit(minute)
+	if dock_visible:
+		queue_redraw()
+
+func _sync_villagers_env(snap := false) -> void:
+	var eff_frost := maxf(weather.frost, float((phenomena.get("intraday", {}) as Dictionary).get("frost_now", 0.0)) * 0.65)
+	var s_prog := float(phenomena.get("season_progress", Calendar.season_progress_at(int(conditions.get("day", 1)), current_minute)))
+	var rime_val := float(phenomena.get("rime_glaze", 0.0))
+	var afterglow_val := float(phenomena.get("afterglow", 0.0))
+	var dust_val := float(phenomena.get("dust_haze", 0.0))
+	var flash_val := 0.0
+	if has_node("Thunder") and weather.storm.z > 0.0:
+		var thunder_node := $Thunder
+		if thunder_node != null and float(thunder_node.strength) > 0.0:
+			var lt_age := float(thunder_node.age)
+			flash_val = clampf(smoothstep(0.0, 0.06, lt_age) * (1.0 - smoothstep(0.08, 0.42, lt_age)) * weather.storm.z, 0.0, 1.0)
+	if is_instance_valid(scenery) and scenery.has_method("set_environment"):
+		scenery.set_environment(
+			daylight, int(conditions.get("season", 0)), weather.sky.x, weather.snow_depth.y, wind,
+			s_prog, weather.wetness, eff_frost, rime_val, weather.rates.x, phenomena_vec.z, afterglow_val, flash_val, dust_val
+		)
+	if is_instance_valid(scenery) and scenery.has_node("FallingLeaves"):
+		var fl := scenery.get_node("FallingLeaves")
+		if fl.has_method("set_weather_detail"):
+			fl.set_weather_detail(weather.rates.x, weather.storm.y, int(conditions.get("weather", 0)), s_prog)
+	if is_instance_valid(villagers):
+		if villagers.has_method("set_occasion"):
+			villagers.set_occasion(active_festival_id, active_event_id, active_term_decor)
+		villagers.set_environment(
+			daylight,
+			wind,
+			current_minute,
+			int(conditions.get("season", 0)),
+			int(conditions.get("weather", 0)),
+			weather.rates.x,
+			weather.rates.y,
+			weather.target_rates.x,
+			weather.target_rates.y,
+			weather.storm,
+			weather.snow_depth.y,
+			weather.wetness,
+			temperature,
+			snap,
+			phenomena_vec,
+			float(conditions.get("moon_illumination", 0.5)),
+			weather.sky.x,
+			weather.sky.z,
+			phenomena_ext
+		)
+	if is_instance_valid(building_fx):
+		if building_fx.has_method("set_occasion"):
+			building_fx.set_occasion(active_festival_id, active_event_id, active_term_decor)
+		building_fx.set_environment(
+			daylight, wind, int(conditions.get("season", 0)), current_minute,
+			weather.rates.x, weather.storm, phenomena_vec,
+			eff_frost, int(conditions.get("weather", 0)),
+			float(conditions.get("sunrise", -1.0)), float(conditions.get("sunset", -1.0)),
+			temperature
+		)
+
+
+func _ensure_occasion_badge() -> void:
+	CampDockChrome.ensure_occasion_badge(self)
+
+
+func _sync_occasion_badge() -> void:
+	CampDockChrome.sync_occasion_badge(self)
+
+
+func set_occasion_override(fest_id: String, ev_id: String) -> void:
+	calendar.festival_override = fest_id
+	calendar.event_override = ev_id
+	refresh_environment()
+
+
+func trigger_festival_celebration(occ_id := "") -> void:
+	var occ := occ_id if not occ_id.is_empty() else (active_festival_id if not active_festival_id.is_empty() else active_event_id)
+	if is_instance_valid(building_fx): building_fx.trigger_celebration_burst(occ, 4.5)
+	if is_instance_valid(ambient_audio): ambient_audio.trigger_festival_burst(occ)
+	CampLivingFx.cheer_villagers(villagers, "upgrade")
+
+func trigger_milestone_celebration(kind: String) -> void:
+	CampLivingFx.cheer_villagers(villagers, kind)
+	if is_instance_valid(living_fx):
+		var cr: Rect2 = building_fx.facility_layouts.get("camp", {}).get("rect", Rect2(size.x * 0.45, size.y * 0.4, 90.0, 70.0)) if is_instance_valid(building_fx) else Rect2(size.x * 0.45, size.y * 0.4, 90.0, 70.0)
+		living_fx.emit_milestone_celebration(kind, cr.get_center().x, cr.end.y, size.x)
+
+func set_growth_progress(camp_lv: int, unlocked_ach: int) -> void:
+	_unlocked_achievements = maxi(0, unlocked_ach)
+	if is_instance_valid(building_fx): building_fx.set_growth_tier(CampLivingFx.growth_tier(camp_lv, _unlocked_achievements))
+
+func _sync_facility_lighting() -> void:
+	var sun_sr := float(conditions.get("sunrise", -1.0))
+	var sun_ss := float(conditions.get("sunset", -1.0))
+	var sched_global := Calendar.night_schedule(current_minute, 0.5, sun_sr, sun_ss)
+	RenderingServer.global_shader_parameter_set(&"camp_night_schedule", Vector4(
+		float(sched_global.window_lit), float(sched_global.plaque_lamp),
+		float(sched_global.street_lamp), float(sched_global.forge_hearth)))
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		if nav.has(key) and nav[key].has_method("set_environment_light"):
+			var s := Calendar.night_schedule(current_minute, float(FACILITY_STAGGER.get(key, 0.5)), sun_sr, sun_ss)
+			nav[key].set_environment_light(daylight, weather.sky.x, float(s.window_lit), float(s.plaque_lamp), float(s.forge_hearth))
+	CampLivingFx.sync_dock_lamps(self, sun_sr, sun_ss, Calendar)
+	_sync_villagers_env()
+	_update_ground_lights()
+	_sync_resource_colors()
+	queue_redraw()
+
+func set_camp_progress(fraction: float) -> void:
+	var bar_width := maxf(0.0, _camp_plaque_rect.size.x - 12.0)
+	var prev_frac := camp_progress_fraction
+	var previous := _camp_progress_pixels(camp_progress_fraction, bar_width)
+	camp_progress_fraction = clampf(fraction, 0.0, 1.0)
+	if prev_frac > 0.85 and camp_progress_fraction < 0.20 and is_instance_valid(living_fx) and is_instance_valid(building_fx) and is_visible_in_tree():
+		var cr: Rect2 = building_fx.facility_layouts.get("camp", {}).get("rect", Rect2(size.x * 0.45, size.y * 0.4, 90.0, 70.0))
+		living_fx.emit_production_motes(Vector2(cr.get_center().x, float(building_fx.facility_layouts.get("camp", {}).get("eave_y", cr.position.y + 24.0))), false)
+	if previous != _camp_progress_pixels(camp_progress_fraction, bar_width):
+		queue_redraw()
+
+
+static func _camp_progress_pixels(fraction: float, width: float) -> int:
+	return maxi(2, roundi(width * fraction)) if fraction > 0.0 else 0
+
+func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
+	if team < 0 or team >= _expedition_team_fighting.size():
+		return
+	_topbar_ribbons.set_team_status(team, snapshot)
+	var kind := TeamStatus.kind(snapshot)
+	_expedition_team_fighting[team] = TeamStatus.is_fighting(snapshot)
+	_expedition_team_failed[team] = kind == TeamStatus.Kind.FAILED
+	var frac := clampf(float(snapshot.get("progress", 1.0 if snapshot.has("settlement") else 0.0)), 0.0, 1.0) if kind == TeamStatus.Kind.STAGE else 0.0
+	_expedition_team_progress[team] = frac
+	var next_prog := maxf(float(_expedition_team_progress[0]), float(_expedition_team_progress[1]))
+	var prog_changed := not is_equal_approx(next_prog, _expedition_progress)
+	_expedition_progress = next_prog
+	var active := _expedition_team_fighting.has(true)
+	var failed := _expedition_team_failed.has(true)
+	var chrome_dirty := prog_changed
+	if active != expedition_active:
+		expedition_active = active
+		_expedition_caption.set_playing(active and _weather_motion_enabled)
+		chrome_dirty = true
+	if failed != expedition_failed:
+		expedition_failed = failed
+		chrome_dirty = true
+		queue_redraw()
+	if chrome_dirty and is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
+
+
+func _set_thermal_clock(season: int, effective_seconds := game_seconds + clock_offset_seconds, wall_now := Time.get_unix_time_from_system(), day_num := -1, forecast_id := -1, wind_val := 0.0) -> void:
+	weather.held_temperature = calendar.overrides.get("temperature", NAN)
+	weather.season = season
+	weather.day = day_num if day_num >= 1 else int(conditions.get("day", 1))
+	weather.weather_id = forecast_id if forecast_id >= 0 else int(conditions.get("weather", 0))
+	weather.wind_strength = wind_val
+	weather.held_minute = preview_minute
+	weather.clock_offset = effective_seconds - wall_now - DAY_CYCLE_SECONDS * 0.5
+
+func _resume_weather(previous_day: int, day: int, now: float, effective_seconds: float, saved: Dictionary) -> void:
+	var day_elapsed := fposmod(effective_seconds, DAY_CYCLE_SECONDS)
+	var midnight := now - day_elapsed
+	# Each uninterrupted forecast spans a complete warm and cold phase.
+	# Reconstruct the two preceding days when there is no recent checkpoint.
+	var first := maxi(1, day - 2)
+	if calendar.overrides.get("temperature", 1) <= 0:
+		first = maxi(1, mini(first, previous_day))
+		var tick: Variant = saved.get("surface_tick")
+		if tick is int and tick >= 0 and tick <= now and saved.get("day") is int:
+			var saved_day := int(saved.get("day"))
+			if saved_day >= 1 and saved_day <= day:
+				first = mini(first, saved_day)
+	var continuing := previous_day >= first and previous_day < day
+	if continuing:
+		first = previous_day
+	elif saved.get("day") is int and int(saved.day) >= first and int(saved.day) <= day:
+		first = int(saved.day)
+	var state := calendar.conditions(first)
+	var rates := calendar.precipitation(int(state.weather))
+	var start := midnight - (day - first) * DAY_CYCLE_SECONDS
+	_set_thermal_clock(state.season, effective_seconds, start, int(state.day), int(state.weather), wind)
+	if not continuing:
+		var until := minf(now, start + DAY_CYCLE_SECONDS)
+		if not weather.restore(saved, first, state.weather, until, rates):
+			weather.settle(state.weather, rates, start)
+	if is_finite(weather.held_temperature) and calendar.weather_override >= 0:
+		# A pinned forecast and temperature use identical surface physics across midnight.
+		_set_thermal_clock(conditions.season, effective_seconds, now, day, int(conditions.weather), wind)
+		return
+	for next_day in range(first + 1, day + 1):
+		start += DAY_CYCLE_SECONDS
+		weather.sample(start)
+		state = calendar.conditions(next_day)
+		_set_thermal_clock(state.season, effective_seconds, start, int(state.day), int(state.weather), wind)
+		weather.change_to(state.weather, start, calendar.precipitation(state.weather))
+
+## 同时提供 game_ref 与 dock_ref，供界面绑定和资源变化反馈使用。
+func _ensure_extra_resources() -> void:
+	CampDockChrome.ensure_extra_resources(self)
+
+
+func _ensure_topbar_ribbons() -> void:
+	CampDockChrome.ensure_topbar_ribbons(self)
+
+func _schedule_ribbon_close_check() -> void:
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.schedule_close_check()
+func close_ribbons() -> bool: return is_instance_valid(_topbar_ribbons) and _topbar_ribbons.close_all()
+func _arrange_ribbons() -> void:
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.arrange()
+func _open_materials_ribbon() -> void:
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.open_materials()
+func _toggle_materials_popup() -> void:
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.toggle_materials()
+func _open_system_ribbon() -> void:
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.open_system()
+func _toggle_system_popup() -> void:
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.toggle_system()
+
+func arrange() -> void:
+	if refs.is_empty() or size.x < 400 or size.y < 128:
+		return
+	_arrange_utility_strip()
+	resource_width = minf(524, (size.x - TAB_WIDTH * TAB_COUNT) / 2 - _utility_strip_rect.size.x - 24.0)
+	_arrange_top_left()
+	_arrange_center_tabs()
+	_arrange_resources()
+	DockLayout.arrange_companion_badge(self)
+	_arrange_ribbons()
+	_arrange_headquarters()
+	_arrange_streetlamps()
+	if is_instance_valid(forage_layer): forage_layer.sync_layout(self)
+	_update_ground_lights()
+	var canopies := Vector3(
+		scenery.get_node("CherryTree01").get_global_rect().get_center().x,
+		scenery.get_node("MapleTree01").get_global_rect().get_center().x,
+		scenery.get_node("Ginkgo02").get_global_rect().get_center().x)
+	for terrain in [scenery.get_node("GrassGround"), scenery.get_node("Path")]:
+		terrain.material.set_shader_parameter("canopy_centers", canopies)
+	if has_node("Atmosphere"):
+		$Atmosphere.material.set_shader_parameter("extent", $Atmosphere.size)
+	queue_redraw()
+
+
+func _arrange_center_tabs() -> void:
+	CampDockChrome.arrange_center_tabs(self)
+
+
+func _arrange_utility_strip() -> void:
+	CampDockChrome.arrange_utility_strip(self)
+
+
+func _arrange_top_left() -> void:
+	CampDockChrome.arrange_top_left(self)
+
+
+func _facility_visual_span(facility_name: String, origin_x: float) -> Vector2:
+	if not has_node(facility_name):
+		return Vector2(-1.0, -1.0)
+	var btn: Button = get_node(facility_name)
+	var min_x := 1e9
+	var max_x := -1e9
+	for node in btn.art_nodes():
+		var art: TextureRect = node
+		if not art.visible:
+			continue
+		var vis: Rect2 = art.get_meta("camp_visible_rect", Rect2(Vector2.ZERO, art.size))
+		if vis.size.x <= 0.0:
+			continue
+		var gx: float = btn.position.x + art.position.x + vis.position.x - origin_x
+		min_x = minf(min_x, gx)
+		max_x = maxf(max_x, gx + vis.size.x)
+	if min_x >= max_x:
+		return Vector2(-1.0, -1.0)
+	return Vector2(min_x, max_x)
+
+
+func _arrange_streetlamps() -> void:
+	CampDockChrome.arrange_streetlamps(self)
+
+
+func _plaque_fx_anchors() -> Array[Vector2]:
+	var pts: Array[Vector2] = []
+	if not is_instance_valid(building_fx):
+		return pts
+	var origin := building_fx.global_position
+	for node_path in ["Roster/Inn", "Forge/Forge", "Camp/ThatchHouse", "Achievements/GoldenPavilion", "Pvp/PalisadeGate"]:
+		if not has_node(node_path):
+			continue
+		var art: TextureRect = get_node(node_path)
+		if not art.visible or not art.get_rect().has_area():
+			continue
+		var r := art.get_global_rect()
+		var pack: Dictionary = facility_packs.get(node_path, {})
+		if pack.has("plaque_pos") and pack.has("canvas_size"):
+			var p_pos := Vector2(pack.plaque_pos)
+			var c_sz := Vector2(pack.canvas_size)
+			if c_sz.x > 0.0 and c_sz.y > 0.0:
+				var px := r.position.x + p_pos.x * r.size.x / c_sz.x - origin.x
+				var py := r.position.y + (p_pos.y + 2.0) * r.size.y / c_sz.y - origin.y
+				pts.append(Vector2(px, py))
+				continue
+		var local_pt := Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.68) - origin
+		pts.append(local_pt)
+	return pts
+
+
+func _source_facility_key(source: TextureRect) -> String:
+	var p := source.get_parent()
+	if p == null:
+		return ""
+	match String(p.name):
+		"Roster": return "roster"
+		"Forge": return "forge"
+		"Shop": return "shop"
+		"Camp": return "camp"
+		"Achievements": return "achievements"
+		"Pvp": return "pvp"
+	return ""
+
+
+func _update_ground_lights() -> void:
+	CampDockChrome.update_ground_lights(self)
+
+
+## Pack icon and amount as a vertically centered unit; sit cleanly to the left of the top-right utility strip.
+func _arrange_resources() -> void:
+	CampDockChrome.arrange_resources(self)
+
+
+func _sync_resource_colors() -> void:
+	for entry in RESOURCES:
+		var key := String(entry.key)
+		if not refs.has(key):
+			continue
+		UI.apply_sky_ink(refs[key], UI.SKY_INK_HOVER if _resources_hovered else UI.SKY_INK, -1, 0.38, 0.72)
+
+
+func resource_amounts(snapshot: Dictionary) -> Dictionary:
+	var amounts := {}
+	for entry in RESOURCES:
+		amounts[entry.key] = int(snapshot.get(entry.key, 0))
+	for entry in snapshot.get("material_rows", []):
+		if amounts.has(entry.id) and not snapshot.has(entry.id):
+			amounts[entry.id] = int(entry.amount)
+	return amounts
+
+func present_resources(snapshot: Dictionary) -> void:
+	if is_instance_valid(villagers) and villagers.has_method("sync_npc_status_from_snapshot"):
+		villagers.sync_npc_status_from_snapshot(snapshot)
+	var amounts := resource_amounts(snapshot)
+	_materials_stocked_count = 0
+	_materials_mithril_full = false
+	var mat_cap := int(snapshot.get("metal_cap", 0))
+	for entry in RESOURCES:
+		var key := String(entry.key)
+		var amount := int(amounts[key])
+		var is_base := BASE_RESOURCES.has(key)
+		var label: Label = refs[key]
+		UI.set_copy(label, compact_amount(amount))
+		if key == "metals":
+			label.text += "/" + compact_amount(mat_cap)
+			_materials_mithril_full = mat_cap > 0 and amount >= mat_cap
+		if is_base:
+			label.visible = amount > 0
+			refs[key + "_icon"].visible = amount > 0
+		else:
+			# Fold all 6 advanced resources cleanly into the click-to-open Washi popover above Gold & Wood
+			label.visible = false
+			refs[key + "_icon"].visible = false
+			if amount > 0:
+				_materials_stocked_count += 1
+			if is_instance_valid(_topbar_ribbons):
+				_topbar_ribbons.update_material_row(key, label.text, amount)
+	_arrange_resources()
+	DockLayout.arrange_companion_badge(self)
+	_arrange_ribbons()
+	if is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
+	queue_redraw()
+
+## 库存概览允许省略低位；向下取整，避免显示超过实际持有量。
+## 价格等需要精确数值的界面继续使用各自的格式。
+static func compact_amount(value: int) -> String:
+	return UI.Resources.compact(value)
+
+
+func _mount_villagers() -> void:
+	if is_instance_valid(villagers):
+		return
+	var layer: Control = CampVillagers.new()
+	layer.name = "CampVillagers"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.offset_left = RAIL
+	layer.offset_top = 32.0
+	layer.offset_right = -RAIL
+	layer.offset_bottom = -1.0
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.set_meta("camp_fx_motion", true)
+	add_child(layer)
+	if has_node("Atmosphere"):
+		move_child(layer, $Atmosphere.get_index())
+	villagers = layer
+
+
+func set_background(texture: Texture2D) -> void:
+	background_texture = texture
+	if is_instance_valid(scenery):
+		scenery.visible = texture == null
+	if is_instance_valid(foreground_scenery):
+		foreground_scenery.visible = texture == null
+	if is_instance_valid(streetlamps_layer):
+		streetlamps_layer.visible = texture == null
+	if is_instance_valid(building_fx):
+		building_fx.visible = texture == null
+	if is_instance_valid(tactile_fx):
+		tactile_fx.visible = texture == null
+	if is_instance_valid(teru_bozu_hit):
+		teru_bozu_hit.visible = texture == null
+	if is_instance_valid(villagers):
+		villagers.visible = texture == null
+	queue_redraw()
+
+
+func _mount_tactile_fx() -> void:
+	if is_instance_valid(tactile_fx):
+		return
+	var layer: Control = CampTactileFx.new()
+	layer.name = "CampTactileFx"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.offset_left = RAIL
+	layer.offset_top = 0.0
+	layer.offset_right = -RAIL
+	layer.offset_bottom = -1.0
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.set_meta("camp_fx_motion", true)
+	add_child(layer)
+	if has_node("Atmosphere"):
+		move_child(layer, $Atmosphere.get_index())
+	tactile_fx = layer
+	living_fx = CampLivingFx.mount_on_dock(self, RAIL)
+	forage_layer = DockLayout.mount_forage_layer(self)
+
+
+func _mount_teru_bozu_hit() -> void:
+	if is_instance_valid(teru_bozu_hit):
+		return
+	var hit := Control.new()
+	hit.name = "TeruBozuHit"
+	hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	hit.set_meta("ui_custom_audio", true)
+	hit.mouse_entered.connect(func():
+		if is_instance_valid(building_fx) and building_fx.has_method("set_prayer_hovered"):
+			building_fx.set_prayer_hovered(true)
+		_on_dock_hover_changed())
+	hit.mouse_exited.connect(func():
+		if is_instance_valid(building_fx) and building_fx.has_method("set_prayer_hovered"):
+			building_fx.set_prayer_hovered(false)
+		_on_dock_hover_changed())
+	hit.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			cycle_weather_prayer()
+			hit.accept_event())
+	add_child(hit)
+	teru_bozu_hit = hit
+	_sync_teru_bozu_visual()
+
+
+func _sync_teru_bozu_hit() -> void:
+	if not is_instance_valid(teru_bozu_hit) or not is_instance_valid(building_fx):
+		return
+	var r: Rect2 = building_fx.teru_hit_rect
+	if r.has_area():
+		teru_bozu_hit.position = building_fx.position + r.position
+		teru_bozu_hit.size = r.size
+		teru_bozu_hit.visible = background_texture == null
+	else:
+		teru_bozu_hit.visible = false
+
+
+func _sync_teru_bozu_visual() -> void:
+	var cur_day := int(conditions.get("day", 1))
+	var active_mode := calendar.prayer_mode if (not calendar.prayer_mode.is_empty() and calendar.prayer_target_day >= cur_day) else ""
+	if is_instance_valid(building_fx) and building_fx.has_method("set_prayer_mode"):
+		building_fx.set_prayer_mode(active_mode)
+
+
+func set_weather_prayer(mode: String) -> void:
+	var day := maxi(1, int(conditions.get("day", 1)))
+	calendar.set_weather_prayer(mode, day)
+	_sync_teru_bozu_visual()
+	if not conditions.is_empty():
+		environment_changed.emit(conditions)
+	weather_prayer_changed.emit(calendar.prayer_mode, calendar.prayer_target_day)
+
+
+func cycle_weather_prayer() -> void:
+	var cur := calendar.prayer_mode
+	var next := "sunny" if cur.is_empty() else ("rainy" if cur == "sunny" else "")
+	set_weather_prayer(next)
+
+
+func _canopy_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not is_instance_valid(scenery) or not is_instance_valid(tactile_fx):
+		return out
+	var origin := tactile_fx.global_position
+	for tree_name in ["CherryTree01", "MapleTree01", "Ginkgo02"]:
+		if not scenery.has_node(tree_name):
+			continue
+		var node: Control = scenery.get_node(tree_name) as Control
+		if node == null or not node.visible:
+			continue
+		var gr := node.get_global_rect()
+		if gr.size.x > 8.0 and gr.size.y > 8.0:
+			out.append(Rect2(gr.position - origin, Vector2(gr.size.x, gr.size.y * 0.78)))
+	return out
+
+
+func brush_scenery_at(local_pos: Vector2, force := false) -> bool:
+	if local_pos.y < TOP or not is_instance_valid(tactile_fx):
+		return false
+	var hit := false
+	if is_instance_valid(building_fx) and building_fx.wind_chime_rect.has_area():
+		var b_pos := local_pos - building_fx.position
+		if building_fx.wind_chime_rect.has_point(b_pos):
+			var now_ms := Time.get_ticks_msec()
+			if force or now_ms - _last_chime_poke_ms >= 260:
+				_last_chime_poke_ms = now_ms
+				var impulse := 2.4 if b_pos.x >= building_fx.wind_chime_rect.get_center().x else -2.4
+				building_fx.poke_wind_chime(impulse)
+				scenery_audio_requested.emit("wind_chime")
+				hit = true
+	if tactile_fx.brush_at(local_pos - tactile_fx.position, int(conditions.get("season", 0)), wind, weather.wetness, weather.snow_depth.y, _canopy_rects(), force):
+		hit = true
+	return hit
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		close_ribbons()
+
+
+func _input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not is_visible_in_tree():
+		return
+	if is_instance_valid(_topbar_ribbons):
+		_topbar_ribbons.dismiss_on_outside_click(event)
+	if event is InputEventMouseMotion:
+		var det := get_global_transform_with_canvas().determinant()
+		if is_zero_approx(det):
+			return
+		var local_pos := get_local_mouse_position()
+		if local_pos.x >= 0.0 and local_pos.x <= size.x and local_pos.y >= TOP and local_pos.y <= size.y:
+			brush_scenery_at(local_pos, false)
+
+func window_polygon() -> PackedVector2Array:
+	# The continuous paper header and its native input region share one outline.
+	var w := size.x
+	return PackedVector2Array([Vector2(2, 0), Vector2(w - 2, 0), Vector2(w, 2), Vector2(w, size.y), Vector2(0, size.y), Vector2(0, 2)])
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var pos: Vector2 = event.position
+		var over_res := is_resource_strip_point(pos)
+		if over_res != _resources_hovered:
+			_resources_hovered = over_res
+			_sync_resource_colors()
+			if over_res:
+				_open_materials_ribbon()
+			else:
+				_schedule_ribbon_close_check()
+			queue_redraw()
+		var over_npc := ""
+		if pos.y >= TOP and is_instance_valid(villagers):
+			over_npc = villagers.pick_npc_at(pos - villagers.position)
+			villagers.set_hovered_npc(over_npc)
+		elif is_instance_valid(villagers):
+			villagers.set_hovered_npc("")
+		var over_forage: bool = pos.y >= TOP and is_instance_valid(forage_layer) and forage_layer.update_hover(pos - forage_layer.position)
+		if zen_mode and (_zen_top_reveal != (pos.y < TOP + 6.0)):
+			_zen_top_reveal = pos.y < TOP + 6.0
+			DockLayout.sync_zen_chrome(self)
+		if over_res or not over_npc.is_empty() or over_forage:
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		elif pos.y < TOP:
+			mouse_default_cursor_shape = Control.CURSOR_MOVE
+		else:
+			mouse_default_cursor_shape = Control.CURSOR_ARROW
+	elif event is InputEventMouseButton and event.pressed:
+		var pos: Vector2 = event.position
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if is_resource_strip_point(pos):
+				close_ribbons()
+				storehouse_requested.emit()
+				accept_event()
+			elif event.double_click and pos.y < TOP:
+				dock_snap_requested.emit()
+				accept_event()
+			elif pos.y >= TOP and CampLivingFx.handle_dock_click(self, pos, false):
+				accept_event()
+		elif event.button_index == MOUSE_BUTTON_RIGHT and pos.y >= TOP and CampLivingFx.handle_dock_click(self, pos, true):
+			accept_event()
+
+func _style_chrome() -> void:
+	CampDockChrome.style_chrome(self)
+func _draw_chevron_on(target: CanvasItem, cx: float, cy: float, col: Color) -> void:
+	target.draw_line(Vector2(cx - 1.8, cy - 3.0), Vector2(cx + 1.2, cy), col, 1.25, true)
+	target.draw_line(Vector2(cx + 1.2, cy), Vector2(cx - 1.8, cy + 3.0), col, 1.25, true)
+
+func _make_sky_slip_box(bg: Color, top_sheen: Color, radius := 4) -> StyleBoxFlat:
+	return UI.sky_slip(bg, top_sheen, radius)
+
+func _draw_sky_slip(target: CanvasItem, rect: Rect2, hovered: bool, pressed: bool, active: bool, tint := Color(0.07, 0.08, 0.10), chevron := true) -> void:
+	if not rect.has_area():
+		return
+	# Restrained sky-ink discipline: zero floating boxes or chevrons at rest; bloom smoky glaze only on hover/active/press.
+	if not hovered and not pressed and not active:
+		return
+	var bg_a := 0.52 if pressed else (0.46 if active else 0.38)
+	var bg := Color(tint.r, tint.g, tint.b, bg_a)
+	var sheen_a := 0.28 if (hovered or active) else 0.16
+	target.draw_style_box(_make_sky_slip_box(bg, Color(1.0, 0.96, 0.88, sheen_a), 4), rect)
+	if active:
+		target.draw_rect(Rect2(rect.position.x + 8.0, rect.end.y - 1.5, rect.size.x - 16.0, 1.5), Color("e27456"))
+	if chevron and hovered:
+		var chev_x := rect.end.x - 6.0
+		var chev_col := Color("f2c97d")
+		_draw_chevron_on(target, chev_x, rect.get_center().y, chev_col)
+
+func _draw() -> void:
+	if refs.is_empty() or size.x < 1:
+		return
+	var scene := Rect2(Vector2.ZERO, size)
+	if background_texture != null:
+		var extent := background_texture.get_size()
+		var factor := maxf(scene.size.x / extent.x, scene.size.y / extent.y)
+		var crop := scene.size / factor
+		var tint := Color.WHITE.lerp(Color(0.33, 0.42, 0.64), daylight.x)
+		tint *= Color.WHITE.lerp(Color(1.1, 0.84, 0.73), daylight.y)
+		draw_texture_rect_region(background_texture, scene, Rect2(Vector2((extent.x - crop.x) / 2, extent.y - crop.y), crop), tint)
+	else:
+		draw_rect(scene, Color("eee8d8"))
+
+var headquarters_level := 0
+var headquarters_bounds := Rect2()
+var headquarters_pack := {}
+var facility_packs := {}
+
+
+func _draw_sky_chrome() -> void:
+	DockLayout._draw_sky_chrome(self)
+
+
+func _draw_outer_rim() -> void:
+	DockLayout._draw_outer_rim(self)
+
+
+func set_headquarters_level(level: int) -> void:
+	DockLayout.set_headquarters_level(self, level)
+
+
+func _arrange_headquarters() -> void:
+	DockLayout._arrange_headquarters(self)
