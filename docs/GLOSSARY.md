@@ -449,7 +449,6 @@
 | `ITEMS/souvenir_pit_meteor_knocker` | 狱主陨石门环 |
 | `ITEMS/rumor_valley_map_edict` | 岩谷改图令 |
 | `ITEMS/treasure_pit_abyss_seal` | 狱主无间印玺 |
-| `ITEMS/wind_reading_feather` | 测风羽 |
 | `ITEMS/field_medkit` | 救伤药包 |
 | `ITEMS/merchant_order_tag` | 行商货签 |
 | `ITEMS/hanami_bento` | 花见食盒 |

@@ -236,7 +236,6 @@
 | 首领可用物品 | 材料箱<br>`artisan_crate` | 14 | 秋原 | Lv 2 | 1 | 76 |
 | 首领可用物品 | 招财符<br>`fortune_omamori` | 10 | 风林 | Lv 1 | 1 | 54 |
 | 首领可用物品 | 刀铭省料砂<br>`temper_sand` | 8 | 秋原 | Lv 2 | 1 | 72 |
-| 首领可用物品 | 测风羽<br>`wind_reading_feather` | 12 | 风林 | Lv 1 | 1 | 48 |
 | 首领可用物品 | 救伤药包<br>`field_medkit` | 12 | 秋原 | Lv 2 | 1 | 82 |
 | 首领可用物品 | 行商货签<br>`merchant_order_tag` | 12 | 风林 | Lv 1 | 1 | 64 |
 | 首领可用物品 | 花见食盒<br>`hanami_bento` | 12 | 风林 | Lv 1 | 1 | 60 |
@@ -272,26 +271,25 @@ ExpeditionDrops.clear_cache()
 
 行囊、寄售和物品卷按 `spoils` 分类读取；结算笺只增加一行战利品总数，完整名称与数量进入现有战报消息，不增加新的操作按钮。回归入口为 `tests/gameplay/test_expedition_drops.gd`。
 
-## 8. 四种功能物品（现行规则）
+## 8. 三种功能物品（现行规则）
 
-四件物品均为 `category: "supplies"`、`staple: false`，可出现在商铺特惠补给席及首领可用物品池。统一入口为 `bag_use`；预备只写状态，实际生效点才扣库存。预备中的物品参与寄售预留，不能卖掉仍被队伍或订单占用的最后一件。
+三件物品均为 `category: "supplies"`、`staple: false`，可出现在商铺特惠补给席及首领可用物品池。统一入口为 `bag_use`；预备只写状态，实际生效点才扣库存。预备中的物品参与寄售预留与跨队余量校验，不能卖掉或被两队同时占用最后一件。
 
 | 物品 | ID | 买入基价 | 寄售基价 | 预备入口与效果 | 实际消耗点 |
 | --- | --- | ---: | ---: | --- | --- |
-| 测风羽 | `wind_reading_feather` | 118 | 48 | 远征队伍工具条的「行装」；绑定队伍与稳定关卡 ID，预览整关魔物、数量和出生格 | `Expedition.begin()` 成功完成后扣 1；切关、取消、选关与开战校验失败不扣 |
-| 救伤药包 | `field_medkit` | 196 | 82 | 同一行装菜单，每队同关预备 1 件；整关首位倒下的红方成员以 30% 最大生命复起 | 收到实际 `revive` 才扣 1；跨波不重置，触发后战败不返还，未触发与撤退不扣 |
-| 行商货签 | `merchant_order_tag` | 156 | 64 | 商铺特惠摊「货签」菜单，可订 `supplies` 或 `gifts`；中间两席改售该类别，材料包与珍玩席保留 | 下一次实际生成特惠货架时扣 1；下订、取消、只读快照和报价不扣，不接集市 |
-| 花见食盒 | `hanami_bento` | 148 | 60 | 节庆期间的同一行装菜单；记录队伍、关卡和 `occasion_id`，胜利且结算时仍为同一节庆才共宴 | 胜利共宴成立时扣 1；失败、撤退、超时、换节庆或节庆结束不扣，每个节庆日最多一次 |
+| 救伤药包 | `field_medkit` | 196 | 82 | 远征案台「行装」和纸浮签，每队同关预备 1 件；整关首位倒下的红方成员以 30% 最大生命复起 | 收到实际 `revive` 才扣 1；跨波不重置，触发后战败不返还，未触发与撤退不扣 |
+| 行商货签 | `merchant_order_tag` | 156 | 64 | 商铺特惠摊木札挂签，指定下次摇铃补货或次日刷新时中间两席全摆 `supplies` 或 `gifts`，材料包与珍玩席保留 | 下一次实际生成特惠货架时扣 1；下订、取消、只读快照和报价不扣，不接集市 |
+| 花见食盒 | `hanami_bento` | 148 | 60 | 节庆期间的远征行装浮签；记录队伍、关卡和 `occasion_id`，胜利且结算时仍为同一节庆才共宴 | 胜利共宴成立时扣 1；失败、撤退、超时、换节庆或节庆结束不扣，每个节庆日最多一次 |
 
 ### 模型与界面接口
 
-`scripts/models/expedition_supplies.gd` 提供 `gate()` / `apply()` 给 `bag_use`，以及 `preparation_snapshot()`、`scout_preview()`、`consume_scout()`、`medkit_options()`、`consume_medkit()`、`consume_bento()`、`order_for()` / `consume_order()` 和 `reserved_qty()`。预备存在 `inventory.expedition_prep` 的两队记录中；货签订单存在 `shop.order.category`。主场景在成功的 `bag_use` 后调用两队的 `ExpeditionProvider.refresh_preparation()`，让行装菜单立即读取最新预备状态；菜单不直接修改模型。
+`scripts/models/expedition_supplies.gd` 提供 `gate()` / `apply()` 给 `bag_use`，以及 `preparation_snapshot()`、`medkit_options()`、`consume_medkit()`、`consume_bento()`、`order_for()` / `consume_order()`、`reserved_qty()` 和 `available_qty()`。预备存在 `inventory.expedition_prep` 的两队记录中；货签订单存在 `shop.order.category`。主场景在成功的 `bag_use` 后调用两队的 `ExpeditionProvider.refresh_preparation()`，让行装浮签立即读取最新预备状态；浮签不直接修改模型。
 
-测风预览和正式开战都读取 `Expedition.template_of()`，不另抄一份波次表。救援参数通过 `Expedition.begin(..., supply_options)` 进入战斗内核；内核发出 `revive` 后 Provider 才扣库存，并立即关闭后续波次的救援参数。
+救援参数通过 `Expedition.begin(..., supply_options)` 进入战斗内核；内核发出 `revive` 后 Provider 才扣库存，并立即关闭后续波次的救援参数。
 
 花见共宴由 `scripts/models/expedition_feast.gd` 在胜利结算中核对当前节庆与每日记录，写入 `camp_hub.last_feast` 和 `feast_seq`。参与者只取当前庭院在场邻里和现有节庆对白，不执行 `dialogue.reward`，不改变情谊。庭院可见且没有室内抽屉时复用现有庆典、气泡和提示；结算笺的 `settlement.feast` 携带同一份记录。
 
-四枚 `items/expedition_supplies/<物品ID>` 图标仍是 **32 像素程序草稿**，由 `tools/icons/generate_expedition_supply_icons.py` 生成 2 × 2 图集；180 件战利品均已完成精修，功能物品可沿用同一方式在保留 ID 后单独改稿。回归入口为 `tests/gameplay/test_expedition_supplies.gd`。
+三枚 `items/expedition_supplies/<物品ID>` 图标登记于 `assets/icons/items/expedition_supplies/pack.json`；180 件战利品均已完成 16×16 像素网格双倍精修图集，回归入口为 `tests/gameplay/test_expedition_supplies.gd`。
 
 ## 9. 验收重点
 

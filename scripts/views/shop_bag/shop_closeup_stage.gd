@@ -1643,18 +1643,25 @@ func _rebuild_order_popover() -> void:
 	hdr.add_theme_constant_override("separation", 6)
 	hdr.add_child(UI.icon_rect(ItemIcons.id_for("merchant_order_tag"), 18))
 	var title := Label.new()
-	UI.set_copy(title, GameText.interface("expedition_supplies.order_button_active") if not current.is_empty() else GameText.interface("expedition_supplies.order_button"))
+	UI.set_copy(title, GameText.interface("expedition_supplies.order_slip_title") % owned)
 	Typography.apply(title, &"heading", 13)
 	title.add_theme_color_override("font_color", UI.INK)
 	hdr.add_child(title)
 	_order_popover_list.add_child(hdr)
+	var explain := Label.new()
+	explain.custom_minimum_size = Vector2(246, 0)
+	explain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UI.set_copy(explain, GameText.interface("expedition_supplies.order_slip_explain"))
+	Typography.apply(explain, &"caption", 11)
+	explain.add_theme_color_override("font_color", UI.INK)
+	_order_popover_list.add_child(explain)
 	for cat: String in ["supplies", "gifts"]:
 		var btn := Button.new()
 		btn.name = "OrderOption_" + cat
-		btn.custom_minimum_size = Vector2(188, 30)
+		btn.custom_minimum_size = Vector2(246, 30)
 		UI.style_cedar_slip_button(btn, 10.0, 4.0)
 		var opt_label := GameText.interface("expedition_supplies.order_menu_supplies") if cat == "supplies" else GameText.interface("expedition_supplies.order_menu_gifts")
-		UI.set_copy(btn, opt_label % owned)
+		UI.set_copy(btn, opt_label)
 		btn.disabled = owned <= 0 or current == cat
 		var pick := cat
 		btn.pressed.connect(func():
@@ -1666,7 +1673,7 @@ func _rebuild_order_popover() -> void:
 	if not current.is_empty():
 		var cancel_btn := Button.new()
 		cancel_btn.name = "OrderOption_cancel"
-		cancel_btn.custom_minimum_size = Vector2(188, 28)
+		cancel_btn.custom_minimum_size = Vector2(246, 28)
 		UI.style_cedar_slip_button(cancel_btn, 10.0, 4.0)
 		UI.set_copy(cancel_btn, GameText.interface("expedition_supplies.order_menu_cancel"))
 		cancel_btn.pressed.connect(func():
@@ -1675,6 +1682,8 @@ func _rebuild_order_popover() -> void:
 			shop_action_requested.emit("bag_use", "merchant_order_tag@cancel"))
 		_order_popover_list.add_child(cancel_btn)
 	var note := Label.new()
+	note.custom_minimum_size = Vector2(246, 0)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UI.set_copy(note, GameText.interface("expedition_supplies.order_menu_note"))
 	Typography.apply(note, &"caption", 11)
 	note.add_theme_color_override("font_color", UI.MUTED)

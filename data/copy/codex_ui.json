@@ -296,5 +296,9 @@
 	"codex_v10.colophon.signature_trinket": "签名小物",
 	"codex_v10.colophon.keepsake": "挚友信物",
 	"codex_v10.colophon.relations": "[[term:SETTLEMENT_NAME]]故交",
-	"codex_v10.colophon.regions": "出没地志"
+	"codex_v10.colophon.regions": "出没地志",
+	"codex_v10.colophon.drop_monster": "掉落魔物",
+	"codex_v10.colophon.drop_boss": "首领掉落",
+	"codex_v10.colophon.drop_region": "区域掉落",
+	"codex_v10.colophon.monster_drops": "掉落战利品"
 }

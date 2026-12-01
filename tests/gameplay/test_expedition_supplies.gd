@@ -16,7 +16,6 @@ const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 
 func run(check: Callable) -> void:
 	_test_registration(check)
-	_test_scout(check)
 	_test_medkit(check)
 	_test_order(check)
 	_test_feast(check)
@@ -24,7 +23,7 @@ func run(check: Callable) -> void:
 
 
 func _test_registration(check: Callable) -> void:
-	var valid := true
+	var valid := Supplies.SUPPLY_IDS.size() == 3
 	for item_id: String in Supplies.SUPPLY_IDS:
 		var item := BagShop.item_def(item_id)
 		var spec := ItemEffects.spec(String(item.get("use_kind", "")))
@@ -33,66 +32,7 @@ func _test_registration(check: Callable) -> void:
 		valid = valid and int(item.get("buy_base", 0)) > 0 and int(item.get("sell_base", 0)) > 0
 		valid = valid and String(spec.get("handler", "")) == "supply"
 		valid = valid and ItemIcons.has_icon("items/expedition_supplies/" + item_id)
-	check.call(valid, "expedition supplies: four items share registered supply handlers, prices and pixel icon slices")
-
-
-func _test_scout(check: Callable) -> void:
-	var model := Model.new()
-	var stage_id := Expedition.stage_id_at(0)
-	BagShop.add_item(model.state, Supplies.SCOUT, 2)
-	var prepared: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id)
-	var snap_prepared := Supplies.preparation_snapshot(model, 0, stage_id)
-	check.call(bool(prepared.get("ok", false)) and BagShop.item_qty(model.state, Supplies.SCOUT) == 2
-		and bool(snap_prepared.scout) and not bool(snap_prepared.scouted) and (snap_prepared.scout_waves as Array).is_empty(),
-		"expedition supplies: scout preparation reserves without consuming inventory or leaking waves before battle")
-	var preview: Array = Supplies.scout_preview(stage_id)
-	var template := Expedition.template_of(0)
-	var matches := preview.size() == (template.get("waves", []) as Array).size()
-	if matches and not preview.is_empty():
-		var expected := 0
-		for enemy: Dictionary in template.waves[0].get("enemies", []):
-			expected += 1
-		var actual := 0
-		for group: Dictionary in preview[0].get("enemies", []):
-			actual += int(group.get("quantity", 0))
-		matches = actual == expected and actual > 0
-	check.call(matches, "expedition supplies: scout preview and battle setup read the same stage template")
-	var provider := Provider.new(model)
-	provider.request_stage(stage_id)
-	var cancelled: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id + ":cancel")
-	check.call(bool(cancelled.get("ok", false)) and BagShop.item_qty(model.state, Supplies.SCOUT) == 2
-		and not bool(Supplies.preparation_snapshot(model, 0, stage_id).scout),
-		"expedition supplies: cancelling scout keeps the item")
-	model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id)
-	provider.request_stage(Expedition.stage_id_at(1))
-	check.call(BagShop.item_qty(model.state, Supplies.SCOUT) == 2
-		and not bool(Supplies.preparation_snapshot(model, 0, Expedition.stage_id_at(1)).scout),
-		"expedition supplies: changing stage clears preparation without consuming inventory")
-	model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id)
-	provider.request_stage(stage_id)
-	var original_party: Array = model.state.party.duplicate()
-	model.state.party = []
-	provider.request_start()
-	check.call(not provider.run.active() and BagShop.item_qty(model.state, Supplies.SCOUT) == 2
-		and bool(Supplies.preparation_snapshot(model, 0, stage_id).scout),
-		"expedition supplies: rejected battle start does not consume scout")
-	model.state.party = original_party
-	provider.request_start()
-	var after_start: Dictionary = provider.preparation().get("supplies", {})
-	check.call(provider.run.active() and BagShop.item_qty(model.state, Supplies.SCOUT) == 1
-		and not bool(after_start.get("scout", false)) and bool(after_start.get("scouted", false))
-		and not (after_start.get("scout_waves", []) as Array).is_empty(),
-		"expedition supplies: successful run.begin consumes one scout and reveals stage deployment")
-	provider.abort_run()
-	# Single remaining feather cannot be simultaneously reserved by both teams
-	var team0_prep: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id)
-	var team1_blocked: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@1:" + stage_id)
-	check.call(bool(team0_prep.get("ok", false)) and not bool(team1_blocked.get("ok", true)),
-		"expedition supplies: single owned supply cannot be reserved by two teams simultaneously")
-	model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id + ":cancel")
-	var team1_ok: Dictionary = model.execute("bag_use", Supplies.SCOUT + "@1:" + stage_id)
-	check.call(bool(team1_ok.get("ok", false)),
-		"expedition supplies: cancelling team 0 releases reservation for team 1")
+	check.call(valid, "expedition supplies: three items share registered supply handlers, prices and pixel icon slices")
 
 
 func _test_medkit(check: Callable) -> void:
@@ -100,6 +40,9 @@ func _test_medkit(check: Callable) -> void:
 	var stage_id := Expedition.stage_id_at(0)
 	BagShop.add_item(model.state, Supplies.MEDKIT, 1)
 	model.execute("bag_use", Supplies.MEDKIT + "@0:" + stage_id)
+	var team1_blocked: Dictionary = model.execute("bag_use", Supplies.MEDKIT + "@1:" + stage_id)
+	check.call(not bool(team1_blocked.get("ok", true)),
+		"expedition supplies: single owned medkit cannot be reserved by two teams simultaneously")
 	var blocked := BagShop.can_sell_item_qty(model.state, Supplies.MEDKIT, 1)
 	check.call(not bool(blocked.get("ok", true)) and int(blocked.get("max_qty", -1)) == 0,
 		"expedition supplies: prepared medkit cannot be consigned")
@@ -225,9 +168,9 @@ func _test_feast(check: Callable) -> void:
 func _test_saves(check: Callable) -> void:
 	var model := Model.new()
 	var stage_id := Expedition.stage_id_at(0)
-	BagShop.add_item(model.state, Supplies.SCOUT, 1)
+	BagShop.add_item(model.state, Supplies.MEDKIT, 1)
 	BagShop.add_item(model.state, Supplies.ORDER, 1)
-	model.execute("bag_use", Supplies.SCOUT + "@0:" + stage_id)
+	model.execute("bag_use", Supplies.MEDKIT + "@0:" + stage_id)
 	model.execute("bag_use", Supplies.ORDER + "@gifts")
 	var exported := model.export_state()
 	var validated := SaveStore.validate(exported)

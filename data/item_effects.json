@@ -162,13 +162,6 @@
     "target": "none",
     "authorable": false
   },
-  "scout_expedition": {
-    "handler": "supply",
-    "label": "预备测风羽",
-    "variables": [],
-    "target": "none",
-    "authorable": false
-  },
   "prepare_medkit": {
     "handler": "supply",
     "label": "预备救伤药包",

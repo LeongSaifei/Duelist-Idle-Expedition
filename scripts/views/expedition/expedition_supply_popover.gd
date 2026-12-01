@@ -2,8 +2,7 @@ extends PanelContainer
 ## 远征页「和纸行装签浮层」：
 ## 取代原生灰框 PopupMenu，贴右下行军布囊正上方轻盈浮现：
 ## - 与药油签同源的竹木卷轴杆、暖米和纸纤维、队色丝绳结与火漆小印；
-## - 竖排 3 件行军物资（测风羽 / 救伤药包 / 花见食盒），显示可用余量与预备/撤下钮；
-## - 仅在开战实际消耗测风羽探明本关后，于底部展开「本关已探明部署」波次与出生格坐标。
+## - 竖排 2 件行军物资（救伤药包 / 花见食盒），显示可用余量与预备/撤下钮。
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -19,9 +18,8 @@ signal sound_requested(kind: String, volume_db: float)
 signal closed
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
-const SLIP_WIDTH := 368.0
+const SLIP_WIDTH := 364.0
 const ITEM_DEFS := [
-	{"id": "wind_reading_feather", "field": "scout"},
 	{"id": "field_medkit", "field": "medkit"},
 	{"id": "hanami_bento", "field": "bento"},
 ]
@@ -35,7 +33,6 @@ var team_icon: TextureRect
 var title_label: Label
 var sub_label: Label
 var rows_box: VBoxContainer
-var scout_box: VBoxContainer
 
 
 func _init() -> void:
@@ -116,12 +113,6 @@ func _build() -> void:
 	rows_box.add_theme_constant_override("separation", 5)
 	col.add_child(rows_box)
 
-	scout_box = VBoxContainer.new()
-	scout_box.name = "SupplyScoutIntel"
-	scout_box.visible = false
-	scout_box.add_theme_constant_override("separation", 3)
-	col.add_child(scout_box)
-
 
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
@@ -163,9 +154,6 @@ func refresh(supplies: Dictionary, team_index: int, locked := false) -> void:
 	for c in rows_box.get_children():
 		rows_box.remove_child(c)
 		c.queue_free()
-	for c in scout_box.get_children():
-		scout_box.remove_child(c)
-		c.queue_free()
 	var stage_id := String(supplies.get("stage_id", ""))
 	var owned: Dictionary = supplies.get("owned", {})
 	var available: Dictionary = supplies.get("available", owned)
@@ -174,47 +162,7 @@ func refresh(supplies: Dictionary, team_index: int, locked := false) -> void:
 		var active := bool(supplies.get(String(def.field), false))
 		var avail_qty := int(available.get(item_id, int(owned.get(item_id, 0))))
 		var festival_blocked := item_id == "hanami_bento" and not active and not bool(supplies.get("festival", false))
-		var row := _build_row(item_id, stage_id, active, avail_qty, festival_blocked, locked)
-		rows_box.add_child(row)
-	var scouted := bool(supplies.get("scouted", false))
-	var waves: Array = supplies.get("scout_waves", []) if scouted else []
-	scout_box.visible = not waves.is_empty()
-	if not waves.is_empty():
-		var div := ColorRect.new()
-		div.color = Color("9c8668", 0.28)
-		div.custom_minimum_size = Vector2(0, 1)
-		scout_box.add_child(div)
-		var hdr := Label.new()
-		UI.Typography.apply(hdr, &"heading", 12)
-		hdr.add_theme_color_override("font_color", UI.SEAL)
-		UI.set_copy(hdr, GameText.interface("expedition_supplies.scout_revealed"))
-		scout_box.add_child(hdr)
-		var scroll := ScrollContainer.new()
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.custom_minimum_size = Vector2(0, mini(148, 34 + waves.size() * 44))
-		scout_box.add_child(scroll)
-		var wlist := VBoxContainer.new()
-		wlist.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		wlist.add_theme_constant_override("separation", 2)
-		scroll.add_child(wlist)
-		for wave_raw in waves:
-			var wave: Dictionary = wave_raw
-			var wl := Label.new()
-			UI.Typography.apply(wl, &"caption", 11)
-			wl.add_theme_color_override("font_color", UI.INK)
-			UI.set_copy(wl, GameText.interface("expedition_supplies.scout_wave") % int(wave.get("wave", 0)))
-			wlist.add_child(wl)
-			for enemy_raw in wave.get("enemies", []):
-				var enemy: Dictionary = enemy_raw
-				var cells: Array[String] = []
-				for cell in enemy.get("cells", []):
-					cells.append("(%d,%d)" % [int(cell.x), int(cell.y)])
-				var el := Label.new()
-				UI.Typography.apply(el, &"caption", 11)
-				el.add_theme_color_override("font_color", UI.MUTED)
-				el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				UI.set_copy(el, GameText.interface("expedition_supplies.scout_enemy") % [String(enemy.get("name", "")), int(enemy.get("quantity", 0)), "、".join(cells)])
-				wlist.add_child(el)
+		rows_box.add_child(_build_row(item_id, stage_id, active, avail_qty, festival_blocked, locked))
 	if visible and _last_anchor != null:
 		call_deferred("_position_above", _last_anchor)
 	queue_redraw()
@@ -256,19 +204,8 @@ func _build_row(item_id: String, stage_id: String, active: bool, avail_qty: int,
 	UI.Typography.apply(sub, &"caption", 11)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.add_theme_color_override("font_color", Color("e4caa0") if active else UI.MUTED)
-	var prep_note := GameText.interface("expedition_supplies.prepared_wind_reading_feather")
-	if item_id == "field_medkit":
-		prep_note = GameText.interface("expedition_supplies.prepared_field_medkit")
-	elif item_id == "hanami_bento":
-		prep_note = GameText.interface("expedition_supplies.prepared_hanami_bento")
-	if active and item_id == "wind_reading_feather":
-		UI.set_copy(sub, GameText.interface("expedition_supplies.scout_pending"))
-	elif active:
-		UI.set_copy(sub, prep_note)
-	elif festival_blocked:
-		UI.set_copy(sub, GameText.interface("expedition_supplies.festival_required"))
-	else:
-		UI.set_copy(sub, prep_note)
+	var prep_note := GameText.interface("expedition_supplies.prepared_field_medkit") if item_id == "field_medkit" else GameText.interface("expedition_supplies.prepared_hanami_bento")
+	UI.set_copy(sub, GameText.interface("expedition_supplies.festival_required") if (festival_blocked and not active) else prep_note)
 	info.add_child(sub)
 
 	var btn := Button.new()

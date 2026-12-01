@@ -118,7 +118,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._supply_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._supply_sep)
 	var supply_caption := GameText.interface("expedition_supplies.button")
-	var supply_pack := _make_artifact_slot("TeamSupplyButton", "supply_satchel", "normal", supply_caption, supply_caption, UIIcons.item_at("wind_reading_feather", PILL_ICON_SIZE))
+	var supply_pack := _make_artifact_slot("TeamSupplyButton", "supply_satchel", "normal", supply_caption, supply_caption, UIIcons.item_at("field_medkit", PILL_ICON_SIZE))
 	host.supply_prep_button = supply_pack.button
 	host.supply_prep_button.custom_minimum_size = Vector2(52, 62)
 	host._supply_pill_icon = supply_pack.icon
@@ -175,10 +175,9 @@ static func _refresh_team_supply_button(host: Control) -> void:
 		return
 	var supplies := _supplies_for_selected_team(host)
 	var owned: Dictionary = supplies.get("owned", {})
-	var owned_total := int(owned.get("wind_reading_feather", 0)) + int(owned.get("field_medkit", 0)) + int(owned.get("hanami_bento", 0))
-	var active_count := int(bool(supplies.get("scout", false))) + int(bool(supplies.get("medkit", false))) + int(bool(supplies.get("bento", false)))
-	var scouted := bool(supplies.get("scouted", false))
-	var show_button := not String(supplies.get("stage_id", "")).is_empty() and (owned_total > 0 or active_count > 0 or scouted)
+	var owned_total := int(owned.get("field_medkit", 0)) + int(owned.get("hanami_bento", 0))
+	var active_count := int(bool(supplies.get("medkit", false))) + int(bool(supplies.get("bento", false)))
+	var show_button := not String(supplies.get("stage_id", "")).is_empty() and (owned_total > 0 or active_count > 0)
 	host.supply_prep_button.visible = show_button
 	host._supply_sep.visible = false
 	var locked: bool = not host.provider_available or host._departing or host._selected_team_locked()
@@ -189,17 +188,17 @@ static func _refresh_team_supply_button(host: Control) -> void:
 	var t: Dictionary = host._active_ui_theme()
 	var dark := bool(t.get("dark", false))
 	var surf: StringName = &"dark" if dark else &"light"
-	var icon_id := "field_medkit" if bool(supplies.get("medkit", false)) else "hanami_bento" if bool(supplies.get("bento", false)) else "wind_reading_feather"
+	var icon_id := "field_medkit" if bool(supplies.get("medkit", false)) else "hanami_bento" if bool(supplies.get("bento", false)) else "field_medkit"
 	host._supply_pill_icon.texture = UIIcons.item_at(icon_id, PILL_ICON_SIZE, surf)
 	UI.set_copy(host._supply_pill_label, GameText.interface("expedition_supplies.button_active") % active_count if active_count > 0 else GameText.interface("expedition_supplies.button"))
 	host._supply_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL if active_count > 0 else Color(t.ink))
 	host.supply_prep_button.accessibility_name = host._supply_pill_label.text
 	if host.supply_prep_button is ArtifactBtn:
 		var ab := host.supply_prep_button as ArtifactBtn
-		ab.set_variant("active" if (active_count > 0 or scouted) else "normal")
+		ab.set_variant("active" if active_count > 0 else "normal")
 		ab.whisper_text = host._supply_pill_label.text
 		ab.set_ambient(dark, Color(t.accent))
-		ab.set_pips(active_count, 3 if active_count > 0 else 0, Color("f0cc74") if dark else UI.SEAL)
+		ab.set_pips(active_count, 2 if active_count > 0 else 0, Color("f0cc74") if dark else UI.SEAL)
 	if host.supply_slip != null and host.supply_slip.visible:
 		host.supply_slip.refresh(supplies, host.selected_team, locked)
 

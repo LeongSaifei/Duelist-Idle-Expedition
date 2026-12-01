@@ -703,11 +703,10 @@ static func _draw_supply_satchel(variant: String) -> Image:
 	PixelPainter.blend_rect(img, 21, 14 + lift, 2, 5, cloth_dk)
 	PixelPainter.blend_rect(img, 26, 13 + lift, 2, 6, cloth_dk)
 	PixelPainter.blend_rect(img, 30, 14 + lift, 2, 5, cloth_dk)
-	# Tiny white scouting feather quill peeking from satchel when active
+	# Subtle gold-vermilion seal ribbon tucked into pouch mouth when active
 	if active:
-		_line(img, 29.0, 15.0 + lift, 35.0, 7.0 + lift, WASHI_HI, 2.2)
-		_line(img, 30.0, 15.0 + lift, 36.0, 9.0 + lift, WASHI, 1.4)
-		PixelPainter.blend_rect(img, 28, 14 + lift, 2, 2, SEAL)
+		PixelPainter.blend_rect(img, 24, 11 + lift, 4, 4, SEAL)
+		PixelPainter.blend_rect(img, 25, 10 + lift, 2, 2, GOLD_HI)
 	# Drawstring cord & hanging brass bead toggle
 	var cord_col := SEAL if active else CEDAR
 	var cord_hi := SEAL_HI if active else CEDAR_HI

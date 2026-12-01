@@ -4699,36 +4699,6 @@
       96
     ]
   },
-  "items/expedition_supplies/wind_reading_feather": {
-    "owner": "items/expedition_supplies/pack.json",
-    "image": "items/expedition_supplies/supplies_atlas.png",
-    "region": [
-      0,
-      0,
-      32,
-      32
-    ],
-    "sheet": [
-      64,
-      64
-    ],
-    "sizes": [
-      18,
-      20,
-      22,
-      24,
-      26,
-      28,
-      32,
-      36,
-      38,
-      48,
-      50,
-      56,
-      68,
-      96
-    ]
-  },
   "items/firefly_lantern": {
     "owner": "items/pack.json",
     "image": "items/item_icons_atlas.png",

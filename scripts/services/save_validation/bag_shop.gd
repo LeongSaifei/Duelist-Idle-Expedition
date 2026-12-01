@@ -111,16 +111,17 @@ static func _inventory_block(source: Variant) -> Dictionary:
 		if not row is Dictionary:
 			return {}
 		var stage: Variant = row.get("stage", "")
-		var scout: Variant = row.get("scout", false)
 		var medkit: Variant = row.get("medkit", false)
 		var bento: Variant = row.get("bento", "")
-		if not stage is String or not scout is bool or not medkit is bool or not bento is String:
+		if row.has("scout") and not row.get("scout") is bool:
+			return {}
+		if not stage is String or not medkit is bool or not bento is String:
 			return {}
 		if not String(stage).is_empty() and Expedition.index_of_id(String(stage)) < 0:
 			return {}
-		if String(stage).is_empty() and (bool(scout) or bool(medkit) or not String(bento).is_empty()):
+		if String(stage).is_empty() and (bool(medkit) or not String(bento).is_empty()):
 			return {}
-		expedition_prep[i] = {"stage": stage, "scout": scout, "medkit": medkit, "bento": bento}
+		expedition_prep[i] = {"stage": stage, "medkit": medkit, "bento": bento}
 	return {
 		"items": items,
 		"discovered": discovered,

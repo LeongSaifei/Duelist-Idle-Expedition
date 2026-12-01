@@ -848,6 +848,26 @@ static func _build_right_monograph(host: Control) -> void:
 	Facts.style_story(host.detail_story)
 	story_pad.add_child(host.detail_story)
 
+	# 2f. 魔物卷专属「掉落战利品」常驻直达行（右页正文下方直接展示 3 档战利品与图标）
+	var drops_pad := MarginContainer.new()
+	drops_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drops_pad.add_theme_constant_override("margin_top", 8)
+	drops_pad.add_theme_constant_override("margin_right", 24)
+	body.add_child(drops_pad)
+	host.detail_drops_box = VBoxContainer.new()
+	host.detail_drops_box.name = "MonsterDropsBox"
+	host.detail_drops_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.detail_drops_box.add_theme_constant_override("separation", 6)
+	host.detail_drops_box.hide()
+	drops_pad.add_child(host.detail_drops_box)
+	host.detail_drops_box.add_child(_hairline(host, Color(0.42, 0.34, 0.24, 0.16)))
+	host.detail_drops_row = HFlowContainer.new()
+	host.detail_drops_row.name = "MonsterDropsRow"
+	host.detail_drops_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.detail_drops_row.add_theme_constant_override("h_separation", 8)
+	host.detail_drops_row.add_theme_constant_override("v_separation", 4)
+	host.detail_drops_box.add_child(host.detail_drops_row)
+
 	# 3. 可拉出半透明宣纸考据夹签（承载详录 CodexFactTable 与魔物出没关直达签）
 	host.detail_margin_slip = MarginSlip.new()
 	host.detail_margin_slip.name = "DetailMarginSlip"

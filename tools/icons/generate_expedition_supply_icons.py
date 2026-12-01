@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate four restrained 32 px program-pixel drafts for expedition supplies."""
+"""Generate three restrained 32 px program-pixel icons for expedition supplies."""
 from pathlib import Path
 import json
 from PIL import Image, ImageDraw
@@ -9,26 +9,17 @@ OUT = ROOT / "assets/icons/items/expedition_supplies"
 TILE = 32
 INK = "#302820"
 IVORY = "#f4e8c9"
-ITEM_IDS = ["wind_reading_feather", "field_medkit", "merchant_order_tag", "hanami_bento"]
+ITEM_SLOTS = [
+    ("field_medkit", (1, 0)),
+    ("merchant_order_tag", (0, 1)),
+    ("hanami_bento", (1, 1)),
+]
 
 
 def polygon(draw, points, fill, outline=INK, width=1):
     draw.polygon(points, fill=fill)
     if outline:
         draw.line(points + [points[0]], fill=outline, width=width)
-
-
-def feather(draw):
-    # An asymmetric pale flight feather tied to a short vermilion travel cord.
-    polygon(draw, [(7, 24), (6, 17), (9, 9), (17, 3), (25, 2), (24, 10),
-                   (20, 18), (12, 23)], "#d8e1d2")
-    polygon(draw, [(8, 21), (13, 11), (24, 3), (18, 14), (12, 22)], "#f2edda", None)
-    draw.line([(5, 28), (11, 20), (17, 12), (24, 4)], fill="#665541", width=2)
-    for points in ([(12, 17), (7, 16)], [(15, 13), (9, 12)], [(18, 9), (13, 8)],
-                   [(15, 15), (21, 13)], [(12, 20), (18, 18)]):
-        draw.line(points, fill="#879b8d", width=1)
-    draw.line([(6, 24), (3, 22), (4, 19)], fill="#a44d3c", width=2)
-    draw.rectangle((4, 23, 8, 26), fill="#a44d3c", outline=INK)
 
 
 def medkit(draw):
@@ -73,14 +64,17 @@ def bento(draw):
 
 
 def main():
-    painters = [feather, medkit, order_tag, bento]
+    painters = {
+        "field_medkit": medkit,
+        "merchant_order_tag": order_tag,
+        "hanami_bento": bento,
+    }
     atlas = Image.new("RGBA", (TILE * 2, TILE * 2), (0, 0, 0, 0))
     cells = {}
-    for index, (item_id, painter) in enumerate(zip(ITEM_IDS, painters)):
+    for item_id, (column, row) in ITEM_SLOTS:
         tile = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
-        painter(ImageDraw.Draw(tile))
+        painters[item_id](ImageDraw.Draw(tile))
         assert tile.getbbox(), item_id
-        column, row = index % 2, index // 2
         atlas.paste(tile, (column * TILE, row * TILE))
         cells["expedition_supplies/" + item_id] = [column, row]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -88,15 +82,14 @@ def main():
     (OUT / "pack.json").write_text(json.dumps({
         "atlas": "supplies_atlas.png", "tile": TILE, "cells": cells,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    preview = Image.new("RGBA", (256, 128), "#e8dcc2")
-    for index, item_id in enumerate(ITEM_IDS):
-        column, row = cells["expedition_supplies/" + item_id]
+    preview = Image.new("RGBA", (224, 128), "#e8dcc2")
+    for index, (item_id, (column, row)) in enumerate(ITEM_SLOTS):
         tile = atlas.crop((column * TILE, row * TILE, (column + 1) * TILE, (row + 1) * TILE))
         preview.alpha_composite(tile.resize((96, 96), Image.Resampling.NEAREST), (index * 64, 12))
     preview_path = ROOT / ".local/artifacts/expedition-supplies-atlas.png"
     preview_path.parent.mkdir(parents=True, exist_ok=True)
     preview.convert("RGB").save(preview_path, optimize=True)
-    print("Generated 4 distinct expedition supply drafts in a 2 × 2, 32 px atlas")
+    print("Generated 3 distinct expedition supply icons in a 2 × 2, 32 px atlas")
 
 
 if __name__ == "__main__":

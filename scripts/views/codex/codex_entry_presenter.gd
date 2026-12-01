@@ -15,6 +15,8 @@ const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
+const ExpeditionDrops = preload("res://scripts/models/expedition_drops.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
 static var STAT_LABELS := Specs.STAT_LABELS
 static var CLASS_NAMES := Specs.CLASS_NAMES
 const BasicAttacks := preload("res://data/expedition/basic_attacks.json")
@@ -471,6 +473,12 @@ static func _clear_colophon(host: Control) -> void:
 		for child in host.detail_colophon_row.get_children():
 			host.detail_colophon_row.remove_child(child)
 			child.queue_free()
+	if host.detail_drops_row != null:
+		for child in host.detail_drops_row.get_children():
+			host.detail_drops_row.remove_child(child)
+			child.queue_free()
+	if host.detail_drops_box != null:
+		host.detail_drops_box.hide()
 
 
 static func _add_colophon_note(host: Control, text_val: String, accent := false) -> void:
@@ -533,6 +541,30 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, enc_met
 				null,
 				Color("3f5e5c")
 			))
+		var monster_drops := ExpeditionDrops.drops_for_monster(String(host.active_detail_id))
+		if not monster_drops.is_empty():
+			_add_colophon_note(host, GameText.codex_ui("codex_v10.colophon.monster_drops"))
+			if host.detail_drops_row != null:
+				var dlbl := Label.new()
+				UI.set_copy(dlbl, GameText.codex_ui("codex_v10.colophon.monster_drops"))
+				Typography.apply(dlbl, &"caption", 11)
+				dlbl.add_theme_color_override("font_color", Color("7b6c58"))
+				host.detail_drops_row.add_child(dlbl)
+			for dr: Dictionary in monster_drops:
+				var iid := String(dr.get("item_id", ""))
+				var idef := BagShop.item_def(iid)
+				var iname := String(idef.get("name", iid))
+				if iid.is_empty() or iname.is_empty():
+					continue
+				var cb := func():
+					host.sound_requested.emit(CodexContract.SOUND_WOOD)
+					host._cross_jump_to_item(iid)
+				var itex := UIIcons.item_at(iid, 18)
+				host.detail_colophon_row.add_child(Facts.create_colophon_link(iname, "MonsterDrop_" + iid, host._apply_ink_tab_skin, cb, itex))
+				if host.detail_drops_row != null:
+					host.detail_drops_row.add_child(Facts.create_colophon_link(iname, "PageMonsterDrop_" + iid, host._apply_ink_tab_skin, cb, itex))
+			if host.detail_drops_box != null:
+				host.detail_drops_box.show()
 		host.detail_colophon_box.show()
 		return
 

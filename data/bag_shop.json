@@ -6148,25 +6148,6 @@
       "desc": "狱主盖在旧地图背面的印玺，落印处会显出另一道门。"
     },
     {
-      "id": "wind_reading_feather",
-      "category": "supplies",
-      "rarity": "uncommon",
-      "camp": 1,
-      "staple": false,
-      "buy_base": 118,
-      "sell_base": 48,
-      "use_kind": "scout_expedition",
-      "use_label": "编入[[term:PAGE_NAMES/expedition]]行装",
-      "short": "开战后揭晓整关魔物、数量与出生格",
-      "codex_source": "[[term:PAGE_NAMES/shop]]特惠补给 首领概率掉落",
-      "codex_short": "为当前队伍预备，成功开战后消耗并揭晓整关部署",
-      "codex_jump": "expedition",
-      "codex_order": 1060,
-      "icon_id": "items/expedition_supplies/wind_reading_feather",
-      "name": "测风羽",
-      "desc": "为选定队伍与关卡预备；成功开战后消耗 1 枚，显示整关魔物、数量和出生格。取消、切关或开战失败不消耗。"
-    },
-    {
       "id": "field_medkit",
       "category": "supplies",
       "rarity": "rare",
@@ -6194,15 +6175,15 @@
       "buy_base": 156,
       "sell_base": 64,
       "use_kind": "order_shop_stock",
-      "use_label": "预订[[term:PAGE_NAMES/shop]]特惠货",
-      "short": "下次特惠两席改售补给或礼盒",
+      "use_label": "[[term:PAGE_NAMES/shop]]特惠定向",
+      "short": "下次特惠刷新，中间两席全摆补给或礼盒",
       "codex_source": "[[term:PAGE_NAMES/shop]]特惠补给 首领概率掉落",
-      "codex_short": "下一次实际生成货架时消耗 1 枚，材料包与珍玩席保留",
+      "codex_short": "挂签后下次摇铃补货或次日刷新消耗 1 枚，中间两席改摆指定货类",
       "codex_jump": "shop",
       "codex_order": 1062,
       "icon_id": "items/expedition_supplies/merchant_order_tag",
       "name": "行商货签",
-      "desc": "预订下一次特惠货架，让中间两席改售补给或礼盒。生成时消耗 1 枚；材料包与珍玩席不变，不额外折价，生成前可取消。"
+      "desc": "在[[term:PAGE_NAMES/shop]]特惠摊挂上此签，可指定下次摇铃补货或次日刷新时，中间两席均改摆特惠补给或邻里礼盒。生效时消耗 1 枚，刷新前随时可撤下。"
     },
     {
       "id": "hanami_bento",

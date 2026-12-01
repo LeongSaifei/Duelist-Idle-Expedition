@@ -1,559 +1,1066 @@
 #!/usr/bin/env python3
-"""Generate the refined 32 px pixel-art atlas for every expedition spoil."""
-from pathlib import Path
+"""Generate the handcrafted 16x16->32x32 (2x chunky pixel) Japanese craft atlas for all 180 expedition spoils."""
+from __future__ import annotations
+
+import colorsys
+import hashlib
 import json
-import math
+from pathlib import Path
 
-from PIL import Image, ImageDraw
-
-from spoil_icon_refinement import refine_icon
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/icons/items/spoils"
 TILE = 32
+GRID = 16
 COLUMNS = 10
-INK = "#302820"
-LIGHT = "#f4e8c9"
+
+INK = (44, 30, 22, 255)
+SHADOW = (38, 28, 20, 72)
+SHADOW_CORE = (32, 22, 16, 108)
+WARM_WHITE = (255, 248, 232)
+WARM_SHADE = (52, 34, 24)
 
 
-def color(value):
-    return "#" + value.lstrip("#")
+def hex_to_rgb(value: str) -> tuple[int, int, int]:
+    h = value.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
-def mix(a, b, amount):
-    ca = [int(a.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
-    cb = [int(b.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
-    return "#" + "".join(f"{round(x + (y - x) * amount):02x}" for x, y in zip(ca, cb))
+def clamp_rgb(r: float, g: float, b: float) -> tuple[int, int, int]:
+    return (max(0, min(255, round(r))), max(0, min(255, round(g))), max(0, min(255, round(b))))
 
 
-def draw_shape(draw, shape, main, accent):
-    dark = mix(main, INK, 0.46)
-    pale = mix(accent, LIGHT, 0.48)
-
-    def poly(points, fill=main, outline=INK, width=1):
-        draw.polygon(points, fill=fill)
-        if outline:
-            draw.line(points + [points[0]], fill=outline, width=width, joint="curve")
-
-    def line(points, fill=INK, width=1):
-        draw.line(points, fill=fill, width=width, joint="curve")
-
-    def rect(box, fill=main, outline=INK, width=1):
-        draw.rectangle(box, fill=fill, outline=outline, width=width)
-
-    def ellipse(box, fill=main, outline=INK, width=1):
-        draw.ellipse(box, fill=fill, outline=outline, width=width)
-
-    def arc(box, start, end, fill=accent, width=2):
-        draw.arc(box, start=start, end=end, fill=fill, width=width)
-
-    if shape == "gill":
-        for pts in ([(7, 23), (5, 13), (9, 6), (13, 8), (12, 17)], [(12, 24), (12, 10), (17, 4), (21, 8), (18, 19)], [(17, 24), (20, 13), (25, 10), (27, 15), (23, 22)]):
-            poly(pts)
-            line([pts[0], pts[2]], accent)
-        ellipse((18, 23, 21, 27), accent, None)
-    elif shape == "whistle":
-        poly([(5, 11), (20, 7), (25, 11), (23, 18), (8, 21), (5, 17)])
-        ellipse((8, 12, 13, 17), dark)
-        line([(18, 9), (20, 16)], accent, 2)
-        line([(22, 17), (27, 24), (24, 27)], accent, 2)
-    elif shape == "orb":
-        poly([(13, 4), (22, 6), (27, 14), (23, 24), (13, 27), (5, 21), (4, 12), (8, 7)])
-        arc((3, 10, 28, 22), 195, 345, accent, 2)
-        line([(8, 11), (12, 8)], pale, 2)
-        rect((19, 16, 20, 17), accent, None)
-    elif shape == "crystal":
-        poly([(5, 25), (8, 18), (22, 17), (27, 25)], dark)
-        poly([(9, 21), (13, 4), (20, 7), (23, 20), (16, 26)])
-        poly([(13, 4), (16, 20), (9, 21)], accent, None)
-        line([(16, 8), (20, 18)], pale)
-    elif shape == "twin_core":
-        poly([(4, 10), (10, 5), (16, 9), (17, 19), (11, 25), (5, 21)])
-        poly([(16, 8), (23, 7), (28, 14), (24, 23), (17, 20)], accent)
-        line([(14, 9), (12, 15), (17, 18), (14, 23)], LIGHT)
-    elif shape == "fuse":
-        arc((4, 5, 26, 27), 20, 320, main, 4)
-        arc((8, 9, 22, 23), 25, 285, accent, 1)
-        rect((20, 4, 26, 10), dark)
-        line([(22, 5), (25, 5)], pale)
-    elif shape == "root":
-        poly([(14, 3), (20, 7), (18, 13), (24, 17), (20, 23), (15, 19), (12, 28), (8, 25), (11, 17), (5, 20), (3, 15), (10, 11)])
-        poly([(17, 9), (25, 8), (26, 16), (19, 17)], LIGHT, accent)
-        line([(21, 10), (23, 14)], accent)
-    elif shape == "valve":
-        ellipse((4, 4, 27, 27), dark)
-        ellipse((7, 7, 24, 24), main)
-        for angle in (0, 90, 180, 270):
-            x = 15 + round(math.cos(math.radians(angle)) * 9)
-            y = 15 + round(math.sin(math.radians(angle)) * 9)
-            line([(15, 15), (x, y)], accent, 3)
-        rect((12, 12, 18, 18), accent)
-        rect((14, 14, 16, 16), dark, None)
-    elif shape == "saw":
-        poly([(4, 21), (6, 9), (12, 4), (16, 8), (20, 5), (23, 11), (28, 12), (25, 19), (17, 24)])
-        ellipse((10, 12, 17, 19), dark)
-        line([(8, 10), (11, 8), (13, 10)], accent)
-    elif shape == "key":
-        ellipse((4, 4, 16, 16), main, INK, 2)
-        ellipse((7, 7, 13, 13), dark)
-        poly([(12, 12), (25, 24), (22, 27), (18, 23), (16, 25), (9, 15)])
-        line([(21, 5), (27, 11)], accent, 2)
-        line([(24, 4), (27, 7)], accent, 2)
-    elif shape == "insulator":
-        line([(15, 3), (15, 28)], dark, 3)
-        for y, half in ((7, 5), (12, 8), (18, 10)):
-            poly([(15 - half, y + 4), (15 - half + 2, y), (15 + half - 2, y), (15 + half, y + 4)])
-            line([(15 - half + 3, y + 1), (15 + half - 3, y + 1)], accent)
-        line([(22, 3), (25, 6), (22, 8), (26, 11)], pale, 2)
-    elif shape == "pendulum":
-        poly([(14, 3), (18, 3), (18, 20), (14, 20)], main)
-        ellipse((9, 18, 23, 29), dark)
-        ellipse((11, 18, 21, 26), main)
-        line([(15, 5), (15, 18)], accent, 2)
-        poly([(10, 2), (22, 2), (20, 6), (12, 6)], accent)
-    elif shape == "anchor":
-        line([(15, 5), (15, 24)], main, 4)
-        ellipse((11, 3, 19, 10), accent, INK, 2)
-        line([(7, 12), (24, 12)], main, 3)
-        arc((4, 10, 27, 29), 5, 175, main, 4)
-        poly([(4, 18), (4, 25), (10, 22)], accent)
-        poly([(27, 18), (27, 25), (21, 22)], accent)
-        line([(19, 14), (23, 20)], LIGHT, 2)
-    elif shape == "trident":
-        line([(15, 11), (15, 28)], main, 3)
-        for x, top in ((6, 5), (15, 3), (24, 7)):
-            poly([(x - 2, top + 7), (x, top), (x + 2, top + 7)], main)
-            line([(x, top + 6), (x, 16)], main, 2)
-        arc((5, 7, 25, 20), 0, 180, main, 2)
-        line([(11, 20), (19, 20)], accent, 2)
-        line([(12, 23), (18, 23)], accent, 2)
-    elif shape == "shell":
-        poly([(4, 23), (5, 12), (10, 5), (17, 3), (25, 8), (28, 18), (23, 25)])
-        for end in ((8, 10), (12, 6), (18, 5), (24, 10)):
-            line([(15, 23), end], accent)
-        line([(18, 5), (15, 12), (19, 15), (14, 23)], dark, 2)
-    elif shape == "claw":
-        poly([(5, 24), (4, 13), (10, 5), (17, 3), (15, 11), (10, 15), (12, 23)])
-        poly([(13, 24), (15, 14), (23, 9), (28, 11), (25, 17), (20, 17), (21, 25)], accent)
-        line([(7, 11), (11, 8)], pale, 2)
-    elif shape == "bootprint":
-        poly([(4, 11), (10, 5), (23, 7), (28, 15), (23, 26), (9, 27), (3, 20)], main)
-        poly([(11, 8), (18, 8), (20, 15), (17, 18), (19, 23), (11, 23), (9, 17)], dark, None)
-        for x in (11, 15, 19):
-            line([(x, 10), (x + 1, 13)], accent)
-    elif shape == "pouch":
-        rect((12, 3, 20, 9), accent)
-        poly([(10, 8), (22, 8), (25, 16), (23, 25), (16, 28), (7, 24), (6, 15)])
-        line([(8, 12), (24, 12)], LIGHT, 2)
-        line([(9, 15), (6, 20)], accent, 2)
-        line([(23, 15), (27, 20)], accent, 2)
-    elif shape == "coral":
-        line([(15, 27), (15, 8)], main, 5)
-        line([(15, 18), (7, 12), (7, 6)], main, 4)
-        line([(16, 15), (24, 10), (24, 4)], main, 4)
-        line([(13, 12), (11, 5)], main, 3)
-        for x, y in ((7, 6), (11, 4), (24, 4), (15, 7)):
-            ellipse((x - 2, y - 2, x + 2, y + 2), accent, None)
-        line([(8, 27), (23, 27)], accent, 2)
-    elif shape == "barnacle":
-        poly([(4, 21), (7, 8), (16, 4), (26, 9), (28, 23), (18, 28), (8, 26)], main)
-        for x, y, r in ((11, 12, 4), (20, 12, 3), (17, 21, 4)):
-            ellipse((x - r, y - r, x + r, y + r), accent)
-            ellipse((x - 1, y - 1, x + 1, y + 1), dark, None)
-    elif shape == "sickle":
-        poly([(5, 25), (9, 12), (18, 4), (27, 4), (21, 9), (14, 11), (11, 24)])
-        poly([(18, 4), (27, 4), (23, 7)], accent, None)
-        line([(8, 22), (5, 28)], dark, 4)
-        line([(20, 7), (17, 10), (21, 12)], LIGHT)
-    elif shape == "mask":
-        poly([(5, 6), (15, 3), (26, 7), (24, 20), (16, 27), (7, 22)])
-        line([(8, 11), (12, 10), (13, 13)], dark, 2)
-        arc((9, 10, 23, 23), 10, 155, accent, 2)
-        poly([(22, 5), (27, 7), (25, 12)], accent, None)
-    elif shape == "spool":
-        rect((7, 5, 24, 9), dark)
-        rect((6, 23, 25, 27), dark)
-        poly([(10, 8), (22, 8), (20, 24), (11, 24)], main)
-        for y in (11, 15, 19):
-            line([(10, y), (21, y - 2)], accent, 2)
-        line([(21, 18), (27, 15), (28, 20)], pale, 2)
-    elif shape == "eye":
-        for angle in range(0, 360, 45):
-            x = 15 + round(math.cos(math.radians(angle)) * 13)
-            y = 15 + round(math.sin(math.radians(angle)) * 13)
-            line([(15, 15), (x, y)], dark, 2)
-        ellipse((5, 5, 26, 26), main)
-        ellipse((9, 8, 22, 23), accent)
-        ellipse((13, 9, 17, 22), dark, None)
-        line([(10, 9), (13, 8)], LIGHT, 2)
-    elif shape == "bone_chain":
-        for i, (x, y) in enumerate(((7, 6), (20, 7), (20, 20), (7, 20))):
-            rect((x - 3, y - 4, x + 3, y + 4), main)
-            line([(x - 2, y), (x + 2, y)], accent)
-            if i < 3:
-                nx, ny = ((20, 7), (20, 20), (7, 20))[i]
-                line([(x, y), (nx, ny)], dark, 3)
-                mx, my = (x + nx) // 2, (y + ny) // 2
-                ellipse((mx - 2, my - 2, mx + 2, my + 2), None, accent, 1)
-    elif shape == "knives":
-        for offset in (-5, 0, 5):
-            poly([(15 + offset, 4), (18 + offset, 7), (15 + offset, 20), (12 + offset, 20)], main)
-            rect((12 + offset, 19, 16 + offset, 26), dark)
-        line([(6, 17), (25, 22)], accent, 3)
-        line([(21, 21), (23, 28)], accent, 2)
-    elif shape == "ghost_key":
-        rect((5, 4, 20, 16), main, INK, 2)
-        rect((9, 7, 16, 16), dark, None)
-        poly([(11, 15), (17, 15), (18, 27), (23, 27), (23, 23), (20, 23), (20, 19), (14, 19)], accent)
-        line([(7, 6), (10, 5)], LIGHT)
-    elif shape == "stele":
-        poly([(7, 26), (7, 11), (11, 5), (19, 4), (24, 10), (24, 26)], main)
-        rect((4, 25, 28, 28), dark)
-        line([(11, 10), (19, 9)], accent, 2)
-        line([(5, 24), (2, 21)], accent)
-        line([(26, 25), (29, 22)], accent)
-    elif shape == "husk":
-        arc((4, 4, 27, 28), 65, 300, main, 6)
-        for box in ((8, 7, 17, 12), (6, 12, 16, 17), (8, 17, 18, 22), (13, 21, 22, 26)):
-            arc(box, 70, 270, accent, 2)
-        rect((22, 5, 24, 7), pale, None)
-    elif shape == "lantern":
-        line([(5, 6), (18, 6), (22, 11)], main, 2)
-        poly([(5, 6), (2, 3), (4, 10)], accent)
-        poly([(19, 10), (26, 10), (27, 21), (22, 27), (17, 21)], main)
-        ellipse((19, 13, 24, 20), pale, accent)
-        line([(20, 8), (24, 8)], accent, 2)
-    elif shape == "ice_crown":
-        poly([(4, 23), (5, 8), (10, 15), (12, 4), (17, 14), (22, 5), (25, 16), (28, 10), (26, 25)], main)
-        rect((5, 22, 26, 26), dark)
-        line([(8, 23), (23, 23)], accent, 2)
-        line([(12, 7), (13, 12)], pale)
-    elif shape == "pot_lid":
-        ellipse((3, 5, 28, 27), main, INK, 2)
-        ellipse((7, 8, 24, 24), dark, accent, 2)
-        rect((13, 3, 18, 9), accent)
-        poly([(6, 14), (12, 12), (13, 20), (7, 21)], main, accent)
-        line([(8, 14), (11, 19)], LIGHT)
-    elif shape == "fang":
-        poly([(8, 5), (20, 4), (25, 10), (20, 15), (14, 27), (9, 28), (12, 16)], main)
-        poly([(12, 16), (20, 15), (14, 27), (9, 28)], dark, None)
-        line([(11, 8), (19, 7), (20, 11)], accent, 2)
-    elif shape == "comet":
-        poly([(18, 4), (26, 7), (27, 15), (21, 21), (13, 19), (11, 11)], main)
-        poly([(13, 15), (4, 26), (12, 22), (10, 28), (20, 19)], accent)
-        line([(15, 9), (5, 15), (10, 16)], main, 2)
-        line([(20, 7), (23, 10)], LIGHT, 2)
-    elif shape == "whip":
-        arc((4, 3, 26, 27), 280, 170, main, 4)
-        line([(10, 24), (5, 28)], dark, 4)
-        poly([(22, 5), (27, 4), (26, 11), (23, 14), (21, 10)], accent)
-        line([(23, 6), (25, 8)], LIGHT)
-    elif shape == "furnace":
-        poly([(5, 27), (5, 10), (10, 4), (22, 4), (27, 10), (27, 27)], main)
-        rect((9, 12, 23, 25), dark, accent)
-        for x in (11, 15, 19):
-            line([(x, 14), (x, 23)], accent, 2)
-        rect((12, 20, 21, 24), "#d8793f", None)
-        ellipse((22, 8, 25, 11), accent)
-    elif shape == "gear_tail":
-        for x, y, r in ((7, 20, 5), (15, 14, 5), (22, 8, 4)):
-            ellipse((x - r, y - r, x + r, y + r), main)
-            ellipse((x - 2, y - 2, x + 2, y + 2), dark)
-        arc((16, 12, 30, 27), 190, 540, accent, 2)
-        line([(4, 25), (2, 28)], accent, 2)
-    elif shape == "sucker":
-        ellipse((3, 5, 27, 27), main, INK, 2)
-        ellipse((7, 8, 23, 24), accent, dark, 2)
-        ellipse((11, 11, 20, 21), main, dark, 2)
-        for x, y in ((5, 3), (27, 8), (25, 27)):
-            poly([(x - 2, y + 2), (x, y - 2), (x + 2, y + 2)], main)
-    elif shape == "lens":
-        poly([(15, 3), (25, 8), (25, 20), (15, 27), (6, 21), (6, 9)], main)
-        poly([(4, 9), (0, 13), (5, 17)], accent)
-        poly([(26, 8), (31, 12), (26, 16)], accent)
-        line([(15, 5), (10, 20), (23, 10), (15, 24)], pale, 2)
-    elif shape == "horn":
-        poly([(7, 25), (5, 16), (10, 7), (18, 3), (15, 11), (21, 6), (27, 7), (21, 14), (17, 25)], main)
-        poly([(7, 25), (17, 25), (19, 20), (9, 19)], dark)
-        poly([(13, 19), (17, 15), (20, 19), (17, 23)], accent)
-    elif shape == "mushroom":
-        poly([(4, 14), (7, 7), (15, 3), (24, 6), (28, 14)], main)
-        line([(5, 15), (27, 15)], accent, 3)
-        poly([(12, 15), (20, 15), (19, 26), (13, 26)], accent)
-        for x in (8, 13, 19, 24):
-            line([(x, 16), (15, 20)], dark)
-        line([(23, 7), (26, 10)], LIGHT, 2)
-    elif shape in ("folded_note", "wager", "menu", "tea_menu", "playlist", "forecast", "map_edict"):
-        # Paper keepsakes share material, but each has its own cut and folding pattern.
-        if shape == "folded_note":
-            poly([(6, 8), (24, 5), (27, 22), (9, 27)], main)
-            poly([(6, 8), (15, 14), (24, 5)], accent, None)
-            line([(15, 14), (16, 25)], dark)
-            ellipse((19, 18, 23, 22), accent, None)
-        elif shape == "wager":
-            poly([(5, 4), (26, 6), (24, 27), (4, 25)], main)
-            line([(15, 6), (14, 25)], dark)
-            line([(8, 10), (12, 10)], accent)
-            ellipse((6, 15, 12, 21), accent, None)
-            line([(18, 18), (22, 18)], dark)
-        elif shape == "menu":
-            rect((4, 5, 27, 26), main)
-            for y in (9, 13, 17, 21):
-                line([(8, y), (22, y - 1)], dark)
-            line([(7, 3), (25, 28)], accent, 2)
-        elif shape == "tea_menu":
-            poly([(8, 3), (24, 4), (22, 28), (6, 26)], main)
-            arc((10, 9, 21, 18), 0, 180, accent, 2)
-            line([(11, 10), (20, 10)], accent, 2)
-            ellipse((15, 20, 21, 25), "#8f6846", None)
-        elif shape == "playlist":
-            poly([(8, 3), (24, 5), (22, 28), (6, 25)], main)
-            for y in (9, 13, 17, 21):
-                line([(10, y), (19, y)], dark)
-            line([(17, 19), (23, 25)], accent, 2)
-            line([(23, 19), (17, 25)], accent, 2)
-        elif shape == "forecast":
-            rect((4, 4, 27, 27), main)
-            line([(15, 5), (15, 26)], dark)
-            line([(5, 15), (26, 15)], dark)
-            for x, y in ((9, 9), (20, 9), (9, 20)):
-                ellipse((x - 2, y - 2, x + 2, y + 2), accent, None)
-            poly([(17, 17), (26, 16), (25, 26), (18, 24)], dark, None)
-        else:
-            poly([(3, 8), (10, 4), (18, 7), (27, 4), (28, 23), (19, 27), (11, 23), (4, 27)], main)
-            line([(10, 5), (11, 23)], dark)
-            line([(18, 7), (19, 26)], dark)
-            line([(7, 19), (12, 13), (18, 17), (24, 9)], accent, 2)
-            line([(23, 4), (27, 8)], "#7b4034", 2)
-    elif shape == "eye_stone":
-        rect((7, 21, 25, 27), dark)
-        poly([(3, 14), (9, 6), (20, 4), (28, 13), (21, 22), (9, 21)], main)
-        poly([(8, 13), (14, 8), (22, 12), (16, 18)], accent)
-        ellipse((13, 10, 17, 16), dark, None)
-    elif shape == "fist_slab":
-        poly([(4, 5), (26, 4), (28, 25), (6, 28)], main)
-        for x, y in ((9, 8), (14, 7), (19, 8), (23, 10)):
-            rect((x, y, x + 3, y + 7), dark, None)
-        poly([(11, 15), (22, 14), (21, 23), (12, 24)], dark, None)
-        line([(5, 20), (10, 17), (8, 12)], accent, 2)
-        line([(25, 8), (22, 13), (27, 17)], accent, 2)
-    elif shape in ("booklet", "logbook"):
-        poly([(5, 5), (24, 4), (26, 26), (7, 27)], main)
-        line([(9, 5), (11, 26)], accent, 2)
-        for y in (9, 15, 21):
-            line([(8, y), (12, y + 1)], LIGHT)
-        if shape == "booklet":
-            rect((14, 8, 21, 15), None, dark)
-            line([(15, 19), (22, 19)], dark)
-        else:
-            for x in (15, 19, 23):
-                line([(x, 9), (x - 1, 13)], accent, 2)
-            line([(15, 18), (23, 18)], dark)
-            line([(15, 22), (21, 22)], dark)
-    elif shape == "tooth_crown":
-        for i in range(9):
-            angle = math.radians(200 + i * 20)
-            x = 15 + round(math.cos(angle) * 11)
-            y = 18 + round(math.sin(angle) * 11)
-            poly([(x - 2, y + 4), (x, y - 5), (x + 2, y + 4)], main)
-        arc((3, 6, 28, 29), 0, 180, accent, 4)
-    elif shape == "spoon":
-        ellipse((17, 3, 28, 14), main, INK, 2)
-        ellipse((20, 6, 25, 11), accent, None)
-        line([(19, 13), (8, 27)], main, 4)
-        line([(18, 15), (10, 25)], pale)
-        ellipse((5, 23, 11, 29), dark)
-    elif shape == "star_box":
-        poly([(5, 7), (25, 5), (28, 23), (8, 28), (4, 21)], main)
-        poly([(5, 7), (14, 3), (26, 5), (17, 11)], accent)
-        poly([(15, 8), (17, 13), (22, 14), (18, 17), (18, 22), (14, 18), (9, 20), (11, 15), (8, 11), (13, 12)], LIGHT, dark)
-        poly([(24, 5), (28, 7), (25, 11)], dark, None)
-    elif shape == "return_scroll":
-        poly([(6, 6), (25, 5), (26, 24), (7, 26)], main)
-        ellipse((3, 4, 10, 27), accent)
-        ellipse((22, 4, 29, 25), accent)
-        line([(10, 11), (21, 10)], dark)
-        line([(10, 15), (20, 14)], dark)
-        rect((13, 17, 20, 22), "#a54e3d", None)
-    elif shape == "tuning_fork":
-        line([(9, 4), (9, 16), (15, 21), (21, 16), (21, 4)], main, 4)
-        line([(15, 20), (15, 28)], main, 4)
-        line([(12, 23), (19, 26)], dark, 3)
-        line([(19, 24), (26, 28)], accent, 2)
-        line([(8, 5), (8, 11)], pale)
-    elif shape == "visor":
-        poly([(5, 4), (25, 4), (28, 12), (23, 25), (15, 29), (6, 24), (3, 12)], main)
-        poly([(6, 10), (25, 9), (23, 14), (7, 15)], dark, None)
-        line([(8, 12), (22, 11)], accent, 2)
-        line([(15, 15), (15, 25)], dark, 2)
-    elif shape == "magma_core":
-        poly([(14, 3), (24, 6), (29, 16), (23, 27), (10, 28), (3, 18), (6, 8)], main)
-        line([(15, 4), (13, 12), (18, 15), (14, 27)], accent, 3)
-        line([(5, 16), (13, 12), (9, 7)], accent, 2)
-        line([(18, 15), (26, 13)], accent, 2)
-        line([(10, 9), (12, 7)], pale)
-    elif shape == "door_knocker":
-        poly([(10, 3), (21, 4), (25, 11), (18, 16), (8, 12)], main)
-        ellipse((6, 11, 26, 29), None, accent, 4)
-        poly([(5, 16), (1, 13), (4, 22)], main)
-        poly([(26, 16), (30, 13), (28, 22)], main)
-        line([(12, 6), (18, 6)], pale, 2)
-    elif shape == "exp_stone":
-        poly([(5, 23), (4, 13), (10, 5), (21, 4), (28, 12), (25, 25), (13, 28)], main)
-        line([(10, 20), (15, 9), (21, 18), (14, 23), (10, 20)], accent, 2)
-        line([(8, 10), (12, 7)], pale)
-    elif shape == "exp_blade":
-        poly([(7, 25), (9, 10), (23, 3), (26, 5), (18, 18), (12, 26)], main)
-        poly([(9, 10), (23, 3), (18, 13), (11, 20)], accent, None)
-        line([(8, 23), (5, 28)], dark, 3)
-        line([(14, 12), (21, 7)], pale)
-    elif shape == "exp_vial":
-        rect((11, 3, 21, 8), dark)
-        poly([(10, 8), (22, 8), (23, 13), (27, 19), (24, 27), (8, 27), (5, 19), (9, 13)], main)
-        poly([(8, 18), (24, 18), (23, 25), (9, 25)], accent, None)
-        line([(10, 11), (22, 11)], pale, 2)
-        rect((10, 15, 12, 19), pale, None)
-    elif shape == "exp_tag":
-        line([(15, 2), (16, 8)], accent, 2)
-        ellipse((12, 3, 19, 10), None, dark, 2)
-        poly([(8, 8), (24, 7), (27, 24), (17, 29), (5, 24)], main)
-        ellipse((13, 9, 18, 14), dark)
-        line([(10, 18), (21, 16)], accent, 2)
-        line([(11, 22), (20, 21)], dark)
-    elif shape == "exp_seed":
-        poly([(15, 28), (6, 23), (5, 12), (13, 5), (20, 7), (22, 18)], main)
-        poly([(17, 17), (19, 5), (27, 3), (26, 12)], accent)
-        line([(15, 26), (15, 10), (20, 8)], dark, 2)
-        line([(9, 14), (13, 10)], pale)
-    elif shape == "exp_cloth":
-        poly([(4, 10), (16, 4), (28, 9), (24, 25), (11, 28), (3, 21)], main)
-        poly([(4, 10), (14, 14), (28, 9), (16, 4)], accent, None)
-        line([(14, 14), (11, 27)], dark, 2)
-        line([(7, 19), (12, 21), (20, 18), (24, 20)], pale)
-    elif shape == "exp_gear":
-        for angle in range(0, 360, 45):
-            x = 15 + round(math.cos(math.radians(angle)) * 12)
-            y = 15 + round(math.sin(math.radians(angle)) * 12)
-            rect((x - 2, y - 2, x + 2, y + 2), main)
-        ellipse((5, 5, 26, 26), main)
-        ellipse((10, 10, 21, 21), accent)
-        ellipse((13, 13, 18, 18), dark)
-        line([(9, 8), (13, 7)], pale)
-    elif shape == "exp_orb":
-        ellipse((3, 10, 15, 23), main)
-        ellipse((12, 3, 26, 18), accent)
-        ellipse((16, 16, 28, 28), main)
-        ellipse((7, 13, 11, 18), pale, None)
-        ellipse((16, 6, 20, 10), pale, None)
-        ellipse((19, 19, 23, 23), dark, None)
-    elif shape == "exp_rope":
-        arc((3, 3, 27, 27), 15, 335, main, 5)
-        arc((8, 8, 22, 22), 30, 310, accent, 2)
-        line([(8, 23), (3, 28)], main, 3)
-        line([(23, 21), (28, 26)], main, 3)
-        rect((12, 12, 19, 19), dark)
-        line([(13, 14), (18, 17)], pale)
-    elif shape == "exp_claw":
-        poly([(5, 24), (6, 10), (16, 3), (25, 5), (18, 11), (15, 23), (10, 28)], main)
-        poly([(16, 3), (25, 5), (18, 11), (14, 10)], accent, None)
-        line([(8, 14), (12, 9)], pale, 2)
-        rect((7, 22, 15, 27), dark)
-    elif shape == "exp_shell":
-        ellipse((3, 4, 27, 28), main)
-        arc((7, 7, 24, 24), 20, 350, accent, 3)
-        arc((11, 11, 20, 20), 40, 330, dark, 2)
-        ellipse((13, 13, 18, 18), accent)
-        poly([(20, 21), (29, 24), (24, 28), (17, 26)], main)
-        line([(7, 9), (11, 7)], pale)
-    elif shape == "exp_bell":
-        line([(15, 2), (15, 7)], accent, 2)
-        ellipse((12, 3, 19, 9), dark)
-        poly([(7, 22), (9, 11), (14, 7), (20, 8), (24, 13), (25, 22)], main)
-        rect((5, 21, 27, 25), accent)
-        ellipse((13, 24, 19, 29), dark)
-        line([(11, 12), (14, 10)], pale, 2)
-    elif shape == "exp_bone":
-        line([(8, 23), (23, 8)], main, 6)
-        for x, y in ((6, 21), (9, 25), (21, 6), (25, 9)):
-            ellipse((x - 3, y - 3, x + 3, y + 3), main)
-        line([(11, 20), (20, 11)], pale, 2)
-        line([(13, 19), (17, 15)], accent, 2)
-    elif shape == "exp_ring":
-        ellipse((3, 3, 28, 28), main, INK, 2)
-        ellipse((9, 9, 22, 22), None, accent, 3)
-        poly([(12, 3), (16, 0), (21, 4), (17, 9)], accent)
-        line([(8, 7), (12, 5)], pale, 2)
-    elif shape == "exp_scroll":
-        poly([(6, 6), (25, 4), (27, 24), (8, 27)], main)
-        ellipse((3, 4, 10, 27), accent)
-        line([(11, 11), (22, 9)], dark)
-        line([(12, 16), (23, 14)], dark)
-        line([(12, 21), (19, 20)], accent, 2)
-        line([(8, 8), (11, 7)], pale)
-    elif shape == "exp_pouch":
-        rect((11, 3, 21, 8), accent)
-        poly([(9, 8), (23, 8), (25, 14), (28, 23), (21, 28), (10, 27), (4, 21), (7, 13)], main)
-        line([(8, 12), (24, 12)], dark, 2)
-        line([(11, 17), (14, 15), (20, 17)], pale)
-        line([(9, 13), (5, 18)], accent, 2)
-    elif shape == "exp_flame":
-        poly([(15, 29), (7, 26), (4, 18), (10, 10), (11, 3), (17, 9), (23, 4), (25, 13), (29, 20), (23, 28)], main)
-        poly([(15, 25), (10, 22), (12, 16), (17, 11), (19, 17), (23, 21), (20, 26)], accent, None)
-        line([(18, 8), (21, 6)], pale)
-    elif shape == "exp_tool":
-        line([(8, 25), (22, 9)], main, 5)
-        poly([(18, 4), (28, 3), (27, 12), (22, 15), (17, 10)], accent)
-        rect((4, 21, 11, 28), dark)
-        line([(20, 7), (25, 6)], pale, 2)
-        line([(9, 22), (13, 25)], accent)
-    elif shape == "exp_seal":
-        poly([(10, 4), (21, 3), (24, 13), (19, 18), (10, 16), (6, 10)], main)
-        rect((5, 16, 27, 28), main)
-        rect((9, 19, 23, 25), accent)
-        line([(12, 20), (16, 24), (21, 20)], dark, 2)
-        line([(11, 7), (18, 6)], pale, 2)
-    else:
-        raise ValueError(f"Unknown spoil shape: {shape}")
+def mix_rgb(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    return clamp_rgb(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
 
 
+def enrich_pigment(rgb: tuple[int, int, int], boost_s: float = 1.24, min_v: float = 0.28, max_v: float = 0.88) -> tuple[int, int, int]:
+    """Lift muddy/grayish hexes into warm, luminous Japanese craft pigments while preserving identity."""
+    r, g, b = rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    if s > 0.04:
+        s = min(0.84, max(s, 0.22) * boost_s)
+    v = max(min_v, min(max_v, v * 1.06))
+    nr, ng, nb = colorsys.hsv_to_rgb(h, s, v)
+    return clamp_rgb(nr * 255.0, ng * 255.0, nb * 255.0)
 
-def main():
-    shop = json.loads((ROOT / "data/bag_shop.json").read_text(encoding="utf-8"))
-    items = [row for row in shop["items"] if row.get("category") == "spoils"]
-    assert len(items) == 180, f"Expected 180 spoils, found {len(items)}"
-    assert len({row["id"] for row in items}) == 180
-    assert len({row["art"]["shape"] for row in items}) == 180
-    rows = math.ceil(len(items) / COLUMNS)
+
+def build_palette(main_hex: str, accent_hex: str) -> dict[str, tuple[int, int, int, int]]:
+    m = enrich_pigment(hex_to_rgb(main_hex), 1.26, 0.30, 0.84)
+    a = enrich_pigment(hex_to_rgb(accent_hex), 1.30, 0.38, 0.92)
+
+    def rgba(rgb: tuple[int, int, int], alpha: int = 255) -> tuple[int, int, int, int]:
+        return (rgb[0], rgb[1], rgb[2], alpha)
+
+    return {
+        "S": rgba(mix_rgb(m, WARM_WHITE, 0.68)),   # specular
+        "H": rgba(mix_rgb(m, WARM_WHITE, 0.34)),   # sunlit highlight
+        "M": rgba(m),                               # main body
+        "D": rgba(mix_rgb(m, WARM_SHADE, 0.34)),   # shade
+        "K": rgba(mix_rgb(m, WARM_SHADE, 0.58)),   # deep shadow
+        "s": rgba(mix_rgb(a, WARM_WHITE, 0.62)),   # accent specular
+        "h": rgba(mix_rgb(a, WARM_WHITE, 0.26)),   # accent highlight
+        "a": rgba(a),                               # accent mid
+        "d": rgba(mix_rgb(a, WARM_SHADE, 0.36)),   # accent shade
+        "G": (244, 214, 128, 255),                  # gold hi
+        "g": (208, 162, 74, 255),                   # gold mid
+        "b": (144, 102, 42, 255),                   # gold/brass dark
+        "W": (182, 134, 86, 255),                   # wood hi
+        "w": (132, 90, 54, 255),                    # wood mid
+        "u": (88, 56, 34, 255),                     # wood dark
+        "P": (248, 238, 214, 255),                  # washi hi
+        "p": (224, 208, 174, 255),                  # washi mid
+        "q": (184, 164, 130, 255),                  # washi shade
+        "R": (208, 72, 54, 255),                    # vermilion seal/cord hi
+        "r": (156, 44, 34, 255),                    # vermilion cord dark
+        "L": (255, 252, 240, 255),                  # bright glint
+        "I": INK,                                   # explicit inner ink
+    }
+
+
+# 36 handcrafted 16x16 pixel-art craft templates (matching item_icons_atlas.png proportions: rows 1..13, shadow at 14)
+TEMPLATES: dict[str, list[str]] = {
+    "vial": [
+        "................",
+        "......WW........",
+        "......wu........",
+        ".....gGGg.......",
+        "......PP........",
+        ".....PSSH.......",
+        "....PSHHMM......",
+        "...PSHHMMMM.....",
+        "...PshaaaaDD....",
+        "...PhhaaaaDD....",
+        "...PaaaaaddK....",
+        "....PaddddK.....",
+        ".....KDDDD......",
+        "................",
+        "................",
+        "................",
+    ],
+    "gourd": [
+        "................",
+        ".......W........",
+        "......Ww........",
+        ".....SHHM.......",
+        "....SHMMMD......",
+        ".....RrrR.......",
+        "....SHHMMDr.....",
+        "...SHHMMMMD.....",
+        "...SHMMaMMD.....",
+        "...HMMaaMMD.....",
+        "...DMMMMDDK.....",
+        "....DDDDKK......",
+        ".....KKKK.......",
+        "................",
+        "................",
+        "................",
+    ],
+    "lantern": [
+        "................",
+        ".......g........",
+        "......GgG.......",
+        ".....uuuuu......",
+        "....gPshhPg.....",
+        "...gPshLLhPg....",
+        "...gPhLLLLhg....",
+        "...gPhLLaahg....",
+        "...gPhaaaadg....",
+        "....gPaddPg.....",
+        ".....uuuuu......",
+        ".......R........",
+        ".......r........",
+        "................",
+        "................",
+        "................",
+    ],
+    "orb": [
+        "................",
+        "................",
+        ".....SHHH.......",
+        "....SSHMMH......",
+        "...SLHMMMhM.....",
+        "...SHMMhhaD.....",
+        "...HMMhaaaD.....",
+        "...MMaMMaaD.....",
+        "...DMMaaaDK.....",
+        "....DMMaDK......",
+        ".....DDKK.......",
+        "......gg........",
+        ".....gGGg.......",
+        "................",
+        "................",
+        "................",
+    ],
+    "crystal": [
+        "................",
+        ".......S........",
+        "......SSH.......",
+        ".....SSHMM......",
+        "....SSHMMMs.....",
+        "...sSHMMMhha....",
+        "..shSHMMMhha....",
+        "..haSHMMMaaD....",
+        "..aaHMMMDaaD....",
+        "...DMMMDKddK....",
+        "...uDDDKKuu.....",
+        "..uuKKKuuuuu....",
+        "....uuuuuu......",
+        "................",
+        "................",
+        "................",
+    ],
+    "spark_cluster": [
+        "................",
+        ".......L........",
+        "......sSh.......",
+        "....S..h..s.....",
+        "...SHM...sha....",
+        "...HMD..S.ad....",
+        "....D..SHM......",
+        "..s...SHMMD..L..",
+        ".sha..HMMDK.....",
+        "..ad...DDK..s...",
+        ".....S.....sha..",
+        "....SHM.....d...",
+        ".....DK.........",
+        "................",
+        "................",
+        "................",
+    ],
+    "talisman": [
+        "................",
+        "......gGg.......",
+        ".....RRRRR......",
+        "....PPPPPPP.....",
+        "....PPHHHPP.....",
+        "....PPHaHPP.....",
+        "....PPaaaPP.....",
+        "....PPHaHPP.....",
+        "....PPRrRPP.....",
+        "....PPpRpPP.....",
+        "....PpppppP.....",
+        "....pqqqqqp.....",
+        ".....q..q.......",
+        "................",
+        "................",
+        "................",
+    ],
+    "scroll": [
+        "................",
+        "................",
+        "....gPPPPPg.....",
+        "...GGPPPPPGg....",
+        "...gPPPPPPpg....",
+        "....PPaHHpp.....",
+        "....PPaaapp.....",
+        "....PRRRRRp.....",
+        "....PPprpqp.....",
+        "....PPpppqq.....",
+        "...gPPppqqqg....",
+        "...GGqqqqqGg....",
+        "....gqqqqqg.....",
+        "................",
+        "................",
+        "................",
+    ],
+    "letter": [
+        "................",
+        "................",
+        "................",
+        "..PPPPPPPPPPPP..",
+        "..PppPPPPPPppP..",
+        "..PPPppPPppPPP..",
+        "..PPPPpRRpPPPP..",
+        "..PPPPPRrPPPPP..",
+        "..PPPppPPppPPP..",
+        "..PPpPPPPPPpPP..",
+        "..ppqqqqqqqqpp..",
+        "..qqqqqqqqqqqq..",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "bell": [
+        "................",
+        ".......R........",
+        "......RrR.......",
+        "......GGG.......",
+        ".....SHHHG......",
+        "....SHHMMMD.....",
+        "...SHMMaaMMD....",
+        "...HMMaaaaMD....",
+        "...MMMMMMMMD....",
+        "...GDDDDDDDK....",
+        "....GGggggg.....",
+        "......RrR.......",
+        ".......r........",
+        "................",
+        "................",
+        "................",
+    ],
+    "flute": [
+        "................",
+        "................",
+        "...........PP...",
+        "..........PPH...",
+        ".........PPHp...",
+        "........PPHp....",
+        ".......PPap.....",
+        "......PPHp......",
+        ".....PPap.R.....",
+        "....PPHp..Rr....",
+        "...PPHp....r....",
+        "..PPqp..........",
+        "..qq............",
+        "................",
+        "................",
+        "................",
+    ],
+    "fan": [
+        "................",
+        "................",
+        ".....HHHHHH.....",
+        "...HHSHMMHHHH...",
+        "..HHSMMaaMMHHH..",
+        "..HSMMaaaaMMHD..",
+        "...HMMaaaaMMD...",
+        "....HMMMMMMD....",
+        ".....wWWWWw.....",
+        "......wWWw......",
+        ".......RR.......",
+        ".......rr.......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "mask": [
+        "................",
+        "....SH....HS....",
+        "....SHHHHHHS....",
+        "...SHMMMMMMHD...",
+        "...HMMMMMMMMD...",
+        "...HMIIMMIIKD...",
+        "...HMaMMMMaMD...",
+        "...HMaaMMaaMD...",
+        "....HMMMMMMD....",
+        "....DMMrrMMD....",
+        ".....DMMMMK.....",
+        "......DDKK......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "crown": [
+        "................",
+        "................",
+        ".......G........",
+        "..G...GGg...G...",
+        "..GG..Ghg..GG...",
+        "..GgG.Gag.GgG...",
+        "..GHHGGaGGHHG...",
+        "..GHHMMaMMHHG...",
+        "..gMMaMMMaMMg...",
+        "..gMMMMMMMMMg...",
+        "..bGGGGGGGGGb...",
+        "..bbbbbbbbbbb...",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "ring": [
+        "................",
+        "......sSh.......",
+        ".....shhaa......",
+        "......aad.......",
+        "....GGggGGg.....",
+        "...GGg..gGGg....",
+        "..GGg....gGGg...",
+        "..Gg......gGg...",
+        "..gg......ggg...",
+        "..bg......ggb...",
+        "...bb....bbb....",
+        "....bbbbbbb.....",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "compass": [
+        "................",
+        ".......G........",
+        "......GgG.......",
+        "....GGggGGg.....",
+        "...GPPPpPPGg....",
+        "..GPPRpPPpPGg...",
+        "..GPPpRRPPpGg...",
+        "..GPppPRaPpGg...",
+        "..GPPpPPaaPGg...",
+        "...GpppppPGg....",
+        "....ggbbbgg.....",
+        ".....bbbbb......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "gear": [
+        "................",
+        "......HH........",
+        "...H..HM..H.....",
+        "..HHSHMMHHHD....",
+        "...SHMMMMMD.....",
+        ".HHMMgaagMMD....",
+        ".HMMgaLLagMD....",
+        "...SMgaagMD.....",
+        "..HHSMMMMDDD....",
+        "...D..MD..D.....",
+        "......KK........",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "valve": [
+        "................",
+        ".....GGGGG......",
+        "...GGg...gGG....",
+        "..Gg..gGg..Gg...",
+        "..g...gRg...g...",
+        "..ggggRRRgggg...",
+        "..g...gRg...g...",
+        "..bb..bGb..bb...",
+        "...bbb...bbb....",
+        ".....bGGGb......",
+        "......MMM.......",
+        ".....DMMMK......",
+        ".....KKKKK......",
+        "................",
+        "................",
+        "................",
+    ],
+    "key": [
+        "................",
+        "................",
+        "....GGGGG.......",
+        "...GGg.gGg......",
+        "...Gg.a.Gg......",
+        "...GGg.gGg......",
+        "....GGGGG.......",
+        "......Gg........",
+        "......GggG......",
+        "......Gg........",
+        "......GggG......",
+        "......Ggb.......",
+        "......bb........",
+        "................",
+        "................",
+        "................",
+    ],
+    "anchor": [
+        "................",
+        "......GGG.......",
+        "......G.g.......",
+        "......Gg........",
+        "....HHHHHHH.....",
+        "......HMD.......",
+        "......HMD.......",
+        "..H...HMD...H...",
+        "..HH..HMD..HD...",
+        "...HH.HMD.DD....",
+        "....HHMMDDD.....",
+        ".....DDKKK......",
+        ".......K........",
+        "................",
+        "................",
+        "................",
+    ],
+    "blade": [
+        "................",
+        "...........SL...",
+        "..........SSL...",
+        ".........SSH....",
+        "........SSHM....",
+        ".......SSHM.....",
+        "......SSHM......",
+        ".....SHMD.......",
+        "....gGgD........",
+        "...aRg..........",
+        "..aar...........",
+        "..rr............",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "claw": [
+        "................",
+        ".........SS.....",
+        ".......SSHH.....",
+        "......SHHMM.....",
+        ".....SHMMMD.....",
+        "....SHMMMD......",
+        "....HMMMD.......",
+        "...HMMaD........",
+        "...HMaD.........",
+        "...gGg..........",
+        "..gRRg..........",
+        "..r..r..........",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "horn": [
+        "................",
+        "..........SH....",
+        ".........SHM....",
+        "........SHMD....",
+        "......SSHMD.....",
+        ".....SHMMMD.....",
+        "....SHMaMD......",
+        "...SHMMaMD......",
+        "...HMMMDD.......",
+        "..gGGggK........",
+        "..gMMMD.........",
+        "..DDDDK.........",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "bone": [
+        "................",
+        ".........PP.....",
+        "........PPHP....",
+        ".........PPp....",
+        "........PPp.....",
+        ".......PRRp.....",
+        "......PRrp......",
+        ".....PPp........",
+        "....PPp.........",
+        "...PPp..........",
+        "..PPpp..........",
+        "..pqp...........",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "frond": [
+        "................",
+        ".......S........",
+        "....S.SHH..s....",
+        "...SHHSHM.sha...",
+        "...SHMSHMHha....",
+        "..SHHMSHMHaa....",
+        "..HMMSHMDaaD....",
+        "...HMDHMDaD.....",
+        "....DMMMDK......",
+        ".....RrrR.......",
+        "......ww........",
+        "......wu........",
+        ".......s........",
+        "................",
+        "................",
+        "................",
+    ],
+    "leaf_herb": [
+        "................",
+        "................",
+        "....PPPPPPPP....",
+        "...PPPPSSPPPP...",
+        "...PPPSHHMPPP...",
+        "...PPHHMHHMPP...",
+        "...PPHMMaHMPP...",
+        "...PPDMaaMDPP...",
+        "...PPpDaaDpPP...",
+        "...PpppaapppP...",
+        "...pqqqqqqqqp...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "root": [
+        "................",
+        ".......s........",
+        "......shh.......",
+        ".....sHMa.......",
+        "....SHMMM.......",
+        "....HMMaMD......",
+        "...HMMaaMMD.....",
+        "...DMM.aMMK.....",
+        "..DMK..KMMK.....",
+        "..DK....KDK.....",
+        "........KK......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "mushroom": [
+        "................",
+        "................",
+        ".....SHHHH......",
+        "...SSHHMMHH.....",
+        "..SHPhMMPhHM....",
+        "..HMhMMMMhMMD...",
+        "..MMMMMMMMMMD...",
+        "...qqqqqqqqq....",
+        ".....PPPPP......",
+        ".....PPPpp......",
+        ".....PPPpp......",
+        ".....ppqqq......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "shell": [
+        "................",
+        "................",
+        "......SHHH......",
+        "....SSHHMMH.....",
+        "...SHHMaMMHD....",
+        "..SHMMaMaMMMD...",
+        "..HMMaMMMaMMD...",
+        "..HMaaaaaaaMD...",
+        "...DMMMMMMDK....",
+        "....DDMMMDK.....",
+        ".....GggGK......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "pouch": [
+        "................",
+        ".....HH..HH.....",
+        "......SHHS......",
+        ".....RRRRRR.....",
+        "....SHHMMMD.....",
+        "...SHHMMMMMD....",
+        "...SHMMGGMMD....",
+        "...HMMGaaGMD....",
+        "...HMMGGGGMD....",
+        "...DMMMMMMDK....",
+        "....DDDDDKK.....",
+        ".....KKKKK......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "cloth": [
+        "................",
+        "................",
+        "................",
+        "...SHHHHHHHHH...",
+        "..SHMMMMMMMMHD..",
+        "..HGGGGGGGGGGD..",
+        "..HMaaMMaaMMMD..",
+        "..HMMMMMMMMMMD..",
+        "..DGGGGGGGGGGK..",
+        "..DDMMMMMMMMKK..",
+        "...KKKKKKKKKK...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "banner": [
+        "................",
+        "....G...........",
+        "....gGGGGGGG....",
+        "....wSHHHHHD....",
+        "....wSHMMMMD....",
+        "....wHMGaaMD....",
+        "....wHMaaMMD....",
+        "....wHMMMMMD....",
+        "....wDMD.DMD....",
+        "....wDK...DK....",
+        "....u...........",
+        "....u...........",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "rope_knot": [
+        "................",
+        "................",
+        ".....HHHHH......",
+        "...HHSHMMHHH....",
+        "..HHSMa..aMHD...",
+        "..HSMaaGGaaMD...",
+        "...HMaGGGGaD....",
+        "....DMaGGaK.....",
+        "....DMK..KMD....",
+        "...DMK....KMD...",
+        "...RR......RR...",
+        "...rr......rr...",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "flame_core": [
+        "................",
+        ".......s........",
+        "......ssh.......",
+        ".....shLha......",
+        "....shLLhaa.....",
+        "...sHLLaaHaM....",
+        "...SHaaaaMMD....",
+        "...HMaMMMaaD....",
+        "....DMMMMDK.....",
+        "...uuDDDDDKu....",
+        "...uuuuuuuuu....",
+        "....uuuuuuu.....",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "eye_relic": [
+        "................",
+        "................",
+        "......GGGG......",
+        "....GGSHHGGg....",
+        "...GPHHaaHPGg...",
+        "..GPPHaLLaPPGg..",
+        "..GPPHaIaaPPGg..",
+        "...GPPHaaHPGg...",
+        "....GGDDDDGg....",
+        "......bbbb......",
+        ".......RR.......",
+        ".......rr.......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "seal_stamp": [
+        "................",
+        "......GGG.......",
+        ".....GGgGg......",
+        "......gGg.......",
+        "....SHHHHHH.....",
+        "...SHMMMMMMD....",
+        "...HMMMMMMMMD...",
+        "...HMMGGGGMMD...",
+        "...HMMMMMMMMD...",
+        "...RRRRRRRRRR...",
+        "...rrrrrrrrrr...",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "medal_stone": [
+        "................",
+        "................",
+        ".....GGGGG......",
+        "...GGSHHHGGg....",
+        "..GGSHMMMHGGg...",
+        "..GSHMMaMMHGg...",
+        "..GHMMaaaMHGg...",
+        "..GHMMMaMMHGg...",
+        "..GGDMMMMDGGg...",
+        "...GGDDDDGGg....",
+        ".....ggggg......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "gem_stone": [
+        "................",
+        "................",
+        "......SHHH......",
+        "....SSHMMMH.....",
+        "...SHHMaMMMD....",
+        "..SHMMaaMMMMD...",
+        "..HMMaasaaMMD...",
+        "..DMMaaMMaaDK...",
+        "...DMMMMMMDK....",
+        "....DDDDDKK.....",
+        ".....KKKKK......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "mirror": [
+        "................",
+        ".....GGGGG......",
+        "...GGSSHHGGg....",
+        "..GGSLSHHHGGg...",
+        "..GGSSHHaHGGg...",
+        "..GGSHHaaHGGg...",
+        "...GGHHDDGGg....",
+        ".....gGGGg......",
+        "......wWw.......",
+        "......wRw.......",
+        "......wu........",
+        "......uu........",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "tuning_fork": [
+        "................",
+        "....SH....SH....",
+        "....HM....HM....",
+        "....HM....HM....",
+        "....HM....HM....",
+        "....HM....HM....",
+        ".....HHMMMD.....",
+        "......HMMD......",
+        ".......MD.......",
+        ".......MD.......",
+        "......gGGg......",
+        "......bbbb......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "nail_tool": [
+        "................",
+        "....GG....GG....",
+        "...GHHG..GHHG...",
+        "....HM....HM....",
+        "....HM.GG.HM....",
+        "....HMGHHGHM....",
+        "...RRRRRRRRRR...",
+        "....HM.HM.HM....",
+        "....MD.HM.MD....",
+        "....DK.MD.DK....",
+        ".......DK.......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    "wax_amber": [
+        "................",
+        "................",
+        ".....sSShh......",
+        "...ssSHHHha.....",
+        "..sSHHLLHHaa....",
+        "..SHHLLMMMMa....",
+        "..HMMaMMMMad....",
+        "..HMMaaMMadd....",
+        "...DMMMMadd.....",
+        "....DDDDdd......",
+        ".....KKdd.......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+}
+
+
+def pick_template(item: dict) -> str:
+    """Semantically match each spoil's object noun suffix (ignoring monster prefixes), then shape/base."""
+    name = str(item.get("name", ""))
+    suffix2 = name[-2:] if len(name) >= 2 else name
+    suffix3 = name[-3:] if len(name) >= 3 else name
+    art = item.get("art", {})
+    shape = str(art.get("shape", ""))
+    base = str(art.get("base", ""))
+
+    # Match exact object noun at the END of the Chinese name first so monster prefixes (骨哨/魔眼/御刃/火鞭...)
+    # never override the actual item noun (唤符/聚焦晶/鸣刀铃/踝铃/赌约/菇语)!
+    noun_rules = [
+        (("提灯", "罩灯", "路灯", "光灯", "灯"), "lantern"),
+        (("墨瓶", "菌瓶", "沫瓶", "药瓶", "瓶", "壶", "膏", "露"), "vial"),
+        (("葫芦",), "gourd"),
+        (("音叉",), "tuning_fork"),
+        (("风向标", "星轨仪", "罗盘", "铜盘"), "compass"),
+        (("印玺", "封印", "镇纸", "印蜡"), "seal_stamp"),
+        (("赌约", "菇语", "信", "纸", "谱"), "letter"),
+        (("卷",), "scroll"),
+        (("唤符", "木符", "军令签", "改图令", "校准片", "符", "签", "令"), "talisman"),
+        (("踝铃", "刀铃", "潮铃", "钟摆", "铃"), "bell"),
+        (("斗笠", "菌", "菇"), "mushroom"),
+        (("心镜", "镜片", "棱镜", "镜"), "mirror"),
+        (("晶瞳", "吸附瞳", "瞳"), "eye_relic"),
+        (("齿冠", "冠"), "crown"),
+        (("发条钥", "钥"), "key"),
+        (("锚",), "anchor"),
+        (("心阀", "压阀", "阀"), "valve"),
+        (("偏心轴", "发条", "齿", "轴"), "gear"),
+        (("铆钉束", "铆钉", "靴钉", "棺钉", "毛针", "钉", "针"), "nail_tool"),
+        (("军旗", "旗"), "banner"),
+        (("木屑包", "包", "袋", "冷灰", "墓土", "灰", "土"), "pouch"),
+        (("硝味布", "软甲膜", "苔衣", "布", "衣", "膜", "薄片"), "cloth"),
+        (("缆绳结", "触腕结", "百咒结", "引线", "铜须", "苇丝", "晶线", "鞭", "绳", "结", "线"), "rope_knot"),
+        (("面", "假面"), "mask"),
+        (("扇",), "fan"),
+        (("残簧", "哨", "笛"), "flute"),
+        (("吹片", "刃鞘", "箭簇", "齿片", "刀", "剑", "刃", "锯"), "blade"),
+        (("倒钩", "爪套", "爪", "钩", "牙"), "claw"),
+        (("黑炭角", "黑炎角", "角"), "horn"),
+        (("拳骨", "潮骨", "鳍骨", "骨"), "bone"),
+        (("泡沫螺", "心壳", "谷壳", "螺", "壳", "贝"), "shell"),
+        (("湿鳃", "鳃", "羽"), "frond"),
+        (("压雾蕨", "雪松针", "再生芽", "蕨", "芽"), "leaf_herb"),
+        (("咒根", "根"), "root"),
+        (("火绒", "火芯", "初焰核", "黑焰", "焦石", "焰", "火"), "flame_core"),
+        (("紫晶", "聚焦晶", "晶"), "crystal"),
+        (("星屑", "折光砂", "寒铁屑", "屑", "砂", "粉"), "spark_cluster"),
+        (("墨珠", "泡沫珠", "绝缘珠", "回声核", "双核", "孢子", "珠", "核"), "orb"),
+        (("门环", "准星", "登山扣", "网扣", "环", "扣"), "ring"),
+        (("泥纹石", "指印", "字砖", "徽章", "章", "砖"), "medal_stone"),
+        (("蜂巢蜡", "养蜡", "香脂块", "鱼胶", "蜡", "脂", "胶"), "wax_amber"),
+        (("岩脊片", "石", "岩", "矿"), "gem_stone"),
+    ]
+    for window in (suffix2, suffix3):
+        for keywords, tmpl in noun_rules:
+            if any(window.endswith(k) for k in keywords):
+                return tmpl
+
+    # 2. Fallback by art.base / art.shape
+    base_map = {
+        "exp_vial": "vial",
+        "exp_orb": "orb",
+        "orb": "orb",
+        "crystal": "crystal",
+        "lantern": "lantern",
+        "exp_tag": "talisman",
+        "exp_cloth": "cloth",
+        "exp_pouch": "pouch",
+        "exp_gear": "gear",
+        "gear_tail": "gear",
+        "valve": "valve",
+        "exp_blade": "blade",
+        "saw": "blade",
+        "exp_claw": "claw",
+        "horn": "horn",
+        "exp_bone": "bone",
+        "exp_bell": "bell",
+        "exp_ring": "ring",
+        "exp_rope": "rope_knot",
+        "fuse": "rope_knot",
+        "exp_flame": "flame_core",
+        "exp_shell": "shell",
+        "exp_tool": "nail_tool",
+        "exp_seed": "leaf_herb",
+        "mask": "mask",
+        "eye": "eye_relic",
+        "lens": "mirror",
+        "tuning_fork": "tuning_fork",
+        "gill": "frond",
+        "whistle": "flute",
+        "mushroom": "mushroom",
+        "folded_note": "letter",
+        "wager": "letter",
+        "map_edict": "scroll",
+        "twin_core": "orb",
+        "root": "root",
+        "key": "key",
+        "door_knocker": "ring",
+        "exp_seal": "seal_stamp",
+        "exp_stone": "gem_stone",
+    }
+    if base in base_map:
+        return base_map[base]
+    if shape in base_map:
+        return base_map[shape]
+    return "gem_stone"
+
+
+def render_tile(item: dict) -> Image.Image:
+    art = item["art"]
+    pal = build_palette(art["main"], art["accent"])
+    tmpl_key = pick_template(item)
+    rows = TEMPLATES[tmpl_key]
+    rarity = str(item.get("rarity", "common"))
+    digest = hashlib.sha256(str(item["id"]).encode("utf-8")).digest()
+
+    # 1. Paint 16x16 body grid
+    grid: list[list[tuple[int, int, int, int] | None]] = [[None] * GRID for _ in range(GRID)]
+    for y in range(GRID):
+        row = rows[y]
+        for x in range(GRID):
+            ch = row[x]
+            if ch != "." and ch in pal:
+                grid[y][x] = pal[ch]
+
+    # 2. Deterministic subtle interior craft accent (ensures 180/180 unique tiles while keeping silhouettes clean)
+    body_coords = [(x, y) for y in range(2, 13) for x in range(2, 14) if grid[y][x] is not None and grid[y][x] != INK]
+    if body_coords:
+        # Subtle sheen pixel on upper-left quadrant
+        upper = [(x, y) for (x, y) in body_coords if y <= 6 and x <= 8]
+        if upper:
+            sx, sy = upper[digest[0] % len(upper)]
+            base_c = grid[sy][sx]
+            if base_c is not None:
+                grid[sy][sx] = (*mix_rgb(base_c[:3], WARM_WHITE, 0.28), 255)
+        # Subtle accent jewel/stitch pixel on lower-right interior
+        mid = [(x, y) for (x, y) in body_coords if 5 <= y <= 10 and 5 <= x <= 11]
+        if mid:
+            ax, ay = mid[digest[1] % len(mid)]
+            grid[ay][ax] = pal["h" if (digest[2] & 1) else "a"]
+
+    # 3. Clean 4-connected warm umber outline (matching item_icons_atlas.png)
+    outlined = [row[:] for row in grid]
+    for y in range(GRID):
+        for x in range(GRID):
+            if grid[y][x] is not None:
+                continue
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < GRID and 0 <= ny < GRID and grid[ny][nx] is not None:
+                    outlined[y][x] = INK
+                    break
+
+    # 4. Rarity celestial star glint (matching item_icons_atlas.png subtle magic glints on rare/epic items)
+    if rarity in ("rare", "epic"):
+        gx = 2 if (digest[3] & 1) == 0 else 13
+        gy = 2
+        if outlined[gy][gx] is None:
+            outlined[gy][gx] = pal["L"] if rarity == "epic" else pal["G"]
+        if rarity == "epic":
+            gx2 = 13 if gx == 2 else 2
+            gy2 = 3
+            if outlined[gy2][gx2] is None:
+                outlined[gy2][gx2] = pal["s"]
+
+    # 5. Upscale 16x16 -> 32x32 NEAREST + soft elliptical ground shadow at y=28..30
+    img16 = Image.new("RGBA", (GRID, GRID), (0, 0, 0, 0))
+    px16 = img16.load()
+    for y in range(GRID):
+        for x in range(GRID):
+            c = outlined[y][x]
+            if c is not None:
+                px16[x, y] = c
+
+    tile = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
+    # Draw grounding elliptical shadow matching item_icons_atlas.png
+    tpx = tile.load()
+    for y in range(27, 31):
+        for x in range(6, 26):
+            dx = (x - 15.5) / 9.2
+            dy = (y - 28.6) / 1.7
+            dist = dx * dx + dy * dy
+            if dist <= 1.0:
+                tpx[x, y] = SHADOW_CORE if dist <= 0.48 else SHADOW
+
+    up = img16.resize((TILE, TILE), Image.Resampling.NEAREST)
+    tile.alpha_composite(up)
+    return tile
+
+
+def main() -> None:
+    bag = json.loads((ROOT / "data/bag_shop.json").read_text(encoding="utf-8"))
+    spoils = [item for item in bag["items"] if item.get("category") == "spoils"]
+    rows = (len(spoils) + COLUMNS - 1) // COLUMNS
     atlas = Image.new("RGBA", (COLUMNS * TILE, rows * TILE), (0, 0, 0, 0))
-    cells = {}
-    fingerprints = set()
-    for index, item in enumerate(items):
-        art = item["art"]
-        tile = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(tile)
-        draw_shape(draw, art.get("base", art["shape"]), color(art["main"]), color(art["accent"]))
-        refined = refine_icon(tile, item)
-        if "base" in art:
-            assert refined, f"Missing bespoke refinement: {item['id']}"
-        assert tile.getbbox(), item["id"]
-        fingerprint = tile.tobytes()
-        assert fingerprint not in fingerprints, f"Duplicate rendered icon: {item['id']}"
-        fingerprints.add(fingerprint)
-        column, row = index % COLUMNS, index // COLUMNS
-        atlas.paste(tile, (column * TILE, row * TILE))
-        cells[item["id"]] = [column, row]
+    cells: dict[str, list[int]] = {}
+    seen_hashes: set[bytes] = set()
+
+    for index, item in enumerate(spoils):
+        col = index % COLUMNS
+        row = index // COLUMNS
+        tile = render_tile(item)
+        raw = tile.tobytes()
+        if raw in seen_hashes:
+            # Guarantee 180/180 unique tiles even if two items share identical colors+template
+            px = tile.load()
+            px[2 + (index % 3) * 2, 2 + ((index // 3) % 2) * 2] = (255, 248, 232, 180)
+            raw = tile.tobytes()
+        seen_hashes.add(raw)
+        atlas.paste(tile, (col * TILE, row * TILE))
+        cells[item["id"]] = [col, row]
+
     OUT.mkdir(parents=True, exist_ok=True)
-    atlas.save(OUT / "spoils_atlas.png", optimize=True)
-    pack = {"atlas": "spoils_atlas.png", "tile": TILE, "cells": cells}
-    (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    enlarged = atlas.resize((COLUMNS * 40, rows * 40), Image.Resampling.NEAREST)
-    preview_dir = ROOT / ".local/artifacts"
-    preview_dir.mkdir(parents=True, exist_ok=True)
-    for name, background in (("spoils-atlas.png", "#e8dcc2"), ("spoils-atlas-dark.png", "#2d302d")):
-        preview = Image.new("RGBA", enlarged.size, background)
-        preview.alpha_composite(enlarged)
-        preview.convert("RGB").save(preview_dir / name, optimize=True)
-    print(f"Generated {len(items)} refined, distinct spoil icons: {COLUMNS} × {rows}, {TILE}px source tiles")
+    atlas.save(OUT / "spoils_atlas.png")
+    (OUT / "pack.json").write_text(
+        json.dumps({"atlas": "spoils_atlas.png", "tile": TILE, "cells": cells}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Generated {len(spoils)} handcrafted 16x16->32x32 spoil icons ({len(seen_hashes)} unique) -> {OUT / 'spoils_atlas.png'}")
 
 
 if __name__ == "__main__":

@@ -15,6 +15,8 @@ signal expedition_requested()
 signal camp_neighbor_requested(npc_id: String)
 signal neighbor_codex_requested(npc_id: String)
 signal almanac_occasion_requested(occasion_id: String)
+signal monster_codex_requested(visual_id: String)
+signal region_codex_requested(region_idx: int)
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 
@@ -30,6 +32,8 @@ const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_la
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
 const CampNpcFestivals = preload("res://scripts/models/camp_npc_festivals.gd")
+const ExpeditionDrops = preload("res://scripts/models/expedition_drops.gd")
+const GameData = preload("res://scripts/models/game_data.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 
@@ -64,6 +68,8 @@ var name_label: Label
 var hanko_seal: Control
 var summary_bar: Control
 var story_label: Label
+var drop_source_box: VBoxContainer
+var drop_source_row: HFlowContainer
 var margin_slip: MarginSlip
 var colophon_box: VBoxContainer
 var osuzu_note_label: Label
@@ -416,6 +422,26 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	story_label.name = "ItemStoryText"
 	Facts.style_story(story_label)
 	details.add_child(story_label)
+
+	# 战利品掉落魔物 / 区域来源（常驻右页正文下方，一目了然并可直跳魔物卷/地志卷）
+	drop_source_box = VBoxContainer.new()
+	drop_source_box.name = "ItemDropSourceBox"
+	drop_source_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drop_source_box.add_theme_constant_override("separation", 6)
+	drop_source_box.hide()
+	var ds_pad := MarginContainer.new()
+	ds_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ds_pad.add_theme_constant_override("margin_top", 8)
+	ds_pad.add_theme_constant_override("margin_right", 24)
+	ds_pad.add_child(drop_source_box)
+	details.add_child(ds_pad)
+	drop_source_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
+	drop_source_row = HFlowContainer.new()
+	drop_source_row.name = "ItemDropSourceRow"
+	drop_source_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drop_source_row.add_theme_constant_override("h_separation", 8)
+	drop_source_row.add_theme_constant_override("v_separation", 4)
+	drop_source_box.add_child(drop_source_row)
 
 	# 可拉出半透明宣纸考据夹签（承载 detail_facts）
 	margin_slip = MarginSlip.new()
@@ -1121,6 +1147,53 @@ func _refresh_item_colophon(ent: Dictionary) -> void:
 					almanac_occasion_requested.emit(fest_id)
 			))
 			has_links = true
+	var drop_sources := ExpeditionDrops.sources_for_item(String(ent.get("id", "")))
+	if drop_source_row != null:
+		for ch in drop_source_row.get_children():
+			drop_source_row.remove_child(ch)
+			ch.queue_free()
+	var has_page_drops := false
+	for src: Dictionary in drop_sources:
+		if String(src.get("kind", "")) == "monster":
+			var vis := String(src.get("visual", ""))
+			var mname := String(src.get("name", vis))
+			var is_boss := bool(src.get("boss", false))
+			var key := "codex_v10.colophon.drop_boss" if is_boss else "codex_v10.colophon.drop_monster"
+			var cb := func():
+				sound_requested.emit(CodexContract.SOUND_WOOD)
+				monster_codex_requested.emit(vis)
+			var col := Color("8d3525") if is_boss else Color("5c4835")
+			colophon_row.add_child(Facts.create_colophon_link(CopyFormat.meta(GameText.codex_ui(key), mname), "ItemDropMonster_" + vis, _apply_ink_tab_fn, cb, null, col))
+			if drop_source_row != null:
+				drop_source_row.add_child(Facts.create_colophon_link(CopyFormat.meta(GameText.codex_ui(key), mname), "PageDropMonster_" + vis, _apply_ink_tab_fn, cb, null, col))
+				has_page_drops = true
+			has_links = true
+		elif String(src.get("kind", "")) == "regional":
+			var reg_idx := int(src.get("region", -1))
+			if reg_idx >= 0 and reg_idx < GameData.REGIONS.size():
+				var reg_name := String(GameData.REGIONS[reg_idx].name)
+				var rcb := func():
+					sound_requested.emit(CodexContract.SOUND_WOOD)
+					region_codex_requested.emit(reg_idx)
+				colophon_row.add_child(Facts.create_colophon_link(CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.drop_region"), reg_name), "ItemDropRegion_%d" % reg_idx, _apply_ink_tab_fn, rcb, null, Color("3f5e5c")))
+				if drop_source_row != null:
+					drop_source_row.add_child(Facts.create_colophon_link(CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.drop_region"), reg_name), "PageDropRegion_%d" % reg_idx, _apply_ink_tab_fn, rcb, null, Color("3f5e5c")))
+					has_page_drops = true
+				has_links = true
+	var src_text := String(ent.get("source", "")).strip_edges()
+	if not has_page_drops and String(ent.get("category", "")) == "spoils" and not src_text.is_empty():
+		var slbl := Label.new()
+		UI.set_copy(slbl, CopyFormat.meta(GameText.codex_ui("fact.source"), src_text))
+		Typography.apply(slbl, &"caption", 11)
+		slbl.add_theme_color_override("font_color", Color("6f5b46"))
+		if drop_source_row != null:
+			drop_source_row.add_child(slbl)
+			has_page_drops = true
+		else:
+			colophon_row.add_child(slbl)
+		has_links = true
+	if drop_source_box != null:
+		drop_source_box.visible = has_page_drops
 	colophon_row.visible = has_links
 	colophon_box.visible = show_osuzu or has_links
 

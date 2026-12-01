@@ -1429,14 +1429,6 @@
         "qty_max": 1
       },
       {
-        "item_id": "wind_reading_feather",
-        "weight": 12,
-        "min_region": 0,
-        "camp": 1,
-        "qty_min": 1,
-        "qty_max": 1
-      },
-      {
         "item_id": "field_medkit",
         "weight": 12,
         "min_region": 1,

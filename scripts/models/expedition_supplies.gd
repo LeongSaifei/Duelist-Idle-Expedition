@@ -1,22 +1,20 @@
 extends RefCounted
-## 四种功能物品的预备与消耗契约。预备只写状态，实际生效点才扣库存。
+## 三种功能物品的预备与消耗契约。预备只写状态，实际生效点才扣库存。
 ## 本模块不引用 BagShop / CampHub，避免商行与营地中枢之间的预加载环。
 
 const Expedition = preload("res://scripts/models/expedition.gd")
-const CharacterNames = preload("res://scripts/models/character_names.gd")
 
-const SCOUT := "wind_reading_feather"
 const MEDKIT := "field_medkit"
 const ORDER := "merchant_order_tag"
 const BENTO := "hanami_bento"
-const SUPPLY_IDS := [SCOUT, MEDKIT, ORDER, BENTO]
+const SUPPLY_IDS := [MEDKIT, ORDER, BENTO]
 const ORDER_CATEGORIES := ["supplies", "gifts"]
 
 
 static func default_preparations() -> Array:
 	return [
-		{"stage": "", "scout": false, "medkit": false, "bento": ""},
-		{"stage": "", "scout": false, "medkit": false, "bento": ""},
+		{"stage": "", "medkit": false, "bento": ""},
+		{"stage": "", "medkit": false, "bento": ""},
 	]
 
 
@@ -32,15 +30,15 @@ static func ensure_state(state: Dictionary) -> Dictionary:
 		inv["expedition_prep"] = default_preparations()
 	var rows: Array = inv.expedition_prep
 	while rows.size() < 2:
-		rows.append({"stage": "", "scout": false, "medkit": false, "bento": ""})
+		rows.append({"stage": "", "medkit": false, "bento": ""})
 	for i in mini(rows.size(), 2):
 		if not rows[i] is Dictionary:
-			rows[i] = {"stage": "", "scout": false, "medkit": false, "bento": ""}
+			rows[i] = {"stage": "", "medkit": false, "bento": ""}
 		var row: Dictionary = rows[i]
 		row["stage"] = String(row.get("stage", ""))
-		row["scout"] = bool(row.get("scout", false))
 		row["medkit"] = bool(row.get("medkit", false))
 		row["bento"] = String(row.get("bento", ""))
+		row.erase("scout")
 	return inv
 
 
@@ -67,7 +65,7 @@ static func prep_for(state: Dictionary, team: int, stage_id: String) -> Dictiona
 		return {}
 	var row: Dictionary = ensure_state(state).expedition_prep[team]
 	if String(row.get("stage", "")) != stage_id or Expedition.index_of_id(stage_id) < 0:
-		return {"stage": stage_id, "scout": false, "medkit": false, "bento": ""}
+		return {"stage": stage_id, "medkit": false, "bento": ""}
 	return row
 
 
@@ -78,7 +76,7 @@ static func bind_stage(state: Dictionary, team: int, stage_id: String) -> void:
 	var row: Dictionary = inv.expedition_prep[team]
 	if String(row.get("stage", "")) == stage_id:
 		return
-	inv.expedition_prep[team] = {"stage": stage_id, "scout": false, "medkit": false, "bento": ""}
+	inv.expedition_prep[team] = {"stage": stage_id, "medkit": false, "bento": ""}
 
 
 static func _context(model: RefCounted) -> Dictionary:
@@ -143,16 +141,12 @@ static func apply(model: RefCounted, item_id: String, target: String) -> Diction
 	var row: Dictionary = inv.expedition_prep[team]
 	if bool(parsed.cancel):
 		match item_id:
-			SCOUT: row["scout"] = false
 			MEDKIT: row["medkit"] = false
 			BENTO: row["bento"] = ""
 		return {"ok": true, "used": 0, "note": GameText.interface("expedition_supplies.cancelled")}
 	row["stage"] = String(parsed.stage_id)
 	var note := ""
 	match item_id:
-		SCOUT:
-			row["scout"] = true
-			note = GameText.interface("expedition_supplies.prepared_wind_reading_feather")
 		MEDKIT:
 			row["medkit"] = true
 			note = GameText.interface("expedition_supplies.prepared_field_medkit")
@@ -160,17 +154,6 @@ static func apply(model: RefCounted, item_id: String, target: String) -> Diction
 			row["bento"] = String(_context(model).get("occasion_id", ""))
 			note = GameText.interface("expedition_supplies.prepared_hanami_bento")
 	return {"ok": true, "used": 0, "note": note}
-
-
-static func consume_scout(state: Dictionary, team: int, stage_id: String) -> bool:
-	var row := prep_for(state, team, stage_id)
-	if not bool(row.get("scout", false)):
-		return false
-	if not _consume(state, SCOUT):
-		row["scout"] = false
-		return false
-	row["scout"] = false
-	return true
 
 
 static func medkit_options(state: Dictionary, team: int, stage_id: String) -> Dictionary:
@@ -214,9 +197,7 @@ static func reserved_qty(state: Dictionary, item_id: String, ignore_team := -1) 
 		var raw: Variant = inv.expedition_prep[i]
 		if not raw is Dictionary:
 			continue
-		if item_id == SCOUT and bool(raw.get("scout", false)):
-			reserved += 1
-		elif item_id == MEDKIT and bool(raw.get("medkit", false)):
+		if item_id == MEDKIT and bool(raw.get("medkit", false)):
 			reserved += 1
 		elif item_id == BENTO and not String(raw.get("bento", "")).is_empty():
 			reserved += 1
@@ -249,48 +230,19 @@ static func consume_order(state: Dictionary) -> String:
 	return category if _consume(state, ORDER) else ""
 
 
-static func scout_preview(stage_id: String) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var index := Expedition.index_of_id(stage_id)
-	var template := Expedition.template_of(index)
-	for wave_i in template.get("waves", []).size():
-		var wave: Dictionary = template.waves[wave_i]
-		var groups := {}
-		var order: Array[String] = []
-		for enemy in wave.get("enemies", []):
-			var boss := bool(enemy.get("boss", false))
-			var visual := Expedition.enemy_visual(index, String(enemy.get("class_id", "")), boss)
-			var key := visual + ("#boss" if boss else "")
-			if not groups.has(key):
-				groups[key] = {"name": CharacterNames.title(visual), "quantity": 0, "cells": [], "boss": boss}
-				order.append(key)
-			groups[key]["quantity"] = int(groups[key].quantity) + 1
-			var cell: Array = enemy.get("cell", [0, 0])
-			groups[key].cells.append(Vector2i(int(cell[0]), int(cell[1])))
-		var enemies: Array[Dictionary] = []
-		for key in order:
-			enemies.append(groups[key])
-		out.append({"wave": wave_i + 1, "enemies": enemies})
-	return out
-
-
-static func preparation_snapshot(model: RefCounted, team: int, stage_id: String, scouted_stage := "") -> Dictionary:
+static func preparation_snapshot(model: RefCounted, team: int, stage_id: String) -> Dictionary:
 	var state: Dictionary = model.state
 	var row := prep_for(state, team, stage_id)
-	var scout := bool(row.get("scout", false))
-	var scouted := not stage_id.is_empty() and scouted_stage == stage_id
 	var ctx := _context(model)
 	var festival := String(ctx.get("occasion_kind", "")) == "festival" and not String(ctx.get("occasion_id", "")).is_empty()
 	return {
 		"team": team, "stage_id": stage_id,
-		"scout": scout, "scouted": scouted, "medkit": bool(row.get("medkit", false)),
+		"medkit": bool(row.get("medkit", false)),
 		"bento": not String(row.get("bento", "")).is_empty(),
 		"bento_occasion": String(row.get("bento", "")),
 		"festival": festival, "occasion_name": String(ctx.get("occasion_name", "")),
-		"scout_waves": scout_preview(stage_id) if scouted else [],
-		"owned": {SCOUT: _qty(state, SCOUT), MEDKIT: _qty(state, MEDKIT), BENTO: _qty(state, BENTO)},
+		"owned": {MEDKIT: _qty(state, MEDKIT), BENTO: _qty(state, BENTO)},
 		"available": {
-			SCOUT: available_qty(state, SCOUT, team),
 			MEDKIT: available_qty(state, MEDKIT, team),
 			BENTO: available_qty(state, BENTO, team),
 		},

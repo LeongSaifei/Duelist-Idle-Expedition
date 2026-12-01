@@ -4,6 +4,7 @@ extends RefCounted
 const DropData = preload("res://data/expedition/drops.json")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
+const CharacterNames = preload("res://scripts/models/character_names.gd")
 const NORMAL_KINDS: Array[String] = ["exclusive", "trace", "relic"]
 const BOSS_KINDS: Array[String] = ["souvenir", "rumor", "treasure"]
 const POOL_KINDS: Array[String] = ["common", "boss_usables", "regional"]
@@ -20,6 +21,68 @@ static func _static_init() -> void:
 
 static func clear_cache() -> void:
 	_entries_cache.clear()
+
+
+## 查询某件物品由哪些魔物或区域掉落（供图鉴器物卷与行囊来源展示）。
+static func sources_for_item(item_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if item_id.is_empty():
+		return out
+	var normal: Dictionary = _config.get("normal_enemies", {})
+	for visual: String in normal:
+		var enemy: Dictionary = normal[visual]
+		for kind: String in NORMAL_KINDS:
+			var spec: Dictionary = enemy.get(kind, {})
+			if String(spec.get("item_id", "")) == item_id:
+				out.append({
+					"kind": "monster",
+					"visual": visual,
+					"name": CharacterNames.title(visual),
+					"boss": false,
+					"drop_kind": kind,
+				})
+	var bosses: Dictionary = _config.get("bosses", {})
+	for visual: String in bosses:
+		var boss: Dictionary = bosses[visual]
+		for kind: String in BOSS_KINDS:
+			var spec: Dictionary = boss.get(kind, {})
+			if String(spec.get("item_id", "")) == item_id:
+				out.append({
+					"kind": "monster",
+					"visual": visual,
+					"name": CharacterNames.title(visual),
+					"boss": true,
+					"drop_kind": kind,
+				})
+	var regional: Dictionary = _config.get("regional", {})
+	for region_row: Dictionary in regional.get("regions", []):
+		var reg := int(region_row.get("region", -1))
+		for spec: Dictionary in region_row.get("entries", []):
+			if String(spec.get("item_id", "")) == item_id:
+				out.append({"kind": "regional", "region": reg, "tier": String(spec.get("tier", ""))})
+	return out
+
+
+## 查询某只魔物（普通或首领）可掉落的全部战利品条目（供图鉴魔物卷展示）。
+static func drops_for_monster(visual: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if visual.is_empty():
+		return out
+	var normal: Dictionary = _config.get("normal_enemies", {})
+	if normal.has(visual):
+		var enemy: Dictionary = normal[visual]
+		for kind: String in NORMAL_KINDS:
+			var item_id := String((enemy.get(kind, {}) as Dictionary).get("item_id", ""))
+			if not item_id.is_empty():
+				out.append({"item_id": item_id, "kind": kind})
+	var bosses: Dictionary = _config.get("bosses", {})
+	if bosses.has(visual):
+		var boss: Dictionary = bosses[visual]
+		for kind: String in BOSS_KINDS:
+			var item_id := String((boss.get(kind, {}) as Dictionary).get("item_id", ""))
+			if not item_id.is_empty():
+				out.append({"item_id": item_id, "kind": kind})
+	return out
 
 
 ## 列出整关每个击杀单位的潜在掉落。概率使用万分比；共享池每场只入池一次。

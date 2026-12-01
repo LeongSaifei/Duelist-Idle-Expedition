@@ -879,6 +879,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"festival_name": CampNpcs.Festivals.festival_name(String(entry.get("festival_id", ""))) if not String(entry.get("festival_id", "")).is_empty() else "",
 			"fav_recipient": String(entry.get("fav_recipient", "")),
 			"osuzu_note": String(entry.get("osuzu_note", "")),
+			"codex_source": String(entry.get("codex_source", "")),
 		})
 
 	# 2b. Lv.5 Neighbor Keepsakes ("挚友信物" · strictly non-sellable, hybrid passive + max-3 equipped)

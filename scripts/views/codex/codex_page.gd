@@ -187,6 +187,8 @@ var detail_divorce_btn: Button
 var _divorce_armed_id := ""
 var detail_stats_block: VBoxContainer
 var detail_story: Label
+var detail_drops_box: VBoxContainer
+var detail_drops_row: HFlowContainer
 var detail_colophon_box: VBoxContainer
 var detail_colophon_row: HFlowContainer
 var stage_shadow_layer: Control
@@ -1011,6 +1013,8 @@ func _build_items_spread() -> void:
 	items_spread.camp_neighbor_requested.connect(func(npc_id: String): camp_neighbor_requested.emit(npc_id))
 	items_spread.neighbor_codex_requested.connect(_cross_jump_to_neighbor)
 	items_spread.almanac_occasion_requested.connect(_cross_jump_to_occasion)
+	items_spread.monster_codex_requested.connect(_cross_jump_to_monster)
+	items_spread.region_codex_requested.connect(_cross_jump_to_region)
 	items_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	items_spread.page_flipped.connect(_on_spread_page_flipped.bind(items_spread))
 

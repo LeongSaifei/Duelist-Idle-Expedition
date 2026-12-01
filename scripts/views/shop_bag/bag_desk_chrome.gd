@@ -520,7 +520,8 @@ static func append_provenance_rows(washi_back: VBoxContainer, bag: Dictionary, s
 	elif cat == "curios":
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_5")
 	elif cat == "spoils":
-		source_txt = GameText.interface("expedition_supplies.spoil_source")
+		var csrc := String(slot.get("codex_source", "")).strip_edges()
+		source_txt = csrc if not csrc.is_empty() else GameText.interface("expedition_supplies.spoil_source")
 	elif cat == "trinkets":
 		var fname := String(slot.get("festival_name", ""))
 		var gname := String(slot.get("giver_name", ""))
