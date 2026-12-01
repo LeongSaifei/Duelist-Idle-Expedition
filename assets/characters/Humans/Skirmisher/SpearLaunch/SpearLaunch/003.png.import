@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bfdjflls8q2x"
+path="res://.godot/imported/003.png-6176818aef30fc9843f616b40ca253e1.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Skirmisher/SpearLaunch/SpearLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-6176818aef30fc9843f616b40ca253e1.res"]
+
+[params]
+
+process/fix_alpha_border=true

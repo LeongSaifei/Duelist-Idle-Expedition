@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cs1lc6l7gbg4u"
+path="res://.godot/imported/002.png-f1d323cec68701c9bcbb7a19edca7099.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AnglerCultist/LureLaunch/LureLaunch/002.png"
+dest_files=["res://.godot/imported/002.png-f1d323cec68701c9bcbb7a19edca7099.res"]
+
+[params]
+
+process/fix_alpha_border=true

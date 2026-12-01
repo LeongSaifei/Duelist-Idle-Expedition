@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cfsxnu85uv4kg"
+path="res://.godot/imported/002.png-00443a39445c8d35ae1bb7e136839f10.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/GoldOrb/GoldOrb/002.png"
+dest_files=["res://.godot/imported/002.png-00443a39445c8d35ae1bb7e136839f10.res"]
+
+[params]
+
+process/fix_alpha_border=true

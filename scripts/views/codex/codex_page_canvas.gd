@@ -637,6 +637,7 @@ static func _build_right_monograph(host: Control) -> void:
 	host.stage_projectile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.stage_projectile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.stage_projectile.bind_figure(host.stage_actor, host.library)
+	host.stage_projectile.launch_sound.connect(func(cue: String): host.sound_requested.emit(cue))
 	host.stage_projectile.hit_sound.connect(func(cue: String): host.sound_requested.emit(cue))
 	host.stage_frame.add_child(host.stage_projectile)
 

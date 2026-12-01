@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ng5fmvfliw57"
+path="res://.godot/imported/003.png-043050a98e26ab350727fdebe8a9d3a5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Windrunner/Arrow/Arrow_Move/003.png"
+dest_files=["res://.godot/imported/003.png-043050a98e26ab350727fdebe8a9d3a5.res"]
+
+[params]
+
+process/fix_alpha_border=true

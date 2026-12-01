@@ -822,17 +822,21 @@ func battle_music_context() -> Dictionary:
 	if not has_audible_battle():
 		return {}
 	var wave := int(viewed.get("wave", 0))
+	var wave_total := maxi(1, int(viewed.get("wave_count", viewed.get("total_waves", 1))))
 	var boss := false
 	var boss_low := false
 	var ally_hp := 0.0
 	var ally_max_hp := 0.0
 	var enemy_hp := 0.0
 	var enemy_max_hp := 0.0
+	var engaged_units := 0
 	for unit in viewed.get("units", []):
 		if not unit is Dictionary:
 			continue
 		var hp := maxf(0.0, float(unit.get("hp", 0.0)))
 		var max_hp := maxf(1.0, float(unit.get("max_hp", hp)))
+		if hp > 0.0:
+			engaged_units += 1
 		match unit.get("team"):
 			"red":
 				ally_hp += hp
@@ -847,13 +851,30 @@ func battle_music_context() -> Dictionary:
 	var duration := float(viewed.get("wave_seconds", 0.0)) / speed
 	var elapsed := float(viewed.get("wave_elapsed", 0.0)) / speed
 	var clock_close := duration > 0.0 and duration - elapsed <= clampf(duration * 0.25, 4.5, 7.0)
-	var enemies_close := enemy_hp > 0.0 and enemy_hp <= enemy_max_hp * 0.34
-	var allies_close := ally_hp > 0.0 and ally_hp <= ally_max_hp * 0.22
+	var ally_ratio := ally_hp / maxf(1.0, ally_max_hp) if ally_max_hp > 0.0 else 1.0
+	var enemy_ratio := enemy_hp / maxf(1.0, enemy_max_hp) if enemy_max_hp > 0.0 else 1.0
+	var enemies_close := enemy_hp > 0.0 and enemy_ratio <= 0.34
+	var allies_close := ally_hp > 0.0 and ally_ratio <= 0.22
 	var health_close := elapsed >= 2.0 and (boss_low or enemies_close or allies_close)
-	return {"key": "%d/%s/%d/%d" % [viewing_team, viewed.get("stage_id", ""), viewed.get("encounter_id", 0), wave],
+	var peril := ally_hp > 0.0 and ally_ratio <= 0.42
+	var advantage := enemy_hp > 0.0 and enemy_ratio <= 0.48 and ally_ratio >= 0.55
+	var wave_prog := clampf(float(wave) / float(maxi(1, wave_total - 1)), 0.0, 1.0) if wave_total > 1 else 0.0
+	var time_ramp := clampf(elapsed / maxf(14.0, duration * 0.72 if duration > 0.0 else 24.0), 0.0, 0.36)
+	var hp_drama := clampf((1.0 - minf(ally_ratio, enemy_ratio)) * 0.42, 0.0, 0.38)
+	var clash_boost := clampf(float(engaged_units) * 0.02, 0.0, 0.14)
+	var intensity := clampf(0.24 + wave_prog * 0.22 + (0.26 if boss else 0.0) + time_ramp + hp_drama + clash_boost, 0.0, 1.0)
+	if clock_close or health_close:
+		intensity = 1.0
+	return {
+		"key": "%d/%s/%d/%d" % [viewing_team, viewed.get("stage_id", ""), viewed.get("encounter_id", 0), wave],
 		"wave": wave, "boss": boss, "rest": bool(viewed.get("wave_pause", false)),
 		"rest_left": float(viewed.get("wave_pause_remaining", 0.0)),
-		"climax": clock_close or health_close}
+		"climax": clock_close or health_close,
+		"intensity": intensity, "peril": peril, "advantage": advantage,
+		"elapsed": elapsed, "duration": duration,
+		"final_wave": wave + 1 >= wave_total,
+		"region": int(viewed.get("region", _chapter_region_idx)),
+	}
 
 
 func is_team_fighting(team_index: int) -> bool:

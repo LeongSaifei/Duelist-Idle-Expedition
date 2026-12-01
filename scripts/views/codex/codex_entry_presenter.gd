@@ -506,10 +506,13 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		btn.pressed.connect(func():
 			var is_boss  = host.active_volume == "monsters" and bool(Codex.encounter_catalog().get(host.active_detail_id, {}).get("boss", false))
 			var one_shot  = host._is_one_shot_demo(act)
-			host.sound_requested.emit(host._demo_sound_for_action(act, is_boss))
+			var demo_cue: String = host._demo_sound_for_action(act, is_boss)
+			var defer_cue: bool = one_shot and host.stage_projectile.will_fire(host.active_detail_id, StringName(act))
+			if not defer_cue:
+				host.sound_requested.emit(demo_cue)
 			if one_shot:
 				host.habitat_stage.pulse_signature()
-			host._play_stage_action(act, one_shot)
+			host._play_stage_action(act, one_shot, false, demo_cue if defer_cue else "")
 			host._animate_brush_stroke(btn))
 		host.action_chips_box.add_child(btn)
 		host.action_chips[act] = btn

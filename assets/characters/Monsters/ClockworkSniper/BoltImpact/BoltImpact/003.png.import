@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://5i5wsdamj0i1"
+path="res://.godot/imported/003.png-82a73171d6432158a7cbbc9ba6585e58.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/BoltImpact/BoltImpact/003.png"
+dest_files=["res://.godot/imported/003.png-82a73171d6432158a7cbbc9ba6585e58.res"]
+
+[params]
+
+process/fix_alpha_border=true

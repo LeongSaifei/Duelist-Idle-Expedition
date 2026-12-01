@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cf14b37pet7v6"
+path="res://.godot/imported/001.png-e6a77a2da4f6dd7a15e2ad1076392f7a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TideCaller/WaterLance/WaterLance/001.png"
+dest_files=["res://.godot/imported/001.png-e6a77a2da4f6dd7a15e2ad1076392f7a.res"]
+
+[params]
+
+process/fix_alpha_border=true

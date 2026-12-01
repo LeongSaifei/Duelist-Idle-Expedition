@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://chchqxwiyu4kn"
+path="res://.godot/imported/002.png-093859cf9d833ff8ccfc3994fad86b0a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/VoidLaunch/VoidLaunch/002.png"
+dest_files=["res://.godot/imported/002.png-093859cf9d833ff8ccfc3994fad86b0a.res"]
+
+[params]
+
+process/fix_alpha_border=true

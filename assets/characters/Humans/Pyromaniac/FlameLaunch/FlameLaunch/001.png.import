@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bjc37ffp1y2nf"
+path="res://.godot/imported/001.png-a5650064125fecee7aaa70f9c46e66d5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/FlameLaunch/FlameLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-a5650064125fecee7aaa70f9c46e66d5.res"]
+
+[params]
+
+process/fix_alpha_border=true

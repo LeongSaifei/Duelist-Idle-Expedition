@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cwhpe0aeugk28"
+path="res://.godot/imported/001.png-8f46353c2af68e0caddcc4aeb39bb93c.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/GoldImpact/GoldImpact/001.png"
+dest_files=["res://.godot/imported/001.png-8f46353c2af68e0caddcc4aeb39bb93c.res"]
+
+[params]
+
+process/fix_alpha_border=true

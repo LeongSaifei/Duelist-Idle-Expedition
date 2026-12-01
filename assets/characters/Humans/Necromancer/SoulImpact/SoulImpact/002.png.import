@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://4kgdghbes0t2"
+path="res://.godot/imported/002.png-73d0092e1f5e9677708644ce9ed79149.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Necromancer/SoulImpact/SoulImpact/002.png"
+dest_files=["res://.godot/imported/002.png-73d0092e1f5e9677708644ce9ed79149.res"]
+
+[params]
+
+process/fix_alpha_border=true

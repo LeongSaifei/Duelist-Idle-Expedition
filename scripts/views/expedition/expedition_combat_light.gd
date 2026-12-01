@@ -4,6 +4,7 @@ extends RefCounted
 const Held := preload("res://data/expedition/held_lights.json")
 const MAX_LIGHTS := 6
 const FLIGHT_BLEND := 0.045
+const MOVE_ACTIONS := [&"run", &"walk", &"runfast", &"run_fast", &"move", &"float", &"hover", &"fly", &"crawl", &"slither"]
 # Reach in cells, flight intensity, impact intensity.
 const PRESETS := {
 	"fire": Vector3(1.65, 0.36, 0.72),
@@ -14,6 +15,7 @@ const PRESETS := {
 
 var tracks := {}
 var shots: Array[Dictionary] = []
+var launch_flashes: Array[Dictionary] = []
 var bursts: Dictionary = {}
 var lights: Array[Dictionary] = []
 var positions := PackedVector4Array()
@@ -28,25 +30,52 @@ func _init() -> void:
 func clear() -> void:
 	tracks.clear()
 	shots.clear()
+	launch_flashes.clear()
 	bursts.clear()
 	lights.clear()
 
 
 func publish(host: Control, projectiles: Array) -> void:
 	var live := {}
+	var cell: Vector2 = host._cell_size()
 	for projectile: Dictionary in projectiles:
 		var id: String = projectile.get("id", "")
 		if id.is_empty():
 			continue
 		var target: Vector2 = projectile.position
+		var release_idx := int(projectile.get("release_index", 0))
 		var track: Dictionary = tracks.get(id, {})
-		if track.is_empty():
+		if track.is_empty() or int(track.get("release_index", -1)) != release_idx:
 			var art: Dictionary = host._projectile_art.resolve(host, projectile)
 			var action: StringName = host._projectile_art.attack(projectile.get("source_visual", ""), projectile.get("release_index", 1))
 			var source: AnimatedSprite2D = host._sprites.get(projectile.get("source_id", ""))
-			var socket := _socket(host, source, action, true)
-			track = {"start": projectile.get("launch_position", target), "target":target,
-				"age":0.0, "art":art, "socket":socket}
+			var socket := _socket(host, source, action, true, art)
+			var launch_raw: Vector2 = projectile.get("launch_position", target)
+			var launch_pos: Vector2 = host._grounded_position(launch_raw, launch_raw)
+			if source != null:
+				var sprite_board: Vector2 = (source.position - host._board_rect().position) / cell
+				if sprite_board.distance_squared_to(launch_pos) <= 0.65:
+					launch_pos = sprite_board
+			track = {"start": launch_pos, "target": target, "release_index": release_idx,
+				"age": 0.0, "flight_age": 0.0, "art": art, "socket": socket}
+			if not art.is_empty():
+				var dest: Vector2 = projectile.get("destination", target)
+				var aim := (dest - launch_pos) * cell
+				if aim.is_zero_approx():
+					aim = Vector2.LEFT if (source != null and source.flip_h) else Vector2.RIGHT
+				var muzzle_world := launch_pos + Vector2(socket.x, socket.y)
+				if socket == Vector2.ZERO:
+					var fallback_h := maxf(cell.y * 0.32, host._head_height(projectile.get("source_id", "")) - host.unit_height(projectile.get("source_id", "")) * 0.38)
+					muzzle_world = launch_pos + Vector2(signf(aim.x) * 0.28, -fallback_h / maxf(1.0, cell.y))
+				launch_flashes.append({
+					"world": muzzle_world,
+					"direction": aim.normalized(),
+					"art": art,
+					"age": 0.0,
+					"duration": 0.22,
+				})
+				if launch_flashes.size() > 24:
+					launch_flashes.remove_at(0)
 		elif track.target != target:
 			track.start = _position(track)
 			track.target = target
@@ -66,6 +95,32 @@ func impact(key: Variant, hit: Dictionary, art: Dictionary, contact: Vector2, li
 		"power":preset.z * (1.0 if heavy else 0.78),"duration":0.50 if heavy or area > 0.0 else 0.33}
 
 
+func melee_impact(key: Variant, hit: Dictionary, effect: String, pigment: Color, contact: Vector2, lift: float) -> void:
+	if bursts.has(key):
+		return
+	var heavy := bool(hit.get("heavy", false))
+	var preset := Vector3.ZERO
+	var color := pigment
+	var duration := 0.24
+	if effect == "ember":
+		preset = PRESETS["fire"]
+		color = Color("#f59b4d").lerp(pigment, 0.35)
+		duration = 0.36 if heavy else 0.26
+	elif effect == "spectral":
+		preset = PRESETS["arcane"]
+		color = Color("#9bb7e8").lerp(pigment, 0.40)
+		duration = 0.32 if heavy else 0.24
+	elif heavy:
+		preset = Vector3(1.18, 0.0, 0.44)
+		color = Color("#f3d299").lerp(pigment, 0.45)
+		duration = 0.24
+	if preset.z <= 0.0:
+		return
+	bursts[key] = {"point": contact, "height": lift, "age": 0.0, "color": color,
+		"reach": preset.x * (1.08 if heavy else 0.88),
+		"power": preset.z * (0.95 if heavy else 0.62), "duration": duration}
+
+
 func update(host: Control, delta: float) -> void:
 	shots.clear()
 	lights.clear()
@@ -83,16 +138,23 @@ func update(host: Control, delta: float) -> void:
 			envelope = 0.26
 			spread = 0.75
 		_add(burst.point, burst.height, burst.reach * spread, burst.color, burst.power * envelope, 2)
+	for i in range(launch_flashes.size() - 1, -1, -1):
+		var flash: Dictionary = launch_flashes[i]
+		flash.age = float(flash.age) + delta
+		if flash.age >= float(flash.duration):
+			launch_flashes.remove_at(i)
 	for projectile: Dictionary in host.snapshot.get("projectiles", []):
 		var track: Dictionary = tracks.get(projectile.get("id", ""), {})
 		if track.is_empty():
 			continue
 		track.age = minf(FLIGHT_BLEND, float(track.age) + delta)
+		track.flight_age = float(track.get("flight_age", 0.0)) + delta
 		var position: Vector2 = _position(track) if host._motion_enabled else track.target
 		var art: Dictionary = track.art
 		var pose: Dictionary = host.VfxCanvas.projectile_pose(host, projectile, position, art, cell, track.socket)
 		pose.art = art
 		pose.id = projectile.get("id", "")
+		pose.flight_age = track.flight_age
 		shots.append(pose)
 		var emission := profile(art)
 		_add(Vector2(pose.head.x / cell.x, position.y), pose.height, emission.x, art.get("color", Color.WHITE),
@@ -103,18 +165,32 @@ func update(host: Control, delta: float) -> void:
 		if sprite == null or float(unit.get("hp", 0.0)) <= 0.0:
 			continue
 		var action := sprite.animation
-		if action != &"idle" and not unit.has("windup_progress"):
+		var moving := action in MOVE_ACTIONS
+		var windup := unit.has("windup_progress")
+		if action != &"idle" and not windup and not moving:
 			continue
-		var socket := _socket(host, sprite, action)
+		var socket_action: StringName = &"idle" if (moving and not Held.data.get(sprite.get_meta("visual", ""), {}).has(String(action))) else action
+		var socket := _socket(host, sprite, socket_action, moving and socket_action == &"idle")
 		if socket == Vector2.ZERO:
 			continue
 		var visual: String = sprite.get_meta("visual", "")
-		var shot_action: StringName = host._projectile_art.attack(visual, 1) if action == &"idle" else action
+		var shot_action: StringName = host._projectile_art.attack(visual, 1) if (action == &"idle" or moving) else action
 		var art: Dictionary = host._projectile_art.art_for_action(visual, shot_action)
 		var emission := profile(art)
+		var light_color: Color = art.get("color", Color.WHITE)
+		if emission == Vector3.ZERO:
+			var melee_rec: Dictionary = host.VfxCanvas.melee_art(visual, shot_action)
+			if not melee_rec.is_empty():
+				var eff := String(melee_rec.get("effect", ""))
+				if eff == "ember" or visual in ["Monsters/Inferno/PitLord", "Monsters/Inferno/BrimstoneDemon"]:
+					emission = PRESETS["fire"]
+				elif eff in ["spectral", "glint", "bash", "sweep", "chop"]:
+					emission = PRESETS["arcane"]
+				light_color = Color(melee_rec.get("pigment", "#edba83"))
 		var foot: Vector2 = (sprite.position - host._board_rect().position) / cell
-		_add(foot + Vector2(socket.x, 0), -socket.y, emission.x * 0.78, art.get("color", Color.WHITE),
-			emission.y * (0.32 if action == &"idle" else 0.78) * (1.0 if host._motion_enabled else 0.35), 0)
+		var pose_gain := 0.78 if windup else (0.38 if moving else 0.32)
+		_add(foot + Vector2(socket.x, 0), -socket.y, emission.x * 0.78, light_color,
+			emission.y * pose_gain * (1.0 if host._motion_enabled else 0.35), 0)
 	lights.sort_custom(_stronger)
 	if lights.size() > MAX_LIGHTS:
 		lights.resize(MAX_LIGHTS)
@@ -141,21 +217,29 @@ static func _position(track: Dictionary) -> Vector2:
 	return Vector2(track.start).lerp(track.target, float(track.age) / FLIGHT_BLEND)
 
 
-static func _socket(host: Control, sprite: AnimatedSprite2D, action: StringName, release := false) -> Vector2:
+static func _socket(host: Control, sprite: AnimatedSprite2D, action: StringName, release := false, art := {}) -> Vector2:
 	if sprite == null:
 		return Vector2.ZERO
 	var visual: String = sprite.get_meta("visual", "")
-	var entry: Array = Held.data.get(visual, {}).get(String(action), [])
-	if entry.is_empty() or (not release and (sprite.frame < int(entry[0]) or sprite.frame > int(entry[1]))):
-		return Vector2.ZERO
 	var height: float = host.unit_height(sprite.get_meta("unit_id", "")) / host._cell_size().y
-	var anchor := Vector2(float(entry[2]), float(entry[3]))
-	if entry.size() == 6:
-		var progress := 1.0 if release else clampf(
-			(float(sprite.frame - int(entry[0])) + sprite.frame_progress) / maxf(1.0, float(entry[1]) - float(entry[0])), 0.0, 1.0)
-		anchor = anchor.lerp(Vector2(float(entry[4]), float(entry[5])), progress)
-	anchor.x *= -1.0 if sprite.flip_h else 1.0
-	return anchor * height
+	var entry: Array = Held.data.get(visual, {}).get(String(action), [])
+	if not entry.is_empty():
+		if not release and (sprite.frame < int(entry[0]) or sprite.frame > int(entry[1])):
+			return Vector2.ZERO
+		var anchor := Vector2(float(entry[2]), float(entry[3]))
+		if entry.size() == 6:
+			var progress := 1.0 if release else clampf(
+				(float(sprite.frame - int(entry[0])) + sprite.frame_progress) / maxf(1.0, float(entry[1]) - float(entry[0])), 0.0, 1.0)
+			anchor = anchor.lerp(Vector2(float(entry[4]), float(entry[5])), progress)
+		anchor.x *= -1.0 if sprite.flip_h else 1.0
+		return anchor * height
+	if release:
+		var muzzle: Array = art.get("muzzle", [])
+		if muzzle.size() == 2:
+			var anchor := Vector2(float(muzzle[0]), float(muzzle[1]))
+			anchor.x *= -1.0 if sprite.flip_h else 1.0
+			return anchor * height
+	return Vector2.ZERO
 
 
 func _add(point: Vector2, height: float, reach: float, color: Color, power: float, priority: int) -> void:

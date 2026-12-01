@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://rh8vl4ciwqxl"
+path="res://.godot/imported/000.png-e8e4c5de3fe2def1c69c64646e767e4a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Electromancer/SparkLaunch/SparkLaunch/000.png"
+dest_files=["res://.godot/imported/000.png-e8e4c5de3fe2def1c69c64646e767e4a.res"]
+
+[params]
+
+process/fix_alpha_border=true

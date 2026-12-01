@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c0taq4syijcrf"
+path="res://.godot/imported/004.png-d2c863438a238549c747bd425ed49ece.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Electromancer/SparkBolt/SparkBolt/004.png"
+dest_files=["res://.godot/imported/004.png-d2c863438a238549c747bd425ed49ece.res"]
+
+[params]
+
+process/fix_alpha_border=true

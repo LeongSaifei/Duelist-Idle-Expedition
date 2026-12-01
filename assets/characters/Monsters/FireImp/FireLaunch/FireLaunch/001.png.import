@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dth1jmhdyy68c"
+path="res://.godot/imported/001.png-9fce47f41bcc1b437b1aec55b634fb55.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FireImp/FireLaunch/FireLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-9fce47f41bcc1b437b1aec55b634fb55.res"]
+
+[params]
+
+process/fix_alpha_border=true

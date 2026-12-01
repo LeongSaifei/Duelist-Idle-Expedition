@@ -484,7 +484,8 @@ static func battle_priority(kind: String) -> int:
 		return 4
 	if kind in CRITICAL_CUES:
 		return 3
-	if kind in SPECIAL_IMPACTS or kind in HEAVY_IMPACTS or kind == "fireball_boom":
+	if kind in SPECIAL_IMPACTS or kind in HEAVY_IMPACTS or kind == "fireball_boom" \
+			or (kind.begins_with("actor:") and kind.get_slice(":", 2).begins_with("impact_")):
 		return 2
 	if kind in LIGHT_IMPACTS or (kind.begins_with("actor:") and not _is_ordinary_release(kind)):
 		return 1
@@ -506,7 +507,8 @@ static func _expire_cues(times: Array[int], before: int) -> void:
 
 
 func _observe_impact(kind: String, now: int) -> void:
-	if kind not in LIGHT_IMPACTS and kind not in HEAVY_IMPACTS and kind not in SPECIAL_IMPACTS and kind != "fireball_boom":
+	var custom_impact := kind.begins_with("actor:") and kind.get_slice(":", 2).begins_with("impact_")
+	if not custom_impact and kind not in LIGHT_IMPACTS and kind not in HEAVY_IMPACTS and kind not in SPECIAL_IMPACTS and kind != "fireball_boom":
 		return
 	_expire_cues(_recent_impacts, now - 340)
 	if _recent_impacts.size() < 4:
