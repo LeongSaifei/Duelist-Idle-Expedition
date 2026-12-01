@@ -52,9 +52,13 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		bag_charms["edict_wins"] = maxi(0, int(bag_charms.edict_wins) - 1)
 		bonus_mat = BagShop.roll_edict_bonus_material(state, region, stage)
 	var keepsakes := CampNpcs.Keepsakes.total_bonuses(state)
-	var curio_id := BagShop.roll_expedition_curio(state, region, stage, edict_used, -1, keepsakes)
+	var spouse := CampNpcs.Romance.spouse_bonuses(state)
+	var disp_bon: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+	var drop_bonuses := keepsakes.duplicate()
+	drop_bonuses["curio_drop"] = float(drop_bonuses.get("curio_drop", 0.0)) + float(spouse.get("curio_drop", 0.0))
+	var curio_id := BagShop.roll_expedition_curio(state, region, stage, edict_used, -1, drop_bonuses)
 	var curio_known := (inv.discovered as Array).has(curio_id)
-	var keepsake_pct := float(keepsakes.get("expedition_loot", 0.0))
+	var keepsake_pct := float(keepsakes.get("expedition_loot", 0.0)) + float(disp_bon.get("expedition_loot", 0.0)) + float(spouse.get("expedition_loot", 0.0))
 	var factors := Modifiers.evaluate({"gold": 1.0, "wood": 1.0}, [
 		Modifiers.entry(&"elder_bonds", &"gold", &"pct", float(factions.get("expedition_gold_bonus", 0.0))),
 		Modifiers.entry(&"sendoff_charm", &"gold", &"mul", float(charm.get("expedition_gold_mult", 1.0))),

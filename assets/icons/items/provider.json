@@ -1,0 +1,17 @@
+{
+  "script": "trinket_icons.gd",
+  "series": [
+    {
+      "table": "data/bag_shop.json",
+      "field": "items",
+      "where": {
+        "category": "trinkets"
+      }
+    },
+    {
+      "keys": [
+        "red_string_knot"
+      ]
+    }
+  ]
+}

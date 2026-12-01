@@ -253,7 +253,7 @@ static func _refresh_cards(host: Control) -> void:
 			var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
 			var met  = state == "recruited"
 			var blv  := int(ninfo.get("bond_level", 0))
-			var btag := CampNpcs.bond_title(3) if met and blv >= 3 else ""
+			var btag := "伴侣" if (met and bool(ninfo.get("is_spouse", false))) else (CampNpcs.bond_title(blv) if met and blv >= 3 else "")
 			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, serial, btag)
 			card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 			continue

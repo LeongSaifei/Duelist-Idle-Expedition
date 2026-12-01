@@ -474,8 +474,8 @@ static func _draw_sell_desk(h: Control, c: Control) -> void:
 
 	_draw_giant_brass_scale(h, c)
 
-	var dup_cnt := int(h._shop.get("dup_curio_count", 0))
-	var dup_gold := int(h._shop.get("dup_curio_gold", 0))
+	var dup_cnt := int(h._shop.get("dup_curio_count", 0)) + int(h._shop.get("dup_trinket_count", 0))
+	var dup_gold := int(h._shop.get("dup_curio_gold", 0)) + int(h._shop.get("dup_trinket_gold", 0))
 	if dup_cnt > 0:
 		_draw_curio_pouch(h, c, dup_gold)
 

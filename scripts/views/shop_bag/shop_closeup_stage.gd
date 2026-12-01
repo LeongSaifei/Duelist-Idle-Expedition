@@ -1057,14 +1057,17 @@ func _populate_sell() -> void:
 	var kind := String(sel_row.kind)
 	var rid := String(sel_row.id)
 	var ruid := int(sel_row.get("uid", 0))
+	var osuzu_note := String(sel_row.get("osuzu_note", ""))
 	var sq := sell_qty
 	var seal_txt := GameText.shop_bag_ui("shop_page.fill_sell_counter_5", true) % payout
 	_set_note_content(String(sel_row.name), owned_txt, desc_txt, seal_txt, true, "", func():
-		_execute_sell(kind, rid, ruid, sq))
+		_execute_sell(kind, rid, ruid, sq, osuzu_note))
 
 
-func _execute_sell(kind: String, rid: String, ruid: int, sq: int) -> void:
+func _execute_sell(kind: String, rid: String, ruid: int, sq: int, osuzu_note := "") -> void:
 	_celebrate_sell()
+	if not osuzu_note.is_empty():
+		show_osuzu_speech(osuzu_note, true)
 	if kind == "item":
 		shop_action_requested.emit("shop_sell_item", "%s@%d" % [rid, sq])
 	elif kind == "material":
@@ -1293,7 +1296,7 @@ func _hit_zone(pos: Vector2) -> String:
 	if station == "daily" and _bell_rect.has_point(pos):
 		return "bell"
 	if station == "sell":
-		if int(_shop.get("dup_curio_count", 0)) > 0 and _curio_pouch_rect.has_point(pos):
+		if (int(_shop.get("dup_curio_count", 0)) + int(_shop.get("dup_trinket_count", 0))) > 0 and _curio_pouch_rect.has_point(pos):
 			return "curio_pouch"
 		if _sell_total_pages() > 1 and _cloth_corner_rect.has_point(pos):
 			return "cloth_corner"
@@ -1556,7 +1559,10 @@ func _handle_zone_click(zone: String) -> void:
 			if _clear_curios_armed:
 				_clear_curios_armed = false
 				_celebrate_sell()
-				shop_action_requested.emit("shop_sell_curios_all", "")
+				if int(_shop.get("dup_curio_count", 0)) > 0:
+					shop_action_requested.emit("shop_sell_curios_all", "")
+				if int(_shop.get("dup_trinket_count", 0)) > 0:
+					shop_action_requested.emit("shop_sell_trinkets_all", "")
 			else:
 				_clear_curios_armed = true
 				sound_requested.emit("abacus_clack")

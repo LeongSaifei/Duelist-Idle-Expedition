@@ -9,6 +9,8 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Recruitment = preload("res://scripts/models/recruitment.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const NeighborInteraction = preload("res://scripts/models/neighbor_interaction.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
 static var CHARGE_EFFECTS := {
@@ -59,6 +61,8 @@ static var _handlers := {
 	"recruit": {"run": _run_recruit, "gate": _gate_recruit},
 	"charge": {"run": _run_charge, "gate": _gate_charge},
 	"display": {"gate": _gate_display},
+	"trinket": {"run": _regift_trinket, "gate": _gate_gift},
+	"propose": {"run": _propose_npc, "gate": _gate_propose},
 }
 
 
@@ -98,6 +102,16 @@ static func _gate_gift(model: RefCounted, _entry: Dictionary, target: String) ->
 		return {"code": &"bag_shop.neighbor_required"}
 	if not CampNpcs.is_unlocked(target, int(model.state.camp)):
 		return {"code": &"bag_shop.neighbor_level", "args": [int(npc.unlock_camp)]}
+	return {}
+
+
+static func _gate_propose(model: RefCounted, _entry: Dictionary, target: String) -> Dictionary:
+	var base := _gate_gift(model, _entry, target)
+	if not base.is_empty():
+		return base
+	var gate := CampNpcs.Romance.can_marry(model.state, target)
+	if not bool(gate.ok):
+		return {"code": gate.get("code", &"npc.marry_romance")}
 	return {}
 
 
@@ -266,6 +280,9 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 	var before_lv := CampNpcs.bond_level_for(int(row.get("bond", 0)))
 	row["bond"] = mini(9999, int(row.get("bond", 0)) + gain)
 	row["gifts"] = int(row.get("gifts", 0)) + 1
+	if CampNpcs.Romance.is_romanceable(target) and before_lv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+		var rom_add := 7 if in_season_gift else 4
+		row["romance"] = clampi(int(row.get("romance", 0)) + rom_add, 0, CampNpcs.Romance.MAX_ROMANCE)
 	CampNpcs.ensure_state(state).entries[target] = row
 	var after_lv := CampNpcs.bond_level_for(int(row.bond))
 	Codex.sync_from_progress(state)
@@ -273,6 +290,66 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 	var lv_note := (GameText.interface("bag_item_use.gift_npc.lv_note") % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else (GameText.interface("bag_item_use.gift_npc.lv_note_2") if in_season_gift else "")
 	var note: String = CopyCatalog.FEEDBACK["gift_sent_fmt"] % [String(def.name), String(npc.name), lv_note]
 	return {"ok": true, "note": note}
+
+
+static func _regift_trinket(model: RefCounted, def: Dictionary, target: String) -> Dictionary:
+	var state: Dictionary = model.state
+	var item_id := String(def.id)
+	var active_occ := String(model._camp_hub_context().get("occasion_id", ""))
+	var eval := CampNpcs.Trinkets.evaluate_regift(state, item_id, target, active_occ)
+	if not bool(eval.get("ok", false)):
+		return {"ok": false}
+	BagShop.remove_item(state, item_id, 1)
+	var row := CampNpcs.entry_row(state, target)
+	var before_lv := CampNpcs.bond_level_for(int(row.get("bond", 0)))
+	var b_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state).bonuses as Dictionary).get("bond_gain", 0.0))
+	var gain := int(round(float(int(eval.bond_gain)) * b_mult))
+	var rom_gain := int(eval.get("romance_gain", 0))
+	row["met"] = true
+	row["bond"] = mini(9999, int(row.get("bond", 0)) + gain)
+	row["gifts"] = int(row.get("gifts", 0)) + 1
+	if rom_gain > 0 and CampNpcs.Romance.is_romanceable(target):
+		row["romance"] = clampi(int(row.get("romance", 0)) + rom_gain, 0, CampNpcs.Romance.MAX_ROMANCE)
+	CampNpcs.ensure_state(state).entries[target] = row
+	Codex.sync_from_progress(state)
+	var npc := CampNpcs.npc_of(target)
+	var after_lv := CampNpcs.bond_level_for(int(row.bond))
+	var rel := String(eval.relation)
+	var warmth_tag := "礼轻情重"
+	match rel:
+		"festival_match":
+			warmth_tag = "佳节同庆"
+		"festival_regular":
+			warmth_tag = "应景雅意"
+		"fav":
+			warmth_tag = "正合心意"
+		"return":
+			warmth_tag = "物归原主"
+	var extras: Array[String] = [warmth_tag]
+	if rom_gain > 0:
+		extras.append("心生欢喜")
+	if after_lv > before_lv:
+		extras.append("升至%s" % CopyFormat.quote(CampNpcs.bond_title(after_lv)))
+	var note := "将%s转赠予%s（%s）：%s" % [CopyFormat.quote(String(def.name)), String(npc.get("name", target)), CopyFormat.join_meta(extras), String(eval.line)]
+	return {
+		"ok": true,
+		"note": note,
+		"npc_id": target,
+		"relation": rel,
+		"reaction_line": String(eval.line),
+		"bond_gain": gain,
+		"romance_gain": rom_gain,
+	}
+
+
+static func _propose_npc(model: RefCounted, _def: Dictionary, target: String) -> Dictionary:
+	var res := NeighborInteraction.apply(model, target, "marry")
+	if not bool(res.get("ok", false)):
+		return {"ok": false}
+	var npc := CampNpcs.npc_of(target)
+	var knot_name := String(Glossary.ITEMS.get("red_string_knot", "同心红线结"))
+	res["note"] = "向%s献上%s，举办营地祝言结为伴侣！" % [String(npc.get("name", target)), CopyFormat.quote(knot_name)]
+	return res
 
 
 static func _seasonal_hearth(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:

@@ -193,7 +193,7 @@ static func _check_references() -> void:
 			_errors.append("bag_shop/items/%s: unknown effect %s" % [item.id, item.use_kind])
 		if not ItemEffects.validate_args(item.use_kind, item.get("effect_args", {})):
 			_errors.append("bag_shop/items/%s: invalid effect arguments" % item.id)
-		if item.category == "curios":
+		if item.category == "curios" or bool(item.get("displayable", false)):
 			curios[item.id] = true
 		if item.buy_base < 0 or item.sell_base < 0 or item.camp < 1:
 			_errors.append("bag_shop/items/%s: invalid price or camp level" % item.id)

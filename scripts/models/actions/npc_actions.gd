@@ -161,6 +161,42 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 					var row := CampNpcs.entry_row(state, id)
 					if int(row.get("greet_day", 0)) != cur_day and tea_rem < 1:
 						code = &"npc.tea_exhausted"
+				elif verb == "date":
+					var dgate := CampNpcs.Romance.can_date(state, id, cur_day)
+					if not bool(dgate.ok):
+						code = StringName(dgate.get("code", &"npc.date_used"))
+					elif raw_verb.contains(":"):
+						var cstr := raw_verb.get_slice(":", 1)
+						if not cstr.is_valid_int() or int(cstr) < 0 or int(cstr) > 2:
+							code = &"npc.date_choice_invalid"
+				elif verb == "marry":
+					var mgate := CampNpcs.Romance.can_marry(state, id)
+					if not bool(mgate.ok):
+						code = StringName(mgate.get("code", &"npc.marry_romance"))
+				elif verb == "divorce":
+					if not CampNpcs.Romance.is_spouse(state, id):
+						code = &"npc.divorce_not_spouse"
+				elif verb == "spouse_gift":
+					var sgate := CampNpcs.Romance.can_claim_spouse_gift(state, id, cur_day)
+					if not bool(sgate.ok):
+						code = StringName(sgate.get("code", &"npc.spouse_gift_used"))
+				elif verb == "festival":
+					var row := CampNpcs.entry_row(state, id)
+					var occ_id := raw_verb.get_slice(":", 1) if raw_verb.contains(":") else ""
+					if occ_id.is_empty():
+						occ_id = String(model._camp_hub_context().get("occasion_id", ""))
+					if occ_id.is_empty() or not CampNpcs.Festivals.is_known_festival(occ_id):
+						code = &"npc.festival_inactive"
+					elif int(row.get("festival_day", 0)) == cur_day:
+						code = &"npc.festival_used"
+				elif verb == "stroll":
+					var row := CampNpcs.entry_row(state, id)
+					if not CampNpcs.is_verb_unlocked("stroll", CampNpcs.bond_level_for(int(row.get("bond", 0)))):
+						code = &"npc.stroll_bond"
+					elif int(row.get("stroll_day", 0)) == cur_day:
+						code = &"npc.stroll_used"
+					elif tea_rem < 1:
+						code = &"npc.tea_exhausted"
 				else:
 					code = &"npc.interaction_unsupported"
 		"npc_welcome_ack":
