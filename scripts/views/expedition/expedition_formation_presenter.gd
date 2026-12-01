@@ -10,7 +10,8 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
-const PILL_BUTTON_SIZE := Vector2(56, 46)
+const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
+const PILL_BUTTON_SIZE := Vector2(54, 62)
 const PILL_ICON_SIZE := 24
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 static var SLOT_ROLES := Specs.SLOT_ROLES
@@ -18,37 +19,21 @@ const DeploymentCard = preload("res://scripts/views/expedition/expedition_format
 
 
 static func _build_team_picker(host: Control) -> void:
+	# 拆掉机械长条工具盒：透明无框托架，让「双队风动军旗座 / 雕刻虎符 / 釉彩药瓶 / 朱泥方印」作为独立实体器物自然散落于地图右下角！
 	host.team_picker_pill = PanelContainer.new()
 	host.team_picker_pill.name = "TeamPickerPill"
-	host.team_picker_pill.mouse_filter = Control.MOUSE_FILTER_STOP
+	host.team_picker_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker_pill.size_flags_vertical = Control.SIZE_SHRINK_END
-	var pill_box := UI.flat_box({
-		"bg_color": Color("f6efe0", 0.94),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"shadow_size": 7,
-		"shadow_offset": Vector2(0, 2),
-		"shadow_color": Color(0.12, 0.08, 0.05, 0.20),
-		"content_margin_left": 3.0,
-		"content_margin_right": 3.0,
-		"content_margin_top": 2.0,
-		"content_margin_bottom": 2.0,
-	})
-	host.team_picker_pill.add_theme_stylebox_override("panel", pill_box)
-	host.team_picker_pill.draw.connect(func():
-		var ps  = host.team_picker_pill.size
-		if ps.x < 16.0 or ps.y < 16.0:
-			return
-		var t  = host._active_ui_theme()
-		host.team_picker_pill.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, ps), true, Color(t.washi_tint))
-		host.team_picker_pill.draw_rect(Rect2(3.0, 0.0, ps.x - 6.0, 1.0), Color(t.top_hi))
-		host.team_picker_pill.draw_rect(Rect2(2.0, ps.y - 2.0, ps.x - 4.0, 2.0), Color(t.bottom_shade)))
+	host.team_picker_pill.clip_contents = false
+	host.team_picker_pill.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var start_idx  = host.start_button.get_index()
 	host.preparation_row.add_child(host.team_picker_pill)
 	host.preparation_row.move_child(host.team_picker_pill, start_idx)
 	host.team_picker = HBoxContainer.new()
 	host.team_picker.name = "TeamPicker"
-	host.team_picker.add_theme_constant_override("separation", 3)
+	host.team_picker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.team_picker.clip_contents = false
+	host.team_picker.add_theme_constant_override("separation", 10)
 	host.team_picker_pill.add_child(host.team_picker)
 	var group  := ButtonGroup.new()
 	host._team_icon_rects.clear()
@@ -56,73 +41,65 @@ static func _build_team_picker(host: Control) -> void:
 	host._team_captions.clear()
 	for i in Data.EXPEDITION_TEAMS:
 		var idle := TeamStatus.label({})
-		var pack := _make_pill_icon_button("TeamFlag%d" % i, idle, UIIcons.team_banner(i, PILL_ICON_SIZE))
-		var button: Button = pack.button
+		var pack := _make_artifact_slot("TeamFlag%d" % i, "team_banner_stand", "%d|idle" % i, Glossary.team_name(i), idle, UIIcons.team_banner(i, PILL_ICON_SIZE))
+		var button: ArtifactBtn = pack.button
 		button.toggle_mode = true
 		button.button_group = group
-		var active_style := UI.make_box(Color("e7d7b6", 0.94) if i == 0 else Color("dce2e0", 0.92), Color.TRANSPARENT, 2)
-		button.add_theme_stylebox_override("pressed", active_style)
-		button.add_theme_stylebox_override("hover_pressed", active_style)
+		button.custom_minimum_size = Vector2(54, 62)
 		host._team_icon_rects.append(pack.icon)
 		host._team_captions.append(pack.label)
-
-		var overlay := Control.new()
-		overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		overlay.draw.connect(func(): _draw_team_icon_overlay(host, overlay, i))
-		button.add_child(overlay)
-		host._team_overlay_nodes.append(overlay)
+		host._team_overlay_nodes.append(pack.overlay)
 		button.pressed.connect(host._on_team_card_pressed.bind(i))
 		host.team_picker.add_child(button)
 		host.team_cards.append(button)
 
 	host._roster_sep = ColorRect.new()
-	host._roster_sep.custom_minimum_size = Vector2(1, 26)
-	host._roster_sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host._roster_sep.color = Color("bcae92", 0.55)
+	host._roster_sep.custom_minimum_size = Vector2(0, 0)
+	host._roster_sep.visible = false
 	host._roster_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._roster_sep)
 
-	var roster_pack  = _make_pill_icon_button("TeamRosterButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack"), UIIcons.texture_at("party", PILL_ICON_SIZE))
+	var roster_caption := GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack")
+	var roster_pack := _make_artifact_slot("TeamRosterButton", "tiger_tally", "normal", roster_caption, roster_caption, UIIcons.texture_at("party", PILL_ICON_SIZE))
 	host.roster_pill_button = roster_pack.button
+	host.roster_pill_button.custom_minimum_size = Vector2(54, 62)
 	host._roster_pill_icon = roster_pack.icon
 	host._roster_pill_label = roster_pack.label
-	host.roster_pill_button.pressed.connect(host.toggle_dual_roster)
+	host.roster_pill_button.pressed.connect(func():
+		if host.roster_pill_button is ArtifactBtn:
+			(host.roster_pill_button as ArtifactBtn).trigger_impact(Color("e6b85c"))
+		host.toggle_dual_roster())
 	host.team_picker.add_child(host.roster_pill_button)
 
 	host._team_sep = ColorRect.new()
-	host._team_sep.custom_minimum_size = Vector2(1, 26)
-	host._team_sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host._team_sep.color = Color("bcae92", 0.55)
+	host._team_sep.custom_minimum_size = Vector2(0, 0)
+	host._team_sep.visible = false
 	host._team_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._team_sep)
 
-	var oil_pack  = _make_pill_icon_button("TeamOilButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack"), UIIcons.texture_at("oil", PILL_ICON_SIZE))
+	var oil_caption := GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
+	var oil_pack := _make_artifact_slot("TeamOilButton", "ceramic_oil_flask", "empty", oil_caption, oil_caption, UIIcons.texture_at("oil", PILL_ICON_SIZE))
 	host.oil_button = oil_pack.button
+	host.oil_button.custom_minimum_size = Vector2(52, 62)
 	host._oil_pill_icon = oil_pack.icon
 	host._oil_pill_label = oil_pack.label
 	host.oil_button.pressed.connect(host._toggle_oil_slip)
 	host._oil_active_dot = Control.new()
 	host._oil_active_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host._oil_active_dot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host._oil_active_dot.visible = false
-	host._oil_active_dot.draw.connect(func():
-		var ds  = host._oil_active_dot.size
-		host._oil_active_dot.draw_rect(Rect2(ds.x - 9.0, 4.0, 5.0, 5.0), Color("4f9468"))
-		host._oil_active_dot.draw_rect(Rect2(ds.x - 8.0, 5.0, 2.0, 2.0), Color("d7f5de")))
 	host.oil_button.add_child(host._oil_active_dot)
 	host.team_picker.add_child(host.oil_button)
 
 	host._charm_sep = ColorRect.new()
-	host._charm_sep.custom_minimum_size = Vector2(1, 26)
-	host._charm_sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host._charm_sep.color = Color("bcae92", 0.55)
-	host._charm_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host._charm_sep.custom_minimum_size = Vector2(0, 0)
 	host._charm_sep.visible = false
+	host._charm_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._charm_sep)
 
-	var charm_pack  = _make_pill_icon_button("TeamCharmButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack"), UIIcons.texture_at("ema", PILL_ICON_SIZE))
+	var charm_caption := GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack")
+	var charm_pack := _make_artifact_slot("TeamCharmButton", "shogi_redeploy", "normal", charm_caption, charm_caption, UIIcons.texture_at("ema", PILL_ICON_SIZE))
 	host.charm_prep_button = charm_pack.button
+	host.charm_prep_button.custom_minimum_size = Vector2(48, 62)
 	host._charm_pill_icon = charm_pack.icon
 	host._charm_pill_label = charm_pack.label
 	host.charm_prep_button.visible = false
@@ -139,46 +116,33 @@ static func _build_team_picker(host: Control) -> void:
 	host._apply_region_ui_theme(0, true)
 
 
-static func _make_pill_icon_button(node_name: String, caption: String, icon_tex: Texture2D) -> Dictionary:
-	var btn  := Button.new()
+static func _make_artifact_slot(node_name: String, kind: String, variant: String, whisper: String, caption: String, icon_tex: Texture2D) -> Dictionary:
+	var btn := ArtifactBtn.new()
 	btn.name = node_name
 	btn.accessibility_name = caption
 	btn.custom_minimum_size = PILL_BUTTON_SIZE
-	btn.focus_mode = Control.FOCUS_NONE
-	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var empty  := StyleBoxEmpty.new()
-	var hov := UI.make_box(Color("e5d8bc", 0.56), Color.TRANSPARENT, 2)
-	btn.add_theme_stylebox_override("normal", empty)
-	btn.add_theme_stylebox_override("disabled", empty)
-	btn.add_theme_stylebox_override("hover", hov)
-	btn.add_theme_stylebox_override("focus", hov)
-	btn.add_theme_stylebox_override("pressed", hov)
+	btn.configure(kind, variant, whisper, "", 1.0)
 
-	var vbox  := VBoxContainer.new()
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 2)
-	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	vbox.offset_left = 2
-	vbox.offset_right = -2
-	btn.add_child(vbox)
-
+	# 隐藏的语义同步节点（供无障碍与回归校验读取实时状态，画面保持零文字清爽）
 	var icon_rect := UIIcons.make_texture_rect(icon_tex, PILL_ICON_SIZE)
-	icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vbox.add_child(icon_rect)
+	icon_rect.visible = false
+	btn.add_child(icon_rect)
 
-	var lbl  := Label.new()
+	var lbl := Label.new()
+	lbl.visible = false
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.set_copy(lbl, caption)
-	lbl.clip_text = true
-	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UI.Typography.apply(lbl, &"caption")
-	lbl.add_theme_font_size_override("font_size", 10)
+	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", UI.INK)
-	vbox.add_child(lbl)
+	btn.add_child(lbl)
 
-	return {"button": btn, "icon": icon_rect, "label": lbl}
+	var overlay := Control.new()
+	overlay.visible = false
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(overlay)
+
+	return {"button": btn, "icon": icon_rect, "label": lbl, "overlay": overlay}
 
 
 static func _toggle_oil_slip(host: Control) -> void:
@@ -191,7 +155,9 @@ static func _toggle_oil_slip(host: Control) -> void:
 	host.close_formation()
 	if host.chapter_popup != null and host.chapter_popup.visible:
 		host.chapter_popup.hide()
-	host.sound_requested.emit("paper", -17.0)
+	if host.oil_button is ArtifactBtn:
+		(host.oil_button as ArtifactBtn).trigger_impact(Color("78c8a2"))
+	host.sound_requested.emit("flask_cork", -15.5)
 	var forge_snap: Dictionary = host._projection.get("forge", {})
 	host.oil_slip.open_above(host.oil_button, forge_snap, host.selected_team)
 
@@ -213,6 +179,7 @@ static func _refresh_team_oil_button(host: Control) -> void:
 	var t  = host._active_ui_theme()
 	var dark  := bool(t.get("dark", false))
 	var surf: StringName = &"dark" if dark else &"light"
+	var art_btn := host.oil_button as ArtifactBtn
 	if not active_id.is_empty() and charges > 0:
 		var lbl_txt  := GameText.battle_ui("expedition_formation_presenter.refresh_team_oil_button.lbl_txt") % charges
 		host.oil_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.refresh_team_oil_button.host_oil_button_text") % [active_name.left(2), charges]
@@ -223,15 +190,26 @@ static func _refresh_team_oil_button(host: Control) -> void:
 			host._oil_pill_label.add_theme_color_override("font_color", Color("72e0a8") if dark else UI.GREEN)
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = true
+		if art_btn != null:
+			art_btn.set_variant(active_id)
+			art_btn.whisper_text = lbl_txt
+			art_btn.set_pips(mini(charges, 3), 3, Color("74e0aa"))
+			art_btn.set_ambient(dark, Color("74e0aa"))
 	else:
-		host.oil_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
+		var base_lbl := GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
+		host.oil_button.accessibility_name = base_lbl
 		if host._oil_pill_icon != null:
 			host._oil_pill_icon.texture = UIIcons.texture_at("oil", PILL_ICON_SIZE, surf)
 		if host._oil_pill_label != null:
-			UI.set_copy(host._oil_pill_label, GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack"))
+			UI.set_copy(host._oil_pill_label, base_lbl)
 			host._oil_pill_label.add_theme_color_override("font_color", Color(t.ink))
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = false
+		if art_btn != null:
+			art_btn.set_variant("empty")
+			art_btn.whisper_text = base_lbl
+			art_btn.set_pips(0, 0, Color("f0cc74"))
+			art_btn.set_ambient(dark, Color(t.accent))
 	if host.oil_slip != null and host.oil_slip.visible:
 		host.oil_slip.present(forge_snap, host.selected_team)
 
@@ -352,20 +330,41 @@ static func _draw_team_icon_overlay(host: Control, overlay: Control, team_idx: i
 
 static func _refresh_team_icons(host: Control) -> void:
 	var theme: Dictionary = host._active_ui_theme()
-	var surface: StringName = &"dark" if bool(theme.get("dark", false)) else &"light"
+	var dark := bool(theme.get("dark", false))
+	var surface: StringName = &"dark" if dark else &"light"
+	var teams: Array = host._projection.get("teams", [])
 	for i in host.team_cards.size():
 		var icon: TextureRect = host._team_icon_rects[i]
 		icon.texture = UIIcons.team_banner(i, PILL_ICON_SIZE, true, surface)
 		icon.modulate.a = 1.0 if i == host.selected_team else 0.84
-		host._team_overlay_nodes[i].queue_redraw()
 		var caption: Label = host._team_captions[i]
 		var snap: Dictionary = host.team_snaps.get(i, {})
-		UI.set_copy(caption, TeamStatus.label(snap))
+		var status_txt := TeamStatus.label(snap)
+		UI.set_copy(caption, status_txt)
 		caption.add_theme_color_override("font_color", Color(theme.ink))
 		host.team_cards[i].accessibility_name = CopyFormat.meta(Glossary.team_name(i), caption.text)
+		var art_btn := host.team_cards[i] as ArtifactBtn
+		if art_btn != null:
+			var fighting: bool = host.team_snaps.has(i)
+			var active: bool = (i == host.selected_team)
+			var st := "fighting" if fighting else ("active" if active else "idle")
+			art_btn.set_variant("%d|%s" % [i, st])
+			art_btn.set_fighting(fighting)
+			art_btn.set_ambient(dark, Color("e66248") if i == 0 else Color("68b4e4"))
+			art_btn.whisper_text = status_txt if fighting else Glossary.team_name(i)
+			var row: Dictionary = teams[i] if i < teams.size() and teams[i] is Dictionary else {}
+			var ids: Array = row.get("ids", [])
+			var cap := mini(5, int(row.get("cap", 0)))
+			var pip_col := Color("f08262") if i == 0 else Color("72bce8")
+			art_btn.set_pips(ids.size(), cap, pip_col if active or fighting else pip_col.lerp(Color("a69884"), 0.45))
 
 
 static func _on_team_card_pressed(host: Control, index: int) -> void:
+	if host._team_picker_initialized and index < host.team_cards.size():
+		var art_btn := host.team_cards[index] as ArtifactBtn
+		if art_btn != null:
+			art_btn.trigger_impact(Color("e66248") if index == 0 else Color("68b4e4"))
+		host.sound_requested.emit("banner_flutter", -16.0)
 	if host.team_snaps.has(index):
 		host.focus_team(index)
 		return

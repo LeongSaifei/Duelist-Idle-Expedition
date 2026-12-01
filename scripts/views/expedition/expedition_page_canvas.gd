@@ -7,6 +7,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
@@ -95,13 +96,27 @@ static func _skin(host: Control) -> void:
 	host.party_panel.visible = false
 	host.party_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# 复古锻铁护角朱漆军令木牌（与本阵木札体系同源）
-	UI.button_icon(host.start_button, "start", 18)
-	host.start_button.custom_minimum_size = Vector2(130, 46)
-	host.start_button.size_flags_vertical = Control.SIZE_FILL
-	host.start_button.add_theme_font_size_override("font_size", 15)
-	host.start_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.style_war_order_button(host.start_button, "vermilion", 22.0, 8.0)
+	# 雕刻木柄朱泥方印（实体印章取代机械矩形按钮，保留原 `.text` / `.icon` 语义接口）
+	var old_start: Button = host.start_button
+	var start_idx := old_start.get_index()
+	var old_text := old_start.text
+	var old_disabled := old_start.disabled
+	var hanko := ArtifactBtn.new()
+	hanko.name = "StartButton"
+	hanko.custom_minimum_size = Vector2(68, 62)
+	hanko.size_flags_vertical = Control.SIZE_SHRINK_END
+	hanko.focus_mode = Control.FOCUS_ALL
+	hanko.disabled = old_disabled
+	UI.set_copy(hanko, old_text)
+	hanko.configure("war_hanko_seal", "a24231|b74e3b|833325|e8cc8c|normal", old_text, GameText.battle_ui("expedition_artifacts.seal_march"), 1.0)
+	hanko.seal_glyph_size = 13
+	hanko.seal_glyph_offset = Vector2(0.0, 2.0)
+	hanko.pressed.connect(host._request_start)
+	host.preparation_row.add_child(hanko)
+	host.preparation_row.move_child(hanko, start_idx)
+	host.preparation_row.remove_child(old_start)
+	old_start.free()
+	host.start_button = hanko
 
 	# Light antique-hinoki & brass pull-ring chest clasp (浅桧黄铜拉环匣扣).
 	host.team_button.theme_type_variation = "UtilityButton"
@@ -599,47 +614,22 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 				if hab != null:
 					hab.modulate = hab_tint
 
-	# 4) 右下双队军旗与油膏托盘
-	if host.team_picker_pill != null:
-		var tbox  := host.team_picker_pill.get_theme_stylebox("panel") as StyleBoxFlat
-		if tbox != null:
-			tbox.bg_color = t.bg
-			tbox.shadow_color = t.shadow
-		host.team_picker_pill.queue_redraw()
-	if host._team_sep != null:
-		host._team_sep.color = t.divider
-	for i in host.team_cards.size():
-		var btn  = host.team_cards[i]
-		var th  := btn.get_theme_stylebox("hover") as StyleBoxFlat
-		if th != null:
-			th.bg_color = t.hover
-		var ta  := btn.get_theme_stylebox("pressed") as StyleBoxFlat
-		if ta != null:
-			ta.bg_color = t.chip_active if i == 0 else t.chip_alt
+	# 4) 右下四件独立案台器物：随十章昼夜与地域氛围柔和受光
 	host._refresh_team_icons()
 	var dark_ui  := bool(t.get("dark", false))
 	var surf: StringName = &"dark" if dark_ui else &"light"
-	if host._roster_sep != null:
-		host._roster_sep.color = t.divider
 	if host.roster_pill_button != null:
-		var rh  := host.roster_pill_button.get_theme_stylebox("hover") as StyleBoxFlat
-		if rh != null:
-			rh.bg_color = t.hover
 		if host._roster_pill_icon != null:
-			host._roster_pill_icon.texture = UIIcons.texture_at("party", 20, surf)
+			host._roster_pill_icon.texture = UIIcons.texture_at("party", 24, surf)
 		if host._roster_pill_label != null:
 			host._roster_pill_label.add_theme_color_override("font_color", Color(t.ink))
+		if host.roster_pill_button is ArtifactBtn:
+			(host.roster_pill_button as ArtifactBtn).set_ambient(dark_ui, Color(t.accent))
 	if host.oil_button != null:
-		var oh  := host.oil_button.get_theme_stylebox("hover") as StyleBoxFlat
-		if oh != null:
-			oh.bg_color = t.hover
 		host._refresh_team_oil_button()
-	if host._charm_sep != null:
-		host._charm_sep.color = t.divider
 	if host.charm_prep_button != null:
-		var ch  := host.charm_prep_button.get_theme_stylebox("hover") as StyleBoxFlat
-		if ch != null:
-			ch.bg_color = t.hover
+		if host.charm_prep_button is ArtifactBtn:
+			(host.charm_prep_button as ArtifactBtn).set_ambient(dark_ui, Color(t.accent))
 		host._refresh_team_charm_button()
 	_refresh_start_button_theme(host)
 
@@ -651,9 +641,22 @@ static func _refresh_start_button_theme(host: Control) -> void:
 	var pal: Dictionary = REGION_CTA_PALETTES[idx]
 	var t  = host._active_ui_theme()
 	var dark_ui  := bool(t.get("dark", false))
-	var dis_font: Color = Color(t.muted) if dark_ui else Color("7b7060")
 	var colors: Array = pal.start if host._start_button_mode == "start" else pal.retry
-	UI.style_war_order_button_custom(host.start_button, colors, String(pal.dis_bg), String(pal.dis_trim), dis_font, 22.0, 8.0)
+	var art_btn := host.start_button as ArtifactBtn
+	if art_btn != null:
+		var variant := "%s|%s|%s|%s|normal" % [String(colors[0]), String(colors[1]), String(colors[2]), String(colors[3])]
+		art_btn.set_variant(variant)
+		art_btn.set_ambient(dark_ui, Color(String(colors[3])))
+		art_btn.whisper_text = host.start_button.text
+		art_btn.accessibility_name = host.start_button.text
+		var glyph := GameText.battle_ui("expedition_artifacts.seal_march")
+		if host._start_button_mode == "retry":
+			glyph = GameText.battle_ui("expedition_artifacts.seal_locked") if not host._locked_preview.is_empty() else GameText.battle_ui("expedition_artifacts.seal_battle")
+		elif host._start_button_mode == "occupied":
+			glyph = GameText.battle_ui("expedition_artifacts.seal_battle")
+		art_btn.seal_glyph = glyph
+		art_btn.seal_glyph_color = Color("fff7df") if not host.start_button.disabled else Color("e8dfd0")
+		art_btn.queue_redraw()
 	if host._start_button_mode == "occupied":
 		var entry: Dictionary = host._locked_preview if not host._locked_preview.is_empty() else host._selected_details
 		var assignment: Dictionary = entry.get("assignment", {})
@@ -665,7 +668,7 @@ static func _refresh_start_button_theme(host: Control) -> void:
 				host.start_button.remove_meta("ui_icon_id")
 			host.start_button.icon = UIIcons.team_banner(team, 22)
 			host.start_button.add_theme_constant_override("icon_max_width", 22)
-			host.start_button.add_theme_color_override("icon_disabled_color", Color.WHITE)
+			host.start_button.add_theme_color_override("icon_disabled_color", Color(0, 0, 0, 0))
 
 
 static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:

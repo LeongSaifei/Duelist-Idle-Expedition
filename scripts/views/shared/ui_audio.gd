@@ -7,7 +7,7 @@ var _actor_samples := {}
 const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
 var _variant_index := {}
 const SAMPLE_RATE := 22050
-const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume"]
+const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume", "taiko_war_drum", "blade_unsheathe", "gong_retreat"]
 const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact"]
 const LIGHT_IMPACTS := ["blade_hit", "arrow_hit", "armor_hit"]
 const HEAVY_IMPACTS := ["heavy_hit", "boss_impact"]
@@ -60,6 +60,16 @@ const KIND_COOLDOWN_MS := {
 	"ritual_bells": 350,
 	"cart_roll": 155,
 	"stone_lantern": 85,
+	"taiko_war_drum": 180,
+	"hanko_stamp": 90,
+	"flask_cork": 85,
+	"clapper_pause": 75,
+	"gong_warn": 110,
+	"gong_retreat": 180,
+	"hourglass_flip": 75,
+	"banner_flutter": 65,
+	"blade_hover": 95,
+	"blade_unsheathe": 160,
 }
 const CLAIM_PITCHES := [1.0, 1.06, 1.122, 1.189, 1.26]
 const GROWTH_PITCHES := [1.0, 1.045, 1.095, 1.15, 1.21, 1.275, 1.345]
@@ -196,6 +206,8 @@ const KNOWN_KINDS := [
 	"stair_up", "stair_down", "lantern_sway", "hearth_crackle", "blade_ring", "incense_chime",
 	"blade_hit", "heavy_hit", "arrow_hit", "fireball_boom",
 	"unit_down", "wave_drum", "victory_stamp", "defeat_drum",
+	"taiko_war_drum", "hanko_stamp", "flask_cork", "clapper_pause",
+	"gong_warn", "gong_retreat", "hourglass_flip", "banner_flutter",
 ]
 var enabled := true
 var _is_headless := false

@@ -1,6 +1,6 @@
 # 远征整备与行军绘卷
 
-[界面文档](README.md) · [远征 50 关美术库](expedition-art-catalog.md) · [远征布局与美术手册](../battle/MAP_THEMES.md)
+[界面文档](README.md) · [远征与战斗界面规范](expedition-battle-ui.md) · [远征 50 关美术库](expedition-art-catalog.md) · [远征布局与美术手册](../battle/MAP_THEMES.md)
 
 远征在 `1120 × 700` 无顶栏管理窗口中全幅展开：上方为可横向拖动的兵法沙盘行军绘卷，下方为单条关卡简报、活态角色编队与启程操作栏。
 

@@ -15,6 +15,7 @@
 | [场景编辑](scene-editing.md) | 场景入口、固定与动态节点、布局适配、替换素材 |
 | [居所设计与接口](roster-preparation.md) | 多楼层町家大厅、396px 单层胡桃木卷宗、书法木匾、天赋刻度条、统一 `Lv N` 规范与模块接口 |
 | [远征整备](expedition-preparation.md) | 行军绘卷、50 关长路线、关卡简报、编队与资源加载 |
+| [远征与战斗界面规范](expedition-battle-ui.md) | 拟物器物谱系（14 件 1× 器物）、无边框柔雾顶栏、深胡桃木漆案、光学居中排版、静默退隐与模块接口 |
 | [远征 50 关美术库](expedition-art-catalog.md) | 10 组路线地貌、50 张独立地标与预览入口 |
 | [设置页面](settings.md) | 像素书斋手记设计规范、朱砂焦点预算、五卷架构、公共接口与偏好持久化契约 |
 | [历书设计与接口](almanac.md) | 双开线装历书、浅色桧木拟物按钮、四级节庆标记、月历⇄七日预报、24h 曲线悬停读数与契约接口 |
@@ -43,6 +44,7 @@
 | 功绩阁绘马挂架与五态绘马牌 | `scripts/contracts/achievement_contract.gd`、`scripts/views/codex/achievement_{page,card,badge}.gd`、`assets/icons/achievements/`、`assets/icons/achievements/categories/` |
 | 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/camp_facility.gd`、`scripts/views/camp/camp_dock.gd`、`scripts/views/camp/camp_villagers.gd`、`assets/camp/shaders/camp_building.gdshader` |
 | 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/camp/shaders/camp_*.gdshader` |
+| 远征舆图与战斗拟物器物层 | `scripts/views/expedition/expedition_{artifacts,artifact_btn,battle_layer,battle_hud,hud_widgets,deploy_bench_card,report_presenter}.gd` |
 | 案头演武对阵沙盘（PvP） | `scripts/views/expedition/pvp_page.gd`、`scenes/ui/pages/pvp_page.tscn` |
 | 图鉴对开博物帖、栖境与契约 | `scripts/contracts/codex_contract.gd`、`scripts/models/codex.gd`、`scripts/views/codex/codex_{page,book_chrome,almanac_spread,card,habitat}.gd` |
 | 手抄和纸弹窗与离线「归营围炉」明信片 | `scripts/views/shared/confirmation_dialog.gd`、`scripts/views/camp/offline_receipt.gd`、`scripts/views/camp/offline_camp_vignette.gd` |
