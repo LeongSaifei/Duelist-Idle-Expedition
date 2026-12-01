@@ -673,6 +673,7 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 	var is_unseen := false
 	var is_selected := false
 	var is_lifted := false
+	var is_set_partner := false
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(96, 102)
@@ -759,6 +760,16 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 			var dc := Vector2(left_x + 4.0, 10.0)
 			draw_circle(dc, 3.4, Color("d64532"))
 			draw_circle(dc - Vector2(0.8, 0.8), 1.2, Color("fae0b0"))
+			left_x += 10.0
+		if is_set_partner and not is_selected:
+			# Subtle antique-gold diamond inlay indicating curio set partner (zero text/wireframe)
+			var pc := Vector2(left_x + 4.0, 10.0)
+			draw_circle(pc, 5.2, Color("e8c468", 0.20))
+			draw_colored_polygon(PackedVector2Array([
+				pc + Vector2(0.0, -3.4), pc + Vector2(3.4, 0.0),
+				pc + Vector2(0.0, 3.4), pc + Vector2(-3.4, 0.0),
+			]), Color("e8c36a", 0.92))
+			draw_circle(pc, 1.1, Color("fff3cc", 0.90))
 		if not owner_str.is_empty():
 			var sc := Vector2(w - 15.0, 15.0)
 			var seal_glyph := GameText.shop_bag_ui("bag_page.build_item_controls_28") if owner_str == GameText.interface("bag_shop.snapshot_bag.owner") else GameText.shop_bag_ui("bag_page.build_keepsake_controls_3")

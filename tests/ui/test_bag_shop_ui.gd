@@ -288,6 +288,26 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(BagShop.is_curio_displayed(model.state, "celadon_censer"),
 		"bag_shop ui: dragging a curio onto the miniature Tokonoma alcove displays it directly")
+	# Curio set hierarchy check: active set seal sits on Tokonoma top beam, bonus strip stays pure numeric, partner cubby shows gold diamond
+	check.call(bag_p.curio_display_bar.active_set_names.has("茶席清赏")
+		and not bag_p.curio_bonus_lbl.text.contains("茶席清赏")
+		and bag_p.curio_bonus_lbl.text.contains("营地产出"),
+		"bag_shop ui: active curio set plaque is separated from pure numeric Tokonoma bonus strip")
+	var partner_marked := false
+	var self_not_partner := true
+	for c in bag_p.grid_container.get_children():
+		if String(c.get("item_name")) == "锦纹茶罐" and bool(c.get("is_set_partner")):
+			partner_marked = true
+		if String(c.get("item_name")) == "青瓷香炉" and bool(c.get("is_set_partner")):
+			self_not_partner = false
+	check.call(partner_marked and self_not_partner,
+		"bag_shop ui: selecting a curio subtly marks its set partner cubby without marking itself")
+	var back_labels := []
+	for lbl in bag_p.washi_back.find_children("*", "Label", true, false):
+		back_labels.append((lbl as Label).text)
+	var back_joined := "\n".join(back_labels)
+	check.call(back_joined.contains("茶席清赏") and back_joined.contains("锦纹茶罐") and back_joined.contains("共鸣"),
+		"bag_shop ui: back-face curio set block separates set title, member tags and pure resonance effect")
 	# Physical Tokonoma diorama: seasonal scroll sync + two-step click (focus -> second click removes)
 	bag_p.apply_environment_context({"season": 2, "daylight": Vector3(0.0, 0.3, 0.6), "rain_rate": 0.4})
 	check.call(bag_p.curio_display_bar.season == 2 and bag_p.curio_display_bar.entries.size() >= 2,
