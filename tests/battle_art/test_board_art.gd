@@ -42,7 +42,7 @@ func _run() -> void:
 		var raw: Dictionary=actual.map.duplicate(true);raw.erase("visual")
 		check(raw==preload("res://scripts/models/expedition.gd").MAPS[id],"loading actual map never edits expedition definitions")
 	var original:=Examples.document(10,8,"segments")
-	var battle=preload("res://scripts/views/expedition/expedition_battle.gd").new()
+	var battle=preload("res://scripts/views/expedition/battle/expedition_battle.gd").new()
 	root.add_child(battle);battle.size=Vector2(1200,700)
 	battle.set_snapshot({"map":original.map,"units":[]})
 	check(is_equal_approx(battle._cell_size().x,battle._cell_size().y),"official expedition uses the same square grid layout")

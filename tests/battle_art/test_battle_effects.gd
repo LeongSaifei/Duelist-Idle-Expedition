@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Battle := preload("res://scripts/views/expedition/expedition_battle.gd")
+const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
 const Vfx := Battle.VfxCanvas
 var failures := 0

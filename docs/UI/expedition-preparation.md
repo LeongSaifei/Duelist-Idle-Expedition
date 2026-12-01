@@ -15,7 +15,7 @@
 - **统一光照与悬浮文字**：地表逐列构建像素岩土网格并与地标脚底衔接；太阳方向 `(-.55,-.36,1)`、云影与最多 8 盏局部暖光（选中关卡与营火）由 `expedition_lighting.gdshaderinc` 共享计算。关卡编号「第一关」至「第五十关」共用 `Expedition.stage_name_at()`，文字直接悬浮于场景中，无实色底板或矩形焦点框。
 - **区域解锁**：每区决斗胜利后沿用营地规则同步更新 `state.unlocked` 并开放下一区；营火等级上限随区域解锁最高达 37，成员等级上限为 40。「前三章全制霸」秘闻仍对应前三个区域的 15 关。各地域的搭配见[舆图地域与战场美术](../battle/MAP_THEMES.md#舆图地域与战场美术)，各关布局与美术方案见 [逐关配置](../../data/expedition/stages/)。
 - **双队并行与关卡占用**：地图在作战地标上方显示对应队旗，甲队朱红、乙队靛蓝，关名使用同一旗色。队旗缓慢闪烁，开启「减少动态效果」后常亮。点选作战关卡，右下战令显示队旗与「正在作战」。当前队伍作战时，即使预览其他关卡，战令也显示该队正在作战。布阵和自动出发倒计时分别显示「正在布阵」和「等待出发」。底部队旗下使用共用队伍状态显示「闲置」「第 N 关」或「战败」。悬停、选中或点开预览的地标沿建筑剪影显示白边。底部队旗可进入已有战场；战场内可返回舆图。详见 [双队并行远征](../gameplay/parallel-teams.md)。
-- **底部简报与活态编队**：左侧两行常驻关名、波次、地形、奖励与内联「出没」魔物缩略头像（未遭遇呈剪影问号，首领配金印；点击任意魔物直达 [图鉴](codex-system-design.md) 详情并支持一键返回远征；耗时与首通/再战说明收于提示）。右侧编队栏（`scripts/views/expedition/expedition_formation.gd`）采用胡桃木纹纸卡承载活态 `PixelActor` 待机角色；点击「编队」横向展开已招募成员，支持拖放上阵、替换、交换顺位或先选后放，调整后仍需显式确认启程。开战后整备收起，战场占满视口。
+- **底部简报与活态编队**：左侧两行常驻关名、波次、地形、奖励与内联「出没」魔物缩略头像（未遭遇呈剪影问号，首领配金印；点击任意魔物直达 [图鉴](codex-system-design.md) 详情并支持一键返回远征；耗时与首通/再战说明收于提示）。右侧编队栏（`scripts/views/expedition/formation/expedition_formation.gd`）采用胡桃木纹纸卡承载活态 `PixelActor` 待机角色；点击「编队」横向展开已招募成员，支持拖放上阵、替换、交换顺位或先选后放，调整后仍需显式确认启程。开战后整备收起，战场占满视口。
 
 ## 交互与输入规则
 
@@ -52,8 +52,8 @@
 | 模块 | 文件 |
 | --- | --- |
 | 整备场景与流程 | `scenes/ui/components/expedition_preparation.tscn`、`scripts/views/expedition/expedition_page.gd`、`expedition_team_tabs.gd`、`expedition_formation.gd` |
-| 长路线与地标按钮 | `scripts/views/expedition/expedition_map.gd`、`expedition_route_marker.gd` |
-| 分层世界与光照 | `scripts/views/expedition/expedition_world.gd`、`expedition_biomes.gd`、`expedition_terrain.gd`、`expedition_horizon.gd`、`expedition_light_rig.gd`、`expedition_ground_aprons.gd`、`expedition_leaves.gd`、`expedition_scenery.gd` |
+| 长路线与地标按钮 | `scripts/views/expedition/world/expedition_map.gd`、`expedition_route_marker.gd` |
+| 分层世界与光照 | `scripts/views/expedition/world/expedition_world.gd`、`expedition_biomes.gd`、`expedition_terrain.gd`、`expedition_horizon.gd`、`expedition_light_rig.gd`、`expedition_ground_aprons.gd`、`expedition_leaves.gd`、`expedition_scenery.gd` |
 | 绘卷 Shader | `assets/expedition/shaders/expedition_{landscape,mist,landmark,shadow,camp_ground,panorama}.gdshader`、`expedition_lighting.gdshaderinc` |
 | 玩法与绑定 | `scripts/models/expedition_provider.gd`、`expedition.gd`、`game_model.gd`、`scripts/views/shared/game_view.gd` |
 

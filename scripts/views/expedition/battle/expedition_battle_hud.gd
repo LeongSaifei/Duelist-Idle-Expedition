@@ -6,9 +6,9 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
-const DeployBenchCard = preload("res://scripts/views/expedition/expedition_deploy_bench_card.gd")
-const Specs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
+const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
+const DeployBenchCard = preload("res://scripts/views/expedition/formation/expedition_deploy_bench_card.gd")
+const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = Specs.WASHI_TEX
 const WALNUT_TEX = Specs.WALNUT_TEX
 const BAMBOO_TEX = Specs.BAMBOO_TEX
@@ -20,9 +20,9 @@ const BOTTOM_HUD_INSET := 12.0
 const INSPECT_LEFT_INSET := 282.0
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const TugOfWarBar = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").TugOfWarBar
-const AllyToken = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").AllyToken
-const UnitInspectCard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").UnitInspectCard
+const TugOfWarBar = preload("res://scripts/views/expedition/battle/expedition_hud_widgets.gd").TugOfWarBar
+const AllyToken = preload("res://scripts/views/expedition/battle/expedition_hud_widgets.gd").AllyToken
+const UnitInspectCard = preload("res://scripts/views/expedition/battle/expedition_hud_widgets.gd").UnitInspectCard
 
 
 const STATUS_COPY_SIZE := 14

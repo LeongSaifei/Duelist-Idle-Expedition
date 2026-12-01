@@ -5,15 +5,15 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
+const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const Specs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
+const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = Specs.WASHI_TEX
 const WALNUT_TEX = Specs.WALNUT_TEX
 const BAMBOO_TEX = Specs.BAMBOO_TEX
-const TriumphBanner = preload("res://scripts/views/expedition/expedition_report_canvas.gd").TriumphBanner
-const TriumphBackdrop = preload("res://scripts/views/expedition/expedition_report_canvas.gd").TriumphBackdrop
-const SquadPlinth = preload("res://scripts/views/expedition/expedition_report_canvas.gd").SquadPlinth
+const TriumphBanner = preload("res://scripts/views/expedition/formation/expedition_report_canvas.gd").TriumphBanner
+const TriumphBackdrop = preload("res://scripts/views/expedition/formation/expedition_report_canvas.gd").TriumphBackdrop
+const SquadPlinth = preload("res://scripts/views/expedition/formation/expedition_report_canvas.gd").SquadPlinth
 
 
 static var _lantern_glow_cache: GradientTexture2D

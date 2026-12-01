@@ -1,6 +1,6 @@
 extends SceneTree
 ## Capture actual core snapshots through the expedition renderer, at a fixed island framing.
-const Battle=preload("res://scripts/views/expedition/expedition_battle.gd")
+const Battle=preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Sim=preload("res://scripts/battle_core/point_circle/sim.gd")
 const Library=preload("res://scripts/battle_art/board_art_library.gd")
 const Config=preload("res://scripts/battle_core/point_circle/config.gd")

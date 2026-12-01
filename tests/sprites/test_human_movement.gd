@@ -1,6 +1,6 @@
 extends SceneTree
 ## Exercise actual battle presentation transitions, including retained clip names.
-const Battle = preload("res://scripts/views/expedition/expedition_battle.gd")
+const Battle = preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 var checks := 0
 var failures := 0
 

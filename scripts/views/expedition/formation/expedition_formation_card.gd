@@ -3,7 +3,7 @@ extends RefCounted
 
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Formation = preload("res://scripts/views/expedition/expedition_formation.gd")
+const Formation = preload("res://scripts/views/expedition/formation/expedition_formation.gd")
 
 
 

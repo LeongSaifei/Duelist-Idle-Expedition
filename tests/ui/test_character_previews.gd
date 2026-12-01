@@ -90,7 +90,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(is_equal_approx(necromancer_height / knight_height, 104.0 / 38.0), "tall necromancer remains proportionally larger than the small knight")
 	# 战场体型采用全战场统一像素密度原画标尺（AUTHORED_BODY_RULER = 50px 对应 FIGURE_CELLS 格）：
 	# 所有人类与魔物共享同一逻辑像素缩放倍率，颗粒粗细全局一致，真实保留原图高矮差。
-	var battle := preload("res://scripts/views/expedition/expedition_battle.gd").new()
+	var battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd").new()
 	tree.root.add_child(battle)
 	var units := [
 		{"id": "small", "visual": "Humans/Knight/Bulwark", "team": "red"},
@@ -120,7 +120,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"a giant's art stays within a head of a humanoid (%.2fx)" % (giant_height / maxf(1.0, reference)))
 	battle.queue_free()
 	# 暖纸战场使用柔和玉绿 / 灰蓝；可读性来自明暗反差，而不是荧光饱和度。
-	var bar := preload("res://scripts/views/expedition/expedition_battle.gd").new()
+	var bar := preload("res://scripts/views/expedition/battle/expedition_battle.gd").new()
 	tree.root.add_child(bar)
 	var fills := {"ally": bar.BAR_ALLY, "enemy": bar.BAR_ENEMY,
 		"mid": bar.BAR_MID, "low": bar.BAR_LOW}

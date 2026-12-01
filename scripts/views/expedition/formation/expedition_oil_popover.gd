@@ -14,7 +14,7 @@ signal closed
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
-const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
+const HudSpecs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 

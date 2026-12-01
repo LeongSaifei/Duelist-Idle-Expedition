@@ -1345,7 +1345,7 @@ func check_layout(context: String) -> void:
 		while parent != null:
 			# Pooled route buttons may extend beyond their deliberately clipped
 			# horizontal viewport. Validate the visible part, not the world rect.
-			if parent.get_script() == preload("res://scripts/views/expedition/expedition_map.gd") and parent.scrolling_route:
+			if parent.get_script() == preload("res://scripts/views/expedition/world/expedition_map.gd") and parent.scrolling_route:
 				visible_rect=visible_rect.intersection(parent.get_global_rect())
 			if parent is ScrollContainer and not parent.get_global_rect().encloses(visible_rect):
 				clipped = true

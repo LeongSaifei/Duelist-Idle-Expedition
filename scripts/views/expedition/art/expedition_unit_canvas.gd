@@ -2,8 +2,8 @@ extends RefCounted
 ## Renders and animates units, health bars, shadows and defeat poses.
 
 
-const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
-const MovingSprite = preload("res://scripts/views/expedition/expedition_moving_sprite.gd")
+const Specs = preload("res://scripts/views/expedition/battle/expedition_battle_specs.gd")
+const MovingSprite = preload("res://scripts/views/expedition/battle/expedition_moving_sprite.gd")
 const ProjectileArt = preload("res://scripts/battle_art/projectile_art.gd")
 const RED_TINT := Color(1.0, 0.97, 0.91)
 const BLUE_TINT := Color(0.91, 0.96, 1.0)

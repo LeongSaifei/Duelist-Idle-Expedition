@@ -1,7 +1,7 @@
 extends AnimatedSprite2D
 ## Battle-only playback state. Positions and stride lengths are measured in board cells.
 
-const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
+const Specs = preload("res://scripts/views/expedition/battle/expedition_battle_specs.gd")
 const MOVE_ACTIONS := [&"run", &"walk", &"runfast", &"run_fast", &"move", &"float", &"hover", &"fly", &"crawl", &"slither", &"idle"]
 const GROUND_GAITS := [&"run", &"walk", &"runfast", &"run_fast", &"move", &"crawl", &"slither"]
 const ENTER_VERTICAL := 0.25

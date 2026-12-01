@@ -3,7 +3,7 @@ extends SceneTree
 ## sparse-role procedural motion, hitstop-to-slowmo handoff, SFX mix hierarchy,
 ## continuous bridge footsteps, and BGM busy-mix observation.
 
-const Battle := preload("res://scripts/views/expedition/expedition_battle.gd")
+const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const UiAudio := preload("res://scripts/views/shared/ui_audio.gd")
 const ArtLibrary := preload("res://scripts/battle_art/board_art_library.gd")
 

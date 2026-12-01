@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Layer := preload("res://scripts/views/expedition/expedition_battle_layer.gd")
+const Layer := preload("res://scripts/views/expedition/battle/expedition_battle_layer.gd")
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
 
 var failures := 0

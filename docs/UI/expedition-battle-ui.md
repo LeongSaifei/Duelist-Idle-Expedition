@@ -49,7 +49,7 @@
 
 ### 1. 全量 1× 器物谱系（14 种）
 
-所有非矩形拟物器物统一由 `scripts/views/expedition/expedition_artifacts.gd` 按 **1× 原生像素密度** 程序化绘制，严格采用 `TEXTURE_FILTER_NEAREST` 近邻采样与柔和漆褐/深靛描边（禁用死黑粗框），纹理按 `kind|variant` 缓存并注册至 `CacheRegistry`。
+所有非矩形拟物器物统一由 `scripts/views/expedition/art/expedition_artifacts.gd` 按 **1× 原生像素密度** 程序化绘制，严格采用 `TEXTURE_FILTER_NEAREST` 近邻采样与柔和漆褐/深靛描边（禁用死黑粗框），纹理按 `kind|variant` 缓存并注册至 `CacheRegistry`。
 
 | 器物 ID | 原生尺寸 | 所属界面 | 材质、变体与微物理 | 程序化拟音 |
 | --- | :---: | --- | --- | --- |
@@ -165,16 +165,16 @@ Typography.draw_text(canvas, font, baseline, value, font_size, col)
 | 脚本 | 职责 | 公共接口 / 信号 / 缓存契约 |
 | --- | --- | --- |
 | `scripts/models/expedition_provider.gd` | 远征队列与当前队布阵权威状态 | `_bench_members()`（仅返回当前队成员）、`deploy_bench_hero(hid, cell)`、`recall_deployed_hero(hid)`（暂撤保留队籍）、`quick_deploy_bench_hero(hid)`、`confirm_deployment()`、`reset_deployment()` |
-| `scripts/views/expedition/expedition_hud_specs.gd` | 战场配色与共享拟物绘制原语 | `battle_palette(map_data)`、`draw_chamfer_wood_panel(...)`、`draw_wood_roller_v(...)`、`draw_wood_roller_h(...)`、`draw_silk_tassel(...)`、`draw_wax_seal(...)` |
-| `scripts/views/expedition/expedition_artifacts.gd` | 14 种 1× 原生器物纹理生成器 | `get_texture(kind, variant)`、`has_kind(kind)`、`list_kinds()`、`clear_cache()`（已接入 `CacheRegistry`） |
-| `scripts/views/expedition/expedition_artifact_btn.gd` | 非矩形拟物交互按钮基类 | `configure(...)`、`set_variant()`、`set_ambient()`、`set_pips()`、`set_armed()`、`set_fighting()`、`set_motion_enabled()`、`trigger_impact()`、`trigger_flip()`、`draw_centered_copy()`；信号 `hover_entered_audio(kind)` |
+| `scripts/views/expedition/battle/expedition_hud_specs.gd` | 战场配色与共享拟物绘制原语 | `battle_palette(map_data)`、`draw_chamfer_wood_panel(...)`、`draw_wood_roller_v(...)`、`draw_wood_roller_h(...)`、`draw_silk_tassel(...)`、`draw_wax_seal(...)` |
+| `scripts/views/expedition/art/expedition_artifacts.gd` | 14 种 1× 原生器物纹理生成器 | `get_texture(kind, variant)`、`has_kind(kind)`、`list_kinds()`、`clear_cache()`（已接入 `CacheRegistry`） |
+| `scripts/views/expedition/art/expedition_artifact_btn.gd` | 非矩形拟物交互按钮基类 | `configure(...)`、`set_variant()`、`set_ambient()`、`set_pips()`、`set_armed()`、`set_fighting()`、`set_motion_enabled()`、`trigger_impact()`、`trigger_flip()`、`draw_centered_copy()`；信号 `hover_entered_audio(kind)` |
 | `scripts/views/expedition/expedition_page_canvas.gd` | 舆图章牌、印谱、军情卷轴与案台器物装配 | `_skin(host)`、`_build_chapter_plaque(host)`、`_apply_region_ui_theme(host, idx)`、`_refresh_start_button_theme(host)`、`_refresh_enemy_strip(host, entry)` |
-| `scripts/views/expedition/expedition_dual_roster.gd` | 双实木轴点将绘卷（甲/乙/备战拖拽编队） | `open(projection, selected_team)`、`present(projection, selected_team)`、`close()`、`set_motion_enabled(bool)`；信号 `assign_requested / swap_teams_requested / team_focus_requested / closed / sound_requested` |
-| `scripts/views/expedition/expedition_oil_popover.gd` | 竹轴火漆药帖（四款药油涂抹与锻造坊直达） | `open_above(anchor, forge_snap, selected_team)`、`present(forge_snap, selected_team)`、`close()`、`set_motion_enabled(bool)`；信号 `oil_apply_requested / forge_requested / closed / sound_requested` |
-| `scripts/views/expedition/expedition_battle_layer.gd` | 战场根容器与输入/抽屉/退隐协调 | `set_snapshot(dict)`、`clear()`、`set_motion_enabled(bool)`、`is_deploying()`、`toggle_command_drawer()`、`disarm_retreat_if_armed()`、`handle_keyboard_back()`、`present_team_navigation()`、`focus_settlement()` |
-| `scripts/views/expedition/expedition_battle_hud.gd` | 无边框柔雾题眉、当前队点将漆案与角落器物 | `_build_hud()`、`_update_hud()`、`present_team_navigation()`、`settlement_cue()`、`clear_cache()`（已接入 `CacheRegistry`） |
-| `scripts/views/expedition/expedition_hud_widgets.gd` | `TugOfWarBar`、`AllyToken`、`UnitInspectCard` | `TugOfWarBar.set_momentum / set_boss_health / set_motion_enabled`；`AllyToken.update_unit / set_following / set_motion_enabled`（信号 `damaged / focus_requested`）；`UnitInspectCard.set_palette / update_unit` |
-| `scripts/views/expedition/expedition_report_presenter.gd` | 双实木轴捷报绘卷展卷、落章与器物底栏 | `_build_settlement()`、`_show_settlement()`、`_finish_ending()`、`_reset_ending()`、`clear_cache()`（已接入 `CacheRegistry`） |
+| `scripts/views/expedition/formation/expedition_dual_roster.gd` | 双实木轴点将绘卷（甲/乙/备战拖拽编队） | `open(projection, selected_team)`、`present(projection, selected_team)`、`close()`、`set_motion_enabled(bool)`；信号 `assign_requested / swap_teams_requested / team_focus_requested / closed / sound_requested` |
+| `scripts/views/expedition/formation/expedition_oil_popover.gd` | 竹轴火漆药帖（四款药油涂抹与锻造坊直达） | `open_above(anchor, forge_snap, selected_team)`、`present(forge_snap, selected_team)`、`close()`、`set_motion_enabled(bool)`；信号 `oil_apply_requested / forge_requested / closed / sound_requested` |
+| `scripts/views/expedition/battle/expedition_battle_layer.gd` | 战场根容器与输入/抽屉/退隐协调 | `set_snapshot(dict)`、`clear()`、`set_motion_enabled(bool)`、`is_deploying()`、`toggle_command_drawer()`、`disarm_retreat_if_armed()`、`handle_keyboard_back()`、`present_team_navigation()`、`focus_settlement()` |
+| `scripts/views/expedition/battle/expedition_battle_hud.gd` | 无边框柔雾题眉、当前队点将漆案与角落器物 | `_build_hud()`、`_update_hud()`、`present_team_navigation()`、`settlement_cue()`、`clear_cache()`（已接入 `CacheRegistry`） |
+| `scripts/views/expedition/battle/expedition_hud_widgets.gd` | `TugOfWarBar`、`AllyToken`、`UnitInspectCard` | `TugOfWarBar.set_momentum / set_boss_health / set_motion_enabled`；`AllyToken.update_unit / set_following / set_motion_enabled`（信号 `damaged / focus_requested`）；`UnitInspectCard.set_palette / update_unit` |
+| `scripts/views/expedition/formation/expedition_report_presenter.gd` | 双实木轴捷报绘卷展卷、落章与器物底栏 | `_build_settlement()`、`_show_settlement()`、`_finish_ending()`、`_reset_ending()`、`clear_cache()`（已接入 `CacheRegistry`） |
 
 ---
 

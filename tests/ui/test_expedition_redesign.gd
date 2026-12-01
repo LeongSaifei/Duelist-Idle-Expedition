@@ -122,7 +122,7 @@ func run() -> void:
 	provider.cancel_deployment()
 	starts.clear()
 	game._navigate("expedition");provider.request_stage(Expedition.stage_id_at(0));await frame()
-	var loader := preload("res://scripts/views/expedition/expedition_departure_loader.gd")
+	var loader := preload("res://scripts/views/expedition/formation/expedition_departure_loader.gd")
 	var paths := loader.paths_for(page.battle_layer.battle_view._art._assets, page._library.entries,
 		page.party_entries, page._selected_details.get("enemy_visuals", []))
 	var cached: Array[Resource] = []

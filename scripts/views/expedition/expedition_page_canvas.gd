@@ -4,10 +4,10 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
-const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
+const HudSpecs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
-const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
+const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")

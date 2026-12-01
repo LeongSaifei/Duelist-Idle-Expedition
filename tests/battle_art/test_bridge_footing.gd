@@ -2,7 +2,7 @@ extends SceneTree
 ## Verifies bridge corridor alignment across BOTH battle_core navigation and
 ## presentation footing across all official bridge maps and visual styles.
 
-const Battle := preload("res://scripts/views/expedition/expedition_battle.gd")
+const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Terrain := preload("res://scripts/battle_core/point_circle/terrain.gd")
 const Sim := preload("res://scripts/battle_core/point_circle/sim.gd")
 const BattleConfig := preload("res://scripts/battle_core/point_circle/config.gd")

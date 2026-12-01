@@ -1,6 +1,6 @@
 extends SceneTree
 ## Native drag/click separation and bounded rendering of a long route.
-const Map=preload("res://scripts/views/expedition/expedition_map.gd")
+const Map=preload("res://scripts/views/expedition/world/expedition_map.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const Model=preload("res://scripts/models/game_model.gd")
 const Provider=preload("res://scripts/models/expedition_provider.gd")

@@ -30,16 +30,16 @@ signal deployment_confirm_requested
 signal deployment_cancel_requested
 signal redeploy_requested
 
-const ReportPresenter = preload("res://scripts/views/expedition/expedition_report_presenter.gd")
-const Hud = preload("res://scripts/views/expedition/expedition_battle_hud.gd")
+const ReportPresenter = preload("res://scripts/views/expedition/formation/expedition_report_presenter.gd")
+const Hud = preload("res://scripts/views/expedition/battle/expedition_battle_hud.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
-const DeployBenchCard = preload("res://scripts/views/expedition/expedition_deploy_bench_card.gd")
-const Battle = preload("res://scripts/views/expedition/expedition_battle.gd")
+const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
+const DeployBenchCard = preload("res://scripts/views/expedition/formation/expedition_deploy_bench_card.gd")
+const Battle = preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
-const Specs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
+const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WALNUT_TEX = Specs.WALNUT_TEX
 const WASHI_TEX = Specs.WASHI_TEX
 const BAMBOO_TEX = Specs.BAMBOO_TEX
@@ -161,14 +161,14 @@ var _retreat_armed := false
 var _retreat_arm_timer := 0.0
 var _primary_settle_button: Button
 
-const TugOfWarBar = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").TugOfWarBar
-const AllyToken = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").AllyToken
-const UnitInspectCard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").UnitInspectCard
+const TugOfWarBar = preload("res://scripts/views/expedition/battle/expedition_hud_widgets.gd").TugOfWarBar
+const AllyToken = preload("res://scripts/views/expedition/battle/expedition_hud_widgets.gd").AllyToken
+const UnitInspectCard = preload("res://scripts/views/expedition/battle/expedition_hud_widgets.gd").UnitInspectCard
 
-const ScrollRoller = preload("res://scripts/views/expedition/expedition_report_canvas.gd").ScrollRoller
-const TriumphBanner = preload("res://scripts/views/expedition/expedition_report_canvas.gd").TriumphBanner
-const TriumphBackdrop = preload("res://scripts/views/expedition/expedition_report_canvas.gd").TriumphBackdrop
-const SquadPlinth = preload("res://scripts/views/expedition/expedition_report_canvas.gd").SquadPlinth
+const ScrollRoller = preload("res://scripts/views/expedition/formation/expedition_report_canvas.gd").ScrollRoller
+const TriumphBanner = preload("res://scripts/views/expedition/formation/expedition_report_canvas.gd").TriumphBanner
+const TriumphBackdrop = preload("res://scripts/views/expedition/formation/expedition_report_canvas.gd").TriumphBackdrop
+const SquadPlinth = preload("res://scripts/views/expedition/formation/expedition_report_canvas.gd").SquadPlinth
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

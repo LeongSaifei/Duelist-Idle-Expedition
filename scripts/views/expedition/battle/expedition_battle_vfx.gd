@@ -5,7 +5,7 @@ extends RefCounted
 const ProjectileArt = preload("res://scripts/battle_art/projectile_art.gd")
 const MeleeArt = preload("res://data/expedition/melee_art.json")
 const BoardLayout = preload("res://scripts/battle_art/board_art_layout.gd")
-const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
+const Specs = preload("res://scripts/views/expedition/battle/expedition_battle_specs.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const ARRIVAL_LIFE = Specs.ARRIVAL_LIFE
 const BAR_BACK = Specs.BAR_BACK

@@ -1,10 +1,10 @@
 extends SceneTree
 ## Regression suite for Character Animation System V2 (Phase 1 + Phase 2 Core).
 
-const Battle := preload("res://scripts/views/expedition/expedition_battle.gd")
+const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
 const MotionContract := preload("res://scripts/contracts/character_motion_contract.gd")
-const ActorMotion := preload("res://scripts/views/expedition/expedition_actor_motion.gd")
+const ActorMotion := preload("res://scripts/views/expedition/battle/expedition_actor_motion.gd")
 const Library := preload("res://scripts/views/shared/character_library.gd")
 const PixelActor := preload("res://scripts/views/shared/pixel_actor.gd")
 const Expedition := preload("res://scripts/models/expedition.gd")

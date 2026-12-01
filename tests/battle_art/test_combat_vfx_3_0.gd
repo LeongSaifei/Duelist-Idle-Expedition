@@ -7,9 +7,9 @@ extends SceneTree
 ## - Module C: finisher_zing / danger_glint / dissolve_ash PCM cues, 5-step stereo panning (-2..+2),
 ##             180ms Impact Mix Ducking, reduced-motion & zero light-slot invariants.
 
-const Battle := preload("res://scripts/views/expedition/expedition_battle.gd")
-const VfxDepth := preload("res://scripts/views/expedition/expedition_vfx_depth.gd")
-const BattleSfx := preload("res://scripts/views/expedition/battle_sfx.gd")
+const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
+const VfxDepth := preload("res://scripts/views/expedition/battle/expedition_vfx_depth.gd")
+const BattleSfx := preload("res://scripts/views/expedition/battle/battle_sfx.gd")
 const UiAudio := preload("res://scripts/views/shared/ui_audio.gd")
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
 

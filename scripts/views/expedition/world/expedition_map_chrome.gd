@@ -4,7 +4,7 @@ class_name ExpeditionMapChrome
 ## 包含：十章地域风貌像素章印（18×18）、前沿红旗小标（12×12）与双队军旗徽章（22×22）。
 
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
-const Biomes = preload("res://scripts/views/expedition/expedition_biomes.gd")
+const Biomes = preload("res://scripts/views/expedition/world/expedition_biomes.gd")
 
 static var _crest_cache: Dictionary = {}
 static var _team_cache: Dictionary = {}

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Preview entries describe art only. They are never added to the battle provider.
-const Biomes=preload("res://scripts/views/expedition/expedition_biomes.gd")
+const Biomes=preload("res://scripts/views/expedition/world/expedition_biomes.gd")
 const KINDS=["outpost","pass","supply","camp","duel"]
 
 static func entries() -> Array:

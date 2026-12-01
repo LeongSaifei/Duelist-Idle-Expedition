@@ -10,7 +10,7 @@
     "scripts/views/camp/courtyard/camp_villagers.gd": 1555,
     "scripts/views/codex/achievement_page.gd": 1705,
     "scripts/views/codex/codex_page.gd": 1815,
-    "scripts/views/expedition/expedition_battle.gd": 1770,
+    "scripts/views/expedition/battle/expedition_battle.gd": 1770,
     "scripts/views/residence/residence_hall_stage.gd": 1714,
     "scripts/views/shared/game_view.gd": 1899,
     "scripts/views/shop_bag/bag_desk_chrome.gd": 1961,
@@ -27,7 +27,6 @@
   },
   "code_dir_max_files": {
     "scripts/models": 57,
-    "scripts/views/expedition": 48,
     "scripts/views/shared": 73
   },
   "views_stylebox_flat_new_max": 0,

@@ -19,7 +19,7 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
+const HudSpecs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 const BAMBOO_TEX = preload("res://assets/ui/textures/bamboo_grain.png")
 

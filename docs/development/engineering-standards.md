@@ -141,7 +141,7 @@
   - `BagDetailPresenter`（`scripts/views/shop_bag/bag_detail_presenter.gd`）：行囊右页详单、情境操作印章、挚友信物丝绦架与快捷寄售交互；
   - `CampCalendarPhenomena`（`scripts/models/camp_calendar_phenomena.gd`）：无状态天文日月、日内微气候、天象奇观与时令祝福求值。
 - **`UIAudio`（`scripts/views/shared/ui_audio.gd`）与 `Terrain`（`scripts/battle_core/point_circle/terrain.gd`）**：
-  - `UiAudioSynth`（`scripts/views/shared/ui_audio_synth.gd`）与 `BattleSfx`（`scripts/views/expedition/battle_sfx.gd`）：分离界面程序化波形合成与战斗打击/声道拟音；
+  - `UiAudioSynth`（`scripts/views/shared/ui_audio_synth.gd`）与 `BattleSfx`（`scripts/views/expedition/battle/battle_sfx.gd`）：分离界面程序化波形合成与战斗打击/声道拟音；
   - `TerrainGraph`（`scripts/battle_core/point_circle/terrain_graph.gd`）与 `TerrainSolver`（`scripts/battle_core/point_circle/terrain_solver.gd`）：分离棋盘几何可视图构建与路由求解。
 - **`CampManagement`（`scripts/views/camp/camp_management.gd`）**：
   - `CampManagementInteriors`（`scripts/views/camp/camp_management_interiors.gd`）：五厅室内结构、顶栏木牌导航、预览条与庭院热区构建；
@@ -149,8 +149,8 @@
   - `CampManagementCanvas`（`scripts/views/camp/camp_management_canvas.gd`）：障子转场幕布、檐廊木甲板、主殿卷轴木轴、竹筒水漏与朱印绘制。
 
 - **图鉴**的页壳保留卷册切换、快捷键和返回信号。[卷册呈现器](../../scripts/views/codex/codex_volume_presenter.gd)处理条目投影、筛选和卡片列表，[详情呈现器](../../scripts/views/codex/codex_entry_presenter.gd)更新右页。[书册画布](../../scripts/views/codex/codex_page_canvas.gd)构建并绘制书页、卡框和书签，几何与卷册规格归 `codex_page_specs.gd`。
-- **远征战场**的场景脚本保留输入入口、快照与绘制顺序。[HUD](../../scripts/views/expedition/expedition_battle_hud.gd)呈现战势、单位详情和备战席，[战报呈现器](../../scripts/views/expedition/expedition_report_presenter.gd)组织结算及演出。棋盘的[布阵交互](../../scripts/views/expedition/expedition_deployment_presenter.gd)、[单位绘制](../../scripts/views/expedition/expedition_unit_canvas.gd)和[视觉效果](../../scripts/views/expedition/expedition_battle_vfx.gd)按职责独立。
-- **远征准备页**管理两队视图和出发信号。[编队呈现器](../../scripts/views/expedition/expedition_formation_presenter.gd)更新选中队伍与补给，[地图画布](../../scripts/views/expedition/expedition_page_canvas.gd)构建换肤、地志和出发遮罩。[异步加载器](../../scripts/views/expedition/expedition_departure_loader.gd)按请求检查取消并预热资源，成功后由页面派发出发信号。
+- **远征战场**的场景脚本保留输入入口、快照与绘制顺序。[HUD](../../scripts/views/expedition/battle/expedition_battle_hud.gd)呈现战势、单位详情和备战席，[战报呈现器](../../scripts/views/expedition/formation/expedition_report_presenter.gd)组织结算及演出。棋盘的[布阵交互](../../scripts/views/expedition/formation/expedition_deployment_presenter.gd)、[单位绘制](../../scripts/views/expedition/art/expedition_unit_canvas.gd)和[视觉效果](../../scripts/views/expedition/battle/expedition_battle_vfx.gd)按职责独立。
+- **远征准备页**管理两队视图和出发信号。[编队呈现器](../../scripts/views/expedition/formation/expedition_formation_presenter.gd)更新选中队伍与补给，[地图画布](../../scripts/views/expedition/expedition_page_canvas.gd)构建换肤、地志和出发遮罩。[异步加载器](../../scripts/views/expedition/formation/expedition_departure_loader.gd)按请求检查取消并预热资源，成功后由页面派发出发信号。
 
 ---
 

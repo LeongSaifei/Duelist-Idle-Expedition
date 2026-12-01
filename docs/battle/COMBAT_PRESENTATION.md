@@ -7,7 +7,7 @@
 
 ## 战场 HUD、镜头与五拍捷报结算
 
-- **纯净战势 HUD（`scripts/views/expedition/expedition_battle_layer.gd`）**：开战后隐藏准备区并占满 `1120 × 700` 无顶栏视口；移除四角黑框与重复血条，仅顶部中央悬一条 6px 朱砂 vs 靛青/鎏金战势拉锯条。战势条上方依次显示当前队旗、关名和波次，波间以实时秒数替换波次（见 [双队并行远征](../gameplay/parallel-teams.md)）；波次切换采用无缝干刷水墨波次带；关卡牌始终居中显示，鼠标移到其附近的顶部区域时展开 49 px 高的和纸菜单。菜单依次显示舆图、甲队、乙队、复位、倍速、暂停和撤退，七个按钮共用底板，均为 `60 × 42`、上图下文。当前队旗下用朱砂写「当前」，闲置队旗下显示「未出征」且不可点击，另一支已出征队伍显示关卡名并可直接切换。鼠标移出关卡牌与菜单区域即收起菜单。撤退仍需二次确认，确认时按钮宽度保持固定。布阵、暂停和结算保留独立的舆图及队签入口。
+- **纯净战势 HUD（`scripts/views/expedition/battle/expedition_battle_layer.gd`）**：开战后隐藏准备区并占满 `1120 × 700` 无顶栏视口；移除四角黑框与重复血条，仅顶部中央悬一条 6px 朱砂 vs 靛青/鎏金战势拉锯条。战势条上方依次显示当前队旗、关名和波次，波间以实时秒数替换波次（见 [双队并行远征](../gameplay/parallel-teams.md)）；波次切换采用无缝干刷水墨波次带；关卡牌始终居中显示，鼠标移到其附近的顶部区域时展开 49 px 高的和纸菜单。菜单依次显示舆图、甲队、乙队、复位、倍速、暂停和撤退，七个按钮共用底板，均为 `60 × 42`、上图下文。当前队旗下用朱砂写「当前」，闲置队旗下显示「未出征」且不可点击，另一支已出征队伍显示关卡名并可直接切换。鼠标移出关卡牌与菜单区域即收起菜单。撤退仍需二次确认，确认时按钮宽度保持固定。布阵、暂停和结算保留独立的舆图及队签入口。
 - 左下角角色卡在阵亡时淡化立绘，底部显示「已阵亡」。
 - 实战、布阵和战报不弹出悬停浮注。点选单位可在右下角固定查看信息卡。实战鼠标静止 1.35 秒后，两侧命牌与信息卡淡至 46% 不透明度。移动鼠标、点击或使用键盘立即恢复。操作侧卡、暂停、布阵、结算或减少动态效果时保持完整不透明度。
 
@@ -69,16 +69,16 @@
 
 在保留纯表现层零仿真介入原则的前提下，战场动画与打击反馈拆分为三组正交的 `RefCounted` 子系统，与 `expedition_battle.gd` 共享同一套 `world_draw_transform()`（统一合成震屏与微缩放变换，不改写 `view_zoom`/`view_pan`）：
 
-- **角色动画系统 V2（[expedition_actor_motion.gd](../../scripts/views/expedition/expedition_actor_motion.gd) + [character_motion_contract.gd](../../scripts/contracts/character_motion_contract.gd) + [character_motion.json](../../data/expedition/character_motion.json)）**：
+- **角色动画系统 V2（[expedition_actor_motion.gd](../../scripts/views/expedition/battle/expedition_actor_motion.gd) + [character_motion_contract.gd](../../scripts/contracts/character_motion_contract.gd) + [character_motion.json](../../data/expedition/character_motion.json)）**：
   - 全 100 名现役角色通过唯一契约映射受击硬直（95 角色）、休眠格挡/招架/甲壳护盾（5 角色）、接敌突进（16 角色）与武器挂点；待机呼吸相位按单位 ID 确定性去同步，彻底消除同阵营齐步呼吸。
   - 全部 74 名 `[NEW]` 角色攻击动作已升级为 Option C v6（8–10 帧含刀光拖影 smear + 至少 2 套交替连招），配合前摇俯身微颤、急停挤压、转向挤压（`motion_pose` / `turn_squeeze`）、残影轨迹（上限 `18`）、锻造强化武器流光（`gear_level >= 4/7/10` 分档）与首领专属足底旋转金印气场。
-- **打击视觉 2.0（[expedition_impact_polish.gd](../../scripts/views/expedition/expedition_impact_polish.gd)）**：
+- **打击视觉 2.0（[expedition_impact_polish.gd](../../scripts/views/expedition/battle/expedition_impact_polish.gd)）**：
   - **三拍像素星芒爆发**（上限 `18`）：Beat-1 沿斩击轴倾斜的 4 尖白热棱形星芒 + 逸散像素点 → Beat-2 三段断弧和风能量环 / 格挡新月光弧 → Beat-3 贴体斩痕。
   - **重力弹跳碎屑与波次战场痕迹**：弹跳碎屑（`g = 14.5`，上限 `36`）在空中同步投射贴地小影，落地一次弹跳后沉降；波次内留存低对比战场痕迹（焦痕余烬、雾白地霜晶棱、重击地裂、毒暗渍迹、钉地箭矢，水面自动跳过，上限 `28`，切波与重置时清空）。
   - **双阶段受击闪光、顿帧局部抖动与强对比剑戟杀帧**：`actor.gdshader` 的 `hit_flash_color` 在 0–38ms 呈白热象牙，随后过渡至火/冰/电/毒/奥术/格挡材质色；顿帧窗口内仅受击者沿击打轴高频微震（`±1.65–2.3px`），施放者稳固锁帧；终结与首领击破触发 `38%` 墨木版背景压暗 + 1 帧斜向象牙白杀闪 + 扩散冲击波 + 弹簧微缩放 `zoom_punch`，首领重击触发 `26%` 聚焦压暗。
-- **呈现深度与光学 3.0（[expedition_vfx_depth.gd](../../scripts/views/expedition/expedition_vfx_depth.gd) + [actor.gdshader](../../assets/battle/shaders/actor.gdshader)）**：
+- **呈现深度与光学 3.0（[expedition_vfx_depth.gd](../../scripts/views/expedition/battle/expedition_vfx_depth.gd) + [actor.gdshader](../../assets/battle/shaders/actor.gdshader)）**：
   - **克制浮世绘变宽新月斩波**（上限 `14`）：近战连招按 `release_index` 奇偶交替旋向，头宽尾细配暗墨衬底与飞墨微点，`130–165ms` 利落收束不遮挡轮廓。
-  - **投射物 6 点历史曲线拖尾与 2.5D 地面投影**：[expedition_combat_light.gd](../../scripts/views/expedition/expedition_combat_light.gd) 为飞行投射物采样最多 6 点历史轨迹渲染真实抛物线尾迹，并在正下方地面按飞行高度 `lift` 缩放淡化投地影；水面/湿地命中激起扩散像素涟漪，陆地重击吹起局部气浪微粒。
+  - **投射物 6 点历史曲线拖尾与 2.5D 地面投影**：[expedition_combat_light.gd](../../scripts/views/expedition/battle/expedition_combat_light.gd) 为飞行投射物采样最多 6 点历史轨迹渲染真实抛物线尾迹，并在正下方地面按飞行高度 `lift` 缩放淡化投地影；水面/湿地命中激起扩散像素涟漪，陆地重击吹起局部气浪微粒。
   - **独立高斯加法辉光层（`CombatBloom`）**：作为 `CombatOverlay` 子节点挂载（`CanvasItemMaterial.BLEND_MODE_ADD` + 64×64 径向高斯柔光贴图，上限 `24` 斑），为一闪杀帧、爆发核、高能投射物与危险闪星提供自然光学溢光，零额外 `_combat_light` 光槽占用。
   - **战斗状态叙事与和风墨烬溶解**：首领蓄力 `windup_progress >= 0.58` 绽放赤金四芒危险闪星与地面朱墨预警环；属性命中后保留 `0.85s` 身体元素残留粒子与 `status_tint` 轻染；存活单位血量 `<= 22%` 触发外缘暗朱呼吸脉动（`low_hp_pulse`）；阵亡退场通过 `dissolve` 按角色原生像素密度由外向内蚀刻，配暖金/朱砂灼边与飘散墨灰余烬（同时保持 `modulate.a` 退场兼容）。
   - **属性色伤害字与印章闭环**：非友军属性伤害数字按火/冰/雷/毒/奥术着色；格挡、招架、硬壳偏折分别弹出 `13×13px` 像素小印（由 `data/copy/battle_ui.json` 的 `expedition_vfx_depth.seal_*` 提供「挡」「反」「御」），与终结「破」印统一体系。

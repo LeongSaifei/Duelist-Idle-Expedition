@@ -4,7 +4,7 @@ extends RefCounted
 const Catalog := preload("res://data/expedition/projectile_art.json")
 const BasicAttacks := preload("res://data/expedition/basic_attacks.json")
 const Foley := preload("res://scripts/views/shared/character_foley.gd")
-const Specs := preload("res://scripts/views/expedition/expedition_battle_specs.gd")
+const Specs := preload("res://scripts/views/expedition/battle/expedition_battle_specs.gd")
 # Shape, pigment and procedural contact material for art without a dedicated frame.
 const STYLES := {
 	"arrow": ["arrow", Color("#cfb895"), "wood"],

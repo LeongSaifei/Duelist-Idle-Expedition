@@ -5,7 +5,7 @@ extends RefCounted
 ## Strictly presentation-only: zero impact on battle_core simulation.
 
 const MotionContract = preload("res://scripts/contracts/character_motion_contract.gd")
-const MovingSprite = preload("res://scripts/views/expedition/expedition_moving_sprite.gd")
+const MovingSprite = preload("res://scripts/views/expedition/battle/expedition_moving_sprite.gd")
 
 const MAX_AFTERIMAGES := 18
 const MAX_GEAR_GLINTS := 18

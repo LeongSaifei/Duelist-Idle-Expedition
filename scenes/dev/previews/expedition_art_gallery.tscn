@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/views/expedition/expedition_art_gallery.gd" id="1_gallery"]
+[ext_resource type="Script" path="res://scripts/views/expedition/art/expedition_art_gallery.gd" id="1_gallery"]
 
 [node name="ExpeditionArtGallery" type="Control"]
 layout_mode = 3

@@ -5,8 +5,8 @@ extends Node2D
 const GROUND=preload("res://assets/expedition/shaders/expedition_camp_ground.gdshader")
 const PANORAMA=preload("res://assets/expedition/shaders/expedition_panorama.gdshader")
 const BIOME_ROOT="res://assets/expedition/map/frames/biomes/"
-const Terrain=preload("res://scripts/views/expedition/expedition_terrain.gd")
-const Horizon=preload("res://scripts/views/expedition/expedition_horizon.gd")
+const Terrain=preload("res://scripts/views/expedition/world/expedition_terrain.gd")
+const Horizon=preload("res://scripts/views/expedition/world/expedition_horizon.gd")
 var view: Control
 var layers: Dictionary={}
 var materials: Dictionary={}

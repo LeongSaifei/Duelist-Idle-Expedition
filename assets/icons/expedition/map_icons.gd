@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 
-const Chrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
+const Chrome = preload("res://scripts/views/expedition/world/expedition_map_chrome.gd")
 
 
 static func has_icon(key: String) -> bool:

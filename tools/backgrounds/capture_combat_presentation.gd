@@ -1,5 +1,5 @@
 extends SceneTree
-const Battle=preload("res://scripts/views/expedition/expedition_battle.gd")
+const Battle=preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Expedition=preload("res://scripts/models/expedition.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const OUT="res://.local/artifacts/combat-polish/"

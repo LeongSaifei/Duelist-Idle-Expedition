@@ -5,8 +5,8 @@ extends SceneTree
 ## - Pillar 3: Guard/parry/shell/heavy-sub procedural cues & short-window combat pitch tension
 ## - Invariants: Zero view_zoom/view_pan mutation, layer lockstep, reduced-motion cleanup, zero light-slot pollution.
 
-const Battle := preload("res://scripts/views/expedition/expedition_battle.gd")
-const ImpactPolish := preload("res://scripts/views/expedition/expedition_impact_polish.gd")
+const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
+const ImpactPolish := preload("res://scripts/views/expedition/battle/expedition_impact_polish.gd")
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
 const UiAudio := preload("res://scripts/views/shared/ui_audio.gd")
 

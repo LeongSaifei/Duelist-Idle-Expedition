@@ -3,35 +3,35 @@ extends VBoxContainer
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const MapCanvas = preload("res://scripts/views/expedition/expedition_page_canvas.gd")
-const FormationPresenter = preload("res://scripts/views/expedition/expedition_formation_presenter.gd")
+const FormationPresenter = preload("res://scripts/views/expedition/formation/expedition_formation_presenter.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
-const DepartureLoader = preload("res://scripts/views/expedition/expedition_departure_loader.gd")
+const DepartureLoader = preload("res://scripts/views/expedition/formation/expedition_departure_loader.gd")
 const Bindings=preload("res://scripts/views/shared/scene_bindings.gd")
-const BattleLayer=preload("res://scripts/views/expedition/expedition_battle_layer.gd")
-const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
-const TeamTabs=preload("res://scripts/views/expedition/expedition_team_tabs.gd")
+const BattleLayer=preload("res://scripts/views/expedition/battle/expedition_battle_layer.gd")
+const HudSpecs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
+const TeamTabs=preload("res://scripts/views/expedition/formation/expedition_team_tabs.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
-const Formation = preload("res://scripts/views/expedition/expedition_formation.gd")
-const DualRoster = preload("res://scripts/views/expedition/expedition_dual_roster.gd")
-const OilPopover = preload("res://scripts/views/expedition/expedition_oil_popover.gd")
-const SupplyPopover = preload("res://scripts/views/expedition/expedition_supply_popover.gd")
+const Formation = preload("res://scripts/views/expedition/formation/expedition_formation.gd")
+const DualRoster = preload("res://scripts/views/expedition/formation/expedition_dual_roster.gd")
+const OilPopover = preload("res://scripts/views/expedition/formation/expedition_oil_popover.gd")
+const SupplyPopover = preload("res://scripts/views/expedition/formation/expedition_supply_popover.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const MotionGuard := preload("res://scripts/views/shared/motion_guard.gd")
-const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
+const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/world/expedition_ambient_audio.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/neighbors/camp_tea_artifact_btn.gd")
-const ExpArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
+const ExpArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 static var SLOT_ROLES := Specs.SLOT_ROLES
 static var SLOT_NUMERALS := Specs.SLOT_NUMERALS
 
-const DeploymentCard = preload("res://scripts/views/expedition/expedition_formation_card.gd").DeploymentCard
+const DeploymentCard = preload("res://scripts/views/expedition/formation/expedition_formation_card.gd").DeploymentCard
 
 # Map scenery uses layers 0–5, including the foreground canopy and leaves.
 const MAP_OVERLAY_Z = Specs.MAP_OVERLAY_Z

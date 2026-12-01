@@ -14,7 +14,7 @@ const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 
 
 
-const Specs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
+const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WALNUT_TEX = Specs.WALNUT_TEX
 
 

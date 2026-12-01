@@ -10,7 +10,7 @@ extends Button
 ## renders the sculpted physical object cleanly.
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const Artifacts = preload("res://scripts/views/expedition/expedition_artifacts.gd")
+const Artifacts = preload("res://scripts/views/expedition/art/expedition_artifacts.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
