@@ -2,9 +2,9 @@ extends RefCounted
 ## Keeps detached projections and their input values. A revision advances only
 ## when the projected output changes, including changes from ticks and restores.
 
-var _inputs := {}
-var _slices := {}
-var _domain_rev := {}
+var _inputs: Dictionary[String, Array] = {}
+var _slices: Dictionary[String, Dictionary] = {}
+var _domain_rev: Dictionary[String, int] = {}
 
 
 func read(domain: String, dependencies: Array, project: Callable) -> Dictionary:

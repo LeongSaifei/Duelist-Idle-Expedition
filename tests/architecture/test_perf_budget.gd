@@ -8,11 +8,15 @@ const CampCalendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const Terrain = preload("res://scripts/battle_core/point_circle/terrain.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const PresentationCaches = preload("res://scripts/views/shared/presentation_caches.gd")
+const BattleUnitSpecScript = preload("res://scripts/contracts/types/battle_unit_spec.gd")
+const EconomyDeltaScript = preload("res://scripts/contracts/types/economy_delta.gd")
+const GameCatalogViewScript = preload("res://scripts/contracts/game_catalog_view.gd")
 
 const SNAPSHOT_COLD_BUDGET_MS := 600
 const SNAPSHOT_WARM_20X_BUDGET_MS := 100
 const TERRAIN_SOLVE_BUDGET_MS := 1500
 const CALENDAR_YEAR_BUDGET_MS := 600
+const MAX_STATIC_MEM_MB := 512.0
 
 var _checks := 0
 var _failures := 0
@@ -36,6 +40,8 @@ func _run() -> void:
 	_bench_snapshot_cache()
 	_bench_terrain_solver()
 	_bench_calendar_year()
+	_check_stage_a_contracts_and_dtos()
+	_check_stage_b_engine_services()
 	_check_cache_registry_roundtrip()
 	print("PERF_BUDGET_TIMINGS ", JSON.stringify(_timings))
 	print("PERF_BUDGET_COMPLETE checks=%d failures=%d" % [_checks, _failures])
@@ -128,6 +134,50 @@ func _bench_calendar_year() -> void:
 	_timings["calendar_96d_ms"] = elapsed_ms
 	_check(valid_days == 96, "perf: CampCalendar evaluated all 96 days cleanly (%d/96)" % valid_days)
 	_check(elapsed_ms <= CALENDAR_YEAR_BUDGET_MS, "perf: 96-day calendar evaluation within %dms (got %dms)" % [CALENDAR_YEAR_BUDGET_MS, elapsed_ms])
+
+
+func _check_stage_a_contracts_and_dtos() -> void:
+	var unit_dto := BattleUnitSpecScript.from_dict({"id": "hero_1", "side": 0, "job": "warrior", "max_hp": 240.0, "attack": 32.0})
+	var roundtrip: Dictionary = unit_dto.to_dict()
+	_check(String(roundtrip.get("id", "")) == "hero_1" and is_equal_approx(float(roundtrip.get("max_hp", 0.0)), 240.0),
+		"stageA: BattleUnitSpec typed DTO roundtrips accurately")
+	var d1 := EconomyDeltaScript.from_dict({"gold": 120, "wood": 40}, &"reward")
+	var d2 := EconomyDeltaScript.from_dict({"gold": -20, "stone": 15}, &"cost")
+	d1.merge_delta(d2)
+	_check(d1.amount_of(&"gold") == 100 and d1.amount_of(&"wood") == 40 and d1.amount_of(&"stone") == 15,
+		"stageA: EconomyDelta Dictionary[StringName, int] merges cleanly")
+	_check(GameCatalogViewScript.neighbor_ids().size() == 36 and GameCatalogViewScript.total_expedition_stages() == 50,
+		"stageA: GameCatalogView read-only contract facade exposes 36 neighbors and 50 stages")
+
+
+func _check_stage_b_engine_services() -> void:
+	var svc := AppServices.new()
+	# Native AudioServer DSP checks
+	svc.audio.set_indoor_muffle(true, 1350.0)
+	svc.audio.set_room_reverb(true, 0.12)
+	var dsp := svc.audio.dsp_state()
+	_check(bool(dsp.get("indoor_muffled", false)) and is_equal_approx(float(dsp.get("indoor_cutoff_hz", 0.0)), 1350.0),
+		"stageB: AudioService indoor LowPass DSP activates cleanly")
+	_check(bool(dsp.get("room_reverb_enabled", false)),
+		"stageB: AudioService room Reverb DSP activates cleanly")
+	svc.audio.set_indoor_muffle(false)
+	svc.audio.set_room_reverb(false)
+
+	# Native WorkerThreadPool via WorkerService
+	var tid := svc.workers.submit(func() -> int: return 6 * 7, Callable(), "perf_budget_probe")
+	var worker_res: Variant = svc.workers.wait(tid)
+	_check(int(worker_res) == 42 and svc.workers.pending_count() == 0,
+		"stageB: WorkerService executes and drains WorkerThreadPool task cleanly")
+
+	# Engine Performance telemetry + zero orphan nodes
+	var metrics := AppServices.engine_metrics()
+	_timings["static_mem_mb"] = metrics.get("static_mem_mb", 0.0)
+	_timings["orphan_nodes"] = metrics.get("orphan_node_count", -1)
+	_check(float(metrics.get("static_mem_mb", 0.0)) > 0.0 and float(metrics.get("static_mem_mb", 9999.0)) <= MAX_STATIC_MEM_MB,
+		"stageB: static memory usage within %.0f MB (got %.2f MB)" % [MAX_STATIC_MEM_MB, float(metrics.get("static_mem_mb", 0.0))])
+	_check(int(metrics.get("orphan_node_count", -1)) == 0,
+		"stageB: zero orphan nodes in SceneTree (got %d)" % int(metrics.get("orphan_node_count", -1)))
+	svc.dispose()
 
 
 func _check_cache_registry_roundtrip() -> void:

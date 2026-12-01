@@ -1,6 +1,22 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://ch3q3v02o5lpq"]
+
+[sub_resource type="AudioEffectLimiter" id="AudioEffectLimiter_master"]
+ceiling_db = -1.0
+threshold_db = -2.0
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_sfx"]
+room_size = 0.28
+damping = 0.65
+spread = 0.7
+dry = 0.96
+wet = 0.08
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_ambient"]
+cutoff_hz = 20000.0
 
 [resource]
+bus/0/effect/0/effect = SubResource("AudioEffectLimiter_master")
+bus/0/effect/0/enabled = true
 bus/1/name = &"UI"
 bus/1/solo = false
 bus/1/mute = false
@@ -13,12 +29,16 @@ bus/2/mute = false
 bus/2/bypass_fx = false
 bus/2/volume_db = 0.0
 bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("AudioEffectReverb_sfx")
+bus/2/effect/0/enabled = false
 bus/3/name = &"Ambient"
 bus/3/solo = false
 bus/3/mute = false
 bus/3/bypass_fx = false
 bus/3/volume_db = 0.0
 bus/3/send = &"Master"
+bus/3/effect/0/effect = SubResource("AudioEffectLowPassFilter_ambient")
+bus/3/effect/0/enabled = false
 bus/4/name = &"BGM"
 bus/4/solo = false
 bus/4/mute = false

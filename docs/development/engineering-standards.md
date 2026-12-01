@@ -116,7 +116,13 @@
 - **`GameView`（`scripts/views/shared/game_view.gd`）**：
   - `GameModalController`（`scripts/views/shared/game_modal_controller.gd`）：模态弹窗呈现、焦点捕获/恢复与导入导出存档对话；
   - `GameWindowShell`（`scripts/views/shared/game_window_shell.gd`）：桌宠/悬浮/收折窗口切换、鼠标穿透多边形、浮窗状态条与管理窗外框 Chrome 缓存；
+  - `GameViewSeasonalSlips`（`scripts/views/shared/game_view_seasonal_slips.gd`）与 `GameViewPreferences`（`scripts/views/shared/game_view_preferences.gd`）：岁时天象告知窗触发逻辑与设置偏好读写；
   - `RosterPagePresenter`（`scripts/views/residence/roster_page_presenter.gd`）：点将筛选排序、居所楼层分区、角色详情与装备强化面板刷新。
+- **底层引擎服务（`scripts/services/` 与 `scripts/contracts/`）**：
+  - `WorkerService`（`scripts/services/worker_service.gd`）：托管 Godot 4 `WorkerThreadPool` 后台任务，负责主线程延迟回传与退出排空（如 `UIAudio.warm_common_cues_async()`）；
+  - `AudioService`（`scripts/services/audio_service.gd`）：统一管理 5 轨总线及原生 `AudioEffectLimiter / AudioEffectLowPassFilter / AudioEffectReverb` 实时 DSP；
+  - `AppServices.engine_metrics()`：接入 Godot `Performance.get_monitor()` 与静态内存指标并输出至诊断包；
+  - `GameCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`check_engineering_standards.py` 以 `views_model_preload_max` 与 `views_deep_node_path_max` 棘轮防止越层直连与脆路径回潮。
 - **`CampVillagers`（`scripts/views/camp/camp_villagers.gd`）**：
   - `CampVillagersSpecs`（`scripts/views/camp/camp_villagers_specs.gd`）：调色板、常驻/过路小人人口规格表与节庆穿戴覆写；
   - `CampVillagersSim`（`scripts/views/camp/camp_villagers_sim.gd`）：常驻居民、过路行人、宠物、巡夜人与环境粒子的帧步进模拟；

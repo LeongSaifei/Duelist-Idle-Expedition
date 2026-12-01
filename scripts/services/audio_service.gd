@@ -46,6 +46,10 @@ var _muted: Dictionary = {
 var _duck_db: Dictionary = {}
 var _window_silent := false
 var _compact_quiet := false
+var _indoor_muffled := false
+var _indoor_cutoff_hz := 20000.0
+var _room_reverb_enabled := false
+var _room_reverb_wet := 0.08
 var _ui_sfx_enabled := true
 var _ambient_enabled := true
 var _thunder_enabled := true
@@ -66,6 +70,91 @@ static func ensure_buses() -> void:
 			AudioServer.add_bus(idx)
 			AudioServer.set_bus_name(idx, bus_name)
 			AudioServer.set_bus_send(idx, BUS_MASTER)
+	ensure_bus_effects()
+
+
+static func ensure_bus_effects() -> void:
+	var master_idx := AudioServer.get_bus_index(BUS_MASTER)
+	if master_idx >= 0 and _find_bus_effect_index(master_idx, AudioEffectLimiter) < 0:
+		var lim := AudioEffectLimiter.new()
+		lim.ceiling_db = -1.0
+		lim.threshold_db = -2.0
+		lim.soft_clip_db = 2.0
+		AudioServer.add_bus_effect(master_idx, lim)
+	var amb_idx := AudioServer.get_bus_index(BUS_AMBIENT)
+	if amb_idx >= 0 and _find_bus_effect_index(amb_idx, AudioEffectLowPassFilter) < 0:
+		var lp := AudioEffectLowPassFilter.new()
+		lp.cutoff_hz = 20000.0
+		lp.resonance = 0.5
+		AudioServer.add_bus_effect(amb_idx, lp)
+		AudioServer.set_bus_effect_enabled(amb_idx, AudioServer.get_bus_effect_count(amb_idx) - 1, false)
+	var sfx_idx := AudioServer.get_bus_index(BUS_SFX)
+	if sfx_idx >= 0 and _find_bus_effect_index(sfx_idx, AudioEffectReverb) < 0:
+		var rev := AudioEffectReverb.new()
+		rev.room_size = 0.28
+		rev.damping = 0.65
+		rev.dry = 0.96
+		rev.wet = 0.08
+		AudioServer.add_bus_effect(sfx_idx, rev)
+		AudioServer.set_bus_effect_enabled(sfx_idx, AudioServer.get_bus_effect_count(sfx_idx) - 1, false)
+
+
+static func _find_bus_effect_index(bus_idx: int, effect_type: Variant) -> int:
+	for i in AudioServer.get_bus_effect_count(bus_idx):
+		if is_instance_of(AudioServer.get_bus_effect(bus_idx, i), effect_type):
+			return i
+	return -1
+
+
+func set_indoor_muffle(muffled: bool, cutoff_hz := 1450.0) -> void:
+	_indoor_muffled = muffled
+	_indoor_cutoff_hz = clampf(cutoff_hz, 400.0, 20000.0) if muffled else 20000.0
+	var bus_idx := AudioServer.get_bus_index(BUS_AMBIENT)
+	if bus_idx < 0:
+		return
+	var fx_idx := _find_bus_effect_index(bus_idx, AudioEffectLowPassFilter)
+	if fx_idx < 0:
+		ensure_bus_effects()
+		fx_idx = _find_bus_effect_index(bus_idx, AudioEffectLowPassFilter)
+	if fx_idx >= 0:
+		var lp := AudioServer.get_bus_effect(bus_idx, fx_idx) as AudioEffectLowPassFilter
+		if lp != null:
+			lp.cutoff_hz = _indoor_cutoff_hz
+		AudioServer.set_bus_effect_enabled(bus_idx, fx_idx, muffled)
+
+
+func is_indoor_muffled() -> bool:
+	return _indoor_muffled
+
+
+func set_room_reverb(enabled: bool, wet := 0.10) -> void:
+	_room_reverb_enabled = enabled
+	_room_reverb_wet = clampf(wet, 0.0, 0.35)
+	var bus_idx := AudioServer.get_bus_index(BUS_SFX)
+	if bus_idx < 0:
+		return
+	var fx_idx := _find_bus_effect_index(bus_idx, AudioEffectReverb)
+	if fx_idx < 0:
+		ensure_bus_effects()
+		fx_idx = _find_bus_effect_index(bus_idx, AudioEffectReverb)
+	if fx_idx >= 0:
+		var rev := AudioServer.get_bus_effect(bus_idx, fx_idx) as AudioEffectReverb
+		if rev != null:
+			rev.wet = _room_reverb_wet
+		AudioServer.set_bus_effect_enabled(bus_idx, fx_idx, enabled)
+
+
+func is_room_reverb_enabled() -> bool:
+	return _room_reverb_enabled
+
+
+func dsp_state() -> Dictionary:
+	return {
+		"indoor_muffled": _indoor_muffled,
+		"indoor_cutoff_hz": _indoor_cutoff_hz,
+		"room_reverb_enabled": _room_reverb_enabled,
+		"room_reverb_wet": _room_reverb_wet,
+	}
 
 
 static func resolve_bus(preferred: StringName) -> StringName:

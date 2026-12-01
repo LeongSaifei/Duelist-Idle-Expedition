@@ -13,6 +13,7 @@ var pages: PageRegistry
 var actions: ActionRegistry
 var notifications: NotificationService
 var logger: GameLogger
+var workers: WorkerService
 
 static var _test_scopes: Array[AppServices] = []
 
@@ -25,6 +26,7 @@ func _init() -> void:
 	actions = ActionRegistry.new(bus)
 	notifications = NotificationService.new(bus)
 	logger = GameLogger.new(bus)
+	workers = WorkerService.new()
 
 
 static func install(root_node: Node, services: AppServices) -> void:
@@ -59,6 +61,21 @@ static func of(node: Node = null) -> AppServices:
 	return null
 
 
+static func engine_metrics() -> Dictionary:
+	return {
+		"fps": Performance.get_monitor(Performance.TIME_FPS),
+		"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01),
+		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01),
+		"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"primitives": int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
+		"video_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.01),
+		"static_mem_mb": snappedf(float(OS.get_static_memory_usage()) / 1048576.0, 0.01),
+		"object_count": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"orphan_node_count": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+		"low_processor_mode": OS.low_processor_usage_mode,
+	}
+
+
 func export_diagnostic_bundle(path: String, extra: Dictionary = {}) -> Error:
 	if logger == null:
 		return ERR_UNAVAILABLE
@@ -66,6 +83,9 @@ func export_diagnostic_bundle(path: String, extra: Dictionary = {}) -> Error:
 		"active_page": bus.last_page if bus != null else "",
 		"motion_enabled": bus.last_motion_enabled if bus != null else true,
 		"audio": audio.export_preferences() if audio != null else {},
+		"audio_dsp": audio.dsp_state() if audio != null else {},
+		"workers": workers.stats() if workers != null else {},
+		"engine_metrics": engine_metrics(),
 		"registered_pages": pages.keys() if pages != null else [],
 		"action_domains": actions.registered_domains() if actions != null else {},
 		"recent_notifications": notifications.history(24) if notifications != null else [],
@@ -75,6 +95,8 @@ func export_diagnostic_bundle(path: String, extra: Dictionary = {}) -> Error:
 
 
 func dispose() -> void:
+	if workers != null:
+		workers.dispose()
 	if notifications != null:
 		notifications.clear_presenters()
 		notifications.clear_history()

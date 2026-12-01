@@ -403,6 +403,30 @@ static func _side_sample(source: AudioStreamWAV, side: int) -> AudioStreamWAV:
 func set_enabled(value: bool) -> void:
 	enabled = value
 
+
+func warm_common_cues_async(workers: WorkerService) -> int:
+	if _is_headless or workers == null:
+		return -1
+	var targets: Array[String] = []
+	for kind in ["wood", "seal", "chime", "page_flip", "ema_hover", "hall_hover", "drawer_open", "drawer_close"]:
+		if not _streams.has(kind):
+			targets.append(kind)
+	if targets.is_empty():
+		return -1
+	return workers.submit(func() -> Dictionary:
+		var baked := {}
+		for kind in targets:
+			var stream := _build_cue(kind)
+			if stream != null:
+				baked[kind] = stream
+		return baked
+	, func(baked: Variant) -> void:
+		if baked is Dictionary:
+			for k in baked:
+				if not _streams.has(k):
+					_streams[k] = baked[k]
+	, "ui_audio_prewarm")
+
 func clear_requested_log() -> void:
 	last_requested_kind = ""
 	recent_requested_kinds.clear()

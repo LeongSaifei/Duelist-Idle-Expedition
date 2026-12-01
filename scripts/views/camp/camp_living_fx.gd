@@ -99,7 +99,11 @@ func emit_milestone_celebration(kind: String, anchor_x: float, ground_y: float, 
 	if not motion_enabled:
 		return
 	var is_upgrade := kind == "upgrade"
-	var palette: Array[Color] = [GOLD_HI, VERMILION.lightened(0.22), Color("fff4d4")] if is_upgrade else [Color("e8503e"), GOLD_HI, Color("6ca8d9"), Color("fff4d4")]
+	var palette: Array[Color] = []
+	if is_upgrade:
+		palette = [GOLD_HI, VERMILION.lightened(0.22), Color("fff4d4")]
+	else:
+		palette = [Color("e8503e"), GOLD_HI, Color("6ca8d9"), Color("fff4d4")]
 	var count := 28 if is_upgrade else 34
 	for i in count:
 		var sx := anchor_x + _rng.randf_range(-56.0, 56.0) if is_upgrade else _rng.randf_range(span_w * 0.08, span_w * 0.92)

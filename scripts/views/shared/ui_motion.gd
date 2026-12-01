@@ -6,7 +6,10 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Feedback = preload("res://scripts/views/shared/ui_button_feedback.gd")
 const ACTIVE_FPS := 60
 const IDLE_FPS := 30
+const LOW_POWER_SLEEP_USEC := 33333
 var _active_fps := ACTIVE_FPS
+var _concealed := false
+var _low_power_active := false
 var enabled := true
 var audio: Node
 var host: Control
@@ -265,17 +268,37 @@ func set_background_silent(silent: bool) -> void:
 		_background_silent = silent
 		_settle_framerate()
 
+func set_concealed(concealed: bool) -> void:
+	if _concealed != concealed:
+		_concealed = concealed
+		_settle_framerate()
+
+func is_low_power_active() -> bool:
+	return _low_power_active
+
+func _apply_low_power(active: bool) -> void:
+	_low_power_active = active
+	if DisplayServer.get_name() == "headless":
+		return
+	OS.low_processor_usage_mode = active
+	if active:
+		OS.low_processor_usage_mode_sleep_usec = LOW_POWER_SLEEP_USEC
+
 func wake(duration := 0.4) -> void:
 	if _background_silent:
 		return
+	_apply_low_power(false)
 	Engine.max_fps = _active_fps
 	idle_timer.start(maxf(duration, idle_timer.time_left))
 
 func _settle_framerate() -> void:
-	if _background_silent:
+	if _background_silent or _concealed:
 		Engine.max_fps = BACKGROUND_FPS
+		_apply_low_power(true)
 		return
-	Engine.max_fps = _active_fps if ui_open.is_valid() and ui_open.call() else IDLE_FPS
+	var open := ui_open.is_valid() and bool(ui_open.call())
+	Engine.max_fps = _active_fps if open else IDLE_FPS
+	_apply_low_power(not enabled and not open)
 
 func _can_animate(control: CanvasItem) -> bool:
 	return enabled and is_instance_valid(control) and control.is_visible_in_tree() and control.get_window().visible
@@ -350,3 +373,4 @@ func set_enabled(value: bool) -> void:
 
 func _exit_tree() -> void:
 	set_enabled(false)
+	_apply_low_power(false)
