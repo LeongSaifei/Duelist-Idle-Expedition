@@ -1,4 +1,5 @@
 extends RefCounted
+## Lightweight runtime JSON schema validator shared by gameplay catalogs and content editor checks.
 
 
 static func check(value: Variant, shape: Variant, path: String, errors: Array[String]) -> Variant:

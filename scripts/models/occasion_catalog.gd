@@ -1,4 +1,5 @@
 extends RefCounted
+## Glossary-resolved read-only catalog of seasonal festivals and camp occasions from data/occasions.json.
 
 static var ROWS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(
 	preload("res://data/occasions.json").data

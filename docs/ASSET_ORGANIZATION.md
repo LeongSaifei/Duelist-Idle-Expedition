@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 素材整理规范
 
 [文档首页](README.md) · [工程目录](development/project-structure.md) · [检查与验收](development/testing.md)

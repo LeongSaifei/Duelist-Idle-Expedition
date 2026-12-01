@@ -1,6 +1,22 @@
+<!-- doc-meta: kind=reference status=active -->
 # 工程目录
 
 [开发文档](README.md) · [场景导航](../../scenes/README.md) · [素材规范](../ASSET_ORGANIZATION.md)
+
+## 仓库实时规模（自动生成）
+
+<!-- GENERATED:BEGIN:repo_facts -->
+> 以下指标由 `python3 tools/sync_docs_generated.py` 直接扫描源码与数据文件生成，严禁手工修改。
+
+| 维度 | 当前实测规模 | 唯一真相源 |
+| --- | --- | --- |
+| 存档格式版本 | `SaveStore.CURRENT_VERSION` = **v16** | `scripts/services/save_format.gd` |
+| 运行时脚本 / 场景 | **406** 份 `.gd` / **31** 份 `.tscn` | `scripts/` · `scenes/` |
+| 着色器 / 全局参数 | **47** 份 `.gdshader` / **20** 个 `[shader_globals]` | `assets/` · `project.godot` |
+| 角色 / 邻里 / 节庆 | **100** 角色 / **36** 邻里 / **12** 节庆事件 | `data/characters.json` · `camp_npcs.json` · `occasions.json` |
+| 远征关卡 / 文案表 | **50** 关 / **48** 份 JSON 文案表 | `data/expedition/stages/` · `data/copy/` |
+| 活跃与历史文档 | **53** 份 Markdown 文档 | `docs/` |
+<!-- GENERATED:END:repo_facts -->
 
 ## 代码
 
@@ -48,7 +64,7 @@
 - `scenes/dev/battle/`：正式战斗表现预览。
 - `tools/battle_lab/legacy/` 与 `tools/pve/scenes/`：旧战斗实验室、PvE 编辑器与测试器。
 
-发行包保留文本场景和资源格式。Godot 4.7.2 的二进制转换会丢失本项目继承场景中的部分节点与尺寸，导致打包后启动失败。
+发行包启用 `export/convert_text_resources_to_binary=true`（见 `project.godot`），由发布冒烟与导出预算门禁共同验证打包完整性。
 
 固定节点主要保存在 `.tscn`；数据卡片、整备页的信息栏重排、属性分组和部分装饰由表现脚本在运行时创建。编辑时同时参考 [场景编辑](../UI/scene-editing.md)。
 
@@ -73,3 +89,52 @@
 | `.local/archive/` | 本地旧安装包与检查记录 |
 
 `.godot/`、`.tools/`、`.local/` 是本地产物，不提交。图片、Godot 动画和制作记录的完整规则见 [素材整理规范](../ASSET_ORGANIZATION.md)。
+
+## 服务层与契约层目录（自动生成）
+
+<!-- GENERATED:BEGIN:service_catalog -->
+> 以下目录由 `python3 tools/sync_docs_generated.py` 直接读取各脚本顶部 `##` 文档注释生成。
+
+| 分层 | 脚本路径 | 职责摘要（来自顶部 `##` 注释） |
+| --- | --- | --- |
+| 服务层 | `scripts/services/action_registry.gd` | Domain-segmented gameplay action command dispatcher. |
+| 服务层 | `scripts/services/app_event_bus.gd` | Typed cross-system event bus for decoupled UI, audio, environment, and domain notifications. |
+| 服务层 | `scripts/services/app_services.gd` | Explicit, non-Autoload service container assembled at the composition root (main.gd). |
+| 服务层 | `scripts/services/audio_service.gd` | Unified audio bus controller & domain sound router. |
+| 服务层 | `scripts/services/cache_registry.gd` | Tracks loaded cache owners without extending their script lifetime. |
+| 服务层 | `scripts/services/engine_logger_bridge.gd` | Bridges Godot 4.7 native C++ / GDScript / Shader errors & warnings into GameLogger |
+| 服务层 | `scripts/services/game_logger.gd` | Structured leveled diagnostic logger (Logging 2.0): |
+| 服务层 | `scripts/services/input_actions.gd` | Canonical semantic input action table and rebinding API backed by Godot's InputMap. |
+| 服务层 | `scripts/services/input_router.gd` | Priority-ordered back/escape dispatch stack & text-input-safe semantic action matcher. |
+| 服务层 | `scripts/services/notification_service.gd` | Unified notification dispatcher with deduplication cooldown, priority tagging, |
+| 服务层 | `scripts/services/page_registry.gd` | Centralized registry for pages and persistent HUD/overlay components. |
+| 服务层 | `scripts/services/preferences_store.gd` | Display, audio, and camp environment preferences persisted separately from game progression. |
+| 服务层 | `scripts/services/save_format.gd` | Current save version and numeric shape checks for decoded JSON. |
+| 服务层 | `scripts/services/save_schema.gd` | Validates the whole save through the ordered domain slices. Only a complete result is published. |
+| 服务层 | `scripts/services/save_store.gd` | Versioned JSON saves. A validated prior save is kept as a recovery copy. |
+| 服务层 | `scripts/services/worker_service.gd` | Managed wrapper over Godot 4's native WorkerThreadPool. |
+| 契约层 | `scripts/contracts/achievement_contract.gd` | Canonical contract for the Achievement Hall (功绩阁): |
+| 契约层 | `scripts/contracts/almanac_contract.gd` | Canonical contract for the Camp Calendar & Almanac (历书): |
+| 契约层 | `scripts/contracts/camp_contract.gd` | Canonical contract for Camp Headquarters & Cross-System Camp Hub (本阵): |
+| 契约层 | `scripts/contracts/camp_forage_contract.gd` | Read-only view contract for CampForage catalog data (keeps scripts/views/ decoupled from scripts/models/). |
+| 契约层 | `scripts/contracts/camp_npc_catalog_view.gd` | Read-only contract facade for view scripts needing neighbor/NPC catalog metadata, |
+| 契约层 | `scripts/contracts/camp_npc_contract.gd` | Canonical contract for Camp Neighbors & Keepsakes (营地邻里与挚友信物): |
+| 契约层 | `scripts/contracts/catalog_schema.gd` | Lightweight runtime JSON schema validator shared by gameplay catalogs and content editor checks. |
+| 契约层 | `scripts/contracts/character_motion_contract.gd` | Unified character motion & presentation contract (single source of truth for all 100 active roles). |
+| 契约层 | `scripts/contracts/codex_contract.gd` | Canonical contract for the Monster & Folklore Codex (图鉴六卷): |
+| 契约层 | `scripts/contracts/copy_catalog.gd` | 从 data/copy/ 分用途读取共用说明、操作反馈和物品描述。 |
+| 契约层 | `scripts/contracts/copy_format.gd` | 全游戏统一文案格式化契约（纯静态函数，零视图依赖、零磁盘 I/O）。 |
+| 契约层 | `scripts/contracts/copy_spacing.gd` | Typography shared by Glossary and CopyFormat without a circular dependency. |
+| 契约层 | `scripts/contracts/expedition_module.gd` | PvE owner supplies selections, validation and combat. Defaults stay unavailable. |
+| 契约层 | `scripts/contracts/expedition_team_status.gd` | Shared display state for a team's battle snapshot. |
+| 契约层 | `scripts/contracts/floating_reminders.gd` | Collects the active reminders in display priority order, keyed by stable ID. |
+| 契约层 | `scripts/contracts/forge_contract.gd` | Canonical contract for the Forge Workshop (锻造坊): |
+| 契约层 | `scripts/contracts/game_catalog_view.gd` | Read-only contract facade for view scripts that need static catalog metadata |
+| 契约层 | `scripts/contracts/game_text.gd` | JSON templates are loaded once as Godot resources. Callers supply runtime arguments. |
+| 契约层 | `scripts/contracts/gameplay_module.gd` | Implement this port to replace the prototype without changing the UI. |
+| 契约层 | `scripts/contracts/glossary.gd` | 全游戏统一术语读取契约。公共配置与业务记录各维护一次正式名。 |
+| 契约层 | `scripts/contracts/item_effects.gd` | Read-only contract exposing declarative item effect specs from data/item_effects.json. |
+| 契约层 | `scripts/contracts/map_crossings.gd` | Optional map crossing contract shared by core navigation and presentation. |
+| 契约层 | `scripts/contracts/page_contract.gd` | Standard cross-page environment value object and optional lifecycle adapter contract. |
+| 契约层 | `scripts/contracts/residence_contract.gd` | Single source of truth for Residence ("居所") layout constants, audio cue IDs, |
+<!-- GENERATED:END:service_catalog -->

@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=index status=active -->
 # 角色素材资料
 
 ## 角色登记

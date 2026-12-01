@@ -1,4 +1,5 @@
 extends ScrollContainer
+## Bound-almanac calendar page: monthly grid, 7-day forecast, 24h climate curve, and chronicle overlay.
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 

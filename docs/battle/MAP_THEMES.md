@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 远征关卡 · 布局与美术方案
 
 [战斗导航](README.md) · [战斗表现](COMBAT_PRESENTATION.md)

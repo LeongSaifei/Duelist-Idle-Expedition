@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 设置页面设计规范与接口契约
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [接口清单](../INTERFACES.md)
@@ -36,7 +37,7 @@
   - 画面区的帧率选项与营地尺寸使用同款刻纹木牌。置顶与声音木栓在默认、悬停和按下时使用一致的文字边距。
   - 「操作指南」采用上 `4 × 2`（键帽 `38 × 28`）+ 下 `4 × 2` 双栏（键帽统一 `54 × 28`，轻量 `1.5px` 倒角 + `0.09` 柔和底影）。
 - **像素采样与字体**：沿用 [字体规范](typography.md)（标题/分节由 Crimson Pro 承接数字与拉丁并回退 方正FW筑紫A老明朝简D，正文/说明/动作为 IBM Plex Sans 回退 霞鹜文楷）；全站图标、推栓、游标、案台与器物图鉴严格使用 `TEXTURE_FILTER_NEAREST`。
-- **动效与声音克制**：切卷配 `6px` 方向落纸滑入微动；所有交互接入专属程序化「书斋手记」拟物微音效（`UIAudio.play_settings(kind)`，零外部音频文件，严格响应 `ui_sfx_enabled` 与无头静默，并标记 `ui_custom_audio` 防重复发声）：
+- **动效与声音克制**：切卷配 `6px` 方向落纸滑入微动；所有交互接入专属程序化「书斋手记」拟物微音效（`UIAudio.play_settings(kind)`，当前为程序化拟音，严格响应 `ui_sfx_enabled` 与无头静默，并标记 `ui_custom_audio` 防重复发声）：
   - `book_open`（开页展册）、`volume_turn`（目签或 `Q / E` 翻卷）、`ema_hover`（未选目签/下拉轻拂）
   - `bolt_on` / `bolt_off`（苔松杉木推栓启/闭升降区分）、`brass_latch`（开发者模式切换 / 经济模拟）
   - `vernier_tick`（古铜游标滑块拖动刻格微嗒，按量化步距节流）、`ink_brush`（顶部轻印章链接）

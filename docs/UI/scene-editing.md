@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=runbook status=active -->
 # 在 Godot 编辑器中调整界面
 
 [界面文档](README.md) · [场景导航](../../scenes/README.md) · [设计理念与视觉规范](design-principles.md)

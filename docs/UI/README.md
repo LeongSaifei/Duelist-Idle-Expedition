@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=index status=active -->
 # 界面设计与维护
 
 [文档首页](../README.md) · [场景导航](../../scenes/README.md)
@@ -11,7 +12,6 @@
 | [设计理念与排版规范](design-principles.md) | 全站统一视觉哲学、画布共轴对齐、文字基线与字号下限、深浅对比度、像素图标、50 人大数据量交互、Tooltip 白名单与验收门禁 |
 | [本阵设计与接口](camp-headquarters.md) | 活态庭院、五厅拟物室内（库房/主殿/招贤/茶亭/商铺）、器物按钮谱系、交互契约与模块接口 |
 | [锻造坊](forge-workshop.md) | 全景工坊 ⇄ 四座近景器物互动台面、50 枚刀铭刃架与 50 人兵阁悬札名牌墙、双折百炼秘传器谱、1:1 像素图标与文案单源规范 |
-| [行囊与商铺](bag-and-shop.md) | 俯视旅人案几行囊、560×350 商铺室内与实景特写案台、54 枚 32×32 像素物品图标（含 8 件四时风物与 8 件观天风物）与铃子商铺体系 |
 | [行囊排版与设计规范](bag-immersion.md) | 俯视旅人案几 1120×700 网格预算、三大微缩实景舞台（床之间壁龛 / 织锦角带丝绦 / 案头静物）、字号与光影红线、统一接口契约 |
 | [商铺设计、排版与接口规范](shop-immersion-spec.md) | 商铺特写案台双轨字族排版、16 张 2× 像素材质谱系、纯加法 GPU 烛火光影、弹簧微物理与模块统一接口契约 |
 | [场景编辑](scene-editing.md) | 场景入口、固定与动态节点、布局适配、替换素材 |
@@ -25,12 +25,28 @@
 | [营地天气与四季](../gameplay/CAMP_WEATHER.md) | 营地日历、月历窗口、17 种天气、24 节气、风与气温、地表积水冰雪及历书预览 |
 | [功绩阁](achievements.md) | 暖杉木绘马挂架、五态桧木绘马牌、62 枚像素徽章管线、键盘导航与微音效（规则见 [成就系统](../gameplay/ACHIEVEMENTS.md)） |
 | [图鉴设计与接口](codex-system-design.md) | 对开和装《图鉴》六卷（魔物/人物/邻里/器物 108 件/地志/岁时 53 条）、实景像素栖境、书房微物理音效与完整接口契约 |
-| [图鉴排版与设计规范](codex-layout-and-design-spec.md) | Codex 9.0–10.0「书斋博物志」画布几何、材质光影、≥11px 排版红线、右缘考据夹签、跨卷知识图谱、四季案头与统一分卷接口规范 |
-| [角色图鉴](character-codex.md) | 图录数据、名称表、展示文案与共用组件维护说明 |
 | [默认主题与共享样式](samurai-theme.md) | 基础控件默认外观、共享函数与材质参考 |
 | [字体规范](typography.md) | Crimson Pro / IBM Plex Sans 数字拉丁双轨 + 方正筑紫明朝 / 霞鹜文楷 回退、等宽字号与渲染 |
 | [资源图标](resource-icons.md) | 图标清晰度、全部材料、费用与奖励的统一显示 |
 | [动效规范](motion.md) | 操作反馈、减少动态效果、帧率和验证 |
+
+## 视图模块与着色器分布（自动生成）
+
+<!-- GENERATED:BEGIN:ui_module_map -->
+> 以下界面模块分布由 `python3 tools/sync_docs_generated.py` 直接扫描 `scripts/views/`、`scenes/ui/pages/` 与 `assets/` 生成。
+
+| 视图目录 | 职责域 | 脚本数 | 关联着色器 |
+| --- | --- | --- | --- |
+| `scripts/views/camp/` | 营地、本阵、历书、邻里与天气 | **75** 份脚本 | **14** 份 |
+| `scripts/views/codex/` | 图鉴与功绩阁 | **24** 份脚本 | **2** 份 |
+| `scripts/views/expedition/` | 远征地图、双队整备、战场与演武沙盘 | **48** 份脚本 | **7** 份 |
+| `scripts/views/forge/` | 锻造坊与近景工位 | **10** 份脚本 | **2** 份 |
+| `scripts/views/residence/` | 居所大厅与角色名册 | **7** 份脚本 | **3** 份 |
+| `scripts/views/shared/` | 界面组合根、设置、窗口、主题与音频 | **73** 份脚本 | **7** 份 |
+| `scripts/views/shop_bag/` | 行囊案几与商铺特写 | **11** 份脚本 | **3** 份 |
+
+现行页面场景（`scenes/ui/pages/`，共 **10** 份）：`almanac_page.tscn`、`bag_page.tscn`、`camp_page.tscn`、`expedition_page.tscn`、`forge_page.tscn`、`pvp_page.tscn`、`residence_page.tscn`、`roster_page.tscn`、`settings_page.tscn`、`shop_page.tscn`。
+<!-- GENERATED:END:ui_module_map -->
 
 ## 按效果定位实现
 

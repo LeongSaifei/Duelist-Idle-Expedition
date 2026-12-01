@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 游戏 UI 字体与视觉规范
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [项目字体](../../assets/fonts/README.md)

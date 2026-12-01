@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 界面设计理念与排版规范
 
 [界面文档](README.md) · [字体规范](typography.md) · [动效规范](motion.md) · [接口总表](../INTERFACES.md) · [文档首页](../README.md)
@@ -17,9 +18,9 @@
 | **本阵** | 全屏活态和风庭院 + 底部檐廊控制条 + 五间拟物室内厅与按需悬浮抽屉 | [本阵设计与接口](camp-headquarters.md) |
 | **居所** | `560×350×2×` 多楼层町家大厅（2.5D 受光地影与木廊巡游邻人）+ 右侧 `396 px` 单层胡桃木卷宗 | [居所设计与接口](roster-preparation.md) |
 | **锻造坊** | 全景铁匠铺 ⇄ 镜头推近 4 座 `1120×700` 近景器物台面（熔炉 / 铁砧与 50 人兵阁悬札名牌墙 / 双折百炼秘传器谱 / 药油铜釜） | [锻造坊](forge-workshop.md) |
-| **行囊 / 商铺** | 俯视旅人案几与桐木百宝箱（三大微缩实景舞台 + 流苏袱纱） / `560×350×2×` 商铺室内与实景特写案台 | [行囊与商铺](bag-and-shop.md) · [行囊规范](bag-immersion.md) · [商铺规范](shop-immersion-spec.md) |
+| **行囊 / 商铺** | 俯视旅人案几与桐木百宝箱（三大微缩实景舞台 + 流苏袱纱） / `560×350×2×` 商铺室内与实景特写案台 | [行囊与商铺](bag-immersion.md) · [行囊规范](bag-immersion.md) · [商铺规范](shop-immersion-spec.md) |
 | **远征与战斗** | 全幅通铺浮世绘军略卷轴 + 独立案台器物 + 无边框柔雾战报顶栏与双器物收拢抽屉 | [远征整备](expedition-preparation.md) · [远征与战斗界面规范](expedition-battle-ui.md) |
-| **历书 / 图鉴 / 设置** | 胡桃木书案上的 `1120×700` 线装双开和纸书册（月历⇄七日预报 / 书斋博物志六卷 / 像素书斋手记） | [历书](almanac.md) · [图鉴](codex-system-design.md) · [图鉴规范](codex-layout-and-design-spec.md) · [设置](settings.md) |
+| **历书 / 图鉴 / 设置** | 胡桃木书案上的 `1120×700` 线装双开和纸书册（月历⇄七日预报 / 书斋博物志六卷 / 像素书斋手记） | [历书](almanac.md) · [图鉴](codex-system-design.md) · [图鉴规范](codex-system-design.md) · [设置](settings.md) |
 | **功绩阁** | 暖杉木神社绘马挂架 + 五态悬绳桧木绘马牌与满额鎏金印 | [功绩阁](achievements.md) |
 | **弹窗 / 离线结算** | 无框手抄和纸信笺（`confirmation_dialog.gd`） / 全幅活态庭院「归营围炉」夜话 | [本阵设计与接口](camp-headquarters.md) |
 

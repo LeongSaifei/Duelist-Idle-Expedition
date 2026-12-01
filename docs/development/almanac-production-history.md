@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=postmortem status=historical -->
 # 历书为何找不到历史产出
 
 ## 今日有产出，翻到昨天却是空的

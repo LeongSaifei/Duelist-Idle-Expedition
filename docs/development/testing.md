@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=runbook status=active -->
 # 检查与验收
 
 [开发文档](README.md) · [素材整理规范](../ASSET_ORGANIZATION.md) · [统一术语词典与文案规范](../GLOSSARY.md)
@@ -8,7 +9,7 @@
 
 | 改动 | 检查 |
 | --- | --- |
-| 只改 Markdown 与文档目录 | 检查相对链接、导航、路径引用，运行 `python3 tools/check_glossary.py --docs` 和 `git diff --check` |
+| 只改 Markdown 与文档目录 | 运行 `python3 tools/check_docs_health.py --check-generated`、`python3 tools/check_glossary.py --docs` 和 `git diff --check` |
 | 内容注册、编辑器保存或 AI 交付 | 跑编辑器回归，核对预览差异、提交后重载、Godot 实读和共享依赖冲突。待补草稿应继续保留。 |
 | 术语、文案、模型、界面 | `python3 tools/check_glossary.py --docs`、角色名表检查、自动测试；涉及界面时增加真实窗口检查 |
 | 运行图片、动画、资源路径 | 素材目录检查、Godot 导入、相关自动测试与回归 |
@@ -55,6 +56,54 @@ python3 tools/run_qa.py --full --native
 完整桌面验收可在同一入口加 `--native`。它在隔离项目中依次运行原生鼠标、键盘冒烟，并对营地首帧和各个按需挂载的页面首次打开记录三次独立启动的中位数。运行时保持桌面解锁、游戏窗口无遮挡。
 
 原生键盘冒烟使用隔离存档，从功绩绘马、居所楼层、本阵主殿和远征双队编成等实际入口检查操作。默认的 `Godot --path . -- --smoke-test` 使用原生窗口鼠标输入，加 `--keyboard-smoke` 可复测键盘路径。两种完整运行都应输出 `UI_SMOKE_COMPLETE`、`failures=0` 并以 0 退出。可加 `--expedition-only` 单测正式远征地图的选关和出发按钮，测试会接收出发信号以免进入战斗；`--layout-only --interact` 在模拟屏幕尺寸下验证视口交互。
+
+## 自动生成的门禁清单
+
+<!-- GENERATED:BEGIN:qa_gates -->
+> 以下清单由 `python3 tools/sync_docs_generated.py` 直接读取 `tools/run_qa.py` 生成（当前共 **16** 项静态门禁、**8** 项默认运行时门禁、**15** 项 `--full` 扩展运行时门禁）。
+
+| 门禁 ID | 执行阶段 | 超时上限 |
+| --- | --- | --- |
+| `qa_contract_tests` | 静态（`--static` / 默认） | `180s` |
+| `asset_layout` | 静态（`--static` / 默认） | `180s` |
+| `character_names` | 静态（`--static` / 默认） | `180s` |
+| `glossary` | 静态（`--static` / 默认） | `180s` |
+| `docs_health` | 静态（`--static` / 默认） | `180s` |
+| `docs_health_tests` | 静态（`--static` / 默认） | `180s` |
+| `engineering_standards` | 静态（`--static` / 默认） | `180s` |
+| `ratchet_monotonic` | 静态（`--static` / 默认） | `180s` |
+| `export_budget` | 静态（`--static` / 默认） | `180s` |
+| `content_pipeline` | 静态（`--static` / 默认） | `180s` |
+| `p2_gate_tests` | 静态（`--static` / 默认） | `180s` |
+| `tooltip_policy` | 静态（`--static` / 默认） | `180s` |
+| `icon_registration_tests` | 静态（`--static` / 默认） | `180s` |
+| `glossary_tests` | 静态（`--static` / 默认） | `180s` |
+| `sprite_archive_tests` | 静态（`--static` / 默认） | `180s` |
+| `sprite_archive` | 静态（`--static` / 默认） | `180s` |
+| `mixed_copy_layout` | 核心运行（默认） | `180s` |
+| `test_font_coverage` | 核心运行（默认） | `180s` |
+| `test_core_services` | 核心运行（默认） | `180s` |
+| `test_perf_budget` | 核心运行（默认） | `180s` |
+| `test_expedition_dual_roster` | 核心运行（默认） | `180s` |
+| `test_settings_redesign` | 核心运行（默认） | `180s` |
+| `test_offline_receipt` | 核心运行（默认） | `180s` |
+| `test_camp_management_ui` | 核心运行（默认） | `180s` |
+| `test_combat_camera_tracking` | 全量运行（`--full`） | `180s` |
+| `test_battle_effects` | 全量运行（`--full`） | `180s` |
+| `test_actor_animation_v2` | 全量运行（`--full`） | `180s` |
+| `test_impact_vfx_polish` | 全量运行（`--full`） | `180s` |
+| `test_combat_vfx_3_0` | 全量运行（`--full`） | `180s` |
+| `test_projectile_art` | 全量运行（`--full`） | `180s` |
+| `test_battle_locomotion` | 全量运行（`--full`） | `180s` |
+| `test_board_island` | 全量运行（`--full`） | `180s` |
+| `camp_roof_masks` | 全量运行（`--full`） | `180s` |
+| `test_background_assets` | 全量运行（`--full`） | `180s` |
+| `test_background_animations` | 全量运行（`--full`） | `180s` |
+| `character_gallery` | 全量运行（`--full`） | `180s` |
+| `test_runner` | 全量运行（`--full`） | `600s` |
+| `content_editor_tests` | 全量运行（`--full`） | `180s` |
+| `battle_integration` | 全量运行（`--full`） | `600s` |
+<!-- GENERATED:END:qa_gates -->
 
 ## Windows 入口
 

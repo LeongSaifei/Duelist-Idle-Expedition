@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 功绩阁界面与美术规范
 
 [界面文档](README.md) · [成就玩法规则](../gameplay/ACHIEVEMENTS.md) · [接口契约](../INTERFACES.md#功绩阁与成就契约) · [设计理念与视觉规范](design-principles.md)
@@ -86,7 +87,7 @@
 
 ### 功绩阁程序化微音效（`scripts/views/shared/ui_audio.gd`）
 
-零外部音频文件，全部由 `UiAudio.play_achievement(kind)` 经 `ACHIEVEMENT_VOLUME_DB` 集中定音（每声均合成短促 1.5–4ms 带通木击瞬态以保证干脆起音），并在无头模式下静默：
+当前由 `UiAudio.play_achievement(kind)` 程序化合成并 经 `ACHIEVEMENT_VOLUME_DB` 集中定音（每声均合成短促 1.5–4ms 带通木击瞬态以保证干脆起音），并在无头模式下静默：
 
 | 事件常量（`AchievementContract`） | 音效键 | 默认音量 | 触发时机 |
 | --- | --- | --- | --- |

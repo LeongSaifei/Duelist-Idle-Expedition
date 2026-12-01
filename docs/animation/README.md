@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=index status=active -->
 # 动画与美术资料
 
 [文档首页](../README.md)。统计核对：2026-11-11。新增、移动素材前先读 [素材整理规范](../ASSET_ORGANIZATION.md)。

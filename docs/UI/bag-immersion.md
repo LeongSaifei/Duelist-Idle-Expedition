@@ -1,6 +1,7 @@
+<!-- doc-meta: kind=spec status=active -->
 # 行囊界面排版与设计规范
 
-[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [行囊与商铺](bag-and-shop.md) · [工程性能规范](../development/engineering-standards.md)
+[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [工程性能规范](../development/engineering-standards.md)
 
 本规范定义「行囊」（`scenes/ui/pages/bag_page.tscn`）在 `1120 × 700` 固定无顶栏画布上的空间隐喻、网格与排版预算、材质光影层级、文字与字号红线、物理交互双轨，以及统一组件接口契约。凡维护或扩展行囊视图、拟物器物、案头舞台与拟音者，须同时满足本规范与全局[设计理念与视觉规范](design-principles.md)。
 
@@ -124,6 +125,13 @@
 | `BagDeskChrome`（[bag_desk_chrome.gd](../../scripts/views/shop_bag/bag_desk_chrome.gd)） | 统一按钮无框焦点入口 `style_transparent_button(btn)` / `style_parchment_pass(btn)`（保留 `UI.focus_ring()`）；统一落点高亮协议 `set_drop_highlight(active)`（`AppraisalMatProp`、`DrawstringPouchProp`）；统一材质音效映射 `material_sound_for(slot)`。 |
 | `UiAudio`（[ui_audio.gd](../../scripts/views/shared/ui_audio.gd)） | 6 项 22.05kHz 分材质程序化拟音：`porcelain_tap`（珍玩瓷玉）、`silk_rustle`（信物与礼盒锦缎）、`sand_pour`（沙漏与省料砂）、`incense_ignite`（祈材线香）、`pouch_cinch`（钱囊抽绳）、`lamp_wick`（挑灯拨芯），叠加既有 `wood / ingot_clink / blade_ring / oil_brew / brass_latch / coin_spill / drawer_open / page_flip / lucky_bell`，统一走 `AudioService` 的 `UI` 总线。 |
 
+### 3. 物品图标体系与全游静默就地联动
+
+- **数据与图标单源**：物品、珍玩与货架定义维护于 [bag_shop.json](../../data/bag_shop.json)，图标通过 `items/<id>` 与 `keepsakes/<id>` 从共享图标包取图（见 [图标维护指南](../../assets/icons/README.md)），覆盖资材、常备消耗补给、邻里风物礼盒与定情信物、闲趣小物与节庆限定物品、风雅/四时/观天珍玩、锻造坊刀铭/药油及 36 枚挚友信物。
+- **全游静默就地联动**（无常驻冗余控件，仅持有或生效时显现）：
+  1. **远征舆图与结算**（`expedition_page.gd` / `expedition_battle_layer.gd`）：底部队伍托盘按需浮现「符令」与「行装」菜单；凯旋战报拾得珍玩可点击经 `select_item_by_id` 直达行囊。
+  2. **居所 / 邻里 / 锻造坊 / 招贤馆**：持有天赋洗练符（居所）、礼盒或小物（茶亭与全 9 处邻里小茶托，自动保护已锁及独件陈设藏品）、刀铭省料砂（锻造坊刀铭台）、招贤帖（招贤馆）时按需就地浮现操作入口。
+
 ---
 
 ## 六、同屏验收矩阵与门禁
@@ -131,8 +139,9 @@
 每次调整行囊布局、器物绘制或交互后，须用隔离存档完成以下验收：
 
 1. **自动化门禁**：
-   - `python3 tools/run_qa.py`（18/18 全过，重点关注 `glossary`、`tooltip_policy`、`engineering_standards`、`asset_layout`、`mixed_copy_layout`）；
+   - `python3 tools/run_qa.py`（重点关注 `glossary`、`docs_health`、`tooltip_policy`、`engineering_standards`、`asset_layout`、`mixed_copy_layout`）；
    - 行囊玩法与 UI 回归（`tests/gameplay/test_bag_shop.gd` + `tests/ui/test_bag_shop_ui.gd` 0 失败、0 脚本/着色器报错）；
+   - 隔离实机预览：`Godot --path . --script tools/ui/preview_bag_shop.gd -- --smoke-test`（输出至 `.local/artifacts/bag-shop/`）；
    - `git diff --check` 无空白或格式问题。
 2. **实机 `1120 × 700` 六景视觉复核**：
    - **晨光补给**：障子斜光束、6×5 暗刻桐木空位、案头静物小景（温茶碗 / 折枝花 / 微缩符令）、展开流苏袱纱、竹筹、黄铜镇纸折笺；

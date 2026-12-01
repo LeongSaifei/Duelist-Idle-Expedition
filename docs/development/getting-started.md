@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=runbook status=active -->
 # 启动与导出
 
 [开发文档](README.md) · [检查与验收](testing.md)

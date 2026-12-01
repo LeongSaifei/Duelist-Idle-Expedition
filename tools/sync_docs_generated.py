@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""Synchronize code-driven auto-generated Markdown blocks in docs/.
+
+Each managed block is delimited by:
+    <!-- GENERATED:BEGIN:<block_id> -->
+    ...
+    <!-- GENERATED:END:<block_id> -->
+
+Usage:
+    python3 tools/sync_docs_generated.py          # Update all managed blocks in place
+    python3 tools/sync_docs_generated.py --check  # Fail (exit 1) if any block is stale
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+REGEN_CMD = "python3 tools/sync_docs_generated.py"
+
+
+def _md_table(headers: list[str], rows: list[list[str]]) -> str:
+    def _esc(cell: object) -> str:
+        return str(cell).replace("|", r"\|").replace("\n", " ").strip()
+
+    lines = [
+        "| " + " | ".join(_esc(h) for h in headers) + " |",
+        "| " + " | ".join("---" for _ in headers) + " |",
+    ]
+    for row in rows:
+        lines.append("| " + " | ".join(_esc(c) for c in row) + " |")
+    return "\n".join(lines)
+
+
+def _gd_doc_summary(path: Path) -> str:
+    """Extract the first `##` summary line from the top 20 lines of a GDScript file."""
+    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines()[:20]:
+        s = line.strip()
+        if s.startswith("##"):
+            text = s.lstrip("#").strip()
+            if text:
+                return text
+    return "—"
+
+
+def _parse_save_version() -> str:
+    sf = ROOT / "scripts/services/save_format.gd"
+    if not sf.exists():
+        return "?"
+    m = re.search(r"CURRENT_VERSION\s*:?=\s*(\d+)", sf.read_text(encoding="utf-8"))
+    return f"v{m.group(1)}" if m else "?"
+
+
+def _parse_project_godot_globals() -> list[tuple[str, str, str]]:
+    pg = (ROOT / "project.godot").read_text(encoding="utf-8")
+    sec = re.search(r"^\[shader_globals\]\s*\n([\s\S]*?)(?=^\[|\Z)", pg, re.M)
+    if not sec:
+        return []
+    out: list[tuple[str, str, str]] = []
+    block_rx = re.compile(r'^([a-zA-Z0-9_]+)=\{\s*\n([\s\S]*?)\n\}', re.M)
+    for m in block_rx.finditer(sec.group(1)):
+        name = m.group(1)
+        body = m.group(2)
+        tm = re.search(r'"type"\s*:\s*"([^"]+)"', body)
+        vm = re.search(r'"value"\s*:\s*(.+)', body)
+        gtype = tm.group(1) if tm else "?"
+        gval = vm.group(1).strip().rstrip(",") if vm else "?"
+        out.append((name, gtype, gval))
+    return out
+
+
+def _render_qa_gates() -> str:
+    sys.path.insert(0, str(ROOT / "tools"))
+    import run_qa  # type: ignore
+
+    static_gates = run_qa._static_gates()
+    std_runtime = run_qa._runtime_gates(["Godot", "--path", "."], "Godot", False, Path(".local/artifacts/qa"))
+    full_runtime = run_qa._runtime_gates(["Godot", "--path", "."], "Godot", True, Path(".local/artifacts/qa"))
+    std_names = {g.name for g in std_runtime}
+
+    rows: list[list[str]] = []
+    for g in static_gates:
+        rows.append([f"`{g.name}`", "静态（`--static` / 默认）", f"`{g.timeout}s`"])
+    for g in std_runtime:
+        rows.append([f"`{g.name}`", "核心运行（默认）", f"`{g.timeout}s`"])
+    for g in full_runtime:
+        if g.name not in std_names:
+            rows.append([f"`{g.name}`", "全量运行（`--full`）", f"`{g.timeout}s`"])
+
+    note = (
+        f"> 以下清单由 `{REGEN_CMD}` 直接读取 `tools/run_qa.py` 生成"
+        f"（当前共 **{len(static_gates)}** 项静态门禁、**{len(std_runtime)}** 项默认运行时门禁、"
+        f"**{len(full_runtime) - len(std_runtime)}** 项 `--full` 扩展运行时门禁）。\n\n"
+    )
+    return note + _md_table(["门禁 ID", "执行阶段", "超时上限"], rows)
+
+
+def _render_repo_facts() -> str:
+    def _count(pattern: str) -> int:
+        return len(glob.glob(str(ROOT / pattern), recursive=True))
+
+    chars = json.loads((ROOT / "data/characters.json").read_text(encoding="utf-8"))
+    char_count = len(chars.get("characters", chars) if isinstance(chars, dict) else chars)
+    npcs = json.loads((ROOT / "data/camp_npcs.json").read_text(encoding="utf-8"))
+    npc_count = len(npcs.get("neighbors", npcs) if isinstance(npcs, dict) else npcs)
+    occasions = json.loads((ROOT / "data/occasions.json").read_text(encoding="utf-8"))
+    occ_count = len(occasions.get("occasions", occasions) if isinstance(occasions, dict) else occasions)
+    stages = _count("data/expedition/stages/stage_*.json")
+    copy_tables = _count("data/copy/**/*.json")
+    scripts = _count("scripts/**/*.gd")
+    scenes = _count("scenes/**/*.tscn")
+    shaders = _count("assets/**/*.gdshader")
+    docs = _count("docs/**/*.md")
+    shader_globals = len(_parse_project_godot_globals())
+
+    rows = [
+        ["存档格式版本", f"`SaveStore.CURRENT_VERSION` = **{ _parse_save_version() }**", "`scripts/services/save_format.gd`"],
+        ["运行时脚本 / 场景", f"**{scripts}** 份 `.gd` / **{scenes}** 份 `.tscn`", "`scripts/` · `scenes/`"],
+        ["着色器 / 全局参数", f"**{shaders}** 份 `.gdshader` / **{shader_globals}** 个 `[shader_globals]`", "`assets/` · `project.godot`"],
+        ["角色 / 邻里 / 节庆", f"**{char_count}** 角色 / **{npc_count}** 邻里 / **{occ_count}** 节庆事件", "`data/characters.json` · `camp_npcs.json` · `occasions.json`"],
+        ["远征关卡 / 文案表", f"**{stages}** 关 / **{copy_tables}** 份 JSON 文案表", "`data/expedition/stages/` · `data/copy/`"],
+        ["活跃与历史文档", f"**{docs}** 份 Markdown 文档", "`docs/`"],
+    ]
+    return (
+        f"> 以下指标由 `{REGEN_CMD}` 直接扫描源码与数据文件生成，严禁手工修改。\n\n"
+        + _md_table(["维度", "当前实测规模", "唯一真相源"], rows)
+    )
+
+
+def _render_service_catalog() -> str:
+    rows: list[list[str]] = []
+    for folder, label in (("scripts/services", "服务层"), ("scripts/contracts", "契约层")):
+        for path in sorted((ROOT / folder).glob("*.gd")):
+            rel = path.relative_to(ROOT).as_posix()
+            rows.append([label, f"`{rel}`", _gd_doc_summary(path)])
+    return (
+        f"> 以下目录由 `{REGEN_CMD}` 直接读取各脚本顶部 `##` 文档注释生成。\n\n"
+        + _md_table(["分层", "脚本路径", "职责摘要（来自顶部 `##` 注释）"], rows)
+    )
+
+
+def _render_shader_globals() -> str:
+    rows = [
+        [f"`{name}`", f"`{gtype}`", f"`{gval}`"]
+        for name, gtype, gval in _parse_project_godot_globals()
+    ]
+    return (
+        f"> 以下全局着色器参数由 `{REGEN_CMD}` 直接从 `project.godot` `[shader_globals]` 提取。\n\n"
+        + _md_table(["参数名", "GLSL 类型", "默认值"], rows)
+    )
+
+
+def _render_action_domains() -> str:
+    rows: list[list[str]] = []
+    for path in sorted((ROOT / "scripts/models/actions").glob("*_actions.gd")):
+        rel = path.relative_to(ROOT).as_posix()
+        txt = path.read_text(encoding="utf-8", errors="ignore")
+        actions = sorted(set(re.findall(r'registry\.register\([^,]+,\s*"([^"]+)"', txt)))
+        if not actions:
+            actions = sorted(set(re.findall(r'"([a-z0-9_]+)"\s*:\s*Callable', txt)))
+        sample = "、".join(f"`{a}`" for a in actions[:8]) + (" 等" if len(actions) > 8 else "")
+        rows.append([f"`{rel}`", _gd_doc_summary(path), f"{len(actions)} 项：{sample}" if actions else "见源码"])
+    return (
+        f"> 以下业务动作域清单由 `{REGEN_CMD}` 自动扫描 `scripts/models/actions/*_actions.gd` 生成。\n\n"
+        + _md_table(["动作模块", "职责摘要", "已注册动作"], rows)
+    )
+
+
+def _render_ui_module_map() -> str:
+    domain_labels = {
+        "camp": "营地、本阵、历书、邻里与天气",
+        "codex": "图鉴与功绩阁",
+        "expedition": "远征地图、双队整备、战场与演武沙盘",
+        "forge": "锻造坊与近景工位",
+        "residence": "居所大厅与角色名册",
+        "shared": "界面组合根、设置、窗口、主题与音频",
+        "shop_bag": "行囊案几与商铺特写",
+    }
+    rows: list[list[str]] = []
+    views_root = ROOT / "scripts/views"
+    for sub in sorted(p for p in views_root.iterdir() if p.is_dir()):
+        gd_count = len(list(sub.glob("*.gd")))
+        shader_dir = ROOT / "assets" / sub.name
+        shaders = sorted(p.relative_to(ROOT).as_posix() for p in shader_dir.rglob("*.gdshader")) if shader_dir.exists() else []
+        if sub.name == "shop_bag":
+            shaders = sorted(
+                p.relative_to(ROOT).as_posix()
+                for d in ("assets/bag", "assets/shop")
+                if (ROOT / d).exists()
+                for p in (ROOT / d).rglob("*.gdshader")
+            )
+        elif sub.name == "shared":
+            shaders = sorted(
+                p.relative_to(ROOT).as_posix()
+                for d in ("assets/ui/materials", "assets/settings")
+                if (ROOT / d).exists()
+                for p in (ROOT / d).rglob("*.gdshader")
+            )
+        elif sub.name == "camp":
+            shaders = sorted(
+                p.relative_to(ROOT).as_posix()
+                for d in ("assets/camp", "assets/almanac")
+                if (ROOT / d).exists()
+                for p in (ROOT / d).rglob("*.gdshader")
+            )
+        shader_cell = f"**{len(shaders)}** 份" if shaders else "—"
+        rows.append([
+            f"`scripts/views/{sub.name}/`",
+            domain_labels.get(sub.name, sub.name),
+            f"**{gd_count}** 份脚本",
+            shader_cell,
+        ])
+    pages = sorted(p.name for p in (ROOT / "scenes/ui/pages").glob("*.tscn"))
+    page_note = f"\n\n现行页面场景（`scenes/ui/pages/`，共 **{len(pages)}** 份）：" + "、".join(f"`{p}`" for p in pages) + "。"
+    return (
+        f"> 以下界面模块分布由 `{REGEN_CMD}` 直接扫描 `scripts/views/`、`scenes/ui/pages/` 与 `assets/` 生成。\n\n"
+        + _md_table(["视图目录", "职责域", "脚本数", "关联着色器"], rows)
+        + page_note
+    )
+
+
+def _resolve_terms(text: str, terms: dict[str, str]) -> str:
+    return re.sub(r"\[\[term:([^\]]+)\]\]", lambda m: terms.get(m.group(1), m.group(0)), text)
+
+
+def _render_camp_npcs_roster() -> str:
+    sys.path.insert(0, str(ROOT / "tools"))
+    import copy_terms  # type: ignore
+
+    terms = copy_terms.read_terms(ROOT)
+    data = json.loads((ROOT / "data/camp_npcs.json").read_text(encoding="utf-8"))
+    ks_by_npc = {str(k["npc_id"]): k for k in data.get("keepsakes", [])}
+    group_names = {
+        k.partition("/")[2]: v
+        for k, v in terms.items()
+        if k.startswith("NPC_GROUP_NAMES/")
+    }
+    rows: list[list[str]] = []
+    for idx, npc in enumerate(data.get("neighbors", []), 1):
+        nid = str(npc["id"])
+        name = _resolve_terms(str(npc.get("name", nid)), terms)
+        title = _resolve_terms(str(npc.get("title", "")), terms)
+        group = group_names.get(str(npc.get("group", "")), str(npc.get("group", "")))
+        unlock_lv = f"Lv\u2004{int(npc.get('unlock_camp', 1))}"
+        facility = _resolve_terms(str(npc.get("facility_label", "")), terms)
+        ks = ks_by_npc.get(nid)
+        if ks:
+            ks_id = str(ks["id"])
+            ks_name = _resolve_terms(str(ks.get("name", ks_id)), terms)
+            p_txt = _resolve_terms(str(ks.get("passive_text", "")), terms)
+            e_txt = _resolve_terms(str(ks.get("equip_text", "")), terms)
+            ks_cell = f"**{ks_name}**<!-- term:KEEPSAKES/{ks_id} -->（常驻：{p_txt}；佩带：{e_txt}）"
+        else:
+            ks_cell = "—"
+        rows.append([f"{idx:02d}", f"`{nid}`", f"{name} · {title}", group, unlock_lv, facility, ks_cell])
+    note = f"> 以下 {len(rows)} 位邻里与信物总表由 `{REGEN_CMD}` 直接读取 `data/camp_npcs.json` 生成，严禁手工修改。\n\n"
+    return note + _md_table(
+        ["序号", "NPC ID", "姓名 · 头衔", "派系", "解锁", "常驻建筑", "Lv\u20045 亲赠挚友信物（收录常驻 / 随身佩带）"],
+        rows,
+    )
+
+
+def _render_expedition_drops_summary() -> str:
+    drops = json.loads((ROOT / "data/expedition/drops.json").read_text(encoding="utf-8"))
+    bag = json.loads((ROOT / "data/bag_shop.json").read_text(encoding="utf-8"))
+    items = bag.get("items", [])
+    spoils_count = sum(1 for it in items if isinstance(it, dict) and it.get("category") == "spoils")
+    normal_n = len(drops.get("normal_enemies", {}))
+    boss_n = len(drops.get("bosses", {}))
+    reg_tbl = drops.get("regional", {})
+    reg_regions = reg_tbl.get("regions", reg_tbl) if isinstance(reg_tbl, dict) else {}
+    reg_n = len(reg_regions) if isinstance(reg_regions, (dict, list)) else 0
+    rows = [
+        ["掉落配置版本 / 判定范围", f"Schema v{drops.get('schema_version', '?')} / `{drops.get('roll_scope', '')}`", "`data/expedition/drops.json`"],
+        ["普通魔物 / 首领掉落配置", f"**{normal_n}** 种普通魔物 / **{boss_n}** 种首领", "`normal_enemies` · `bosses`"],
+        ["区域共享拾遗", f"**{reg_n}** 个区域（每区 3 档）", "`regional`"],
+        ["物品目录 / 战利品总数", f"总计 **{len(items)}** 件物品（其中 `spoils` **{spoils_count}** 件）", "`data/bag_shop.json`"],
+    ]
+    note = f"> 以下实时规模由 `{REGEN_CMD}` 直接读取 `data/expedition/drops.json` 与 `data/bag_shop.json` 生成。\n\n"
+    return note + _md_table(["维度", "当前实测配置", "数据来源"], rows)
+
+
+BLOCKS: dict[str, tuple[str, object]] = {
+    "qa_gates": ("docs/development/testing.md", _render_qa_gates),
+    "repo_facts": ("docs/development/project-structure.md", _render_repo_facts),
+    "service_catalog": ("docs/development/project-structure.md", _render_service_catalog),
+    "shader_globals": ("docs/INTERFACES.md", _render_shader_globals),
+    "action_domains": ("docs/INTERFACES.md", _render_action_domains),
+    "ui_module_map": ("docs/UI/README.md", _render_ui_module_map),
+    "camp_npcs_roster": ("docs/gameplay/CAMP_NPCS.md", _render_camp_npcs_roster),
+    "expedition_drops_summary": ("docs/gameplay/EXPEDITION_DROPS.md", _render_expedition_drops_summary),
+}
+
+
+def sync_all(check_only: bool = False) -> list[str]:
+    """Update or check all generated blocks. Returns list of stale/missing issues."""
+    issues: list[str] = []
+    by_file: dict[str, list[tuple[str, object]]] = {}
+    for block_id, (rel_path, fn) in BLOCKS.items():
+        by_file.setdefault(rel_path, []).append((block_id, fn))
+
+    for rel_path, entries in by_file.items():
+        file_path = ROOT / rel_path
+        if not file_path.exists():
+            issues.append(f"{rel_path}: target document missing")
+            continue
+        original = file_path.read_text(encoding="utf-8")
+        updated = original
+        for block_id, fn in entries:
+            begin = f"<!-- GENERATED:BEGIN:{block_id} -->"
+            end = f"<!-- GENERATED:END:{block_id} -->"
+            pattern = re.compile(re.escape(begin) + r"[\s\S]*?" + re.escape(end))
+            if not pattern.search(updated):
+                issues.append(f"{rel_path}: missing markers for generated block '{block_id}'")
+                continue
+            rendered = fn()
+            replacement = f"{begin}\n{rendered}\n{end}"
+            updated = pattern.sub(lambda _m: replacement, updated, count=1)
+        if updated != original:
+            if check_only:
+                issues.append(f"{rel_path}: generated block(s) out of date — run `{REGEN_CMD}`")
+            else:
+                file_path.write_text(updated, encoding="utf-8")
+                print(f"UPDATED: {rel_path}")
+    return issues
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Sync or check auto-generated doc blocks.")
+    parser.add_argument("--check", action="store_true", help="Fail if any generated block is stale.")
+    args = parser.parse_args(argv)
+    issues = sync_all(check_only=args.check)
+    if issues:
+        for item in issues:
+            print(f"DOC SYNC ERROR: {item}", file=sys.stderr)
+        return 1
+    if args.check:
+        print(f"DOC GENERATED BLOCKS OK: {len(BLOCKS)} blocks in sync.")
+    else:
+        print(f"DOC GENERATED BLOCKS SYNCED: {len(BLOCKS)} blocks up to date.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

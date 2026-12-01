@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 工程性能、缓存与统一服务规范
 
 [文档首页](../README.md) · [接口清单](../INTERFACES.md) · [素材整理规范](../ASSET_ORGANIZATION.md) · [检查与验收](testing.md)

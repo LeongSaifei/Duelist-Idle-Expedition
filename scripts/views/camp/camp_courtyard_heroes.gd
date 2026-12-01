@@ -1,4 +1,5 @@
 extends Control
+## Renders recruited heroes strolling and resting in the Camp Courtyard with click-to-inspect support.
 const CourtyardLabels = preload("res://scripts/views/camp/camp_courtyard_labels.gd")
 signal sound_requested(kind: String)
 signal hero_inspect_requested(hero_id: String)

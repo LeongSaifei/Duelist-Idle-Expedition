@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 游戏音频：分轨、配乐与招式声音
 
 ## 在游戏里试听

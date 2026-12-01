@@ -1,5 +1,5 @@
 extends RefCounted
-## Canonical contract for Camp Neighbors & Lv.5 Keepsakes (营地邻里与挚友信物):
+## Canonical contract for Camp Neighbors & Keepsakes (营地邻里与挚友信物):
 ## action IDs, interaction verbs, 7 venues, 3 veranda wings, 14 physical craft artifacts,
 ## snapshot schema constants, payload formatters, and runtime snapshot validator.
 

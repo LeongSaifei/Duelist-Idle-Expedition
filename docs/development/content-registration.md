@@ -1,4 +1,7 @@
+<!-- doc-meta: kind=runbook status=active -->
 # 游戏内容注册指南
+
+[开发文档](README.md) · [文档首页](../README.md) · [术语词典](../GLOSSARY.md) · [检查与验收](testing.md)
 
 新增内容时，先确定玩家要在哪里遇见它。同一件「松木捆」在商铺可以购买，在物品卷可以查阅，两处按同一个物品 ID 读取玩法定义。第十一关在同一关卡记录选择敌人、棋盘和画面，三种内容由共享素材库提供。下表可用于定位首次改动。
 
@@ -10,7 +13,7 @@
 | 可招募角色 | [角色表](../../data/characters.json)、[game_balance.json](../../data/game_balance.json) | 外观 `visual_id`，职业原型 `heroes[].id` |
 | 远征魔物 | [角色表](../../data/characters.json)登记资料，[战役配置](../../data/expedition/campaign.json)的区域阵容与[波次库](../../data/expedition/waves.json)安排出场 | 战斗 `class_id` → 区域外观 ID |
 | 远征战利品 | [掉落配置](../../data/expedition/drops.json)关联视觉 ID 与[物品记录](../../data/bag_shop.json)，数值和外观表见[专题](../gameplay/EXPEDITION_DROPS.md) | 魔物视觉 ID → 物品 `id` / `icon_id` |
-| 远征功能物品 | 物品记录、`item_effects.json` 的 `supply` 效果与[预备规则](../../scripts/models/expedition_supplies.gd)；现行接口见[专题](../gameplay/EXPEDITION_DROPS.md#7-四种功能物品现行规则) | 物品 `id`、队伍索引、稳定关卡 ID、商铺类别、节庆 ID |
+| 远征功能物品 | 物品记录、`item_effects.json` 的 `supply` 效果与[预备规则](../../scripts/models/expedition_supplies.gd)；现行接口见[专题](../gameplay/EXPEDITION_DROPS.md#8-三种功能物品现行规则) | 物品 `id`、队伍索引、稳定关卡 ID、商铺类别、节庆 ID |
 | 正式远征关卡 | [逐关文件](../../data/expedition/stages/) | 全局关卡 `stage_NNN`、布局 ID |
 | 战场美术／远征舆图地标 | [关卡外观字段](../../data/expedition/stages/stage_011.json)／[地标编译器](../../tools/icons/build_expedition_landmarks.py) | 关卡 ID → 主题 ID／地标键 |
 | 营地邻里、信物、锻件 | [camp_npcs.json](../../data/camp_npcs.json)、[forge_workshop.json](../../data/forge_workshop.json) | NPC ID、信物 ID、锻件种类 ID |

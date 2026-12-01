@@ -1,4 +1,5 @@
 extends RefCounted
+## Shared pixel-aligned name and status label painter for Camp Courtyard actors and structures.
 
 const Typography = preload("res://scripts/views/shared/typography.gd")
 

@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # v28 后台预计算与有界播放缓冲
 
 [战斗导航](README.md) · [当前战斗接入](integration.md) · [历史验收归档](../../archive/docs/legacy_docs_20261128/docs/battle/BATTLE_CORE_BUFFERING_ACCEPTANCE.md)

@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 默认主题与共享样式
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [动效规范](motion.md)

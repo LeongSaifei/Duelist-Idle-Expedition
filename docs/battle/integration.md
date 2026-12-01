@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 当前战斗接入
 
 [战斗导航](README.md) · [模块接口](../INTERFACES.md)

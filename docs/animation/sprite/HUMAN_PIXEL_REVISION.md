@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=reference status=historical -->
 # 人类角色简约像素重绘
 
 [角色资料说明](README.md) · [动画与美术资料](../README.md) · [素材表](../../../archive/characters/workbook_20261129/docs/animation/sprite/sprite_list.xlsx)

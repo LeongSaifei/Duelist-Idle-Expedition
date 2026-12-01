@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 历书设计与接口规范
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [天象告知窗与观天排版规范](weather-showcase.md) · [接口清单](../INTERFACES.md#历书与天象契约) · [营地天气与四季](../gameplay/CAMP_WEATHER.md)

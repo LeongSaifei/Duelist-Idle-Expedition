@@ -1,4 +1,5 @@
 extends RefCounted
+## Read-only contract exposing declarative item effect specs from data/item_effects.json.
 
 const SOURCE = preload("res://data/item_effects.json")
 static var SPECS: Dictionary = SOURCE.data

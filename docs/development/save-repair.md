@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=runbook status=active -->
 # 存档损坏的修复手册
 
 [返回开发文档](README.md) · [启动与存档位置](getting-started.md) · [存档样本](../../tests/fixtures/saves/README.md)
@@ -54,4 +55,4 @@ Copy-Item -LiteralPath $dir -Destination "$dir.rescue-$stamp" -Recurse
 
 | 日期 | 现象 | 根因 | 修复 |
 | --- | --- | --- | --- |
-| 2026-11-25 | 玩家打开游戏变成新旅团（营火 Lv.9 / 51115 金币 / 14 关全没），目录里多出 `expedition_v1.json.damaged` | `Data.SLOTS` 从 6 扩到 12，`_slots_block()` 要求十二个槽位一个不少，而 v6 档只有六个 → 整份判坏 → `read()` 留下 `.damaged` 副本 并起新旅团 → 自动保存覆盖主存档。`_migrate_v6()` 当时只补了 `party_b`，没补槽位 | `_migrate_v6()` 用 `identity_slots()` 补齐 s7–s12 再走 `normalize_slots`；顺带把校验里的 `Data.HEROES.size()` 换成 `Data.ROSTER_LIMIT`（否则招到第 7 个人写盘也会失败） |
+| 2026-11-25 | 玩家打开游戏变成新旅团（营火 Lv 9 / 51115 金币 / 14 关全没），目录里多出 `expedition_v1.json.damaged` | `Data.SLOTS` 从 6 扩到 12，`_slots_block()` 要求十二个槽位一个不少，而 v6 档只有六个 → 整份判坏 → `read()` 留下 `.damaged` 副本 并起新旅团 → 自动保存覆盖主存档。`_migrate_v6()` 当时只补了 `party_b`，没补槽位 | `_migrate_v6()` 用 `identity_slots()` 补齐 s7–s12 再走 `normalize_slots`；顺带把校验里的 `Data.HEROES.size()` 换成 `Data.ROSTER_LIMIT`（否则招到第 7 个人写盘也会失败） |

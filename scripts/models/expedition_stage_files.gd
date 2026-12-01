@@ -1,4 +1,5 @@
 extends RefCounted
+## Shared loader and schema validator for per-stage expedition configs under data/expedition/stages/.
 
 const Catalog = preload("res://scripts/models/expedition_catalog.gd")
 const SchemaCheck = preload("res://scripts/contracts/catalog_schema.gd")

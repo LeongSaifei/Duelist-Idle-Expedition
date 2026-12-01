@@ -1,4 +1,5 @@
 extends VBoxContainer
+## Multi-floor Machiya residence page hosting hero showcase, dossier inspection, and venue neighbors.
 
 const ResidenceHallStage = preload("res://scripts/views/residence/residence_hall_stage.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")

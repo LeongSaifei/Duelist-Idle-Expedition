@@ -125,6 +125,7 @@ def _handle_stop(payload: dict) -> int:
         ("engineering_standards", [sys.executable, "tools/check_engineering_standards.py"]),
         ("ratchet_monotonic", [sys.executable, "tools/check_ratchet_monotonic.py"]),
         ("content_pipeline", [sys.executable, "tools/check_content_pipeline.py"]),
+        ("docs_health", [sys.executable, "tools/check_docs_health.py", "--check-generated"]),
     ]
     for label, cmd in checks:
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
@@ -134,11 +135,14 @@ def _handle_stop(payload: dict) -> int:
 
     if failures:
         print(
-            "Codex Stop Gate blocked completion — fix the following engineering/ratchet violations before finishing:\n\n"
+            "Codex Stop Gate blocked completion — fix the following engineering/ratchet/docs violations before finishing:\n\n"
             + "\n\n".join(failures),
             file=sys.stderr,
         )
         return 2
+    impact = subprocess.run([sys.executable, "tools/check_docs_health.py", "--changed"], cwd=ROOT, capture_output=True, text=True)
+    if impact.returncode == 0 and impact.stdout.strip():
+        print(impact.stdout.strip())
     return 0
 
 

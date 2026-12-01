@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 居所界面设计、排版规范与接口契约
 
 [文档首页](../README.md) · [界面总览](README.md) · [设计理念与排版规范](design-principles.md) · [术语词典](../GLOSSARY.md) · [场景编辑](scene-editing.md)
@@ -194,7 +195,7 @@ flowchart LR
 
 ### 7.3 16 组程序化拟音矩阵（`AudioService.DOMAIN_RESIDENCE`）
 
-全部 16 组音效定义于 `ResidenceContract.AUDIO_SPECS`，经 `ResidencePage.sound_requested` → `PageRegistry` → `AppEventBus` → `AudioService(DOMAIN_RESIDENCE)` → `UiAudio.play_residence(kind)` 统一路由（零外部音频文件）：
+全部 16 组音效定义于 `ResidenceContract.AUDIO_SPECS`，经 `ResidencePage.sound_requested` → `PageRegistry` → `AppEventBus` → `AudioService(DOMAIN_RESIDENCE)` → `UiAudio.play_residence(kind)` 统一路由（当前为程序化拟音）：
 
 | 类别 | 音效键 | 基准音量 | 冷却 | 音高策略 |
 | --- | --- | --- | --- | --- |

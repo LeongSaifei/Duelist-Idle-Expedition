@@ -43,10 +43,12 @@ python3 tools/check_tooltip_policy.py
 python3 tools/check_characters.py
 python3 tools/check_export_budget.py
 
-# 4. Run glossary & content pipeline checks when data/ or docs/ or copy scripts are staged
-if git diff --cached --name-only | grep -qE '^(data/|docs/|scripts/|scenes/)'; then
+# 4. Run glossary, docs health & content pipeline checks when data/ or docs/ or copy scripts are staged
+if git diff --cached --name-only | grep -qE '^(data/|docs/|scripts/|scenes/|tools/|project\.godot)'; then
   python3 tools/check_content_pipeline.py
   python3 tools/check_glossary.py --docs
+  python3 tools/check_docs_health.py --check-generated
+  python3 tools/check_docs_health.py --staged
 fi
 
 echo "[pre-commit] ALL CHECKS PASSED."

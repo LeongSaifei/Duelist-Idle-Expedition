@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 远征舆图与战斗界面设计与排版规范
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [远征整备](expedition-preparation.md) · [字体规范](typography.md) · [术语词典](../GLOSSARY.md)
@@ -77,7 +78,7 @@
 - `draw_silk_tassel(canvas, anchor, cord_h, fringe_h)`：朱绳、金珠与红丝流苏挂饰。
 - `draw_wax_seal(canvas, center, radius)`：朱红火漆小印（用于展开与收拢态军情卷轴）。
 
-### 3. 全量程序化拟音清单（13 套，零外部音频）
+### 3. 全量程序化拟音清单（13 套）
 
 均定义于 `scripts/views/shared/procedural_foley.gd` 并在 `scripts/views/shared/ui_audio.gd`（`KNOWN_KINDS` + `COOLDOWN_MS`）完成注册与防刷节流：
 `taiko_war_drum`、`hanko_stamp`、`flask_cork`、`clapper_pause`、`gong_warn`、`gong_retreat`、`hourglass_flip`、`banner_flutter`、`blade_hover`、`blade_unsheathe`、`scroll_unfurl`（卷轴展收）、`loot_clink`（战利品落盘）、`plaque_tap`（木牌/点将轻叩）。
@@ -97,7 +98,7 @@
 
 ### 1. 字体角色与字号底线
 
-严格遵循 [字体规范](typography.md) 与 [设计理念与视觉规范](design-principles.md#5-中文排版可读性底线与行距纪律)：**所有中文玩家可见文字严守 `>= 11px`，纯数字/数值读数严守 `>= 10px`**。
+严格遵循 [字体规范](typography.md) 与 [设计理念与视觉规范](design-principles.md#三文字排版与可读性底线)：**所有中文玩家可见文字严守 `>= 11px`，纯数字/数值读数严守 `>= 10px`**。
 
 | 元素 | 字体角色 | 字号（逻辑 px） | 对齐与对比度处理 |
 | --- | --- | :---: | --- |

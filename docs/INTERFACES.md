@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=reference status=active -->
 # 成员对接接口清单
 
 [文档首页](README.md) · [工程目录](development/project-structure.md) · [战斗接入](battle/integration.md)
@@ -242,7 +243,7 @@
 
 ## 营地邻里与挚友信物契约与接口
 
-营地邻里系统的动作名、22 项互动动词、9 处场所（含商铺与锻造坊）、三进茶亭、21 件非矩形实体器物与 `snapshot().camp_npcs` 快照结构校验统一收口于 `scripts/contracts/camp_npc_contract.gd`（唯一契约真相源）；完整 36 位邻里名录、作息矩阵、22 对社交抉择、54 件小物/节庆物品、21 位适龄情缘、36 人营历生辰、12×3 个人羁绊小传、36 件满级信物与存档规范见 [营地邻里、活态小人与挚友信物](gameplay/CAMP_NPCS.md)，行囊「小物/信物」联动见 [行囊与商铺](UI/bag-and-shop.md)。
+营地邻里系统的动作名、22 项互动动词、9 处场所（含商铺与锻造坊）、三进茶亭、21 件非矩形实体器物与 `snapshot().camp_npcs` 快照结构校验统一收口于 `scripts/contracts/camp_npc_contract.gd`（唯一契约真相源）；完整 36 位邻里名录、作息矩阵、22 对社交抉择、54 件小物/节庆物品、21 位适龄情缘、36 人营历生辰、12×3 个人羁绊小传、36 件满级信物与存档规范见 [营地邻里、活态小人与挚友信物](gameplay/CAMP_NPCS.md)，行囊「小物/信物」联动见 [行囊与商铺](UI/bag-immersion.md)。
 
 | 模块 | 接口 / 信号 | 方向与约定 |
 | --- | --- | --- |
@@ -376,6 +377,52 @@
 v16 的 `camp_production` 保存未满一轮的产出秒数、专属素材轮次和金币、木材及专属素材的小数加成余量。在线运行、读档和离线结算沿用这份进度。v1–v15 没有记录的余量在迁移时从零开始。
 
 新增持久字段时，更新 [对应域校验器](../scripts/services/save_validation/)、[适用的历史迁移](../scripts/services/save_migrations/)及[存档样本](../tests/fixtures/saves/README.md)。`SaveSchema` 按域校验并组装白名单结果，只有完整通过才交给模型。
+
+## 全局着色器参数与业务动作域（自动生成）
+
+### 全局着色器参数（`project.godot` `[shader_globals]`）
+
+<!-- GENERATED:BEGIN:shader_globals -->
+> 以下全局着色器参数由 `python3 tools/sync_docs_generated.py` 直接从 `project.godot` `[shader_globals]` 提取。
+
+| 参数名 | GLSL 类型 | 默认值 |
+| --- | --- | --- |
+| `camp_wind` | `float` | `0.0` |
+| `camp_precipitation` | `vec2` | `Vector2(0, 0)` |
+| `camp_roof_drip` | `float` | `0.0` |
+| `camp_snow_depth` | `vec2` | `Vector2(0, 0)` |
+| `camp_ice` | `vec2` | `Vector2(0, 0)` |
+| `camp_wetness` | `float` | `0.0` |
+| `camp_lightning` | `vec2` | `Vector2(-1, 0)` |
+| `camp_storm` | `vec3` | `Vector3(0, 0, 0)` |
+| `camp_climate` | `vec4` | `Vector4(0, 0, 0, 0)` |
+| `camp_daylight` | `vec3` | `Vector3(0, 0, 0)` |
+| `camp_night_schedule` | `vec4` | `Vector4(0, 0, 0, 1)` |
+| `camp_moon` | `vec2` | `Vector2(0.5, 1)` |
+| `camp_phenomena` | `vec4` | `Vector4(0, 0, 0, 0)` |
+| `camp_celestial` | `vec4` | `Vector4(0.5, 0.72, 0.25, -0.5)` |
+| `camp_frost` | `float` | `0.0` |
+| `camp_phenomena_ext` | `vec4` | `Vector4(0, 0, 0, 0)` |
+| `camp_microclimate` | `vec4` | `Vector4(0.5, 0, 0, 0)` |
+| `camp_rare_weather` | `vec4` | `Vector4(0, 0, 0, 0)` |
+| `ui_motion_enabled` | `float` | `1.0` |
+| `ui_shader_time` | `float` | `0.0` |
+<!-- GENERATED:END:shader_globals -->
+
+### 业务动作处理器（`scripts/models/actions/*_actions.gd`）
+
+<!-- GENERATED:BEGIN:action_domains -->
+> 以下业务动作域清单由 `python3 tools/sync_docs_generated.py` 自动扫描 `scripts/models/actions/*_actions.gd` 生成。
+
+| 动作模块 | 职责摘要 | 已注册动作 |
+| --- | --- | --- |
+| `scripts/models/actions/archive_actions.gd` | Domain ActionRegistry handlers for achievements & codex archive actions. | 见源码 |
+| `scripts/models/actions/bag_shop_actions.gd` | Domain ActionRegistry handlers for Bag inventory, Yorozuya Shop, and Caravan trading actions. | 见源码 |
+| `scripts/models/actions/camp_actions.gd` | Domain ActionRegistry handlers for camp headquarters expansion and visitor lobby refresh. | 见源码 |
+| `scripts/models/actions/forge_actions.gd` | Domain ActionRegistry handlers for Forge Workshop actions (smelting, inscriptions, doctrines, oils). | 见源码 |
+| `scripts/models/actions/npc_actions.gd` | Domain ActionRegistry handlers for camp neighbors & seasonal courtyard ritual actions. | 见源码 |
+| `scripts/models/actions/roster_actions.gd` | Domain ActionRegistry handlers for roster growth, recruitment, specialization, and party formation. | 见源码 |
+<!-- GENERATED:END:action_domains -->
 
 ## PvP：尚无接口
 

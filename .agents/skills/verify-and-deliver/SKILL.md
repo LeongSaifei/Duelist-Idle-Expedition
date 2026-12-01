@@ -27,7 +27,10 @@ Run the fast static verification suite:
 ```bash
 python3 tools/run_qa.py --static
 python3 tools/check_ratchet_monotonic.py
+python3 tools/check_docs_health.py --changed
 ```
+- **If `docs_health` flags stale generated blocks**: run `python3 tools/sync_docs_generated.py` and review the diff.
+- **If `check_docs_health.py --changed` lists impacted docs**: review and update those 1–2 docs when behavior/contracts changed.
 - **If a ratchet check fails**: fix your regression! **Never** raise baselines in `tools/standards_ratchet.json`.
 - **If you reduced debt**: tighten the baseline cleanly via `python3 tools/check_engineering_standards.py --update-ratchet`.
 - **If you added new Chinese copy** and `test_font_coverage` flags missing glyphs: run `python3 tools/fonts/subset_runtime_fonts.py --apply-runtime`.

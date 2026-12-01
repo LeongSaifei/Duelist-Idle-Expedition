@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=index status=active -->
 # 角色制作资料索引
 
 此目录保留稳定的生产路径；不为统一文件名移动角色内的 raw、effects 或 manifest。历史文件不是当前状态数据库。

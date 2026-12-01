@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 双队并行远征与 12 槽位编队规范
 
 [玩法导航](README.md) · [现行养成与经济规则](GROWTH_RULES.md) · [术语词典与文案规范](../GLOSSARY.md) · [远征整备](../UI/expedition-preparation.md)

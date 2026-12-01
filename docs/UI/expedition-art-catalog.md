@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=reference status=active -->
 # 远征50关美术库
 
 [界面文档](README.md) · [远征整备](expedition-preparation.md) · [远征布局与美术手册](../battle/MAP_THEMES.md)

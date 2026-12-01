@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 天象告知窗与观天界面排版设计规范
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [历书设计与接口](almanac.md) · [字体规范](typography.md) · [接口清单](../INTERFACES.md#历书与天象契约)

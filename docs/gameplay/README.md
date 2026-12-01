@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=index status=active -->
 # 玩法与数值
 
 [文档首页](../README.md) · [接口清单](../INTERFACES.md)

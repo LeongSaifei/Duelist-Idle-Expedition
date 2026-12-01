@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=index status=active -->
 # 背景设计资料
 
 `reference/background_table.sketch` 为背景设计表源文件；`reference/background_table.png` 为对应历史预览。它们不作为正式背景资源清单。

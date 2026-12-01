@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 资源图标与数量显示
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [图标目录指南](../../assets/icons/README.md)

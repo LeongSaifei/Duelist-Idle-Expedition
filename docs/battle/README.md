@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=index status=active -->
 # 战斗与开发工具
 
 [文档首页](../README.md) · [模块接口](../INTERFACES.md)

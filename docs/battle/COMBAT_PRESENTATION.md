@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 正式远征角色与战斗表现
 
 [战斗导航](README.md) · [远征布局与美术手册](MAP_THEMES.md)

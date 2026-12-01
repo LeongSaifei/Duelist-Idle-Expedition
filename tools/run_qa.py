@@ -119,6 +119,8 @@ def _static_gates() -> list[Gate]:
         Gate("asset_layout", [py, "tools/check_asset_layout.py"]),
         Gate("character_names", [py, "tools/check_characters.py"]),
         Gate("glossary", [py, "tools/check_glossary.py", "--docs"]),
+        Gate("docs_health", [py, "tools/check_docs_health.py", "--check-generated"]),
+        Gate("docs_health_tests", _unittest("tools", "test_docs_health.py")),
         Gate("engineering_standards", [py, "tools/check_engineering_standards.py"]),
         Gate("ratchet_monotonic", [py, "tools/check_ratchet_monotonic.py"]),
         Gate("export_budget", [py, "tools/check_export_budget.py"]),

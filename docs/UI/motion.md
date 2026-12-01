@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 武士风界面动效与程序化音效规范
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [接口清单](../INTERFACES.md) · [统一主题](samurai-theme.md)

@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=changelog status=historical -->
 # 版本说明
 
 本页列出近期交付与历史记录入口。运行方式见 [启动与导出](development/getting-started.md)，当前规则见 [玩法文档](gameplay/README.md)，目录导航见 [文档首页](README.md)。历史验收数字与截图只代表记录当时的版本。
@@ -33,7 +34,7 @@
 这份集成记录涵盖行囊与商铺、锻造坊、双队并行远征、36 位营地邻里、62 项功绩、图鉴 7.0 六卷与全场景和风 UI 重构。
 
 - **行囊（快捷键 `B`）与商铺（快捷键 `0`）正式上线**：
-  - 新增统一物品与交易模型 `scripts/models/bag_shop.gd`、和风桐木百宝匣行囊（`bag_page.tscn` / `bag_page.gd`）与 `560×350` 和风商铺室内商铺（`shop_page.tscn` / `shop_page.gd` / `shop_stage.gd`），配套 46 枚 `32×32` 像素物品图集（`item_icons_atlas.png` / `item_icons.gd`）与新增通用导航图标；涵盖 8 种资材、28 款实体器物（12 款消耗补给、6 款邻里礼盒、10 款风雅与四时珍玩）、刀铭与战备药油，设今日特惠摊 / 常备百货架 / 寄售柜台 / 行商特惠摊四大拟物工位，由商铺掌柜的情谊提供最高购价 −15% / 售出 +15% 且严守零套利与禁售秘银边界。详见 [行囊与商铺](UI/bag-and-shop.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
+  - 新增统一物品与交易模型 `scripts/models/bag_shop.gd`、和风桐木百宝匣行囊（`bag_page.tscn` / `bag_page.gd`）与 `560×350` 和风商铺室内商铺（`shop_page.tscn` / `shop_page.gd` / `shop_stage.gd`），配套 46 枚 `32×32` 像素物品图集（`item_icons_atlas.png` / `item_icons.gd`）与新增通用导航图标；涵盖 8 种资材、28 款实体器物（12 款消耗补给、6 款邻里礼盒、10 款风雅与四时珍玩）、刀铭与战备药油，设今日特惠摊 / 常备百货架 / 寄售柜台 / 行商特惠摊四大拟物工位，由商铺掌柜的情谊提供最高购价 −15% / 售出 +15% 且严守零套利与禁售秘银边界。详见 [行囊与商铺](UI/bag-immersion.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
 - **锻造坊正式开放（第 9 页 / 快捷键 `9`）**：
   - 正式打通营地「锻造坊」建筑入口（`scenes/ui/pages/forge_page.tscn`、`scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons}.gd`），在 `560×350×2×` 和风铁匠锻造坊室内提供 **熔炉六系转料（`smelt`）、刀铭实体锻件铭刻与精锻（`inscriptions`，上限 36 枚）、工坊技艺（`doctrines`，4 条全团技艺 + 铁匠源藏情谊最高 −20% 金币折扣）、双队战备药油（`oils`，仅胜场扣次）** 四大工坊玩法，并与居所装备页及远征准备栏深度互通，同步纳入存档与 4 项锻造坊成就。详见 [锻造坊](UI/forge-workshop.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
 - **双队并行远征、12 槽位旅团与战前阵型**：
@@ -61,7 +62,7 @@
 - **营地四季与天气**：新增营地日历、13 种天气、独立风向风力、昼夜气温、屋顶积雪/滴水、地面湿润/结冰与落叶堆叠，以及设置页「历书」观测与开发者预览控件；同步引入屋顶与窗光图集及全局 Shader 参数，移除旧 `camp_residents` 场景与脚本。详见 [营地天气与四季](gameplay/CAMP_WEATHER.md) 与 [设置页面](UI/settings.md)。
 - **功绩阁手动领奖**：成就达成改为记入 v6 存档 `pending_achievement_rewards`，在功绩阁点击领取入账，功绩阁牌匾新增待领红点提示，移除旧 `achievement_notice` 弹窗脚本。详见 [成就系统](gameplay/ACHIEVEMENTS.md)。
 - **正式远征 50 关战斗布局与美术**：扩充至 13 张正式战斗布局（`data/expedition/layouts.json`）与 30 套战斗美术方案及四时段光照（`data/map_art/`），新增 `scripts/contracts/map_crossings.gd` 通路标注、连通水系流向、河口水幕、岛缘剖面与多套战斗 Shader（`fieldwork` / `marsh` / `river_material` / `river_water`）。详见 [远征布局与美术手册](battle/MAP_THEMES.md)。
-- **居所人物 / 怪物切换与图鉴**：居所新增人物与怪物页签切换（`residence_page.tscn`、`monster_page.tscn`），为 50 种怪物补充独立插画封面（`assets/ui/cards/monsters/`）与战斗参考数值展示。详见 [角色图鉴](UI/character-codex.md)。
+- **居所人物 / 怪物切换与图鉴**：居所新增人物与怪物页签切换（`residence_page.tscn`、`monster_page.tscn`），为 50 种怪物补充独立插画封面（`assets/ui/cards/monsters/`）与战斗参考数值展示。详见 [角色图鉴](UI/codex-system-design.md)。
 - **界面与交互打磨**：更新设置页分区与历书控件、悬浮窗与远征编队操作栏、自定义滚动条回归检查等。
 
 ## 2026-11-18 · 角色裁切导入优化与 CI 防护

@@ -1,6 +1,7 @@
+<!-- doc-meta: kind=spec status=active -->
 # 商铺界面设计、排版与接口规范
 
-[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [行囊与商铺](bag-and-shop.md) · [本阵设计与接口](camp-headquarters.md) · [字体规范](typography.md) · [动效规范](motion.md)
+[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [本阵设计与接口](camp-headquarters.md) · [字体规范](typography.md) · [动效规范](motion.md)
 
 本规范定义《远征旅团》**商铺（`ShopPage`）**实景特写案台的视觉体系、排版字族、光影着色、弹簧微物理、双轨交互与跨模块统一接口，适用于后续所有商铺功能扩展、视觉微调与验收评审。
 
@@ -27,7 +28,7 @@
 
 ### 1. 双轨字族与字号角色矩阵
 
-遵循全站 [字体规范](typography.md) 与 [设计理念与视觉规范](design-principles.md#一核心原则材质光影与呼吸感而非边框与表单)，商铺所有自绘与节点文字按用途锁定角色，禁止混用未登记字号或绕过 `Typography` 直接 `draw_string`：
+遵循全站 [字体规范](typography.md) 与 [设计理念与视觉规范](design-principles.md#一设计哲学材质与对比度)，商铺所有自绘与节点文字按用途锁定角色，禁止混用未登记字号或绕过 `Typography` 直接 `draw_string`：
 
 | 元素 | 字体角色 | 字号 | 主墨色 / 纸面色 | 排版入口与规则 |
 | --- | --- | --- | --- | --- |
@@ -103,6 +104,7 @@
 - **特写交互物理层**：`scripts/views/shop_bag/shop_closeup_stage.gd`（输入路由、双轨拖拽、弹簧物理、便签状态与着色器参数同步）。
 - **特写纯绘制层**：`scripts/views/shop_bag/shop_closeup_draw.gd`（无状态静态绘制，保持单脚本远低于 2000 行工程红线）。
 - **程序化拟物音效**：`scripts/views/shared/ui_audio.gd`（`shop_pick`、`shop_place`、`shop_scale_tip`、`shop_coin_cascade`、`shop_bell_brush`、`shop_wrap_cloth`、`shop_shortage_knock` 共 7 组多层物理共振合成器 + 防重复微音高抖动）。
+- **交易定价与结算单源**：商品、珍玩与货架数值维护于 [bag_shop.json](../../data/bag_shop.json)，购入与招货共用 `BagShop.purchase_quote()` 报价规则并由 `ShopTransactions` 校验结算（查询零副作用，成交时按当下营历日核价写盘）；掌柜铃子情谊每级提供购价 `-3%` / 寄售 `+3%`（常规购价折扣封顶 `24%`、寄售加成封顶 `28%`，严禁套利且严禁出售秘银）。
 
 ### 2. 公开接口表（外部调用方与测试唯一依赖入口）
 
@@ -121,10 +123,10 @@
 ## 七、验收清单
 
 ```sh
+python3 tools/ui/generate_item_and_shop_art.py
 python3 tools/ui/generate_shop_closeup_art.py
-python3 tools/check_glossary.py --docs
-python3 tools/check_asset_layout.py
 python3 tools/run_qa.py
+Godot --path . --script tools/ui/preview_bag_shop.gd -- --smoke-test
 git diff --check
 ```
 

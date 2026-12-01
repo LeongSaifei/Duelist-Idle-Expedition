@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=generated status=generated -->
 # 全游戏统一术语词典与文案规范
 
 [文档导航](README.md) · [接口清单](INTERFACES.md) · [界面设计理念与视觉规范](UI/design-principles.md) · [字体规范](UI/typography.md)

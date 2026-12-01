@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 锻造坊设计、排版、规范与接口指南
 
 [界面文档](README.md) · [设计理念与排版规范](design-principles.md) · [资源图标规范](resource-icons.md) · [接口总表](../INTERFACES.md) · [现行养成与经济规则](../gameplay/GROWTH_RULES.md)

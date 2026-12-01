@@ -1,3 +1,4 @@
+<!-- doc-meta: kind=spec status=active -->
 # 远征战利品与功能物品
 
 [玩法导航](README.md) · [现行养成与经济规则](GROWTH_RULES.md) · [内容注册指南](../development/content-registration.md) · [战斗接入](../battle/integration.md)
@@ -5,6 +6,17 @@
 本文是当前远征物品掉落与功能物品的数值和接口正文。掉落配置源为 [drops.json](../../data/expedition/drops.json)，物品正式名、说明、价格、图标与效果来自 [bag_shop.json](../../data/bag_shop.json) 和 [item_effects.json](../../data/item_effects.json)。表格由配置及战役阵容生成，不另维护一份物品名册。
 
 ## 1. 当前生效范围
+
+<!-- GENERATED:BEGIN:expedition_drops_summary -->
+> 以下实时规模由 `python3 tools/sync_docs_generated.py` 直接读取 `data/expedition/drops.json` 与 `data/bag_shop.json` 生成。
+
+| 维度 | 当前实测配置 | 数据来源 |
+| --- | --- | --- |
+| 掉落配置版本 / 判定范围 | Schema v4 / `stage_victory_each_spawn` | `data/expedition/drops.json` |
+| 普通魔物 / 首领掉落配置 | **40** 种普通魔物 / **10** 种首领 | `normal_enemies` · `bosses` |
+| 区域共享拾遗 | **10** 个区域（每区 3 档） | `regional` |
+| 物品目录 / 战利品总数 | 总计 **274** 件物品（其中 `spoils` **180** 件） | `data/bag_shop.json` |
+<!-- GENERATED:END:expedition_drops_summary -->
 
 - 50 个正式关卡胜利后，对本关实际击败的每个敌方出场单位分别建立一组三条独立掉落；同种魔物跨波次或同波多只也逐个判定，三条互不占位，因此可同场获得多件。
 - 40 种普通魔物各有专属、遗留、秘藏 3 件战利品，共 120 件；10 种首领各有纪念品、异闻、秘藏，共 30 件；十个区域另有材料、精细物件、区域珍藏各一件，共 30 件。全表共有 180 件 `category: "spoils"` 物品。
