@@ -22,7 +22,7 @@
 横排图文使用有效字号作为统一像素尺寸。按钮与场景的注册图标从控件字号取值，自定义横排可调用 `UI.Typography.fit_label_icon(icon, label)`。段落由 `UI.set_copy()` 将图标、文字和等级数字排在同一行，优先读取对应字号的像素稿。缺档规则和文案格式见[图标尺寸与混排](resource-icons.md)。
 
 - **场景书法（`plaque`）**使用字酷堂匡山楷书简，例如居所横梁的“壹楼 大堂”。`profiles/plaque.tres` 引用随包的 `runtime/plaque_calligraphy.res`，缺字走标题组中文链。
-- **等级（`Lv 12`）**使用专用 Crimson Pro 变体。参见[等级排版](design-principles.md#5-中文排版可读性底线与行距纪律)。
+- **等级（`Lv 12`）**使用专用 Crimson Pro 变体。参见[字号阶梯、等级与行距纪律](design-principles.md#2-字号阶梯等级与行距纪律)。
 - **带上限的等级（`Lv 10/10`）**使用 `CopyFormat.level_with_cap(10, 10)`。斜杠与前后数字共用等级数字的字体、字号和基线。
 
 ## 统一视觉

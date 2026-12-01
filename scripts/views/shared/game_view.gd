@@ -509,6 +509,8 @@ func _bind_scene() -> void:
 	expedition.team_status_changed.connect(camp_dock.set_expedition_team_status)
 	expedition.region_changed.connect(_sync_audio_context)
 	pages.camp.room_changed.connect(_sync_audio_context)
+	if pages.has("forge") and pages.forge.has_signal("station_changed"):
+		pages.forge.station_changed.connect(func(_st: String): _sync_audio_context())
 	expedition.settlement_state_changed.connect(func(_waiting: bool): _sync_audio_context())
 	refs.compact_dock.pressed.connect(_set_compact.bind(true))
 	refs.hide_dock.pressed.connect(_set_concealed.bind(true))
@@ -760,7 +762,7 @@ func play_action_success(action: String, payload: String) -> void:
 		"npc_interact":
 			if payload.get_slice("@", 1) == "tea_party" and is_instance_valid(camp_dock.ambient_audio):
 				camp_dock.ambient_audio.add_room_activity()
-	if action == "forge_smelt" and is_instance_valid(camp_dock.ambient_audio):
+	if action.begins_with("forge_") and is_instance_valid(camp_dock.ambient_audio):
 		camp_dock.ambient_audio.add_room_activity()
 	if action.begins_with("shop_buy_") or action == "camp_caravan_buy":
 		cue = "purchase_receipt"
@@ -826,6 +828,8 @@ func _sync_audio_context() -> void:
 		if not management_open and not headless:
 			space = "dock"
 		camp_dock.ambient_audio.set_space(space, visible_window and master_volume > 0)
+		if space == "forge" and pages.has("forge") and "active_station" in pages.forge:
+			camp_dock.ambient_audio.set_forge_station(String(pages.forge.active_station))
 	var route_moving := Callable(expedition, &"is_music_route_moving") if location.begins_with("region_") and not battle else Callable()
 	var battle_cue: Dictionary = expedition.battle_music_context() if active_page == "expedition" and (management_open or headless) else {}
 	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed,
