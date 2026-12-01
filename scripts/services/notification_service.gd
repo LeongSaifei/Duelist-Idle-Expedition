@@ -91,7 +91,7 @@ func notify(text: String, level: StringName = &"", dedupe_key := "", dedupe_ms :
 	return true
 
 
-func post_slip(title: String, subtitle: String, stamp_tex: Texture2D = null, accent := Color("9c3e2e"), duration := 4.6, dedupe_key := "", dedupe_ms := 4000) -> bool:
+func post_slip(title: String, subtitle: String, stamp_tex: Texture2D = null, accent := Color("9c3e2e"), duration := 5.5, dedupe_key := "", dedupe_ms := 4000, context: Dictionary = {}) -> bool:
 	if title.is_empty():
 		return false
 	var key := dedupe_key if not dedupe_key.is_empty() else ("slip:%s|%s" % [title, subtitle])
@@ -107,10 +107,14 @@ func post_slip(title: String, subtitle: String, stamp_tex: Texture2D = null, acc
 		"level": LEVEL_SEASONAL,
 		"priority": PRIORITY_SEASONAL,
 		"timestamp_ms": now,
+		"context": context,
 	}
 	_record(entry)
 	if _slip_presenter.is_valid():
-		_slip_presenter.call(title, subtitle, stamp_tex, accent, duration)
+		if not context.is_empty():
+			_slip_presenter.call(title, subtitle, stamp_tex, accent, duration, context)
+		else:
+			_slip_presenter.call(title, subtitle, stamp_tex, accent, duration)
 	return true
 
 

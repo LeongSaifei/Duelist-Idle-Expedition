@@ -183,10 +183,12 @@ func set_conditions(
 	var bird_scale := 1.0 if season == 0 else 0.68
 	_targets["bird"] = clampf((1.0 - smoothstep(0.15, 0.36, dark)) * (1.0 - wind_abs * 1.1) * bird_scale, 0.0, 1.0) if bird_ok else 0.0
 
-	# Warm summer daytime cicada shimmer (plus subtle glass wind-chime when breezing under summer decor)
-	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.60 and temp >= 21.0
-	var chime_boost := 0.24 if (term_decor == "wind_chime" and wind_abs >= 0.12 and wind_abs <= 0.62 and eff_rain < 0.20) else 0.0
-	var cicada_lv := (1.0 - smoothstep(0.18, 0.38, dark)) * clampf((temp - 19.0) / 10.0, 0.25, 1.0) if cicada_ok else 0.0
+	# Warm summer daytime cicada shimmer (peaking in 酷暑 heatwaves + subtle glass wind-chime under summer decor)
+	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.62 and temp >= 21.0
+	var chime_boost := 0.26 if (term_decor == "wind_chime" and wind_abs >= 0.12 and wind_abs <= 0.78 and eff_rain < 0.20) else 0.0
+	var cicada_lv := (1.0 - smoothstep(0.18, 0.38, dark)) * clampf((temp - 19.0) / 9.0, 0.25, 1.0) if cicada_ok else 0.0
+	if temp >= 30.0 and cicada_ok:
+		cicada_lv = clampf(cicada_lv * 1.22, 0.0, 1.0)
 	_targets["cicada"] = clampf(cicada_lv, 0.0, 1.0)
 	_wind_chime = chime_boost
 

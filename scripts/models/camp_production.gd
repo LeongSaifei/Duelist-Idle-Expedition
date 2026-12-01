@@ -73,15 +73,16 @@ static func advance_online(state: Dictionary, clock: Clock, calendar: Data.Calen
 		var seconds := float(state.game_seconds)
 		var phase := fposmod(seconds + calendar.clock_offset_seconds, Data.Calendar.CYCLE)
 		var step := minf(elapsed, Data.Calendar.CYCLE - phase)
-		var blessing: Dictionary = calendar.gameplay_at(seconds).get("blessing", {})
-		var metal_elapsed := advance_camp(state, clock, blessing, ledger, changed, step)
+		var cal_ctx := calendar.gameplay_at(seconds)
+		var blessing: Dictionary = cal_ctx.get("blessing", {})
+		var metal_elapsed := advance_camp(state, clock, blessing, ledger, changed, step, cal_ctx)
 		advance_metals(state, ledger, message, changed, metal_elapsed)
 		elapsed -= step
 
 
 ## Returns elapsed mithril time, including the modifiers at the start of this tick.
 static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dictionary,
-		ledger: EconomyLedger, changed: Signal, delta: float) -> float:
+		ledger: EconomyLedger, changed: Signal, delta: float, calendar_ctx: Dictionary = {}) -> float:
 	var previous_seconds := float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))
 	var current_seconds := previous_seconds + delta
 	state["game_seconds"] = current_seconds
@@ -95,7 +96,7 @@ static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dict
 		if int(state.metals) < Data.METAL_CAP:
 			metal_mult = clock.metal_multiplier
 	if periods > 0:
-		var factors := production_factors(state, climate_blessing, clock.factions, clock.charm, clock.keepsakes)
+		var factors := production_factors(state, climate_blessing, clock.factions, clock.charm, clock.keepsakes, calendar_ctx)
 		var base_gold := periods * Data.camp_gold(int(state.camp))
 		var base_wood := periods * Data.camp_wood(int(state.camp))
 		clock.gold_bonus += float(base_gold) * (float(factors.gold) - 1.0)
@@ -119,8 +120,8 @@ static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dict
 
 
 static func production_factors(state: Dictionary, climate: Dictionary, factions: Dictionary, charm: Dictionary,
-		keepsakes: Dictionary) -> Dictionary:
-	var curios: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+		keepsakes: Dictionary, calendar_ctx: Dictionary = {}) -> Dictionary:
+	var curios: Dictionary = BagShop.curio_display_bonuses(state, calendar_ctx).bonuses
 	var factors := Modifiers.evaluate({"coins": 1.0, "specialty": 1.0, "material": 1.0}, [
 		Modifiers.entry(&"neighbor_bonds", &"coins", &"add", CampNpcs.bond_blessing_bonus(state, factions)),
 		Modifiers.entry(&"sendoff_charm", &"coins", &"add", float(charm.get("camp_prod_bonus", 0.0))),

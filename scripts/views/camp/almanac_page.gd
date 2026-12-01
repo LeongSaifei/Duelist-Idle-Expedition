@@ -146,7 +146,7 @@ var forecast_selected_row: int:
 			forecast_view.selected_row = v
 var forecast_locked_row: int:
 	get:
-		return forecast_view.locked_row if forecast_view != null else 0
+		return forecast_view.locked_row if forecast_view != null else -1
 	set(v):
 		if forecast_view != null:
 			forecast_view.locked_row = v
@@ -263,18 +263,31 @@ func _ready() -> void:
 	colophon_label.draw.connect(_draw_colophon_rule)
 
 	var month_title: Label = $Body/Cards/Month/Content/Nav/Title
+	month_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	month_title.add_theme_color_override("font_color", INK_DARK)
 	var footer := $Body/Cards/Month/Content/Footer
 
 	for button in $Body/Cards/Month/Content/Nav.get_children():
 		if button is Button:
 			_style_nav_button(button)
-	$Body/Cards/Month/Content/Nav/Prev.custom_minimum_size = Vector2(32, 30)
-	$Body/Cards/Month/Content/Nav/Next.custom_minimum_size = Vector2(32, 30)
-	$Body/Cards/Month/Content/Nav/Today.custom_minimum_size = Vector2(62, 30)
-	# Keep ‹ and › permanently anchored side-by-side: place contextual 回今日 BEFORE ‹ so ‹ › never shift!
+	var nav_prev: Button = $Body/Cards/Month/Content/Nav/Prev
+	var nav_next: Button = $Body/Cards/Month/Content/Nav/Next
+	var nav_today: Button = $Body/Cards/Month/Content/Nav/Today
+	nav_prev.custom_minimum_size = Vector2(30, 30)
+	nav_next.custom_minimum_size = Vector2(30, 30)
+	nav_today.custom_minimum_size = Vector2(62, 30)
+	# Streamlined Year Stepper on the left ([‹] 第N年 [›]) + Spacer + [回今日] [天气预报] on the right
 	var nav_bar: HBoxContainer = $Body/Cards/Month/Content/Nav
-	nav_bar.move_child($Body/Cards/Month/Content/Nav/Today, $Body/Cards/Month/Content/Nav/Prev.get_index())
+	var nav_spacer := Control.new()
+	nav_spacer.name = "NavSpacer"
+	nav_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nav_bar.add_child(nav_spacer)
+	nav_bar.move_child(nav_prev, 0)
+	nav_bar.move_child(month_title, 1)
+	nav_bar.move_child(nav_next, 2)
+	nav_bar.move_child(nav_spacer, 3)
+	nav_bar.move_child(nav_today, 4)
 
 	var grid: GridContainer = $Body/Cards/Month/Content/Grid
 	grid.draw.connect(_draw_ruled_ledger_grid)
@@ -329,10 +342,10 @@ func _ready() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(icon)
 		icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-		icon.offset_left = -46
-		icon.offset_right = -16
-		icon.offset_top = -19
-		icon.offset_bottom = 11
+		icon.offset_left = -42
+		icon.offset_right = -14
+		icon.offset_top = -14
+		icon.offset_bottom = 14
 		weather_icons.append(icon)
 		cell.set_meta("ui_custom_audio", true)
 		dates.append(cell)
@@ -347,9 +360,9 @@ func _ready() -> void:
 	$Body/Cards/Month/Content/Nav/Prev.set_meta("ui_custom_audio", true)
 	$Body/Cards/Month/Content/Nav/Next.set_meta("ui_custom_audio", true)
 	$Body/Cards/Month/Content/Nav/Prev.pressed.connect(func():
-		_browse(-4 if Input.is_key_pressed(KEY_SHIFT) else -1))
+		_browse(-Calendar.SEASONS_PER_YEAR))
 	$Body/Cards/Month/Content/Nav/Next.pressed.connect(func():
-		_browse(4 if Input.is_key_pressed(KEY_SHIFT) else 1))
+		_browse(Calendar.SEASONS_PER_YEAR))
 	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
 	today_btn.set_meta("ui_custom_audio", true)
 	UI.set_copy(today_btn, GameText.camp_ui("almanac_page.ready.today_btn_text"))
@@ -437,7 +450,7 @@ func _build_vista_window() -> void:
 	vista_scrub_badge.add_theme_stylebox_override("panel", scrub_sb)
 	vista_scrub_badge_label = Label.new()
 	vista_scrub_badge_label.theme_type_variation = "CaptionLabel"
-	vista_scrub_badge_label.add_theme_font_size_override("font_size", 10)
+	vista_scrub_badge_label.add_theme_font_size_override("font_size", 11)
 	vista_scrub_badge_label.add_theme_color_override("font_color", Color("faf2df"))
 	vista_scrub_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vista_scrub_badge.add_child(vista_scrub_badge_label)
@@ -445,6 +458,7 @@ func _build_vista_window() -> void:
 
 	vista_corner_scrim = Control.new()
 	vista_corner_scrim.name = "VistaCornerScrim"
+	vista_corner_scrim.visible = false
 	vista_corner_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vista_corner_scrim.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	vista_corner_scrim.offset_left = -196
@@ -456,6 +470,7 @@ func _build_vista_window() -> void:
 
 	var corner_row := HBoxContainer.new()
 	corner_row.name = "VistaCornerRow"
+	corner_row.visible = false
 	corner_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corner_row.alignment = BoxContainer.ALIGNMENT_END
 	corner_row.add_theme_constant_override("separation", 5)
@@ -654,23 +669,12 @@ func _build_day_sheet() -> void:
 	rule.color = Color(0.42, 0.34, 0.24, 0.16)
 	content.add_child(rule)
 
-	var ledger_head := HBoxContainer.new()
-	ledger_head.add_theme_constant_override("separation", 6)
-	content.add_child(ledger_head)
-
-	var ledger_title := Label.new()
-	UI.set_copy(ledger_title, GameText.camp_ui("almanac_page.build_day_sheet.ledger_title_text"))
-	ledger_title.theme_type_variation = "SectionLabel"
-	ledger_title.add_theme_font_size_override("font_size", 13)
-	ledger_title.add_theme_color_override("font_color", INK_DARK)
-	ledger_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ledger_head.add_child(ledger_title)
-
 	sheet_ledger_summary = Label.new()
+	sheet_ledger_summary.visible = false
 	sheet_ledger_summary.theme_type_variation = "CaptionLabel"
 	sheet_ledger_summary.add_theme_font_size_override("font_size", 11)
 	sheet_ledger_summary.add_theme_color_override("font_color", INK_MUTED)
-	ledger_head.add_child(sheet_ledger_summary)
+	content.add_child(sheet_ledger_summary)
 
 	sheet_resource_grid = GridContainer.new()
 	sheet_resource_grid.columns = 2
@@ -775,10 +779,10 @@ func set_view_mode(mode: String, animate := true) -> void:
 	var vista_frame: Control = $Body/Cards/Details/VistaFrame
 	vista_frame.custom_minimum_size = Vector2(0, 168 if is_fc else 208)
 	if vista_corner_scrim != null:
-		vista_corner_scrim.visible = not is_fc
+		vista_corner_scrim.visible = false
 	var corner_row := vista_frame.get_node_or_null("VistaCornerRow")
 	if corner_row != null:
-		corner_row.visible = not is_fc
+		corner_row.visible = false
 	$Body/Cards/Details/DaySheet.visible = not is_fc
 	if forecast_today_box != null:
 		forecast_today_box.visible = is_fc
@@ -787,7 +791,7 @@ func set_view_mode(mode: String, animate := true) -> void:
 		forecast_week_box.visible = is_fc
 	if is_fc:
 		if forecast_view != null:
-			forecast_view.locked_row = clampi(forecast_view.locked_row, 0, FORECAST_DAYS)
+			forecast_view.locked_row = -1 if forecast_view.locked_row < 0 else clampi(forecast_view.locked_row, 0, FORECAST_DAYS - 1)
 			forecast_view.hover_row = -1
 			forecast_view.sync_row_locks()
 		_refresh_forecast_views()
@@ -946,8 +950,8 @@ func handle_escape() -> bool:
 		if forecast_thermal_curve != null and forecast_thermal_curve.pinned:
 			forecast_thermal_curve.unpin()
 			return true
-		if forecast_locked_row > 0:
-			_lock_forecast_row(0, false)
+		if forecast_locked_row >= 0:
+			_lock_forecast_row(-1, false)
 			page_turned.emit(AlmanacContract.SOUND_INK_BRUSH)
 			return true
 		set_view_mode("calendar", true)
@@ -988,8 +992,8 @@ func _handle_quick_back() -> bool:
 		if forecast_thermal_curve != null and forecast_thermal_curve.pinned:
 			forecast_thermal_curve.unpin()
 			return true
-		if forecast_locked_row > 0:
-			_lock_forecast_row(0, false)
+		if forecast_locked_row >= 0:
+			_lock_forecast_row(-1, false)
 			page_turned.emit(AlmanacContract.SOUND_INK_BRUSH)
 			return true
 		set_view_mode("calendar", true)
@@ -1133,7 +1137,7 @@ func _on_day_input(event: InputEvent, cell_index: int) -> void:
 	var forecast_offset := day_num - _forecast_day()
 	if mb.double_click and forecast_offset >= 0 and forecast_offset <= FORECAST_DAYS:
 		set_view_mode("forecast", true)
-		_set_forecast_selected_row(forecast_offset)
+		_set_forecast_selected_row(forecast_offset - 1)
 		get_viewport().set_input_as_handled()
 		return
 	select_day(day_num, true)
@@ -1694,9 +1698,9 @@ func _refresh_month() -> void:
 		season_tabs[i].modulate.a = 1.0 if is_active else 0.58
 		season_tabs[i].queue_redraw()
 
-	UI.set_copy($Body/Cards/Month/Content/Nav/Title, CopyFormat.meta(GameText.camp_ui("almanac_page.refresh_month.title_text") % year, Calendar.SEASONS[season]))
-	$Body/Cards/Month/Content/Nav/Prev.disabled = season_index <= 0
-	$Body/Cards/Month/Content/Nav/Next.disabled = season_index >= 9999 * Calendar.SEASONS_PER_YEAR - 1
+	UI.set_copy($Body/Cards/Month/Content/Nav/Title, GameText.camp_ui("almanac_page.refresh_month.title_text") % year)
+	$Body/Cards/Month/Content/Nav/Prev.disabled = season_index < Calendar.SEASONS_PER_YEAR
+	$Body/Cards/Month/Content/Nav/Next.disabled = season_index >= 9999 * Calendar.SEASONS_PER_YEAR - Calendar.SEASONS_PER_YEAR
 	var on_today := season_index == _today_season_index() and selected_day_num == today_day_num
 	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
 	today_btn.disabled = on_today
@@ -1904,22 +1908,15 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 		var p_off_t := 9.0 if is_today else 7.0
 		cell.draw_texture_rect(p_tex, Rect2(cell.size.x - p_off_r, p_off_t, 12.0, 12.0), false)
 
-	# Center-right visual anchor: whisper-soft daily temperature beneath the 30x30 weather icon,
-	# or a poetic 2x NEAREST suyari-gasumi cloud ribbon watermark on distant >+7 cells.
-	var icon_cx := cell.size.x - 31.0
+	# Distant >+7 cells show a whisper-soft 2x NEAREST suyari-gasumi cloud ribbon watermark (no per-cell temp clutter)
+	var icon_cx := cell.size.x - 28.0
 	var mid_y := cell.size.y * 0.5
-	var temp_txt := String(meta.get("temp_text", ""))
-	if not temp_txt.is_empty():
-		var t_w := Typography.text_width(f, temp_txt, 10)
-		var t_col := VERMILION.lerp(INK_DARK, 0.35) if is_today else (FORECAST_INK if is_forecast else INK_MUTED)
-		t_col.a = 0.68 if is_today else 0.56
-		Typography.draw_text(cell, f, Vector2(floorf(icon_cx - t_w * 0.5), floorf(mid_y + 23.0)), temp_txt, 10, t_col)
-	elif bool(meta.get("is_distant", false)):
+	if bool(meta.get("is_distant", false)):
 		var cloud_tex := AlmanacArt.distant_cloud_watermark_texture()
 		cell.draw_texture_rect(cloud_tex, Rect2(floorf(icon_cx - 16.0), floorf(mid_y - 8.0), 32.0, 16.0), false, Color(1.0, 1.0, 1.0, 0.78))
 
 	var is_today_festival := bool(meta.get("is_today_festival", false))
-	var right_tag_left := AlmanacChrome.draw_calendar_tag(cell, meta.tag_text, meta.tag_icon, meta.tag_icon_bounds)
+	AlmanacChrome.draw_calendar_tag(cell, meta.tag_text, meta.tag_icon, meta.tag_icon_bounds)
 
 	# Today is a Major Festival: top-left numeral is cleanly replaced by the festival name + crisp 14x14 mini-emblem right beside it
 	if is_today_festival:
@@ -1930,7 +1927,7 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 		if em_x + 14.0 < cell.size.x - 20.0:
 			cell.draw_texture_rect(mini_tex, Rect2(em_x, 11.0, 14.0, 14.0), false)
 
-	# Bottom-left founding marker or harvest gold dot + whisper-soft compact yield readout (+1.2k)
+	# Bottom-left founding marker or single subtle harvest gold dot (full yield details stay on the left DaySheet)
 	if is_first_day:
 		Typography.draw_text(cell, f, Vector2(12.0 if is_today else 10.0, cell.size.y - tag_pad_b), GameText.camp_ui("almanac_page.draw_day_cell_decor"), 10, Color(VERMILION.r, VERMILION.g, VERMILION.b, 0.80))
 	elif has_yield:
@@ -1938,13 +1935,6 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 		var dot_y := cell.size.y - (tag_pad_b + 3.0)
 		cell.draw_circle(Vector2(dot_x, dot_y), 3.8, Color(0.72, 0.53, 0.24, 0.12), true, -1, true)
 		cell.draw_circle(Vector2(dot_x, dot_y), 2.3, Color(GOLD_BRASS.r, GOLD_BRASS.g, GOLD_BRASS.b, 0.86), true, -1, true)
-		var y_txt := String(meta.get("yield_short", ""))
-		if not y_txt.is_empty():
-			var yw := Typography.text_width(f, y_txt, 9)
-			if dot_x + 6.0 + yw < right_tag_left - 3.0:
-				var y_col := GOLD_BRASS.darkened(0.14)
-				y_col.a = 0.74
-				Typography.draw_text(cell, f, Vector2(dot_x + 5.5, cell.size.y - tag_pad_b), y_txt, 9, y_col)
 
 
 	# Selected day: refined 4-corner cinnabar reading brackets (朱批四角印)
@@ -2019,8 +2009,6 @@ func _refresh_day_sheet() -> void:
 	var day_occ_name := String(cond.get("occasion_name", ""))
 
 	UI.set_copy(sheet_header_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_header_label_text") % [
-		int(d.year),
-		Calendar.SEASONS[season_idx],
 		term_name,
 		(CopyFormat.META_SPACE + day_occ_name) if not day_occ_name.is_empty() else "",
 	])
@@ -2078,6 +2066,7 @@ func _refresh_day_sheet() -> void:
 	if battles > 0:
 		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_4") % battles)
 	UI.set_copy(sheet_ledger_summary, CopyFormat.join_meta(notes))
+	sheet_ledger_summary.visible = not notes.is_empty()
 
 	var shown := 0
 	for spec in UI.Resources.entries():

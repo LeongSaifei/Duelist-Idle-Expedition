@@ -112,23 +112,28 @@ static var PHENOMENA_CATALOG: Array = preload("res://scripts/contracts/glossary.
 # Storm = storm shading, hail, lightning. Odds = spring, summer, autumn, winter (%).
 # Regime: 0=晴朗/微雾, 1=云阴, 2=轻降水, 3=强降水/雷暴.
 static var WEATHERS := [
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name"), "sky": Vector3.ZERO, "storm": Vector3.ZERO, "odds": Vector4i(24,28,31,19), "regime": 0, "warmth_amp": 1.6, "cool_offset": 0.0},
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_2"), "sky": Vector3(0.56,0,0), "storm": Vector3.ZERO, "odds": Vector4i(13,12,14,13), "regime": 1, "warmth_amp": -0.9, "cool_offset": -0.2},
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_3"), "sky": Vector3(0.82,1,0.12), "storm": Vector3.ZERO, "odds": Vector4i(13,6,7,0), "regime": 2, "warmth_amp": -1.4, "cool_offset": -1.4},
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_4"), "sky": Vector3(0.5,0,1), "storm": Vector3.ZERO, "odds": Vector4i(7,2,9,7), "regime": 0, "warmth_amp": -0.8, "cool_offset": -0.7},
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_5"), "sky": Vector3(0.78,-1,0.24), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,18), "regime": 2, "warmth_amp": -1.2, "cool_offset": -1.8},
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_6"), "sky": Vector3(0.98,2.1,0.38), "storm": Vector3(0.39,0,1), "odds": Vector4i(5,11,3,0), "regime": 3, "warmth_amp": -1.8, "cool_offset": -2.6},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name"), "sky": Vector3.ZERO, "storm": Vector3.ZERO, "odds": Vector4i(20,21,24,15), "regime": 0, "warmth_amp": 1.6, "cool_offset": 0.0},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_2"), "sky": Vector3(0.56,0,0), "storm": Vector3.ZERO, "odds": Vector4i(11,10,12,10), "regime": 1, "warmth_amp": -0.9, "cool_offset": -0.2},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_3"), "sky": Vector3(0.82,1,0.12), "storm": Vector3.ZERO, "odds": Vector4i(11,6,7,0), "regime": 2, "warmth_amp": -1.4, "cool_offset": -1.4},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_4"), "sky": Vector3(0.5,0,1), "storm": Vector3.ZERO, "odds": Vector4i(7,2,7,7), "regime": 0, "warmth_amp": -0.8, "cool_offset": -0.7},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_5"), "sky": Vector3(0.78,-1,0.24), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,14), "regime": 2, "warmth_amp": -1.2, "cool_offset": -1.8},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_6"), "sky": Vector3(0.98,2.1,0.38), "storm": Vector3(0.39,0,1), "odds": Vector4i(5,9,3,0), "regime": 3, "warmth_amp": -1.8, "cool_offset": -2.6},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_7"), "sky": Vector3(1,2.65,0.48), "storm": Vector3(0.18,0,0), "odds": Vector4i(4,8,3,0), "regime": 3, "warmth_amp": -2.0, "cool_offset": -3.0},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_8"), "sky": Vector3(0.92,1.62,0.23), "storm": Vector3(0.08,0,0), "odds": Vector4i(9,8,5,0), "regime": 2, "warmth_amp": -1.7, "cool_offset": -2.1},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_9"), "sky": Vector3(0.96,0,0.14), "storm": Vector3(0.29,1,0), "odds": Vector4i(2,2,1,1), "regime": 3, "warmth_amp": -1.5, "cool_offset": -2.8},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_10"), "sky": Vector3(1,2.4,0.58), "storm": Vector3(1,0,0), "odds": Vector4i(0,2,1,0), "regime": 3, "warmth_amp": -2.2, "cool_offset": -3.2},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_11"), "sky": Vector3(0.85,0,0), "storm": Vector3(0.14,0,1), "odds": Vector4i(2,4,2,0), "regime": 3, "warmth_amp": -0.9, "cool_offset": -1.2},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_12"), "sky": Vector3(0.98,-2.6,0.66), "storm": Vector3(0.36,0,0), "odds": Vector4i(0,0,0,11), "regime": 3, "warmth_amp": -1.6, "cool_offset": -3.2},
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_13"), "sky": Vector3(1,0,0.05), "storm": Vector3.ZERO, "odds": Vector4i(10,8,10,13), "regime": 1, "warmth_amp": -1.6, "cool_offset": -0.5},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_13"), "sky": Vector3(1,0,0.05), "storm": Vector3.ZERO, "odds": Vector4i(8,6,8,10), "regime": 1, "warmth_amp": -1.6, "cool_offset": -0.5},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_14"), "sky": Vector3(0.76,0,1.85), "storm": Vector3.ZERO, "odds": Vector4i(5,2,6,5), "regime": 0, "warmth_amp": -1.1, "cool_offset": -1.2},
-	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_15"), "sky": Vector3(0.16,0,0.28), "storm": Vector3.ZERO, "odds": Vector4i(1,0,5,8), "regime": 0, "warmth_amp": 0.4, "cool_offset": -3.6, "frost": 1.0},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_15"), "sky": Vector3(0.16,0,0.28), "storm": Vector3.ZERO, "odds": Vector4i(1,0,5,6), "regime": 0, "warmth_amp": 0.4, "cool_offset": -3.6, "frost": 1.0},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_16"), "sky": Vector3(0.32,0.88,0.14), "storm": Vector3.ZERO, "odds": Vector4i(4,7,2,0), "regime": 2, "warmth_amp": 0.8, "cool_offset": -0.4},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_17"), "sky": Vector3(0.92,-0.65,0.44), "storm": Vector3(0.06,0,0), "odds": Vector4i(1,0,1,5), "regime": 2, "warmth_amp": -1.5, "cool_offset": -2.5, "rates": Vector2(0.85, 0.92)},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_18"), "sky": Vector3(0.28,0,0.68), "storm": Vector3.ZERO, "odds": Vector4i(0,0,1,7), "regime": 0, "warmth_amp": 0.2, "cool_offset": -4.2, "frost": 1.0, "rime": 1.0},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_19"), "sky": Vector3(0.24,0,0), "storm": Vector3.ZERO, "odds": Vector4i(6,4,6,4), "regime": 0, "warmth_amp": 1.1, "cool_offset": -0.5, "wind_floor": 0.64},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_20"), "sky": Vector3(0.14,0,0), "storm": Vector3.ZERO, "odds": Vector4i(0,9,0,0), "regime": 0, "warmth_amp": 2.6, "cool_offset": 3.4, "heat_haze": 1.0},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_21"), "sky": Vector3(0.95,1.35,0.42), "storm": Vector3(0.18,0,0), "odds": Vector4i(0,0,1,5), "regime": 2, "warmth_amp": -1.8, "cool_offset": -3.6, "frost": 0.85, "rime": 0.95, "rates": Vector2(1.35, 0.0)},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_22"), "sky": Vector3(0.42,0,0.34), "storm": Vector3.ZERO, "odds": Vector4i(4,0,5,0), "regime": 1, "warmth_amp": 0.5, "cool_offset": 0.4, "dust_haze": 1.0, "wind_floor": 0.46},
 ]
 # Seasonal midpoint lows near 04:00 and highs near 16:00, in degrees Celsius.
 const TEMPERATURE_RANGE := [Vector2(3, 19), Vector2(18, 32), Vector2(-2, 16), Vector2(-10, 6)]
@@ -152,7 +157,146 @@ var overrides := {}
 var clock_offset_seconds := 0.0
 var _gameplay_day := -1
 var _gameplay_origin := 0
+var _gameplay_sig := []
 var _gameplay_context := {}
+
+
+## ── 玩法气候联动查询（单源入口）───────────────────────────────────────────────
+static func context_of(model: Variant) -> Dictionary:
+	if model != null and "camp_calendar_context" in model:
+		var ctx: Variant = model.camp_calendar_context
+		if ctx is Dictionary:
+			return ctx
+	return {}
+
+
+static func weather_category_for(weather_idx: int) -> String:
+	if weather_idx in [2, 5, 6, 7, 9, 15]:
+		return "rain"
+	if weather_idx in [3, 4, 8, 11, 13, 14, 16, 17, 20]:
+		return "snow"
+	return "sunny"
+
+
+static func is_quench_weather(ctx: Dictionary) -> bool:
+	if ctx.is_empty():
+		return false
+	var w := int(ctx.get("weather", 0))
+	if w in [2, 3, 4, 5, 6, 7, 8, 9, 11, 14, 15, 16, 17, 19, 20]:
+		return true
+	var intra: Dictionary = ctx.get("intraday", {}) if ctx.get("intraday") is Dictionary else {}
+	if w == 1 and float(intra.get("shower_strength", 0.0)) >= 0.20:
+		return true
+	if float(intra.get("frost_now", 0.0)) >= 0.35:
+		return true
+	var sp := String(ctx.get("spell_id", ""))
+	if sp in ["plum_rain", "cold_snap"] and w != 0:
+		return true
+	var day_n := maxi(1, int(ctx.get("day", 1)))
+	return is_blood_moon_day(day_n) and (w in [0, 1, 3, 14, 17, 18, 19])
+
+
+static func weather_resonance_matched(ctx: Dictionary, resonance: String) -> bool:
+	if ctx.is_empty() or resonance.is_empty():
+		return false
+	var w := int(ctx.get("weather", 0))
+	var sp := String(ctx.get("spell_id", ""))
+	var phen: Dictionary = ctx.get("phenomena", {})
+	var active_ids: Array = phen.get("active_ids", []) if phen is Dictionary else []
+	var intra: Dictionary = ctx.get("intraday", {}) if ctx.get("intraday") is Dictionary else (phen.get("intraday", {}) if phen is Dictionary and phen.get("intraday") is Dictionary else {})
+	match resonance:
+		"rain":
+			return w in [2, 5, 6, 7, 9, 15, 20] or (w == 1 and float(intra.get("shower_strength", 0.0)) >= 0.20) or (sp == "plum_rain" and w != 0)
+		"night_celestial":
+			var day_n := maxi(1, int(ctx.get("day", 1)))
+			return bool(ctx.get("is_night", false)) or int(ctx.get("moon_phase_id", 0)) == 4 or is_blood_moon_day(day_n) or is_aurora_day(day_n) or active_ids.has("meteors") or active_ids.has("blood_moon") or active_ids.has("fireflies") or active_ids.has("aurora")
+		"sunny_rainbow":
+			return w in [0, 15, 18, 19] or active_ids.has("rainbow") or active_ids.has("sunshower")
+		"snow_frost":
+			return w in [3, 4, 8, 11, 13, 14, 16, 17, 20] or float(intra.get("frost_now", 0.0)) >= 0.35 or (sp == "cold_snap" and w != 0)
+	return false
+
+
+## 远征天时战利（纯正向）：雨/雪/风霜/夜战/锋面季候/祈晴祈雨/满月与赤月给予额外金币与木材加成；常规晴昼保持 0。
+static func expedition_weather_bonus(ctx: Dictionary) -> Dictionary:
+	if ctx.is_empty():
+		return {"active": false, "gold_pct": 0.0, "wood_pct": 0.0}
+	var w_idx := int(ctx.get("weather", 0))
+	var day_n := maxi(1, int(ctx.get("day", 1)))
+	var has_weather_bonus := (
+		w_idx in [2, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+		or bool(ctx.get("is_night", false))
+		or not String(ctx.get("spell_id", "")).is_empty()
+		or bool(ctx.get("prayer_active", false))
+		or int(ctx.get("moon_phase_id", 0)) == 4
+		or is_blood_moon_day(day_n)
+		or is_aurora_day(day_n)
+	)
+	if not has_weather_bonus:
+		return {"active": false, "gold_pct": 0.0, "wood_pct": 0.0}
+	var clim_bl: Dictionary = ctx.get("blessing", {})
+	var g_pct := clampf(float(clim_bl.get("gold_mult", 1.0)) - 1.0, 0.0, 0.25) * 0.6
+	var w_pct := clampf(float(clim_bl.get("wood_mult", 1.0)) - 1.0, 0.0, 0.25) * 0.6
+	if g_pct < 0.001 and w_pct < 0.001:
+		g_pct = 0.06
+	return {"active": true, "gold_pct": g_pct, "wood_pct": w_pct}
+
+
+## 从天气编号与可选日内微气候统一派生画窗大气参数（供历书预报、独立告知卡与场景预览共用）。
+static func vista_atmosphere(weather_idx: int, intraday: Dictionary = {}) -> Dictionary:
+	var w := clampi(weather_idx, 0, WEATHERS.size() - 1)
+	var w_spec: Dictionary = WEATHERS[w]
+	var rates := default_rates(w)
+	var storm_v: Vector3 = w_spec.get("storm", Vector3.ZERO) if w_spec.get("storm") is Vector3 else Vector3.ZERO
+	var sky_v: Vector3 = w_spec.get("sky", Vector3.ZERO) if w_spec.get("sky") is Vector3 else Vector3.ZERO
+	var sh_rate := float(intraday.get("shower_strength", 0.0)) if w == 1 else 0.0
+	return {
+		"rain": maxf(rates.x, sh_rate * 0.55),
+		"snow": rates.y,
+		"hail": float(storm_v.y),
+		"mist": clampf(float(sky_v.z) + float(intraday.get("mist_boost", 0.0)), 0.0, 2.0),
+		"frost": maxf(float(w_spec.get("frost", 0.0)), float(intraday.get("frost_now", 0.0))),
+		"heat_haze": float(w_spec.get("heat_haze", 0.0)),
+		"dust_haze": float(w_spec.get("dust_haze", 0.0)),
+		"rime_glaze": float(w_spec.get("rime", 0.0)),
+		"wind_floor": float(w_spec.get("wind_floor", 0.0)),
+	}
+
+
+static func effective_wind_for_weather(base_wind: float, weather_idx: int) -> float:
+	var w := clampi(weather_idx, 0, WEATHERS.size() - 1)
+	var floor_spd := float((WEATHERS[w] as Dictionary).get("wind_floor", 0.0))
+	if floor_spd <= 0.0 or absf(base_wind) >= floor_spd:
+		return base_wind
+	return -floor_spd if base_wind < 0.0 else floor_spd
+
+
+static func season_progress_at(day_num: int, minute := 720.0) -> float:
+	var d := date_dict(maxi(1, day_num))
+	var frac := clampf(fposmod(minute, 1440.0) / 1440.0, 0.0, 1.0)
+	return clampf((float(int(d.day) - 1) + frac) / float(DAYS_PER_SEASON), 0.0, 1.0)
+
+
+## 无实例化轻量单日自然气候查询（供商铺日替货架等纯静态规则直接查当候天气/锋面/月相）。
+static func daily_conditions_light(day_num: int) -> Dictionary:
+	var safe_day := maxi(1, day_num)
+	var d := date_dict(safe_day)
+	var season := int(d.season)
+	var block := (safe_day - 1) / DAYS_PER_SEASON
+	var seq := _season_weather_block(block, season)
+	var weather := int(seq[(safe_day - 1) % DAYS_PER_SEASON])
+	var spell := synoptic_spell_at(safe_day, season)
+	var moon := moon_phase_at(safe_day)
+	return {
+		"day": safe_day,
+		"season": season,
+		"weather": weather,
+		"weather_category": weather_category_for(weather),
+		"spell_id": String(spell.get("id", "")),
+		"moon_phase_id": int(moon.id),
+		"is_night": false,
+		"phenomena": {},
+	}
 
 
 func apply_gameplay_settings(values: Dictionary, festival := "", event := "") -> void:
@@ -185,13 +329,39 @@ func normalize_gameplay_origin(seconds: float) -> void:
 
 
 func gameplay_at(seconds: float) -> Dictionary:
-	var base_day := game_day(maxf(0.0, seconds + clock_offset_seconds))
+	var eff_sec := maxf(0.0, seconds + clock_offset_seconds)
+	var base_day := game_day(eff_sec)
 	var effective_origin := origin if base_day + origin >= 1 else 0
 	var day := base_day + effective_origin
-	if day != _gameplay_day or effective_origin != _gameplay_origin:
-		_gameplay_context = conditions(day, true, effective_origin)
+	var minute := fposmod(eff_sec, CYCLE) / CYCLE * 1440.0
+	var hour_bucket := clampi(floori(minute / 60.0), 0, 23)
+	var sig := [day, effective_origin, hour_bucket, prayer_mode, prayer_target_day, season_override, weather_override, festival_override, event_override]
+	if day != _gameplay_day or effective_origin != _gameplay_origin or sig != _gameplay_sig:
+		var ctx := conditions(day, true, effective_origin)
+		var sr := float(ctx.get("sunrise", 360.0))
+		var ss := float(ctx.get("sunset", 1080.0))
+		var dl := daylight_at_minute(minute, sr, ss)
+		var s_idx := int(ctx.get("season", 0))
+		var w_idx := int(ctx.get("weather", 0))
+		var wind := effective_wind_for_weather(wind_at(day, minute, true), w_idx)
+		var temp := temperature_at(s_idx, minute, day, w_idx, wind)
+		var phen := phenomena_at(day, s_idx, w_idx, minute, wind, temp, dl.x)
+		var intra: Dictionary = phen.get("intraday", {}) if phen is Dictionary and phen.get("intraday") is Dictionary else {}
+		var w_cat := weather_category_for(w_idx)
+		if w_idx == 1 and float(intra.get("shower_strength", 0.0)) >= 0.20:
+			w_cat = "rain"
+		ctx["minute"] = minute
+		ctx["is_night"] = dl.x >= 0.5
+		ctx["wind"] = wind
+		ctx["temperature"] = temp
+		ctx["intraday"] = intra
+		ctx["weather_category"] = w_cat
+		ctx["phenomena"] = phen
+		ctx["quench_weather"] = is_quench_weather(ctx)
+		_gameplay_context = ctx
 		_gameplay_day = day
 		_gameplay_origin = effective_origin
+		_gameplay_sig = sig
 	return _gameplay_context
 
 
@@ -242,12 +412,12 @@ static func temperature_at(season: int, minute: float, day := -1, weather := -1,
 ## 体感温度：低温叠加强风产生风寒；炎热静风略显闷热。
 static func feels_like_at(air_temp: float, wind_strength: float, weather := 0) -> float:
 	var w_spd := clampf(absf(wind_strength), 0.0, 1.0)
-	var wet_chill := -0.9 if weather in [2, 5, 6, 7, 8, 9, 16] else (-0.6 if weather == 14 else (-0.4 if weather in [3, 4, 11, 13, 15] else 0.0))
+	var wet_chill := -1.1 if weather == 20 else (-0.9 if weather in [2, 5, 6, 7, 8, 9, 16] else (-0.75 if weather == 17 else (-0.6 if weather == 14 else (-0.4 if weather in [3, 4, 11, 13, 15] else 0.0))))
 	if air_temp <= 16.0:
 		var cold_weight := clampf((16.0 - air_temp) / 24.0, 0.15, 1.0)
 		return air_temp - w_spd * 4.8 * cold_weight + wet_chill
 	if air_temp >= 25.0:
-		var humid := 1.4 if weather in [1, 2, 5, 7, 12, 13, 15] else 0.7
+		var humid := 2.2 if weather == 19 else (1.4 if weather in [1, 2, 5, 7, 12, 13, 15] else 0.7)
 		return air_temp + humid * (1.0 - w_spd * 0.75) - w_spd * 1.1
 	return air_temp - w_spd * 1.3 + wet_chill * 0.5
 
@@ -500,6 +670,20 @@ static func is_blood_moon_day(day_num: int) -> bool:
 	return int(d.day) == 15 and ((int(d.year) + int(d.season)) % 2 == 0)
 
 
+## 隆冬极罕见寒夜极光（严冬新月/残月澄夜，每年 2 夜：冬季第 21 日与第 28 日）。
+static func is_aurora_day(day_num: int) -> bool:
+	var d := date_dict(maxi(1, day_num))
+	return int(d.season) == 3 and (int(d.day) == 21 or int(d.day) == 28)
+
+
+static func _natural_weather_at(day_num: int) -> int:
+	var safe_day := maxi(1, day_num)
+	var d := date_dict(safe_day)
+	var block := (safe_day - 1) / DAYS_PER_SEASON
+	var seq := _season_weather_block(block, int(d.season))
+	return int(seq[(safe_day - 1) % DAYS_PER_SEASON])
+
+
 ## 日内微气候演进（每 20 分钟营历日内的 4 时段动态演变：晨雾午晴 / 午后阵雨 / 雨霁见虹 / 夜寒凝霜，配湿度与气压）。
 static func intraday_profile(day_num: int, base_weather: int, season: int, minute: float) -> Dictionary:
 	var safe_day := maxi(1, day_num)
@@ -510,13 +694,13 @@ static func intraday_profile(day_num: int, base_weather: int, season: int, minut
 	var roll_mist := float(posmod(hash(Vector3i(safe_day, s, 4111)), 100)) / 100.0
 	var roll_shower := float(posmod(hash(Vector3i(safe_day, s, 6197)), 100)) / 100.0
 
-	var has_morning_mist := (w in [0, 1, 3]) and (s != 1) and (roll_mist < 0.38 or w == 3)
+	var has_morning_mist := (w in [0, 1, 3, 17]) and (s != 1) and (roll_mist < 0.38 or w in [3, 17])
 	var has_afternoon_shower := (w == 1) and (s in [0, 1, 2]) and roll_shower < 0.34
 	var has_post_shower := w == 15 or has_afternoon_shower or (w in [2, 5, 7] and (roll_shower < 0.52 or safe_day % 4 == 0))
 
 	var mist_boost := 0.0
 	if has_morning_mist and m >= 270.0 and m <= 570.0:
-		mist_boost = sin(PI * clampf((m - 270.0) / 300.0, 0.0, 1.0)) * (0.42 if w != 3 else 0.18)
+		mist_boost = sin(PI * clampf((m - 270.0) / 300.0, 0.0, 1.0)) * (0.42 if w not in [3, 17] else 0.18)
 
 	var shower_strength := 0.0
 	if has_afternoon_shower and m >= 810.0 and m <= 975.0:
@@ -536,18 +720,34 @@ static func intraday_profile(day_num: int, base_weather: int, season: int, minut
 		base_hum = 0.72
 	elif w == 15:
 		base_hum = 0.78
-	var humidity := clampf(base_hum + (1.0 - diurnal_dry) * 0.14 + mist_boost * 0.20 + shower_strength * 0.24 - 0.08 * diurnal_dry, 0.24, 0.99)
+	elif w == 17:
+		base_hum = 0.88
+	elif w == 18:
+		base_hum = 0.40
+	elif w == 19:
+		base_hum = 0.58
+	elif w == 20:
+		base_hum = 0.91
+	elif w == 21:
+		base_hum = 0.28
+	var humidity := clampf(base_hum + (1.0 - diurnal_dry) * 0.14 + mist_boost * 0.20 + shower_strength * 0.24 - 0.08 * diurnal_dry, 0.20, 0.99)
 
 	var base_p := 1020.0 if regime == 0 else (1012.0 if regime == 1 else (1004.0 if regime == 2 else 996.0))
 	if w == 13:
 		base_p = 1013.0
+	elif w == 17:
+		base_p = 1024.0
+	elif w == 19:
+		base_p = 1007.0
+	elif w == 20:
+		base_p = 1003.0
 	var wave_p := sin(float(safe_day) * 0.55 + float(s) * 1.4) * 5.0
 	var pressure := roundi(clampf(base_p + wave_p - shower_strength * 4.0 + post_shower * 3.0, 990.0, 1030.0))
 	var trend := GameText.camp_ui("camp_calendar_model.intraday_profile.trend") if (post_shower > 0.15 or (regime == 0 and wave_p > 1.2)) else (GameText.camp_ui("camp_calendar_model.intraday_profile") if (shower_strength > 0.15 or regime >= 2 or wave_p < -1.8) else GameText.camp_ui("camp_calendar_model.intraday_profile_2"))
 
 	var t_night := temperature_at(s, 180.0, safe_day, w, 0.1)
-	var has_frost := w == 14 or (t_night <= 2.0 and regime <= 1)
-	var frost_now := 1.0 if w == 14 else (clampf((2.0 - t_night) / 6.0, 0.25, 1.0) if (has_frost and (m >= 1320.0 or m <= 400.0)) else 0.0)
+	var has_frost := w in [14, 17, 20] or (t_night <= 2.0 and regime <= 1)
+	var frost_now := 1.0 if w in [14, 17] else (0.85 if w == 20 else (clampf((2.0 - t_night) / 6.0, 0.25, 1.0) if (has_frost and (m >= 1320.0 or m <= 400.0)) else 0.0))
 
 	var pattern_tag := ""
 	if has_post_shower:
@@ -575,16 +775,16 @@ static func intraday_profile(day_num: int, base_weather: int, season: int, minut
 	}
 
 
-## 实时天象奇观评估（雨后彩虹 / 夏夜流萤 / 新月流星 / 望夜赤月），返回给全局着色器、本阵、小人与风物志。
+## 实时天象奇观评估（雨后彩虹 / 夏夜流萤 / 新月流星 / 望夜赤月 + 火烧云 / 日月晕 / 双虹 / 寒夜极光），返回给全局着色器、本阵、小人与风物志。
 static func phenomena_at(day_num: int, season: int, weather: int, minute: float, wind := 0.0, temp := 12.0, daylight_x := -1.0) -> Dictionary:
 	var safe_day := maxi(1, day_num)
 	var s := clampi(season, 0, SEASONS_PER_YEAR - 1)
 	var w := clampi(weather, 0, WEATHERS.size() - 1)
 	var m := fposmod(minute, 1440.0)
-	var dark := daylight_x
-	if dark < 0.0:
-		var ang := fposmod((m / 1440.0) - 0.5, 1.0) * TAU
-		dark = (1.0 - cos(ang)) * 0.5
+	var sun := sun_window_at(safe_day, s)
+	var dl_est := daylight_at_minute(m, float(sun.sunrise), float(sun.sunset))
+	var dark := daylight_x if daylight_x >= 0.0 else dl_est.x
+	var twilight := dl_est.y
 	var moon := moon_phase_at(safe_day)
 	var intra := intraday_profile(safe_day, w, s, m)
 
@@ -595,20 +795,57 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 	elif float(intra.post_shower) > 0.05 and dark < 0.58:
 		rainbow = clampf(float(intra.post_shower) * (1.0 - smoothstep(0.32, 0.58, dark)), 0.0, 1.0)
 
-	# 2. 夏夜流萤：夏季晴/多云/薄雾、微风、干燥夜晚
+	# 2. 夏夜流萤：夏季晴/多云/薄雾/酷暑、微风、干燥夜晚
 	var fireflies := 0.0
-	if s == 1 and dark >= 0.42 and (w in [0, 1, 3]) and absf(wind) < 0.55:
+	if s == 1 and dark >= 0.42 and (w in [0, 1, 3, 19]) and absf(wind) < 0.55:
 		fireflies = clampf(smoothstep(0.42, 0.72, dark) * (1.0 - clampf(absf(wind) * 1.4, 0.0, 0.75)), 0.0, 1.0)
 
-	# 3. 新月流星：朔/残月低月光且晴朗/寒霜深空之夜
+	# 3. 新月流星：朔/残月低月光且晴朗/寒霜/雾凇/晴风/酷暑深空之夜
 	var meteors := 0.0
-	if float(moon.illumination) <= 0.16 and (w in [0, 14]) and dark >= 0.50:
+	if float(moon.illumination) <= 0.16 and (w in [0, 14, 17, 18, 19]) and dark >= 0.50:
 		meteors = clampf(smoothstep(0.50, 0.80, dark) * (1.0 - float(moon.illumination) * 4.5), 0.0, 1.0)
 
-	# 4. 望夜赤月：跨季罕见赤月满月之夜（晴/多云/薄雾/寒霜）
+	# 4. 望夜赤月：跨季罕见赤月满月之夜（晴/多云/薄雾/寒霜/雾凇/晴风/酷暑）
 	var blood_moon := 0.0
-	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14]) and dark >= 0.40:
+	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14, 17, 18, 19]) and dark >= 0.40:
 		blood_moon = clampf(smoothstep(0.40, 0.72, dark), 0.0, 1.0)
+
+	# 5. 火烧云（朝霞 / 晚霞）：雨霁或湿润晴朗晨昏（静默诗意天象）
+	var afterglow := 0.0
+	if twilight > 0.18 and (w in [0, 1, 15, 18, 19]):
+		var flare_roll := float(posmod(hash(Vector3i(safe_day, s, 8821)), 100)) / 100.0
+		var afterglow_ok := bool(intra.has_post_shower) or w == 15 or float(intra.humidity) >= 0.54 or flare_roll < 0.46
+		if afterglow_ok:
+			var boost := 1.0 if (bool(intra.has_post_shower) or w == 15) else 0.78
+			afterglow = clampf(smoothstep(0.18, 0.76, twilight) * boost, 0.0, 1.0)
+
+	# 6. 日晕 / 月晕（风圈）：次日转雨雪前，日月外凝出淡彩冰晶光环（静默看天征兆）
+	var halo := 0.0
+	if w in [0, 1, 3, 14, 17, 18, 19]:
+		var tomorrow_w := _natural_weather_at(safe_day + 1)
+		if tomorrow_w in [2, 4, 5, 6, 7, 8, 9, 11, 16, 20]:
+			if dark < 0.45:
+				halo = clampf(0.76 * (1.0 - smoothstep(0.24, 0.45, dark)), 0.0, 1.0)
+			elif float(moon.illumination) >= 0.35 and dark >= 0.52:
+				halo = clampf(0.82 * smoothstep(0.52, 0.80, dark) * smoothstep(0.32, 0.65, float(moon.illumination)), 0.0, 1.0)
+
+	# 7. 双虹（霓）：强彩虹外侧浮现反色淡彩副虹（静默奇观）
+	var double_rainbow := clampf(smoothstep(0.48, 0.90, rainbow) * 0.88, 0.0, 1.0)
+
+	# 8. 寒夜极光：隆冬极罕见澄澈寒夜，天际青绿紫微光流帘（接入居中立绘）
+	var aurora := 0.0
+	if s == 3 and is_aurora_day(safe_day) and (w in [0, 14, 17, 18]) and dark >= 0.48:
+		aurora = clampf(smoothstep(0.48, 0.80, dark), 0.0, 1.0)
+
+	var w_spec: Dictionary = WEATHERS[w]
+	var s_prog := season_progress_at(safe_day, m)
+	var heat_haze := clampf(
+		float(w_spec.get("heat_haze", 0.0)) * (1.0 - smoothstep(0.28, 0.58, dark))
+		+ (0.36 * (1.0 - smoothstep(0.24, 0.48, dark)) if (s == 1 and w == 0 and temp >= 29.0) else 0.0),
+		0.0, 1.0
+	)
+	var dust_haze := clampf(float(w_spec.get("dust_haze", 0.0)), 0.0, 1.0)
+	var rime_glaze := clampf(maxf(float(w_spec.get("rime", 0.0)), 0.42 if w == 14 else 0.0), 0.0, 1.0)
 
 	var active_ids: Array[String] = []
 	if rainbow >= 0.18:
@@ -619,7 +856,9 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		active_ids.append("meteors")
 	if blood_moon >= 0.20:
 		active_ids.append("blood_moon")
-	if int(moon.id) == 4 and dark >= 0.45 and (w in [0, 1, 3, 14]):
+	if aurora >= 0.22:
+		active_ids.append("aurora")
+	if int(moon.id) == 4 and dark >= 0.45 and (w in [0, 1, 3, 14, 17, 18]):
 		active_ids.append("full_moon")
 	if w in [4, 11]:
 		active_ids.append("first_snow")
@@ -629,7 +868,7 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		active_ids.append("morning_mist")
 	if w == 13:
 		active_ids.append("dense_fog")
-	if w == 14 or float(intra.frost_now) >= 0.45:
+	if w in [14, 17] or float(intra.frost_now) >= 0.45:
 		active_ids.append("hoarfrost")
 	if w == 15:
 		active_ids.append("sunshower")
@@ -638,10 +877,22 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 
 	# 简短天象提示（供历书展示当日最值得期待的天象）
 	var highlight_tag := ""
-	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14]):
+	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14, 17, 18]):
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag")
+	elif s == 3 and is_aurora_day(safe_day) and (w in [0, 14, 17, 18]):
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_9")
 	elif w == 15:
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_2")
+	elif w == 17:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_10")
+	elif w == 20:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_13")
+	elif w == 19:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_12")
+	elif w == 18:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_11")
+	elif w == 21:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_14")
 	elif w == 14:
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_3")
 	elif w == 13:
@@ -650,11 +901,11 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_5")
 	elif bool(intra.has_post_shower):
 		highlight_tag = GameText.camp_ui("camp_calendar_model.intraday_profile.pattern_tag")
-	elif int(moon.id) == 4 and (w in [0, 1, 3, 14]):
+	elif int(moon.id) == 4 and (w in [0, 1, 3, 14, 17, 18]):
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_6")
-	elif float(moon.illumination) <= 0.16 and (w in [0, 14]):
+	elif float(moon.illumination) <= 0.16 and (w in [0, 14, 17, 18]):
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_7")
-	elif s == 1 and (w in [0, 1, 3]):
+	elif s == 1 and (w in [0, 1, 3, 19]):
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_8")
 	else:
 		highlight_tag = String(intra.pattern_tag)
@@ -664,7 +915,17 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		"meteors": meteors,
 		"blood_moon": blood_moon,
 		"fireflies": fireflies,
+		"afterglow": afterglow,
+		"halo": halo,
+		"double_rainbow": double_rainbow,
+		"aurora": aurora,
+		"season_progress": s_prog,
+		"heat_haze": heat_haze,
+		"dust_haze": dust_haze,
+		"rime_glaze": rime_glaze,
 		"vector": Vector4(rainbow, meteors, blood_moon, fireflies),
+		"ext_vector": Vector4(afterglow, halo, double_rainbow, aurora),
+		"microclimate_vector": Vector4(s_prog, heat_haze, dust_haze, rime_glaze),
 		"active_ids": active_ids,
 		"highlight_tag": highlight_tag,
 		"intraday": intra,
@@ -863,9 +1124,9 @@ static func camp_special_event_at(day_num: int, season_override_idx := -1, weath
 	var eid := String(spec.id)
 	# Outdoor sky-gazing / sky-lantern events naturally yield to severe storms; caravan/feast only yield to blizzard/hurricane/hail.
 	if weather >= 0:
-		if eid in ["lantern_night", "starlight_watch"] and weather in [5, 6, 8, 9, 11]:
+		if eid in ["lantern_night", "starlight_watch"] and weather in [5, 6, 8, 9, 11, 20]:
 			return {}
-		if eid in ["caravan_market", "bonfire_feast"] and weather in [8, 9, 11]:
+		if eid in ["caravan_market", "bonfire_feast"] and weather in [8, 9, 11, 20]:
 			return {}
 	var out := spec.duplicate(true)
 	out["source"] = "calendar"
@@ -899,7 +1160,7 @@ static func climate_blessing_at(day_num: int, season: int, weather: int, _minute
 		"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.0,
 		"recruit_discount": 0.0,
 	}
-	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14]):
+	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14, 17, 18, 19]):
 		base = {
 			"id": "blood_moon_blessing",
 			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title"),
@@ -982,6 +1243,41 @@ static func climate_blessing_at(day_num: int, season: int, weather: int, _minute
 			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_12"),
 			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_12"),
 			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.15,
+		}
+	elif w == 17:
+		base = {
+			"id": "rime_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_14"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_14"),
+			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.10, "material_mult": 1.14,
+		}
+	elif w == 18:
+		base = {
+			"id": "breezy_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_15"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_15"),
+			"gold_mult": 1.10, "wood_mult": 1.08, "metal_mult": 1.0, "material_mult": 1.0,
+		}
+	elif w == 19:
+		base = {
+			"id": "heatwave_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_16"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_16"),
+			"gold_mult": 1.08, "wood_mult": 1.0, "metal_mult": 1.12, "material_mult": 1.0,
+		}
+	elif w == 20:
+		base = {
+			"id": "freezing_rain_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_17"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_17"),
+			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.10, "material_mult": 1.14,
+		}
+	elif w == 21:
+		base = {
+			"id": "dust_haze_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_18"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_18"),
+			"gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.08,
 		}
 	elif w == 0:
 		base = {
@@ -1095,6 +1391,16 @@ static func _term_weather_multiplier(weather_idx: int, term: Dictionary) -> floa
 			return float(term.get("rain_bias", 1.0)) * 1.05
 		16:
 			return 0.45 * float(term.get("rain_bias", 1.0)) + 0.85 * float(term.get("snow_bias", 1.0))
+		17:
+			return 0.55 * float(term.get("fog_bias", 1.0)) + 0.95 * float(term.get("snow_bias", 1.0))
+		18:
+			return float(term.get("wind_bias", 1.0)) * 1.15
+		19:
+			return 1.35 if int(term.get("season", 0)) == 1 else 0.0
+		20:
+			return 0.40 * float(term.get("rain_bias", 1.0)) + 1.05 * float(term.get("snow_bias", 1.0))
+		21:
+			return float(term.get("wind_bias", 1.0)) * (1.25 - 0.35 * clampf(float(term.get("rain_bias", 1.0)) - 0.8, 0.0, 1.0))
 		4, 11:
 			return float(term.get("snow_bias", 1.0))
 		5, 8, 9, 10:
@@ -1130,6 +1436,8 @@ func set_weather_prayer(mode: String, today_day: int) -> Dictionary:
 	var clean := mode if mode in ["", "sunny", "rainy"] else ""
 	prayer_mode = clean
 	prayer_target_day = (maxi(1, today_day) + 1) if not clean.is_empty() else 0
+	_gameplay_day = -1
+	_gameplay_sig = []
 	return {"mode": prayer_mode, "target_day": prayer_target_day}
 
 
@@ -1137,6 +1445,8 @@ func clear_expired_prayer(today_day: int) -> bool:
 	if prayer_target_day > 0 and today_day > prayer_target_day:
 		prayer_mode = ""
 		prayer_target_day = 0
+		_gameplay_day = -1
+		_gameplay_sig = []
 		return true
 	return false
 
@@ -1154,6 +1464,8 @@ func restore_weather_prayer(raw: Variant) -> void:
 		if m in ["sunny", "rainy"] and td >= 2:
 			prayer_mode = m
 			prayer_target_day = td
+	_gameplay_day = -1
+	_gameplay_sig = []
 
 
 func prayer_applied_weather(day_num: int, natural_weather: int, season: int) -> int:
@@ -1162,13 +1474,13 @@ func prayer_applied_weather(day_num: int, natural_weather: int, season: int) -> 
 	if prayer_mode == "sunny":
 		if natural_weather in [5, 6, 9]:
 			return 15 # 暴风骤雨在祈晴下化作温柔太阳雨
-		if natural_weather in [8, 11]:
-			return 1 # 冰雹/大雪化为静谧多云
-		if natural_weather in [2, 3, 4, 7, 10, 12, 13, 16]:
+		if natural_weather in [8, 11, 20]:
+			return 1 # 冰雹/大雪/冻雨化为静谧多云
+		if natural_weather in [2, 3, 4, 7, 10, 12, 13, 16, 17, 21]:
 			return 0 # 晴天放晴
 		return natural_weather
 	if prayer_mode == "rainy":
-		if natural_weather in [0, 1, 12, 14]:
+		if natural_weather in [0, 1, 12, 14, 18, 19, 21]:
 			if season == 3:
 				return 4 # 冬令祈雨化作初雪
 			return 15 if (day_num % 2 == 1) else 2 # 奇日太阳雨、偶日细雨润土
@@ -1191,7 +1503,8 @@ static func _season_weather_block(block_idx: int, season: int, depth := 0) -> Pa
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(block_idx, season, 9277))
 	for i in DAYS_PER_SEASON:
-		var spell := synoptic_spell_at(block_idx * DAYS_PER_SEASON + i + 1, season)
+		var day_num := block_idx * DAYS_PER_SEASON + i + 1
+		var spell := synoptic_spell_at(day_num, season)
 		if not spell.is_empty():
 			seq[i] = int(spell.spell_weather)
 			prev_weather = seq[i]
@@ -1201,12 +1514,20 @@ static func _season_weather_block(block_idx: int, season: int, depth := 0) -> Pa
 		# Multi-day atmospheric moisture tide inside each 30-day season.
 		var phase := rng.randf_range(-0.15, 0.15)
 		var moisture := 0.5 + 0.5 * sin(float(i) * TAU / 9.5 + float(block_idx) * 1.7) + phase
+		var require_blood_sky := is_blood_moon_day(day_num)
+		var require_aurora_sky := (season == 3 and is_aurora_day(day_num))
 		var total_w := 0.0
 		var weights: Array[float] = []
 		weights.resize(WEATHERS.size())
 		for w_idx in WEATHERS.size():
 			var base_odds := float(WEATHERS[w_idx].odds[season])
 			if base_odds <= 0.0:
+				weights[w_idx] = 0.0
+				continue
+			if require_aurora_sky and not (w_idx in [0, 14, 17, 18]):
+				weights[w_idx] = 0.0
+				continue
+			if require_blood_sky and not (w_idx in [0, 1, 3, 14, 17, 18, 19]):
 				weights[w_idx] = 0.0
 				continue
 			var regime := int(WEATHERS[w_idx].regime)
@@ -1380,7 +1701,7 @@ static func night_schedule_vec4(minute: float, building_stagger := 0.5, sunrise_
 static func is_severe_weather(weather_id: int, rain_rate: float, snow_rate: float, storm: Vector3, wind_strength: float) -> bool:
 	if absf(wind_strength) >= 0.75:
 		return true
-	if weather_id in [5, 6, 8, 9, 11]:
+	if weather_id in [5, 6, 8, 9, 11, 20]:
 		return true
 	if rain_rate >= 1.85 or snow_rate >= 1.65:
 		return true

@@ -1000,7 +1000,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_16"))
 				bag_action_requested.emit("bag_use", iid))
 
-	elif use_kind == "camp_harvest" or use_kind == "charm_fortune" or use_kind == "charm_edict" or use_kind == "seasonal_brew" or use_kind == "seasonal_hearth":
+	elif use_kind in ["camp_harvest", "charm_fortune", "charm_edict", "seasonal_brew", "seasonal_hearth", "weather_hearth", "weather_stargaze", "weather_talisman"]:
 		var charms_cur: Dictionary = _bag.get("charms", {})
 		var can_use := use_blocked.is_empty()
 		var seal_lbl := String(slot.use_label)
@@ -1142,11 +1142,23 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 
 func _weather_pray_preview() -> Dictionary:
-	if _live_weather_cat in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
-		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text", true)}
-	if _live_weather_cat in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
-		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2", true)}
-	return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3", true)}
+	var camp_lv := maxi(1, int(_snapshot.get("camp", {}).get("level", 1)))
+	var spec := BagShop.weather_pray_yield(camp_lv, _live_weather_cat, 1)
+	var mats: Dictionary = spec.mats
+	if String(spec.kind) == "rain":
+		return {
+			"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % _live_weather_title,
+			"yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text", true) % [int(spec.gold), int(mats.get("iron", 2)), int(mats.get("ash", 2))],
+		}
+	if String(spec.kind) == "snow":
+		return {
+			"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % _live_weather_title,
+			"yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2", true) % [int(spec.gold), int(mats.get("dust", 2)), int(mats.get("amber", 2))],
+		}
+	return {
+		"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % _live_weather_title,
+		"yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3", true) % [int(spec.gold), int(spec.wood), int(mats.get("hide", 2))],
+	}
 
 
 func _curio_set_hints_for(curio_id: String) -> String:

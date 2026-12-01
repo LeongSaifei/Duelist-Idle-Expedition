@@ -358,6 +358,9 @@
         "min_region?": "int",
         "season?": "int",
         "season_bond_gain?": "int",
+        "weather_bonus?": "string",
+        "weather_bond_gain?": "int",
+        "weather_resonance?": "string",
         "codex_jump": "string",
         "codex_short": "string",
         "codex_source": "string",
@@ -388,7 +391,8 @@
         "val": "float",
         "label": "string",
         "theme": "string",
-        "season?": "int"
+        "season?": "int",
+        "weather_resonance?": "string"
       }
     },
     "material_sell_base": {

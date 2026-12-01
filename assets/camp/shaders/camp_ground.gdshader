@@ -87,16 +87,22 @@ void fragment() {
 	// Organic grass tufts softly creeping onto top edge of dirt path
 	vec3 fringe_grass = vec3(0.60, 0.66, 0.50) * meadow;
 	base = mix(base, fringe_grass, edge_fringe * 0.52);
+	float sp = clamp(camp_microclimate.x, 0.0, 1.0);
 	if (camp_climate.x < 0.5) {
 		float cherry = 1.0 - smoothstep(8.0, 71.0, abs(terrain.x - canopy_centers.x));
-		base = leaf_litter(base, terrain, vec2(8.0, 5.8), 0.23 * cherry, true);
+		float petal_curve = mix(0.35, 1.0, smoothstep(0.18, 0.72, sp));
+		base = leaf_litter(base, terrain, vec2(8.0, 5.8), 0.24 * cherry * petal_curve, true);
 	} else if (camp_climate.x > 1.5 && camp_climate.x < 2.5) {
 		vec3 distances = abs(vec3(terrain.x) - canopy_centers);
 		float near_tree = 1.0 - smoothstep(9.0, 94.0, min(distances.x, min(distances.y, distances.z)));
 		float patches = camp_noise(terrain * vec2(0.055, 0.10));
-		float density = 0.04 + near_tree * 0.17 + grass * 0.045;
+		float aut_curve = mix(0.45, 1.15, smoothstep(0.12, 0.85, sp));
+		float density = (0.04 + near_tree * 0.17 + grass * 0.045) * aut_curve;
 		base = leaf_litter(base, terrain, vec2(10.0, 5.8), density, false);
 		base = leaf_litter(base, terrain + vec2(23.0, 41.0), vec2(8.6, 5.6), density * smoothstep(0.38, 0.75, patches), false);
+	}
+	if (camp_microclimate.z > 0.04) {
+		base = mix(base, base * vec3(1.06, 0.95, 0.78) + vec3(0.04, 0.028, 0.012), clamp(camp_microclimate.z, 0.0, 1.0) * (0.28 + 0.22 * (1.0 - grass)));
 	}
 	float puddle = 0.0;
 	float rain = camp_rain_rate(t);
@@ -112,11 +118,12 @@ void fragment() {
 		float seam = 1.0 - smoothstep(0.01, 0.05, abs(camp_noise(terrain * vec2(0.15, 0.33)) - 0.5));
 		base = mix(base, vec3(0.65, 0.80, 0.85) + grain * 0.035 + seam * 0.12, frozen * puddle * 0.92);
 	}
-	if (camp_frost > 0.02) {
+	float ground_frost = max(camp_frost, camp_microclimate.w);
+	if (ground_frost > 0.02) {
 		float f_spark = camp_hash(floor(terrain * 0.8));
-		float f_mask = (grass * 0.65 + (1.0 - grass) * 0.30) * (0.45 + 0.55 * camp_noise(terrain * vec2(0.11, 0.20)));
-		vec3 rime_col = vec3(0.84, 0.92, 0.97) + step(0.94, f_spark) * 0.14;
-		base = mix(base, rime_col, clamp(f_mask, 0.0, 1.0) * clamp(camp_frost, 0.0, 1.0) * 0.52);
+		float f_mask = (grass * 0.65 + (1.0 - grass) * 0.36) * (0.45 + 0.55 * camp_noise(terrain * vec2(0.11, 0.20)));
+		vec3 rime_col = vec3(0.84, 0.93, 0.98) + step(0.93, f_spark) * 0.16;
+		base = mix(base, rime_col, clamp(f_mask, 0.0, 1.0) * clamp(ground_frost, 0.0, 1.0) * (0.52 + 0.16 * clamp(camp_microclimate.w, 0.0, 1.0)));
 	}
 	float depth = mix(camp_climate.x > 2.5 ? 0.12 : 0.0, 1.0, camp_snow_depth.y);
 	float snow_cover = 0.0;
@@ -138,11 +145,13 @@ void fragment() {
 	base += vec3(0.06, 0.043, 0.015) * camp_sunbeams(scene_uv, t) * lighting_strength;
 	vec3 spill_rgb = camp_ground_spill_rgb(camp_position);
 	base += spill_rgb * vec3(0.58, 0.44, 0.30) * (0.30 + 0.70 * albedo);
-	// Warm rippling streetlamp & doorway reflections in rain puddles at night!
-	if (puddle > 0.04 && (spill_rgb.r > 0.01 || camp_lightning_flash() > 0.05)) {
+	// Warm rippling streetlamp, doorway, afterglow & aurora reflections in rain puddles!
+	if (puddle > 0.04 && (spill_rgb.r > 0.01 || camp_lightning_flash() > 0.05 || camp_phenomena_ext.x > 0.08 || camp_phenomena_ext.w > 0.08)) {
 		float ripple = 0.72 + 0.28 * sin(terrain.y * 1.9 + t * 3.8 + sin(terrain.x * 0.4) * 2.0);
 		vec3 refl = spill_rgb * vec3(0.95, 0.72, 0.36) * ripple * puddle * (1.0 - 0.5 * grass) * 0.68;
 		refl += vec3(0.35, 0.44, 0.62) * camp_lightning_flash() * puddle * 0.55;
+		refl += vec3(0.46, 0.22, 0.12) * clamp(camp_phenomena_ext.x, 0.0, 1.0) * ripple * puddle * (1.0 - 0.55 * grass) * 0.52;
+		refl += vec3(0.12, 0.46, 0.36) * clamp(camp_phenomena_ext.w, 0.0, 1.0) * camp_daylight.x * ripple * puddle * (1.0 - 0.55 * grass) * 0.48;
 		base += refl;
 	}
 	// Crisp pixel-grid snow crystal sparkle catching warm lamplight & moonlight!

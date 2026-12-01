@@ -336,30 +336,20 @@ class ForecastDayRow extends Control:
 			draw_circle(Vector2(dot_x, mid_y), 1.8, IVORY, true, -1, true)
 		Typography.draw_bounded_text(self, f_cap, Vector2(bar_x0 + bar_w + 8.0, mid_y + 4.0), hi_str, HORIZONTAL_ALIGNMENT_LEFT, 32.0, 12, INK_DARK)
 
-		# Column 4 (x = 474..s.x - 10): High-signal highlights ONLY
+		# Column 4 (x = 474..s.x - 10): Strictly 1 concise high-signal highlight per row
 		var bl_txt := String(data.get("blessing_tag", ""))
 		var ph_txt := String(data.get("phenom_tag", ""))
 		var right_edge := s.x - 10.0
-		var lines := PackedStringArray()
-		if not bl_txt.is_empty():
-			var line := ""
-			for item in CopyFormat.split_meta(bl_txt):
-				var combined := CopyFormat.meta(line, item)
-				if not line.is_empty() and Typography.text_width(f_cap, combined, 11) > right_edge - 474.0:
-					lines.append(line)
-					line = item
-				else:
-					line = combined
-			lines.append(line)
-		var lines_count := lines.size() + int(not ph_txt.is_empty())
-		var text_y := mid_y + 4.0 - (lines_count - 1) * 6.5
-		for line in lines:
-			var width := Typography.text_width(f_cap, line, 11)
-			Typography.draw_text(self, f_cap, Vector2(right_edge - width, text_y), line, 11, Color("8a551f"))
-			text_y += 13.0
-		if not ph_txt.is_empty():
-			var width := Typography.text_width(f_cap, ph_txt, 10)
-			Typography.draw_text(self, f_cap, Vector2(right_edge - width, text_y), ph_txt, 10, FORECAST_INK)
+		var max_tag_w := maxf(64.0, right_edge - 474.0)
+		var primary_txt := ph_txt if not ph_txt.is_empty() else bl_txt
+		if not primary_txt.is_empty():
+			var primary_col := FORECAST_INK if not ph_txt.is_empty() else Color("8a551f")
+			var draw_txt := primary_txt
+			if Typography.text_width(f_cap, draw_txt, 11) > max_tag_w:
+				var parts := CopyFormat.split_meta(primary_txt)
+				if parts.size() > 1:
+					draw_txt = parts[0]
+			Typography.draw_bounded_text(self, f_cap, Vector2(474.0, mid_y + 4.0), draw_txt, HORIZONTAL_ALIGNMENT_RIGHT, max_tag_w, 11, primary_col)
 
 
 class PageFlipOverlay extends Control:

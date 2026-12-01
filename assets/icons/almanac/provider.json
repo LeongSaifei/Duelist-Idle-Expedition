@@ -3,7 +3,7 @@
   "series": [
     {
       "prefix": "weather_",
-      "count": 17,
+      "count": 22,
       "variants": [
         "night"
       ],

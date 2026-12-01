@@ -236,6 +236,14 @@
 | `ITEMS/maple_comb` | 红叶木梳 |
 | `ITEMS/yuzu_brazier_pack` | 柚香炭包 |
 | `ITEMS/snow_crystal_jade` | 雪纹玉坠 |
+| `ITEMS/rain_oil_umbrella` | 油纸伞 |
+| `ITEMS/ginger_broth` | 驱寒姜汤 |
+| `ITEMS/stargaze_lantern` | 观星提灯 |
+| `ITEMS/wind_chime_talisman` | 晴雨御守 |
+| `ITEMS/rain_bronze_bell` | 听雨铜铃 |
+| `ITEMS/blood_moon_obsidian` | 赤月曜石 |
+| `ITEMS/rainbow_glass_pendant` | 虹彩琉璃坠 |
+| `ITEMS/frost_jade_mirror` | 霜花冰鉴 |
 | `INSCRIPTIONS/ironwall` | 铁壁铭 |
 | `INSCRIPTIONS/gale` | 疾风铭 |
 | `INSCRIPTIONS/farshot` | 穿云铭 |

@@ -193,6 +193,38 @@
     "snow_crystal_jade": [
       7,
       5
+    ],
+    "rain_oil_umbrella": [
+      0,
+      6
+    ],
+    "ginger_broth": [
+      1,
+      6
+    ],
+    "stargaze_lantern": [
+      2,
+      6
+    ],
+    "wind_chime_talisman": [
+      3,
+      6
+    ],
+    "rain_bronze_bell": [
+      4,
+      6
+    ],
+    "blood_moon_obsidian": [
+      5,
+      6
+    ],
+    "rainbow_glass_pendant": [
+      6,
+      6
+    ],
+    "frost_jade_mirror": [
+      7,
+      6
     ]
   }
 }

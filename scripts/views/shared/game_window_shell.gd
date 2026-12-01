@@ -75,6 +75,10 @@ static func sync_window_shape(view: Control) -> void:
 		var mpad: Vector4i = view.window_mode.Layout.MANAGEMENT_SHADOW
 		var mrect := Rect2(Vector2(mpad.x, mpad.y), Vector2(view.window_mode.Layout.MANAGEMENT_SIZE))
 		view.management_window.mouse_passthrough_polygon = rect_window_polygon(view.management_window, mrect)
+	if is_instance_valid(view.seasonal_showcase_window) and view.seasonal_showcase_window.visible:
+		var spad: Vector4i = view.window_mode.Layout.SHOWCASE_SHADOW
+		var srect := Rect2(Vector2(spad.x, spad.y), Vector2(view.window_mode.Layout.SHOWCASE_SIZE))
+		view.seasonal_showcase_window.mouse_passthrough_polygon = rect_window_polygon(view.seasonal_showcase_window, srect)
 	if view.window_mode.concealed:
 		view.get_window().mouse_passthrough_polygon = PackedVector2Array()
 		return

@@ -26,7 +26,7 @@ static func grant_stage(state: Dictionary, ledger: EconomyLedger, day: int, regi
 
 ## Credits the battle result and returns the receipt, message and delivery data.
 static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: int, stage: int,
-		base: Dictionary, mutual: bool) -> Dictionary:
+		base: Dictionary, mutual: bool, calendar_ctx: Dictionary = {}) -> Dictionary:
 	var gold := int(base.gold)
 	var wood := int(base.wood)
 	var metals := int(base.metals)
@@ -52,9 +52,12 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		bag_charms["edict_wins"] = maxi(0, int(bag_charms.edict_wins) - 1)
 		bonus_mat = BagShop.roll_edict_bonus_material(state, region, stage)
 	var keepsakes := CampNpcs.Keepsakes.total_bonuses(state)
-	var curio_id := BagShop.roll_expedition_curio(state, region, stage, edict_used, -1, keepsakes)
+	var curio_id := BagShop.roll_expedition_curio(state, region, stage, edict_used, -1, keepsakes, calendar_ctx)
 	var curio_known := (inv.discovered as Array).has(curio_id)
 	var keepsake_pct := float(keepsakes.get("expedition_loot", 0.0))
+	var clim_bonus := Data.Calendar.expedition_weather_bonus(calendar_ctx)
+	var clim_gold_pct := float(clim_bonus.gold_pct)
+	var clim_wood_pct := float(clim_bonus.wood_pct)
 	var factors := Modifiers.evaluate({"gold": 1.0, "wood": 1.0}, [
 		Modifiers.entry(&"elder_bonds", &"gold", &"pct", float(factions.get("expedition_gold_bonus", 0.0))),
 		Modifiers.entry(&"sendoff_charm", &"gold", &"mul", float(charm.get("expedition_gold_mult", 1.0))),
@@ -63,6 +66,8 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		Modifiers.entry(&"fortune_charm", &"wood", &"mul", fortune_mult),
 		Modifiers.entry(&"keepsakes", &"gold", &"pct", keepsake_pct),
 		Modifiers.entry(&"keepsakes", &"wood", &"pct", keepsake_pct),
+		Modifiers.entry(&"climate_blessing", &"gold", &"pct", clim_gold_pct),
+		Modifiers.entry(&"climate_blessing", &"wood", &"pct", clim_wood_pct),
 	])
 	var g_mult: float = factors.gold
 	var w_mult: float = factors.wood
