@@ -221,12 +221,12 @@ flowchart LR
 ## 4. 素材、隔离预览与回归验收
 
 - **像素素材与着色器**：
-  - 室内资产：`assets/camp/main_hall/main_hall_interior.png`、`assets/camp/storehouse/` 与 `assets/camp/teahouse/`（`storehouse_interior.png`、`storehouse_goods_atlas.png`、`storehouse_handcart.png`、`teahouse_interior.png` 等），生成器位于 `tools/ui/generate_camp_main_hall_art.py` 与 `tools/ui/generate_camp_interior_art.py`。
+  - 室内资产：`assets/camp/main_hall/main_hall_interior.png`、`assets/camp/storehouse/` 与 `assets/camp/teahouse/`（`storehouse_interior.png`、`storehouse_goods_atlas.png`、`storehouse_handcart.png`、`teahouse_interior.png` 等），生成器位于 `tools/ui/generators/generate_camp_main_hall_art.py` 与 `tools/ui/generators/generate_camp_interior_art.py`。
   - 着色器：`assets/camp/shaders/{camp_backdrop,camp_overview}.gdshader`、`assets/camp/main_hall/main_hall_interior.gdshader`、`assets/camp/storehouse/storehouse_interior.gdshader` 与 `assets/camp/teahouse/{recruit_teahouse,teahouse_actor_light}.gdshader`。
 - **隔离预览（不读写玩家存档，输出至 `.local/artifacts/camp-management/`）**：
 
 ```sh
-Godot --path . --script tools/ui/preview_camp_management.gd -- --smoke-test
+Godot --path . --script tools/ui/previews/preview_camp_management.gd -- --smoke-test
 ```
 
 - **本阵专项自动化回归、规范门禁与素材布局校验**：
@@ -236,7 +236,7 @@ python3 tools/check_glossary.py --docs
 python3 tools/check_tooltip_policy.py
 python3 tools/check_asset_layout.py
 git diff --check
-Godot --headless --path . --script tests/ui/test_camp_management_ui.gd
+Godot --headless --path . --script tests/ui/camp/test_camp_management_ui.gd
 ```
 
 - **实机全状态验收清单（隔离存档，`1120 × 700`）**：

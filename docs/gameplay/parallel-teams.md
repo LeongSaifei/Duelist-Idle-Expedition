@@ -57,5 +57,5 @@
 
 ## 五、相关测试
 
-- 双队编队、同关互斥、跨队直调与存档迁移：`tests/test_runner.gd`、`tests/gameplay/test_lobby.gd`、`tests/ui/test_party_editing.gd`
-- 远征界面与双队标签切换：`Godot --headless --path . --script tests/ui/test_expedition_redesign.gd`
+- 双队编队、同关互斥、跨队直调与存档迁移：`tests/test_runner.gd`、`tests/gameplay/test_lobby.gd`、`tests/ui/expedition/test_party_editing.gd`
+- 远征界面与双队标签切换：`Godot --headless --path . --script tests/ui/expedition/test_expedition_redesign.gd`

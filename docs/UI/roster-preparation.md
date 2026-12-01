@@ -234,7 +234,7 @@ flowchart LR
    python3 tools/check_engineering_standards.py
    ```
 2. **自动化回归**：
-   - `tests/ui/test_ui_polish.gd`（卷宗布局、短缺悬停、满级去重、50 角色武器分类、契约同步、`Lv N` 庆贺、1F 邻里避让、统一音频域路由）；
-   - `tests/ui/test_ui_refinement.gd`（多楼层箱梯与空 2F、键鼠微流、16 组拟音契约、昼夜与雨雪活态、减少动态与后台静默）；
-   - `tests/ui/test_roster_drag.gd`（真比例标尺、6 席热区与铭牌零重叠、与远征编队解耦）。
+   - `tests/ui/shared/test_ui_polish.gd`（卷宗布局、短缺悬停、满级去重、50 角色武器分类、契约同步、`Lv N` 庆贺、1F 邻里避让、统一音频域路由）；
+   - `tests/ui/shared/test_ui_refinement.gd`（多楼层箱梯与空 2F、键鼠微流、16 组拟音契约、昼夜与雨雪活态、减少动态与后台静默）；
+   - `tests/ui/expedition/test_roster_drag.gd`（真比例标尺、6 席热区与铭牌零重叠、与远征编队解耦）。
 3. **1120 × 700 实机视觉核查**：覆盖 1F 全景 / 6 人满席、档案签（含洗髓符按钮与战技条）、装备签（常规 / 资材短缺 / 满级）、本阵等级上限分流、空 2F 昼夜提示卡、2F 满员夜间活态与强化庆贺横幅。

@@ -184,7 +184,7 @@ Typography.draw_text(canvas, font, baseline, value, font_size, col)
 # 1. 隔离存档无头专项回归
 Godot --headless --path . --script res://tests/battle_art/test_battle_camera.gd
 Godot --headless --path . --script res://tests/gameplay/test_expedition_dual_roster.gd
-Godot --headless --path . --script res://tests/ui/test_mixed_copy_layout.gd
+Godot --headless --path . --script res://tests/ui/shared/test_mixed_copy_layout.gd
 
 # 2. 全仓静态规范与棘轮门禁
 python3 tools/check_glossary.py --docs

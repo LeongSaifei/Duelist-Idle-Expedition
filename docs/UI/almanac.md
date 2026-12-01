@@ -98,6 +98,6 @@ flowchart LR
 
 ```sh
 python3 tools/check_asset_layout.py
-Godot --headless --path . --script tests/ui/test_settings_redesign.gd
+Godot --headless --path . --script tests/ui/shared/test_settings_redesign.gd
 Godot --headless --path . --script tests/test_runner.gd
 ```

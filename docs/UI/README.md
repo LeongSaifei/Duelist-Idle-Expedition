@@ -83,7 +83,7 @@
 隔离对照与录屏（不读写玩家存档，输出至 `.local/artifacts/camp-lighting/` 与 `camp-polish/frames/`）：
 
 ```sh
-Godot --path . --script tools/ui/preview_camp_effects.gd -- --smoke-test --lighting-compare --record
+Godot --path . --script tools/ui/previews/preview_camp_effects.gd -- --smoke-test --lighting-compare --record
 ```
 
 ## 历史方案与阶段记录

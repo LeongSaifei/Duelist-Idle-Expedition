@@ -51,7 +51,7 @@
 | 总线与旧偏好 | 运行 `Godot --headless --path . --script tests/architecture/test_core_services.gd`。再分别关闭微音效和战斗声，对照图鉴试招与战场出手。 |
 | 动作同步与去重 | 运行 `Godot --headless --path . --script tests/battle_art/test_combat_presentation.gd`。同一快照重复提交时只响一次；隐藏战场后重新打开，期间的攻击不会补播。 |
 | 名册覆盖与音色 | 运行 `Godot --headless --path . --script tests/test_runner.gd`，其中包含图鉴专项。实机先比较两个同职业角色，再比较同角色的两招，最后进多人战斗听首领提示与结算。 |
-| 配乐与环境 | 运行原生窗口检查 `Godot --path . --script tests/ui/test_bgm_transitions.gd`，检查交叠播放、连续换曲、无接续曲和显式静音。拖动舆图跨过多个地域，停稳后核对最终地域配乐，进入布阵、交战及结算确认对应曲目。分别测试雨天、雷暴开关及全部窗口隐藏后恢复。 |
+| 配乐与环境 | 运行原生窗口检查 `Godot --path . --script tests/ui/shared/test_bgm_transitions.gd`，检查交叠播放、连续换曲、无接续曲和显式静音。拖动舆图跨过多个地域，停稳后核对最终地域配乐，进入布阵、交战及结算确认对应曲目。分别测试雨天、雷暴开关及全部窗口隐藏后恢复。 |
 
 ## 交锋、战况与操作回执
 

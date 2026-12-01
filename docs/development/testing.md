@@ -135,23 +135,23 @@ python3 tools/run_qa.py --full --native
 
 | 范围 | 命令或说明 |
 | --- | --- |
-| 旅团布局与真实拖放 | `Godot --path . --script tools/ui/preview_roster_redesign.gd -- --smoke-test --drag-smoke` |
-| Tooltip 白名单与实机悬停 | `python3 tools/check_tooltip_policy.py`，再用 `Godot --path . --script tests/ui/test_label_tooltips.gd` 验证资材缺口和普通控件。 |
-| 卡片悬浮与材质 | `Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test` |
-| 居所页签、固定操作区与键盘培养 | `Godot --path . --script tests/ui/test_ui_polish.gd`（隔离模型；鼠标页签 + 键盘培养，可另加 `--headless`） |
-| 界面可达性、资源缺口与建筑同步 | `Godot --path . --script tests/ui/test_ui_refinement.gd`（隔离模型；可加 `--headless`，覆盖扩建、缺口、单次命令、跨页建筑一致与功绩栏） |
-| 设置导航、偏好与存档导入导出 | `Godot --path . --script tests/ui/test_settings_redesign.gd`（隔离模型；可加 `--headless`） |
-| 本阵庭院、五厅室内与来访者 | `Godot --path . --script tests/ui/test_camp_management_ui.gd`（隔离模型；原生鼠标扩建/档案、键盘刷新/远征；可加 `--headless`） |
-| 锻造坊契约、工位折帖、音效与联动 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_forge_workshop.gd` 与 `tests/ui/test_forge_workshop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/preview_forge_workshop.gd -- --smoke-test` |
-| 行囊、商铺与零套利交易 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_bag_shop.gd` 与 `tests/ui/test_bag_shop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/preview_bag_shop.gd -- --smoke-test` |
+| 旅团布局与真实拖放 | `Godot --path . --script tools/ui/previews/preview_roster_redesign.gd -- --smoke-test --drag-smoke` |
+| Tooltip 白名单与实机悬停 | `python3 tools/check_tooltip_policy.py`，再用 `Godot --path . --script tests/ui/shared/test_label_tooltips.gd` 验证资材缺口和普通控件。 |
+| 卡片悬浮与材质 | `Godot --path . --script tools/ui/previews/preview_floating_cards.gd -- --smoke-test` |
+| 居所页签、固定操作区与键盘培养 | `Godot --path . --script tests/ui/shared/test_ui_polish.gd`（隔离模型；鼠标页签 + 键盘培养，可另加 `--headless`） |
+| 界面可达性、资源缺口与建筑同步 | `Godot --path . --script tests/ui/shared/test_ui_refinement.gd`（隔离模型；可加 `--headless`，覆盖扩建、缺口、单次命令、跨页建筑一致与功绩栏） |
+| 设置导航、偏好与存档导入导出 | `Godot --path . --script tests/ui/shared/test_settings_redesign.gd`（隔离模型；可加 `--headless`） |
+| 本阵庭院、五厅室内与来访者 | `Godot --path . --script tests/ui/camp/test_camp_management_ui.gd`（隔离模型；原生鼠标扩建/档案、键盘刷新/远征；可加 `--headless`） |
+| 锻造坊契约、工位折帖、音效与联动 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_forge_workshop.gd` 与 `tests/ui/shop_codex/test_forge_workshop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/previews/preview_forge_workshop.gd -- --smoke-test` |
+| 行囊、商铺与零套利交易 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_bag_shop.gd` 与 `tests/ui/shop_codex/test_bag_shop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/previews/preview_bag_shop.gd -- --smoke-test` |
 | 远征战利品与胜利结算 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_expedition_drops.gd`，覆盖 40 种普通魔物／10 种首领／10 区共享拾遗／180 件物品、逐击杀三层独立多掉、普通遗留 10–20 个、秘藏 1%、区域三档有效概率与单件上限、确定性、首通、实际入账、堆叠上限、寄售与物品卷；表和接口见[掉落专题](../gameplay/EXPEDITION_DROPS.md) |
 | 四种远征功能物品 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_expedition_supplies.gd`，覆盖预备／取消／切关、成功开战、30% 救援与跨波一次、寄售预留、货签真实生成、节庆胜败边界、每日共宴与存档拒脏；另用隔离存档复核行装菜单、货签菜单和庭院共宴 |
-| 离线收益开场、全资源与减少动态 | `Godot --path . --script tests/ui/test_offline_receipt.gd`（隔离模型；金额动画、重开、八资源、动画中继续与减少动态；可加 `--headless`） |
+| 离线收益开场、全资源与减少动态 | `Godot --path . --script tests/ui/camp/test_offline_receipt.gd`（隔离模型；金额动画、重开、八资源、动画中继续与减少动态；可加 `--headless`） |
 | 场景配乐、角色招式与分轨静音 | [音频验收路线](audio.md#验收)覆盖同职业辨声、图鉴与实战开关、跨窗口续播与混战优先级 |
-| 图鉴契约、微物理音效与跨页联动 | 随 `tests/test_runner.gd` 运行 `tests/ui/test_codex.gd`（`RefCounted` 模块）、`Godot --headless --path . --script tests/ui/test_ui_refinement.gd`、`Godot --path . --script tools/ui/preview_codex.gd` |
-| 功绩阁绘马架、五态交互与 62 徽章 | `tools/ui/preview_achievement_page.gd -- --smoke-test`、`tests/ui/test_achievement_art.gd`、`tests/ui/test_achievement_layout.gd`、`Godot --path . -- --smoke-test --keyboard-smoke --achievements-only` |
-| 全局主题、字体与滚动条 | `tools/ui/preview_samurai_theme.gd -- --smoke-test`、`tests/ui/test_typography.gd`、`tests/ui/test_overlay_scroll.gd` |
-| 营地天气、日历与牌匾状态 | `Godot --headless --path . --script tests/ui/test_camp_dock.gd` |
+| 图鉴契约、微物理音效与跨页联动 | 随 `tests/test_runner.gd` 运行 `tests/ui/shop_codex/test_codex.gd`（`RefCounted` 模块）、`Godot --headless --path . --script tests/ui/shared/test_ui_refinement.gd`、`Godot --path . --script tools/ui/previews/preview_codex.gd` |
+| 功绩阁绘马架、五态交互与 62 徽章 | `tools/ui/previews/preview_achievement_page.gd -- --smoke-test`、`tests/ui/shop_codex/test_achievement_art.gd`、`tests/ui/shop_codex/test_achievement_layout.gd`、`Godot --path . -- --smoke-test --keyboard-smoke --achievements-only` |
+| 全局主题、字体与滚动条 | `tools/ui/previews/preview_samurai_theme.gd -- --smoke-test`、`tests/ui/shared/test_typography.gd`、`tests/ui/shared/test_overlay_scroll.gd` |
+| 营地天气、日历与牌匾状态 | `Godot --headless --path . --script tests/ui/camp/test_camp_dock.gd` |
 | 战斗美术主题、镜头与表现 | `tests/battle_art/test_map_themes.gd`、`test_combat_presentation.gd`、`test_battle_camera.gd`、`test_actor_animation_v2.gd`、`test_impact_vfx_polish.gd`、`test_combat_vfx_3_0.gd` |
 | 角色图录与归档校验 | `Godot --headless --path . --script tests/sprites/test_gallery.gd`、`python3 tools/sprite_cleanup/verify_current.py --archive` |
 | 背景资源 | [背景制作与验证](../animation/background/README.md)，覆盖营地程序化装饰的帧、天气材质、播放控制与石井屋面几何 |

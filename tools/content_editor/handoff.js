@@ -62,8 +62,8 @@ export function buildHandoff(entries, selected, notes) {
       block(
         "sh",
         [
-          "godot --path . --script tools/ui/record_ui_motion.gd -- --smoke-test",
-          "python3 tools/ui/encode_ui_motion.py --source .local/artifacts/ui-motion-frames --out .local/artifacts/content-handoff-preview.gif",
+          "godot --path . --script tools/ui/capture/record_ui_motion.gd -- --smoke-test",
+          "python3 tools/ui/capture/encode_ui_motion.py --source .local/artifacts/ui-motion-frames --out .local/artifacts/content-handoff-preview.gif",
         ].join("\n"),
       ),
     );

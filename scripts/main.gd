@@ -173,7 +173,7 @@ const SMOKE_TIMEOUT := 300.0
 
 
 func _run_smoke() -> void:
-	const SMOKE_SCRIPT := "res://tests/ui/ui_smoke.gd"
+	const SMOKE_SCRIPT := "res://tests/ui/shared/ui_smoke.gd"
 	if not ResourceLoader.exists(SMOKE_SCRIPT):
 		push_error("UI smoke test requires the source project.")
 		get_tree().quit(1)

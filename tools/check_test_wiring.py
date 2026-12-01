@@ -58,7 +58,7 @@ def check_test_wiring(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
 
     # Directories discovered wholesale via `unittest discover -s <dir>` in run_qa.py
     discovered_dirs: list[str] = []
-    for folder in ("tools/content_editor", "tools/sprite_cleanup", ".agents/skills/sprite-forge/scripts"):
+    for folder in ("tools/content_editor", "tools/sprite_cleanup/tests", "tools/sprite_cleanup", ".agents/skills/sprite-forge/scripts"):
         if f'"{folder}"' in wired_sources:
             discovered_dirs.append(folder + "/")
 

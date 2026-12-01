@@ -69,10 +69,10 @@ python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
 
 # 隔离内存回归与录制（不读写玩家存档，截图写入 .local/artifacts/）
-Godot --headless --path . --script tests/ui/test_expedition_redesign.gd
-Godot --headless --path . --script tests/ui/test_expedition_landmarks.gd
-Godot --headless --path . --script tests/ui/test_expedition_scroll.gd
-Godot --path . --script tools/ui/capture_expedition_redesign.gd
+Godot --headless --path . --script tests/ui/expedition/test_expedition_redesign.gd
+Godot --headless --path . --script tests/ui/expedition/test_expedition_landmarks.gd
+Godot --headless --path . --script tests/ui/expedition/test_expedition_scroll.gd
+Godot --path . --script tools/ui/capture/capture_expedition_redesign.gd
 ```
 
 历史 15 关光影与地标迭代前的源图归档保存在 `archive/ui/expedition_landmarks_*` 与 `archive/icons/expedition_landmarks_before_shogi_20261127/`（旧版暗岩地貌归档包已于 2026-11-28 随全分辨率 `768×384` 地貌精修清理）。

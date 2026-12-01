@@ -51,7 +51,7 @@
 ## 三、材质、像素密度与无框层次规范
 
 1. **统一 2× 整数像素密度（`TEXTURE_FILTER_NEAREST`）**
-   - 室内全景为 `560 × 350` 放大 2 倍至 `1120 × 700`；特写案台 16 张离线贴图由 [generate_shop_closeup_art.py](../../tools/ui/generate_shop_closeup_art.py) 按同等 2× 像素比例生成至 `assets/shop/closeup/`，运行时统一开启 `TEXTURE_FILTER_NEAREST`，杜绝亚像素模糊与混合清晰度割裂。
+   - 室内全景为 `560 × 350` 放大 2 倍至 `1120 × 700`；特写案台 16 张离线贴图由 [generate_shop_closeup_art.py](../../tools/ui/generators/generate_shop_closeup_art.py) 按同等 2× 像素比例生成至 `assets/shop/closeup/`，运行时统一开启 `TEXTURE_FILTER_NEAREST`，杜绝亚像素模糊与混合清晰度割裂。
    - 物品图标全部调用 `UIIcons.texture_at()` 已登记规格（特惠 `56px`、百货/寄售 `50px`、行商 `68px`、行内资材 `12/14/16px`），零未登记尺寸报错。
 2. **材质与色彩谱系**
    - **杉木与胡桃木**：前景老杉木柜台与三层多宝格以木纹年轮、企口板缝、层板顶沿暖光倒角与柜内顶部环境光遮蔽（AO）塑造深度。
@@ -123,10 +123,10 @@
 ## 七、验收清单
 
 ```sh
-python3 tools/ui/generate_item_and_shop_art.py
-python3 tools/ui/generate_shop_closeup_art.py
+python3 tools/ui/generators/generate_item_and_shop_art.py
+python3 tools/ui/generators/generate_shop_closeup_art.py
 python3 tools/run_qa.py
-Godot --path . --script tools/ui/preview_bag_shop.gd -- --smoke-test
+Godot --path . --script tools/ui/previews/preview_bag_shop.gd -- --smoke-test
 git diff --check
 ```
 

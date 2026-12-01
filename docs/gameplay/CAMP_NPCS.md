@@ -51,7 +51,7 @@ flowchart LR
 | 视图（交互与演出） | `scripts/views/camp/neighbors/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_npc_date_tray.gd`、`camp_wedding_ceremony.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托（含节庆提灯与送礼小物）、双人茶话轻抉择托盘、三选一约会折帖、营地祝言成婚演出与本阵升级非阻塞迎新演出 |
 | 视图（三进茶亭与全场景） | `scripts/views/camp/neighbors/camp_neighbors_art.gd`、`camp_neighbors_stage.gd`、`camp_neighbor_dossier.gd`、`camp_npc_panel.gd`、`camp_courtyard_neighbors.gd`、`camp_venue_neighbors.gd`、`camp_villagers.gd` | 三进专属 `560×350` 茶亭画卷 + 线性实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）、底部素面漆木茶案器物台、全 6 处建筑实时漫游邻里与桌面小人映射 |
 | 视图（跨页联动） | `scripts/views/expedition/expedition_page.gd`、`codex_page.gd`、`bag_page.gd`（主工作区） | 远征页右上角随风微摆送行御守；图鉴邻里卷「邻里羁绊」与「挚友信物」状态；行囊「信物」专属分类与 3 格「随身佩带」暗胡桃木条 |
-| 美术与测试 | `assets/icons/achievements/npc_*.png`、`tests/ui/test_camp_npcs.gd` | 4 枚 96×96 邻里成就徽章；全链路模型、契约、UI、信物与存档防篡改自动化回归 |
+| 美术与测试 | `assets/icons/achievements/npc_*.png`、`tests/ui/camp/test_camp_npcs.gd` | 4 枚 96×96 邻里成就徽章；全链路模型、契约、UI、信物与存档防篡改自动化回归 |
 
 ---
 
@@ -311,7 +311,7 @@ flowchart LR
 2. **满级信物与图标**：在同一份 JSON 的 `keepsakes` 补充一人一件的信物 ID、双层加成和回礼文案，并确认 `camp_npc_keepsake_icons.gd` 的 `shape` 与配色可正常输出 `32×32` 像素图；
 3. **桌面化身与立绘**：在 `camp_villagers.gd` 登记对应 `role` 与映射，如有新衣型/帽饰在 `camp_npc_sprites.gd` 补齐绘制；
 4. **契约与席位**：同步更新 `camp_npc_contract.gd::TOTAL_NPCS` 与 `camp_neighbors_stage.gd` 茶亭席位；
-5. **图鉴与测试**：更新 `codex.gd` 里程碑与 `tests/ui/test_camp_npcs.gd` 数量断言；
+5. **图鉴与测试**：更新 `codex.gd` 里程碑与 `tests/ui/camp/test_camp_npcs.gd` 数量断言；
 6. **双端回归验收**（全部测试使用隔离存档，绝不读写玩家真实进度）：
 
 ```sh

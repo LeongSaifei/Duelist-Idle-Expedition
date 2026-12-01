@@ -33,6 +33,6 @@
 
 新增普通图标遵循[图标维护指南](../../assets/icons/README.md)。已有分层原画的重绘工具仅用于重建对应美术。
 
-`tests/ui/test_resource_visuals.gd` 纳入全量测试：检查全部资源图像独立、高清尺寸、真实金额、页面覆盖、重复快照、未发现秘闻、BBCode 转义和只读结算。动画测试继续验证全部首尾帧、透明度、时长与独立播放。居所原生交互：`Godot --path . --script tests/ui/test_ui_polish.gd`。
+`tests/ui/shared/test_resource_visuals.gd` 纳入全量测试：检查全部资源图像独立、高清尺寸、真实金额、页面覆盖、重复快照、未发现秘闻、BBCode 转义和只读结算。动画测试继续验证全部首尾帧、透明度、时长与独立播放。居所原生交互：`Godot --path . --script tests/ui/shared/test_ui_polish.gd`。
 
 图标按用途与 ID 组织，生成索引见 `assets/icons/_generated/source/catalog.json`。完整目录索引和新增步骤见 [图标目录与扩展指南](../../assets/icons/README.md)。

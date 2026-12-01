@@ -136,7 +136,7 @@ def _static_gates() -> list[Gate]:
         Gate("tooltip_policy", [py, "tools/check_tooltip_policy.py"]),
         Gate("icon_registration_tests", _unittest("tools", "test_asset_layout.py")),
         Gate("glossary_tests", _unittest("tools", "test_glossary_markdown.py")),
-        Gate("sprite_cleanup_tests", _unittest("tools/sprite_cleanup", "test_*.py")),
+        Gate("sprite_cleanup_tests", _unittest("tools/sprite_cleanup/tests", "test_*.py")),
         Gate("sprite_forge_tests", _unittest(".agents/skills/sprite-forge/scripts", "test_*.py")),
         Gate("sprite_archive", [py, "tools/sprite_cleanup/verify_current.py", "--archive"]),
     ]
@@ -149,14 +149,14 @@ def _unittest(folder: str, pattern: str = "test_*.py") -> list[str]:
 def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> list[Gate]:
     suites = (
         ("test_compile_all", "architecture/test_compile_all", r"COMPILE_ALL_COMPLETE checks=[1-9]\d* failures=0 .+$"),
-        ("mixed_copy_layout", "ui/test_mixed_copy_layout", f"MIXED_COPY_LAYOUT: {CHECKS}$"),
-        ("test_font_coverage", "ui/test_font_coverage", rf"FONT_COVERAGE: {CHECKS} \(.+\)$"),
+        ("mixed_copy_layout", "ui/shared/test_mixed_copy_layout", f"MIXED_COPY_LAYOUT: {CHECKS}$"),
+        ("test_font_coverage", "ui/shared/test_font_coverage", rf"FONT_COVERAGE: {CHECKS} \(.+\)$"),
         ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_perf_budget", "architecture/test_perf_budget", r"PERF_BUDGET_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_expedition_dual_roster", "gameplay/test_expedition_dual_roster", f"RESULT: {CHECKS}$"),
-        ("test_settings_redesign", "ui/test_settings_redesign", f"RESULT: {CHECKS} \\(headless\\)$"),
-        ("test_offline_receipt", "ui/test_offline_receipt", f"OFFLINE_RECEIPT: {CHECKS} \\(headless\\)$"),
-        ("test_camp_management_ui", "ui/test_camp_management_ui", f"CAMP_MANAGEMENT_UI: {CHECKS} \\(headless\\)$"),
+        ("test_settings_redesign", "ui/shared/test_settings_redesign", f"RESULT: {CHECKS} \\(headless\\)$"),
+        ("test_offline_receipt", "ui/camp/test_offline_receipt", f"OFFLINE_RECEIPT: {CHECKS} \\(headless\\)$"),
+        ("test_camp_management_ui", "ui/camp/test_camp_management_ui", f"CAMP_MANAGEMENT_UI: {CHECKS} \\(headless\\)$"),
     )
     extended = (
         ("test_combat_camera_tracking", "battle_art/test_combat_camera_tracking", r"COMBAT_CAMERA_TRACKING_RESULT failures=0$"),
@@ -205,10 +205,10 @@ def _desktop_gates(base: list[str], audit_dir: Path | None) -> list[Gate]:
             command += [f"--icon-size-audit={capture}"]
         gates.append(Gate(f"native_{mode}", command, True,
             rf"^UI_SMOKE_COMPLETE input={sentinel} checks=[1-9]\d* failures=0$", 330))
-    gates.append(Gate("native_mixed_copy", base + ["--script", "res://tests/ui/test_mixed_copy_layout.gd"],
+    gates.append(Gate("native_mixed_copy", base + ["--script", "res://tests/ui/shared/test_mixed_copy_layout.gd"],
                       True, f"^MIXED_COPY_LAYOUT: {CHECKS}$"))
     for index in range(1, 4):
-        gates.append(Gate(f"native_startup_{index}", base + ["--script", "res://tests/ui/benchmark_startup.gd"],
+        gates.append(Gate(f"native_startup_{index}", base + ["--script", "res://tests/ui/shared/benchmark_startup.gd"],
                           True, r"^STARTUP_TIMINGS \{.+\}$", 90))
     if audit_dir:
         gates.append(Gate("icon_size_report", [sys.executable, "tools/icons/report_icon_sizes.py",

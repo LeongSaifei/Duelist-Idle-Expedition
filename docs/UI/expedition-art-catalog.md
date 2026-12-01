@@ -57,7 +57,7 @@ Godot --headless --path . --editor --import --quit
 Godot --path . scenes/dev/previews/expedition_art_gallery.tscn
 ```
 
-预览支持左右拖动、分组选择、逐关点击和暂停动态，不读取玩家存档，也没有开始战斗操作。录制全部场景与交界使用`tools/ui/record_expedition_art_catalog.gd`，检查输出保存在`.local/artifacts/expedition-50/`。
+预览支持左右拖动、分组选择、逐关点击和暂停动态，不读取玩家存档，也没有开始战斗操作。录制全部场景与交界使用`tools/ui/capture/record_expedition_art_catalog.gd`，检查输出保存在`.local/artifacts/expedition-50/`。
 
 ## 2026-11-27 兵法沙盘像素与浮世绘微缩地标升级
 

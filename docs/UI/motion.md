@@ -74,9 +74,9 @@
 
 ```sh
 Godot --headless --path . --script tests/test_runner.gd
-Godot --headless --path . --script tests/ui/test_ui_polish.gd
-Godot --headless --path . --script tests/ui/test_camp_management_ui.gd
-Godot --path . --script tools/ui/probe_ui_responsiveness.gd -- --smoke-test
+Godot --headless --path . --script tests/ui/shared/test_ui_polish.gd
+Godot --headless --path . --script tests/ui/camp/test_camp_management_ui.gd
+Godot --path . --script tools/ui/previews/probe_ui_responsiveness.gd -- --smoke-test
 ```
 
-注：`tests/ui/test_ui_motion.gd`、`test_icon_animations.gd` 与 `test_forge_workshop_ui.gd` 为 `RefCounted` 测试模块，随 `tests/test_runner.gd` 统一调度执行。早期原生动效参考录屏已归档至 `archive/ui/legacy_doc_previews_20261127/docs/UI/ui-motion-preview.gif`。
+注：`tests/ui/shared/test_ui_motion.gd`、`test_icon_animations.gd` 与 `test_forge_workshop_ui.gd` 为 `RefCounted` 测试模块，随 `tests/test_runner.gd` 统一调度执行。早期原生动效参考录屏已归档至 `archive/ui/legacy_doc_previews_20261127/docs/UI/ui-motion-preview.gif`。

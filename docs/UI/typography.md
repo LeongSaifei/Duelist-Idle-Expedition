@@ -63,7 +63,7 @@ Typography.apply(counter, &"caption")
 
 场景自绘使用 `UI.Typography.draw_text()` 或 `draw_bounded_text()`，宽度通过 `text_width()` 测量。普通文字通过 `UI.set_copy()` 接入，富文本沿用同一排版。原生下拉菜单条目通过 `native_item_copy()` 使用四分之一字宽和半字宽空格。搜索框和日期输入框保留原始编辑文本。
 
-共用排版按文本片段计算实际宽高、行数与基线。控件在文字、宽度或主题变化时更新占位，绘制使用已排好的结果。按钮和自绘可以使用与富文本相同的内联图标标记，按钮保留纯文本替代名称。混排回归见 `tests/ui/test_mixed_copy_layout.gd`，原生运行同时校验默认、悬停和按下的完整文字区域。
+共用排版按文本片段计算实际宽高、行数与基线。控件在文字、宽度或主题变化时更新占位，绘制使用已排好的结果。按钮和自绘可以使用与富文本相同的内联图标标记，按钮保留纯文本替代名称。混排回归见 `tests/ui/shared/test_mixed_copy_layout.gd`，原生运行同时校验默认、悬停和按下的完整文字区域。
 
 ## 来源、重建与验证
 
@@ -72,11 +72,11 @@ Typography.apply(counter, &"caption")
 ```sh
 Godot --headless --path . --script tools/fonts/build_readable_ui.gd
 Godot --headless --path . --script tools/fonts/build_plaque_font.gd
-Godot --headless --path . --script tools/ui/build_typography_theme.gd
+Godot --headless --path . --script tools/ui/generators/build_typography_theme.gd
 python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/test_runner.gd
-Godot --path . --script tests/ui/test_ui_polish.gd
+Godot --path . --script tests/ui/shared/test_ui_polish.gd
 ```
 
 字体测试递归验证所有实际依赖字体的源文件存在及源字节一致性，并验证中文和符号覆盖、等宽数字、主题继承、拉丁渲染 RID 的字重与混排行高。原生 UI 检查覆盖标准画布下的页签切换、固定费用区和升级 / 强化按键，不读写玩家存档。

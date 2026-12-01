@@ -95,8 +95,8 @@ python3 tools/run_qa.py
 
 # 2. 全量无头回归与界面精细度（含 test_codex.gd 全部交互、统一接口、CacheRegistry 与零 Tooltip 断言）
 python3 tools/run_qa.py --gate test_runner
-Godot --headless --path . --script tests/ui/test_ui_refinement.gd
+Godot --headless --path . --script tests/ui/shared/test_ui_refinement.gd
 
 # 3. 实机 Retina 2× 全卷截图目检（输出至 .local/artifacts/codex-preview/）
-Godot --path . --script tools/ui/preview_codex.gd
+Godot --path . --script tools/ui/previews/preview_codex.gd
 ```

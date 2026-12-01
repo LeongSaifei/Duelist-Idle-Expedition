@@ -181,4 +181,4 @@ Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/test_runner.gd
 ```
 
-所有视觉改动完成后，必须截取实际 Retina 运行画面（如 `tools/ui/preview_forge_workshop.gd -- --smoke-test`），逐帧核对零边缘漏光、顶沿三区共轴、文字清晰无截断、深浅底对比达标以及空态/50 项满态边界。
+所有视觉改动完成后，必须截取实际 Retina 运行画面（如 `tools/ui/previews/preview_forge_workshop.gd -- --smoke-test`），逐帧核对零边缘漏光、顶沿三区共轴、文字清晰无截断、深浅底对比达标以及空态/50 项满态边界。

@@ -169,9 +169,9 @@
 
 ```sh
 python3 tools/check_asset_layout.py
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/ui/test_settings_redesign.gd
-/Applications/Godot.app/Contents/MacOS/Godot --path . --script tests/ui/test_settings_redesign.gd
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/ui/test_ui_refinement.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/ui/shared/test_settings_redesign.gd
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tests/ui/shared/test_settings_redesign.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/ui/shared/test_ui_refinement.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/test_runner.gd
 ```
 

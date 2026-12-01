@@ -153,13 +153,13 @@ python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
 
 # 2. 原生实机页面预览（输出至 .local/artifacts/achievements-redesign/）
-Godot --path . --script tools/ui/preview_achievement_page.gd -- --smoke-test
+Godot --path . --script tools/ui/previews/preview_achievement_page.gd -- --smoke-test
 
 # 3. 成就交互专项冒烟（输出至 .local/artifacts/ui-achievements.png 与 ui-achievement-unlock.png）
 Godot --path . -- --smoke-test --keyboard-smoke --achievements-only
 ```
 
 自动化测试覆盖位置：
-- `tests/ui/test_achievement_art.gd`：全部 62 枚徽章画布、边距、居中、11 色色板、二值透明边与 `ARTWORK` 映射一致性。
-- `tests/ui/test_achievement_layout.gd`：同屏列数与等宽对齐、岁时风物专类筛选、五态视觉与按钮透传、盲牌天然木纹差异与 StyleBox 复用、切分类清理飘字/粒子、静默落焦与居中滚动、秘闻零泄露、2D 键盘导航与 `Q/E` 切签、减少动态清场。
+- `tests/ui/shop_codex/test_achievement_art.gd`：全部 62 枚徽章画布、边距、居中、11 色色板、二值透明边与 `ARTWORK` 映射一致性。
+- `tests/ui/shop_codex/test_achievement_layout.gd`：同屏列数与等宽对齐、岁时风物专类筛选、五态视觉与按钮透传、盲牌天然木纹差异与 StyleBox 复用、切分类清理飘字/粒子、静默落焦与居中滚动、秘闻零泄露、2D 键盘导航与 `Q/E` 切签、减少动态清场。
 - `tests/test_runner.gd`（`_test_achievements`、`_test_economy_balance`）：契约快照全量校验（`AchievementContract.validate_snapshot()`）、全量解锁/防回退/秘银上限阻断、经济补贴护栏、`CampCalendarModel` 分层边界与天气计数确定性缓存。

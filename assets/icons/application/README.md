@@ -27,7 +27,7 @@ Godot --headless --path . --script tools/icons/generate_application_icons.gd
 python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/test_runner.gd
-Godot --path . --script tests/ui/test_macos_desktop.gd -- --smoke-test
+Godot --path . --script tests/ui/shared/test_macos_desktop.gd -- --smoke-test
 ```
 
 生成器从 SVG 创建正式 PNG、ICO 和 `.local/artifacts/application.iconset/`。macOS 额外调用 `/usr/bin/iconutil` 生成 ICNS；其他系统保留已提交的 ICNS，修改后在 Mac 上更新并一同提交。源图变化后更新 manifest 哈希与来源说明，保留现有 `.import` 身份。

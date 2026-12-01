@@ -140,8 +140,8 @@
 
 1. **自动化门禁**：
    - `python3 tools/run_qa.py`（重点关注 `glossary`、`docs_health`、`tooltip_policy`、`engineering_standards`、`asset_layout`、`mixed_copy_layout`）；
-   - 行囊玩法与 UI 回归（`tests/gameplay/test_bag_shop.gd` + `tests/ui/test_bag_shop_ui.gd` 0 失败、0 脚本/着色器报错）；
-   - 隔离实机预览：`Godot --path . --script tools/ui/preview_bag_shop.gd -- --smoke-test`（输出至 `.local/artifacts/bag-shop/`）；
+   - 行囊玩法与 UI 回归（`tests/gameplay/test_bag_shop.gd` + `tests/ui/shop_codex/test_bag_shop_ui.gd` 0 失败、0 脚本/着色器报错）；
+   - 隔离实机预览：`Godot --path . --script tools/ui/previews/preview_bag_shop.gd -- --smoke-test`（输出至 `.local/artifacts/bag-shop/`）；
    - `git diff --check` 无空白或格式问题。
 2. **实机 `1120 × 700` 六景视觉复核**：
    - **晨光补给**：障子斜光束、6×5 暗刻桐木空位、案头静物小景（温茶碗 / 折枝花 / 微缩符令）、展开流苏袱纱、竹筹、黄铜镇纸折笺；

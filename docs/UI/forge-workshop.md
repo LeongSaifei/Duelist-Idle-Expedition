@@ -27,7 +27,7 @@
 
 ### 1. 画布、采样与抗震屏出血
 - **固定画布**：`1120 × 700` 无顶栏全幅展开，根容器开启 `clip_contents = true`。
-- **2× 像素管线**：全景与四座近景底图均由 `tools/ui/generate_forge_art.py` 与 `tools/ui/generate_forge_closeups.py` 离线生成 `560 × 350` 像素稿，以 `TEXTURE_FILTER_NEAREST` 2× 整数贴合。
+- **2× 像素管线**：全景与四座近景底图均由 `tools/ui/generators/generate_forge_art.py` 与 `tools/ui/generators/generate_forge_closeups.py` 离线生成 `560 × 350` 像素稿，以 `TEXTURE_FILTER_NEAREST` 2× 整数贴合。
 - **抗震屏出血**：`ForgeCloseupBase` 底图固定设置 `BACKDROP_OVERSCAN = 6.0`（四边外扩 `6 px`），确保落锤/盖印/拉风箱微震期间边缘零黑缝。
 - **GPU 量化光影**：`forge_interior.gdshader` 与 `forge_closeup.gdshader` 在 `560 × 350` 网格内渲染炉火脉动、热浪抖动、光标金属漫反光、熔毁危红与暖暗角，并严格响应 `motion_enabled = false`。
 
@@ -115,7 +115,7 @@
 所有涉及锻造坊美术、排版、图标、文案或契约的改动，提交前必须依次通过：
 
 ```sh
-python3 tools/ui/generate_forge_art.py
+python3 tools/ui/generators/generate_forge_art.py
 git diff --check
 python3 tools/check_engineering_standards.py
 python3 tools/check_asset_layout.py
@@ -124,7 +124,7 @@ python3 tools/check_tooltip_policy.py
 Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/architecture/test_core_services.gd
 Godot --headless --path . --script tests/test_runner.gd
-Godot --path . --script tools/ui/preview_forge_workshop.gd -- --smoke-test
+Godot --path . --script tools/ui/previews/preview_forge_workshop.gd -- --smoke-test
 ```
 
 隔离预览不读写玩家存档，10 张 Retina 实机截图输出至 `.local/artifacts/forge-workshop/`（涵盖昼/夜全景、刃架态、铭刻图谱三阶预览、熔炉、双折技艺器谱、战备药油、源藏茶托、远征药油胶囊与 50 人兵阁悬札名牌墙）。
