@@ -256,6 +256,20 @@ func set_dossier_open(open: bool, animate := true) -> void:
 			dossier_slot.visible = next_open
 
 
+func clear_hover_state() -> void:
+	if stage != null and stage.has_method("clear_hover_state"):
+		stage.clear_hover_state()
+
+
+func reset_session() -> void:
+	set_dossier_open(false, false)
+	if date_tray != null and date_tray.has_method("handle_escape"):
+		date_tray.handle_escape()
+	if wedding_ceremony != null and wedding_ceremony.has_method("handle_escape"):
+		wedding_ceremony.handle_escape()
+	clear_hover_state()
+
+
 func handle_escape() -> bool:
 	if wedding_ceremony != null and wedding_ceremony.handle_escape():
 		sound_requested.emit("paper")
@@ -277,6 +291,11 @@ func apply_interaction_feedback(result: Dictionary) -> void:
 		var guests: Array = result.get("guests", [])
 		if stage != null:
 			stage.play_tea_party_celebration(guests)
+			var fest_item := String(result.get("festival_item_name", ""))
+			var party_reward := String(result.get("reward_text", ""))
+			var party_banner := fest_item if party_reward.is_empty() else (CopyFormat.meta(fest_item, party_reward) if not fest_item.is_empty() else party_reward)
+			if not guests.is_empty() and not party_banner.is_empty():
+				stage.play_interaction_vfx(String(guests[0]), "tea_pour", 0, true, party_banner)
 		sound_requested.emit("tea_served")
 		return
 	var npc_id := String(result.get("npc_id", selected_npc_id))

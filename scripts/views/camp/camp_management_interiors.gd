@@ -155,8 +155,6 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 		for child in tile.find_children("*", "Control", true, false):
 			child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if String(tile.name) == "Roster":
-			host._focusable(tile, ESTATE_GOLD)
-			tile.focus_mode = Control.FOCUS_NONE
 			tile.mouse_entered.connect(func():
 				if host._roster_can_recruit:
 					tile.add_theme_stylebox_override("panel", UI.padded_ornament("f5ecd8", "c49458", 9.0, 6.0, "panel", false, "bamboo_slot")))
@@ -196,8 +194,10 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 	expedition_btn.custom_minimum_size = Vector2(168, 40)
 	expedition_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	expedition_btn.set_meta("ui_custom_feedback", true)
+	expedition_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_expedition_edict(expedition_btn)
 	UI.button_icon(expedition_btn, "map", 16)
+	expedition_btn.pressed.connect(func(): host.frontier_expedition_requested.emit())
 	for tile in host.capacity_grid.get_children():
 		var ic: CanvasItem = tile.get_node_or_null("Body/Icon")
 		if ic != null:
@@ -220,6 +220,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.storehouse_stage.name = "StorehouseStage"
 	host.storehouse_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
 	host.storehouse_stage.shelf_selected.connect(host._on_shelf_selected)
+	host.storehouse_stage.empty_clicked.connect(host.close_store_bay_slip)
 	host.storehouse_stage.bay_hovered.connect(host._sync_storehouse_bay_hover)
 	host.storehouse_stage.cart_interacted.connect(func(): host.sound_requested.emit("cart_roll"))
 	host.storehouse_stage.doorway_exit_requested.connect(func():
@@ -244,13 +245,13 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.gold_plaque.name = "GoldBayPlaque"
 	host.storehouse_view.add_child(host.gold_plaque)
 
-	# Scheduled visiting neighbors patrolling the foreground cedar corridor of 土藏库房 (clear of all 8 bays & doorway!)
+	# Scheduled visiting neighbors patrolling the shelf aisle ABOVE the foreground handcart rail (clear of cart & archway!)
 	host.storehouse_neighbors = VenueNeighbors.new()
 	host.storehouse_neighbors.name = "StorehouseNeighbors"
 	host.storehouse_neighbors.configure_venue("storehouse", [
-		{"x_min": 0.14, "x_max": 0.34, "y": 0.946, "speed": 18.0, "phase": 0.5},
-		{"x_min": 0.42, "x_max": 0.64, "y": 0.952, "speed": 22.0, "phase": 1.9},
-		{"x_min": 0.70, "x_max": 0.88, "y": 0.944, "speed": 17.0, "phase": 3.1},
+		{"x_min": 0.21, "x_max": 0.39, "y": 0.818, "speed": 17.0, "phase": 0.5},
+		{"x_min": 0.45, "x_max": 0.65, "y": 0.824, "speed": 20.0, "phase": 1.9},
+		{"x_min": 0.70, "x_max": 0.88, "y": 0.818, "speed": 16.0, "phase": 3.1},
 	], false, 2.0)
 	host.storehouse_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
 		host.sound_requested.emit("wood")
@@ -264,6 +265,49 @@ static func _build_storehouse_interior(host: Control) -> void:
 		host.sound_requested.emit("wood")
 		host.open_neighbor(npc_id, false))
 	host.storehouse_view.add_child(host.storehouse_neighbors)
+
+	# Compact diegetic wooden bay action slip (appears beneath clicked stocked bay: 去熔炉 › / 去寄售 › / 去商铺 ›)
+	host.store_bay_slip = PanelContainer.new()
+	host.store_bay_slip.name = "StoreBayActionSlip"
+	host.store_bay_slip.visible = false
+	host.store_bay_slip.mouse_filter = Control.MOUSE_FILTER_STOP
+	host.store_bay_slip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	host.store_bay_slip.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf7", "966e46", 8.0, 4.0, "panel", false, "wood_plaque"))
+	var slip_row := HBoxContainer.new()
+	slip_row.add_theme_constant_override("separation", 10)
+	host.store_bay_slip.add_child(slip_row)
+	var make_slip_btn := func(bname: String, txt: String, col: Color) -> Button:
+		var b := Button.new()
+		b.name = bname
+		UI.set_copy(b, txt)
+		b.flat = true
+		b.theme_type_variation = "CaptionQuietButton"
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.set_meta("ui_custom_audio", true)
+		b.add_theme_color_override("font_color", col)
+		b.add_theme_color_override("font_hover_color", Color("fae7b4"))
+		return b
+	host._store_slip_smelt_btn = make_slip_btn.call("BaySmeltBtn", GameText.camp_ui("camp_management_interiors.bay_slip.smelt"), Color("f2ca7e"))
+	host._store_slip_smelt_btn.pressed.connect(func():
+		var mat := String(host._store_slip_mat)
+		host._hide_store_bay_slip()
+		host.sound_requested.emit("wood")
+		host.forge_smelt_requested.emit(mat if not mat.is_empty() else "iron"))
+	slip_row.add_child(host._store_slip_smelt_btn)
+	host._store_slip_sell_btn = make_slip_btn.call("BaySellBtn", GameText.camp_ui("camp_management_interiors.bay_slip.sell"), Color("e6d4b3"))
+	host._store_slip_sell_btn.pressed.connect(func():
+		host._hide_store_bay_slip()
+		host.sound_requested.emit("wood")
+		host.open_shop_station("sell"))
+	slip_row.add_child(host._store_slip_sell_btn)
+	host._store_slip_shop_btn = make_slip_btn.call("BayShopBtn", GameText.camp_ui("camp_management_interiors.bay_slip.shop"), Color("f2ca7e"))
+	host._store_slip_shop_btn.pressed.connect(func():
+		host._hide_store_bay_slip()
+		host.sound_requested.emit("wood")
+		host.open_shop_station("daily"))
+	slip_row.add_child(host._store_slip_shop_btn)
+	host.storehouse_view.add_child(host.store_bay_slip)
 
 	# Keep old ShowOfflineButton hidden (replaced by top-left "账簿" wooden plaque popover!)
 	var old_offline: Button = host.store_panel.get_node("TopBar/ShowOfflineButton")
@@ -362,6 +406,22 @@ static func _build_storehouse_interior(host: Control) -> void:
 	footer.add_child(host.ledger_caravan_link)
 	footer.add_spacer(false)
 
+	var bag_link := Button.new()
+	bag_link.name = "LedgerBagLink"
+	UI.set_copy(bag_link, GameText.camp_ui("camp_management_interiors.ledger.bag_link"))
+	bag_link.flat = true
+	bag_link.theme_type_variation = "CaptionQuietButton"
+	bag_link.focus_mode = Control.FOCUS_NONE
+	bag_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bag_link.set_meta("ui_custom_audio", true)
+	bag_link.add_theme_color_override("font_color", ESTATE_SAND)
+	bag_link.add_theme_color_override("font_hover_color", ESTATE_GOLD)
+	bag_link.pressed.connect(func():
+		host.sound_requested.emit("paper")
+		host.set_ledger_open(false)
+		host.bag_requested.emit())
+	footer.add_child(bag_link)
+
 	var smelt_link := Button.new()
 	smelt_link.name = "LedgerSmeltLink"
 	UI.set_copy(smelt_link, GameText.camp_ui("camp_management_interiors.build_storehouse_interior.smelt_link_text"))
@@ -403,13 +463,13 @@ static func _build_teahouse_interior(host: Control) -> void:
 	host.teahouse_stage.doorway_exit_requested.connect(func(): host.open_drawer(""))
 	host.teahouse_view.add_child(host.teahouse_stage)
 
-	# Scheduled visiting neighbors strolling the front veranda edge of 招贤茶寮 (clear of candidates & right 招贤帖 drawer!)
+	# Scheduled visiting neighbors seated near the left/right low tea tables & front veranda (clear of candidates!)
 	host.teahouse_neighbors = VenueNeighbors.new()
 	host.teahouse_neighbors.name = "TeahouseNeighbors"
 	host.teahouse_neighbors.configure_venue("teahouse", [
-		{"x_min": 0.21, "x_max": 0.34, "y": 0.946, "speed": 16.0, "phase": 0.7},
-		{"x_min": 0.40, "x_max": 0.54, "y": 0.950, "speed": 20.0, "phase": 2.1},
-		{"x_min": 0.59, "x_max": 0.72, "y": 0.946, "speed": 18.0, "phase": 3.3},
+		{"x_min": 0.065, "x_max": 0.155, "y": 0.916, "speed": 12.0, "phase": 0.7},
+		{"x_min": 0.38, "x_max": 0.54, "y": 0.954, "speed": 18.0, "phase": 2.1},
+		{"x_min": 0.84, "x_max": 0.925, "y": 0.916, "speed": 12.0, "phase": 3.3},
 	], false, 2.0)
 	host.teahouse_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
 		host.sound_requested.emit("wood" if verb == "wake" else "paper")
@@ -428,6 +488,39 @@ static func _build_teahouse_interior(host: Control) -> void:
 	host.recruit_drawer_slot.visible = false
 	host.recruit_drawer_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.teahouse_view.add_child(host.recruit_drawer_slot)
+
+	# Quiet post-recruit shortcut slip ("已迎入 X  去居所整备 ›")
+	host.post_recruit_bar = PanelContainer.new()
+	host.post_recruit_bar.name = "PostRecruitShortcut"
+	host.post_recruit_bar.visible = false
+	host.post_recruit_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	host.post_recruit_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	host.post_recruit_bar.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf2", "966e46", 12.0, 5.0, "panel", false, "wood_plaque"))
+	var pr_row := HBoxContainer.new()
+	pr_row.add_theme_constant_override("separation", 10)
+	host.post_recruit_bar.add_child(pr_row)
+	host.post_recruit_label = Label.new()
+	host.post_recruit_label.theme_type_variation = "CaptionLabel"
+	host.post_recruit_label.add_theme_color_override("font_color", Color("f5e5c4"))
+	pr_row.add_child(host.post_recruit_label)
+	var pr_btn := Button.new()
+	pr_btn.name = "PostRecruitInspectBtn"
+	UI.set_copy(pr_btn, GameText.camp_ui("camp_management_interiors.post_recruit.inspect"))
+	pr_btn.flat = true
+	pr_btn.theme_type_variation = "CaptionQuietButton"
+	pr_btn.focus_mode = Control.FOCUS_NONE
+	pr_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pr_btn.set_meta("ui_custom_audio", true)
+	pr_btn.add_theme_color_override("font_color", Color("f2ca7e"))
+	pr_btn.add_theme_color_override("font_hover_color", Color("fff2cc"))
+	pr_btn.pressed.connect(func():
+		var rid := String(host._last_recruited_id)
+		host._hide_post_recruit_bar()
+		if not rid.is_empty():
+			host.sound_requested.emit("wood")
+			host.inspect_requested.emit(rid))
+	pr_row.add_child(pr_btn)
+	host.teahouse_view.add_child(host.post_recruit_bar)
 
 	host.recruit_dossier = RecruitDossier.new()
 	host.recruit_dossier.name = "CandidateDossier"
@@ -459,6 +552,10 @@ static func _build_neighbors_interior(host: Control) -> void:
 	host.courtyard_neighbors = CourtyardNeighbors.new()
 	host.courtyard_neighbors.name = "CourtyardNeighbors"
 	host.courtyard_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
+		if verb == "date_open":
+			host.sound_requested.emit("paper")
+			host.open_date_for(npc_id)
+			return
 		host.sound_requested.emit("wood" if verb == "wake" else "paper")
 		host.npc_interact_requested.emit(npc_id, verb))
 	host.courtyard_neighbors.codex_jump_requested.connect(func(npc_id: String):
@@ -521,7 +618,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	left_rail.add_child(host.ledger_btn)
 	host.ledger_btn.item_rect_changed.connect(host._layout_ledger_popover)
 
-	host.roster_cap_plaque = _create_room_plaque(host, "RosterCapPlaque", "camp/room_capacity", "", "")
+	host.roster_cap_plaque = _create_room_plaque(host, "RosterCapPlaque", "camp/room_capacity", "", GameText.camp_ui("camp_management_interiors.room_plaque.capacity"))
 	host.roster_cap_plaque.hide()
 	host.roster_cap_plaque.pressed.connect(func():
 		if host._roster_full:
@@ -536,7 +633,9 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.swap.set_meta("ui_custom_feedback", true)
 	host.swap.set_meta("ui_custom_audio", true)
 	_style_room_plaque(host.swap, "camp/room_refresh")
-	UI.set_copy(host.swap, GameText.camp_ui("camp_lobby_presenter.present.host_swap_text"))
+	var swap_label := GameText.camp_ui("camp_lobby_presenter.present.host_swap_text")
+	host.swap.accessibility_name = swap_label
+	UI.set_copy(host.swap, swap_label)
 	host.swap_caption = _attach_room_plaque_caption(host.swap, host.motion_enabled)
 	host.swap.pressed.connect(func():
 		host.sound_requested.emit("paper")
@@ -639,6 +738,7 @@ static func _create_wood_nav_button(host: Control, node_name: String, label_text
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.set_meta("ui_custom_feedback", true)
 	btn.set_meta("ui_custom_audio", true)
+	btn.accessibility_name = tip if not tip.is_empty() else label_text
 	UI.set_copy(btn, label_text)
 	btn.add_theme_font_size_override("font_size", 12)
 	_style_wood_plaque_button(host, btn)
@@ -646,7 +746,7 @@ static func _create_wood_nav_button(host: Control, node_name: String, label_text
 
 
 static func _style_wood_plaque_button(host: Control, btn: Button, active := false) -> void:
-	if btn in [host.swap, host.ledger_btn, host.back_to_courtyard_btn]:
+	if btn in [host.swap, host.ledger_btn, host.back_to_courtyard_btn, host.roster_cap_plaque, host.invite_tea_btn]:
 		CraftButtons.style_room_charm(btn, active)
 		return
 	if btn == host.preview_next_btn:

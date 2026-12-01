@@ -363,7 +363,7 @@ func run() -> void:
  var chalk_colors := {}
  var plaque_icons := {}
  for plaque: Button in plaque_buttons:
-  check(String(plaque.get_meta("camp_button_kind",""))=="eave_tag" and plaque.icon!=null and not plaque.text.is_empty() and plaque.vertical_icon_alignment==VERTICAL_ALIGNMENT_TOP and plaque.alignment==HORIZONTAL_ALIGNMENT_CENTER,"camp navigation uses the shared icon-over-text wooden plaque for "+String(plaque.name))
+  check(String(plaque.get_meta("camp_button_kind",""))=="room_charm" and plaque.icon!=null and not plaque.text.is_empty() and not plaque.accessibility_name.is_empty() and plaque.vertical_icon_alignment==VERTICAL_ALIGNMENT_TOP and plaque.alignment==HORIZONTAL_ALIGNMENT_CENTER,"camp navigation uses the shared icon-over-text wooden plaque with accessibility label for "+String(plaque.name))
   if plaque.icon!=null:
    var symbol := UIIcons.symbol_of(plaque.icon)
    if not symbol.is_empty() and plaque.icon.get_size() == Vector2(20, 20):
@@ -381,7 +381,7 @@ func run() -> void:
     chalk_visible = true
     chalk_neutral = chalk_neutral and is_equal_approx(pixel.r, pixel.g) and is_equal_approx(pixel.g, pixel.b)
  check(chalk_visible and chalk_neutral,"recruitment plaque uses actual monochrome chalk pixels")
- check(String(page.room_switch_buttons["expansion"].get_meta("camp_button_kind",""))=="eave_tag" and String(page.preview_next_btn.get_meta("camp_button_kind",""))=="blueprint_scroll","room switcher uses hanging cedar eave tags and blueprint toggle uses miniature indigo scroll tag")
+ check(String(page.room_switch_buttons["expansion"].get_meta("camp_button_kind",""))=="room_charm" and String(page.preview_next_btn.get_meta("camp_button_kind",""))=="blueprint_scroll","room switcher uses hanging cedar room charms and blueprint toggle uses miniature indigo scroll tag")
  check(String(page.recruit_dossier._recruit_btn.get_meta("camp_button_kind","")) in ["teahouse_seal","wood_redirect"]  ,"Tea House dossier action uses centered Mizuhiki cinnabar seal or chamfered cedar redirect tally")
  # 10) Leaving Main Hall clears shared notices
  page.set_motion_enabled(false)
@@ -575,6 +575,44 @@ func run() -> void:
    if lr2.intersects(tr2):
     open_clear=false
  check(open_clear,"Tea House drawer-open foot labels clear both low tea tables and the right lacquer dossier")
+ # 17) Camp Evolution Phases 0-3 regression guards: Main Hall 2x interior + milestone tag, Storehouse bay slip + empty_clicked + neighbor clearance, Recruit dossier subtitle, set_occasion env merge, unified interior stage contract
+ var camp_contract = preload("res://scripts/contracts/camp_contract.gd")
+ var stages_ok := true
+ for st_node in [page.main_hall_stage, page.storehouse_stage, page.teahouse_stage, page.neighbors_panel]:
+  for m_name in camp_contract.INTERIOR_STAGE_METHODS:
+   if st_node == null or not st_node.has_method(String(m_name)):
+    stages_ok = false
+ check(stages_ok,"all 4 dedicated Camp interior stages implement unified CampContract.INTERIOR_STAGE_METHODS lifecycle protocol")
+ check(page.has_main_hall_interior() and page.main_hall_stage != null,"CampPage mounts dedicated 2x pixel-art Main Hall interior stage")
+ open_slot_model.state.camp = 3
+ game.render(open_slot_model.snapshot());page.open_drawer("expansion",true);await settle()
+ check(page.main_hall_stage.visible and page.main_hall_stage.milestone_text().contains("Lv 6"),"Main Hall interior displays dynamic upcoming milestone tag for Lv 6 unlock")
+ page.open_main_hall_blueprint(true);await process_frame
+ check(page.is_main_hall_blueprint_active() and page.main_hall_stage.is_blueprint_active(),"Main Hall interior shader syncs blueprint_active state via public API")
+ page.open_main_hall_blueprint(false);await process_frame
+ page.open_drawer("store",true);await settle()
+ page._on_shelf_selected("wood");await process_frame
+ check(page.is_store_bay_slip_open() and page._store_slip_smelt_btn.visible and page._store_slip_sell_btn.visible,"clicking stocked material bay reveals compact diegetic 去熔炉/去寄售 action slip")
+ page.storehouse_stage.empty_clicked.emit();await process_frame
+ check(not page.is_store_bay_slip_open(),"clicking empty cedar floor in Storehouse dismisses bay action slip")
+ page._on_shelf_selected("wood");await process_frame
+ check(page.handle_escape() and not page.is_store_bay_slip_open() and page.active_room() == "store","first Esc inside Storehouse closes bay action slip before exiting room")
+ var cart_r: Rect2 = page.storehouse_stage.handcart_rect()
+ var sh_lanes_clear := true
+ for lane in page.storehouse_neighbors.lanes:
+  if float(lane.y) * page.storehouse_view.size.y >= cart_r.position.y + 8.0:
+   sh_lanes_clear = false
+ check(sh_lanes_clear,"Storehouse strolling neighbor lanes stay cleanly above foreground handcart rail")
+ page.open_drawer("visitors",true);await settle()
+ var first_cand_id := String(page.teahouse_stage.candidates[0].id)
+ page.select_candidate(first_cand_id, false);await process_frame
+ check(page.recruit_dossier._role_label.text != page.recruit_dossier._name_label.text and (page.recruit_dossier._role_label.text.contains("已招") or page.recruit_dossier._role_label.text.contains("未收录")),"Recruit dossier subtitle shows combat positioning and same-job roster count without repeating hero name")
+ page.set_environment(Vector3(0.0, 0.0, 1.0), 1, 0.0, 0.0, 720.0, 3, 0.6, 0.0)
+ page.set_occasion("summer_tanabata", "", "")
+ check(String(page.neighbors_panel.env_context.get("occasion","")) == "summer_tanabata" and String(page.neighbors_panel.env_context.get("weather_mode","")) == "rain","set_occasion merges festival key without wiping weather_mode context")
+ check(camp_contract.is_valid_sound("water") and camp_contract.step_room("shop", 1) == "store","CampContract registers water Foley cue and unified circular room stepping")
+ page.reset_session()
+ check(not page.is_store_bay_slip_open() and not page.main_hall_stage.is_blueprint_active(),"CampPage.reset_session clears all sub-stage transient states cleanly")
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

@@ -1458,17 +1458,22 @@ func _build_item_controls(slot: Dictionary) -> void:
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_hero_id]))
 
 	elif target == "neighbor":
+		var is_proposal := iid == "red_string_knot"
 		var npcs: Array = (_snapshot.get("camp_npcs", {}) as Dictionary).get("items", [])
 		var unlocked: Array[Dictionary] = []
 		for n_raw in npcs:
-			if bool((n_raw as Dictionary).get("unlocked", false)):
-				unlocked.append(n_raw)
+			var nd: Dictionary = n_raw as Dictionary
+			if not bool(nd.get("unlocked", false)):
+				continue
+			if is_proposal and not bool(nd.get("can_marry", false)):
+				continue
+			unlocked.append(nd)
 		var valid_npc := false
 		for n: Dictionary in unlocked:
 			if String(n.id) == _selected_npc_id:
 				valid_npc = true
-		if not valid_npc and not unlocked.is_empty():
-			_selected_npc_id = String(unlocked[0].id)
+		if not valid_npc:
+			_selected_npc_id = String(unlocked[0].id) if not unlocked.is_empty() else ""
 
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 6)
@@ -1496,7 +1501,8 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(flow)
 
 		var ok := not _selected_npc_id.is_empty()
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_20") % sel_npc_name, ok, func():
+		var seal_txt := ((GameText.shop_bag_ui("bag_page.proposal.action") % sel_npc_name) if ok else GameText.shop_bag_ui("bag_page.proposal.none")) if is_proposal else (GameText.shop_bag_ui("bag_page.build_item_controls_20") % sel_npc_name)
+		_set_seal(seal_txt, ok, func():
 			_play_item_ritual("gift_npc")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_21"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_npc_id]))

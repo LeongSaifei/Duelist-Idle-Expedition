@@ -8,7 +8,7 @@ const ROOM_POINTS := {
 	"shop": ["room_creak", "cart_roll"], "forge": ["room_bellows"],
 	"roster": ["room_creak"], "expansion": ["room_creak"],
 }
-const ROOM_LEVELS := {"visitors": "kettle", "neighbors": "kettle", "forge": "forge_fire"}
+const ROOM_LEVELS := {"visitors": "kettle", "neighbors": "kettle", "forge": "forge_fire", "expansion": "hearth", "store": "hearth"}
 
 const MIX_RATE := 11025
 const LOOP_SECONDS := 4.0
@@ -155,7 +155,8 @@ func _space_level(key: String) -> float:
 		if key == "kettle" and _forge_station == "oils":
 			return 0.42 + 0.25 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key == ROOM_LEVELS.get(_space, ""):
-		return 0.55 + 0.3 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
+		var room_base := 0.24 if _space == "store" else (0.38 if _space == "expansion" else 0.55)
+		return room_base + 0.3 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key in ["wind", "hearth"]:
 		return float(_targets[key]) * (0.08 if _space in READING else 0.24)
 	return 0.0

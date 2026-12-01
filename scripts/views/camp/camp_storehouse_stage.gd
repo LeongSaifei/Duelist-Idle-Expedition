@@ -7,6 +7,7 @@ extends "res://scripts/views/shared/interior_stage_base.gd"
 ## - Delivery bounce, warm alcove flash & floating "+N" popups rising directly above each bay's wooden tally plaque
 
 signal shelf_selected(resource_id: String)
+signal empty_clicked
 signal doorway_exit_requested
 signal bay_hovered(resource_id: String)
 signal cart_interacted
@@ -370,7 +371,7 @@ func trigger_expedition_spoils(spoils: Dictionary) -> void:
 	_spoils_crate_timer = 6.0
 	jostle_cart()
 	var delivered := {}
-	for key in ["gold", "wood", "metal"]:
+	for key in ["gold", "wood", "iron", "hide", "dust", "ash", "amber", "metal"]:
 		var amt := int(spoils.get(key, 0))
 		if amt > 0:
 			delivered[key] = amt
@@ -454,6 +455,7 @@ func _gui_input(event: InputEvent) -> void:
 					jostle_bay(id)
 					shelf_selected.emit(id)
 					return
+			empty_clicked.emit()
 
 
 func _stock_tier(id: String, amount: int) -> int:

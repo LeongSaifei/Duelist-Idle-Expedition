@@ -1,6 +1,7 @@
 extends Control
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const LobbyPresenter = preload("res://scripts/views/camp/camp_lobby_presenter.gd")
+const RoomTransitions = preload("res://scripts/views/camp/camp_room_transitions.gd")
 ## Immersive Headquarters Courtyard & 5 Full-Bleed Skeuomorphic Interiors (1120x700):
 ## - Courtyard Overview (""): 5-tier synced procedural Storehouse / Main Hall / Tea Pavilion + Tea Veranda / Yorozuya Stall + bottom VerandaDock + visiting troupe heroes & patrolling neighbors
 ## - Main Hall ("expansion"): Courtyard spotlights HQ on left + wooden-roller washi scroll "主殿" on right
@@ -20,6 +21,9 @@ signal npc_welcome_acknowledged(tier: int)
 signal festival_ritual_requested(occasion_id: String)
 signal forge_smelt_requested(mat_id: String)
 signal bag_item_use_requested(item_id: String)
+signal frontier_expedition_requested
+signal bag_requested
+signal almanac_requested
 signal sound_requested(kind: String)
 
 const CampContract = preload("res://scripts/contracts/camp_contract.gd")
@@ -30,6 +34,7 @@ const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
+const MainHallStage = preload("res://scripts/views/camp/camp_main_hall_stage.gd")
 const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.gd")
 const StorehouseBayContainer = preload("res://scripts/views/camp/storehouse_bay_container.gd")
 const TeahouseStage = preload("res://scripts/views/camp/recruit_teahouse_stage.gd")
@@ -41,7 +46,7 @@ const CourtyardNeighbors = preload("res://scripts/views/camp/camp_courtyard_neig
 const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
 const WelcomeCeremony = preload("res://scripts/views/camp/camp_welcome_ceremony.gd")
 
-const ROOM_ORDER := {"store": 0, "expansion": 1, "visitors": 2, "neighbors": 3, "shop": 4}
+const ROOM_ORDER := CampContract.ROOM_ORDER
 const MAIN_HALL_DRAWER_W := 396.0
 const RECRUIT_DRAWER_W := 332.0
 
@@ -162,6 +167,16 @@ var ledger_btn: Button
 var roster_cap_plaque: Button
 var room_switcher: HBoxContainer
 var room_switch_buttons := {} # "store" | "expansion" | "visitors" | "neighbors" | "shop" -> Button
+var main_hall_stage: Control
+var store_bay_slip: PanelContainer
+var _store_slip_mat := ""
+var _store_slip_smelt_btn: Button
+var _store_slip_sell_btn: Button
+var _store_slip_shop_btn: Button
+var post_recruit_bar: PanelContainer
+var post_recruit_label: Label
+var _last_recruited_id := ""
+var _post_recruit_timer: Timer
 var neighbors_panel: CampNpcPanel
 var shop_panel: Control
 var shop_factory := Callable()
@@ -224,6 +239,7 @@ func _ready() -> void:
 	veranda_dock.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	veranda_dock.add_theme_stylebox_override("panel", veranda_box)
 	veranda_dock.draw.connect(_draw_veranda_deck)
+	veranda_dock.gui_input.connect(_on_veranda_dock_input)
 	$VerandaDock/Bar/DockActions.visible = false
 
 	var veranda_right_spacer := Control.new()
@@ -264,6 +280,12 @@ func _ready() -> void:
 			open_drawer("store"))
 
 	# 2. Restyle Main Hall Right Drawer into Wooden-Roller Washi Scroll ("木轴普请卷轴") + Square Vermilion Seal!
+	main_hall_stage = MainHallStage.new()
+	main_hall_stage.name = "MainHallStage"
+	main_hall_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	main_hall_stage.visible = false
+	stage.add_child(main_hall_stage)
+	stage.move_child(main_hall_stage, art.get_index())
 	_build_main_hall_wood_drawer()
 
 	# 3. Build Full-Bleed 1120x700 Kura Storehouse Interior + Diegetic Bay Tally Plaques + Ledger Popover
@@ -448,6 +470,9 @@ func _build_hub_bridges() -> void:
 	courtyard_heroes = CourtyardHeroes.new()
 	courtyard_heroes.sound_requested.connect(func(kind: String):
 		sound_requested.emit(kind))
+	courtyard_heroes.hero_inspect_requested.connect(func(hero_id: String):
+		sound_requested.emit("wood")
+		inspect_requested.emit(hero_id))
 	stage.add_child(courtyard_heroes)
 	if is_instance_valid(hotspots):
 		stage.move_child(courtyard_heroes, hotspots.get_index())
@@ -468,7 +493,17 @@ func open_neighbor(npc_id: String, instant := true) -> void:
 			neighbors_panel.select_npc(target_id, not instant)
 
 
+func open_date_for(npc_id: String) -> void:
+	if npc_id.is_empty():
+		return
+	open_neighbor(npc_id, true)
+	if neighbors_panel != null and neighbors_panel.date_tray != null:
+		neighbors_panel.date_tray.open_for(npc_id)
+
+
 func apply_npc_feedback(result: Dictionary) -> void:
+	if bool(result.get("married_now", false)) and active_drawer != "neighbors":
+		open_drawer("neighbors", true)
 	if neighbors_panel != null:
 		neighbors_panel.apply_interaction_feedback(result)
 	if courtyard_neighbors != null and courtyard_neighbors.visible:
@@ -530,7 +565,7 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 			return
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			var mb0 := event as InputEventMouseButton
-			if courtyard_heroes != null and courtyard_heroes.visible and courtyard_heroes.handle_click(mb0.position):
+			if courtyard_heroes != null and courtyard_heroes.visible and courtyard_heroes.handle_click(mb0.position, mb0.double_click):
 				return
 			if courtyard_heroes != null:
 				courtyard_heroes.dismiss_bubble()
@@ -539,6 +574,8 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 				var hub_d: Dictionary = _full_snapshot.get("camp_hub", {})
 				var oc_id := String(hub_d.get("ritual_id", ""))
 				art.trigger_ritual_celebration(oc_id)
+				if courtyard_neighbors != null and courtyard_neighbors.visible:
+					courtyard_neighbors.celebrate_festival(String(hub_d.get("occasion_name", "")))
 				if not oc_id.is_empty() and not bool(hub_d.get("ritual_claimed", false)):
 					festival_ritual_requested.emit(oc_id)
 				elif not oc_id.is_empty():
@@ -652,11 +689,11 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 		sound_requested.emit("wood")
 		open_drawer("store" if delta < 0 else "visitors")
 		return true
-	var order := ["store", "expansion", "visitors", "neighbors"]
+	var order: Array = CampContract.VALID_ROOMS
 	var idx := order.find(active_drawer)
 	if idx >= 0 and idx + delta >= 0 and idx + delta < order.size():
 		sound_requested.emit("paper")
-		open_drawer(order[idx + delta])
+		open_drawer(String(order[idx + delta]))
 		return true
 	return false
 
@@ -689,8 +726,14 @@ func _set_hall_preview(show_blueprint: bool) -> void:
 	var active := show_blueprint and _has_next_hall_tier()
 	art.blueprint_active = active
 	art.set_preview_level(_set_hall_preview_target(lvl) if active else 0)
+	if main_hall_stage != null:
+		main_hall_stage.set_blueprint_active(active)
 	_sync_preview_pills()
 	sound_requested.emit("paper")
+
+
+func has_main_hall_interior() -> bool:
+	return main_hall_stage != null
 
 
 func _sync_preview_pills() -> void:
@@ -709,6 +752,7 @@ func _sync_preview_pills() -> void:
 func _on_shelf_selected(res_id: String) -> void:
 	if storehouse_stage != null and storehouse_stage.is_bay_inactive(res_id):
 		_focused_smelt_mat = ""
+		_hide_store_bay_slip()
 		sound_requested.emit("paper")
 		open_drawer("visitors")
 		return
@@ -717,6 +761,10 @@ func _on_shelf_selected(res_id: String) -> void:
 	sound_requested.emit(shelf_sounds.get(res_id, "wood"))
 	if storehouse_stage != null:
 		storehouse_stage.jostle_bay(res_id)
+	if _store_slip_mat == res_id and store_bay_slip != null and store_bay_slip.visible:
+		_hide_store_bay_slip()
+	else:
+		_show_store_bay_slip(res_id)
 	if res_id == "gold" and gold_plaque != null:
 		gold_plaque.grab_focus()
 		return
@@ -725,6 +773,102 @@ func _on_shelf_selected(res_id: String) -> void:
 	var node: Control = materials.get_node_or_null(res_id)
 	if node != null:
 		node.grab_focus()
+
+
+func close_store_bay_slip() -> void:
+	_hide_store_bay_slip()
+
+
+func open_main_hall_blueprint(show_blueprint: bool) -> void:
+	_set_hall_preview(show_blueprint)
+
+
+func _hide_store_bay_slip() -> void:
+	_store_slip_mat = ""
+	if store_bay_slip != null:
+		store_bay_slip.visible = false
+
+
+func _hide_post_recruit_bar() -> void:
+	_last_recruited_id = ""
+	if _post_recruit_timer != null:
+		_post_recruit_timer.stop()
+	if post_recruit_bar != null:
+		post_recruit_bar.visible = false
+
+
+func _show_post_recruit_bar(hero_id: String, hero_name: String) -> void:
+	if post_recruit_bar == null or post_recruit_label == null or hero_id.is_empty():
+		return
+	_last_recruited_id = hero_id
+	UI.set_copy(post_recruit_label, GameText.camp_ui("camp_management.post_recruit.joined") % (hero_name if not hero_name.is_empty() else hero_id))
+	post_recruit_bar.visible = true
+	post_recruit_bar.reset_size()
+	var sz := post_recruit_bar.get_combined_minimum_size()
+	var vw := teahouse_view.size.x if teahouse_view != null and teahouse_view.size.x > 80.0 else size.x
+	post_recruit_bar.position = Vector2(floorf((vw - sz.x) * 0.5), 58.0)
+	post_recruit_bar.size = sz
+	if _post_recruit_timer == null:
+		_post_recruit_timer = Timer.new()
+		_post_recruit_timer.one_shot = true
+		_post_recruit_timer.timeout.connect(_hide_post_recruit_bar)
+		add_child(_post_recruit_timer)
+	_post_recruit_timer.start(5.5)
+
+
+func _on_veranda_dock_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton):
+		return
+	var mb := event as InputEventMouseButton
+	if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed or not active_drawer.is_empty():
+		return
+	var w := veranda_dock.size.x
+	if w < 720.0:
+		return
+	var tally_rect := Rect2(floorf((w - 360.0) * 0.5), 14.0, 360.0, 34.0)
+	if not tally_rect.has_point(mb.position):
+		return
+	var hub: Dictionary = _full_snapshot.get("camp_hub", {}) if _full_snapshot.get("camp_hub") is Dictionary else {}
+	if bool(hub.get("caravan_active", false)):
+		sound_requested.emit("wood")
+		open_shop_station("caravan")
+	else:
+		sound_requested.emit("paper")
+		almanac_requested.emit()
+
+
+func _show_store_bay_slip(res_id: String) -> void:
+	if store_bay_slip == null or storehouse_stage == null:
+		return
+	var is_mat := res_id in ["wood", "iron", "hide", "dust", "ash", "amber"]
+	var is_gold := res_id == "gold"
+	if not is_mat and not is_gold:
+		_hide_store_bay_slip()
+		return
+	_store_slip_mat = res_id
+	if _store_slip_smelt_btn != null:
+		_store_slip_smelt_btn.visible = is_mat
+	if _store_slip_sell_btn != null:
+		_store_slip_sell_btn.visible = is_mat
+	if _store_slip_shop_btn != null:
+		_store_slip_shop_btn.visible = is_gold
+	store_bay_slip.visible = true
+	store_bay_slip.reset_size()
+	_layout_store_bay_slip()
+
+
+func _layout_store_bay_slip() -> void:
+	if store_bay_slip == null or not store_bay_slip.visible or storehouse_stage == null or _store_slip_mat.is_empty():
+		return
+	var pr: Rect2 = storehouse_stage.plaque_rect(_store_slip_mat)
+	var sw := maxf(store_bay_slip.get_combined_minimum_size().x, store_bay_slip.size.x)
+	var sh := maxf(store_bay_slip.get_combined_minimum_size().y, store_bay_slip.size.y)
+	var sx := clampf(pr.get_center().x - sw * 0.5, 16.0, maxf(16.0, storehouse_view.size.x - sw - 16.0))
+	var sy := pr.end.y + 4.0
+	if sy + sh > storehouse_view.size.y - 16.0:
+		sy = maxf(60.0, pr.position.y - sh - 4.0)
+	store_bay_slip.position = Vector2(floorf(sx), floorf(sy))
+	store_bay_slip.size = Vector2(sw, sh)
 
 
 func set_character_library(source: RefCounted) -> void:
@@ -757,9 +901,13 @@ func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> v
 		backdrop.set_occasion(env_festival_id, env_event_id, env_term_decor)
 	if neighbors_panel != null:
 		var occ := env_festival_id if not env_festival_id.is_empty() else env_event_id
-		var wmode := "light_snow" if env_snow > 0.1 else ("rain" if env_rain > 0.1 else "clear")
-		var phase := "late_night" if env_daylight.x >= 0.56 else ("evening" if env_daylight.y >= 0.24 else "day")
-		neighbors_panel.set_environment(env_daylight, {"weather_mode": wmode, "phase": phase, "occasion": occ}, env_season)
+		var merged_env: Dictionary = neighbors_panel.env_context.duplicate(true) if neighbors_panel.env_context is Dictionary else {}
+		if not merged_env.has("weather_mode"):
+			merged_env["weather_mode"] = "light_snow" if env_snow > 0.1 else ("rain" if env_rain > 0.1 else "clear")
+		if not merged_env.has("phase"):
+			merged_env["phase"] = "late_night" if env_daylight.x >= 0.56 else ("evening" if env_daylight.y >= 0.24 else "day")
+		merged_env["occasion"] = occ
+		neighbors_panel.set_environment(env_daylight, merged_env, env_season)
 
 
 func bind_window_chrome(close_btn: Control) -> void:
@@ -804,6 +952,8 @@ func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, ne
 	var lvl := maxi(1, int(art.level)) if art != null else 1
 	if art != null and art.has_method("set_environment"):
 		art.set_environment(env_daylight, env_season, env_wind, env_minute, env_weather_id, env_rain, env_snow, env_storm)
+	if main_hall_stage != null:
+		main_hall_stage.set_environment(env_daylight, env_season, lvl)
 	if storehouse_stage != null:
 		storehouse_stage.set_environment(env_daylight, env_season, lvl)
 	if teahouse_stage != null:
@@ -901,6 +1051,10 @@ func handle_escape() -> bool:
 		set_ledger_open(false)
 		sound_requested.emit("paper")
 		return true
+	if active_drawer == "store" and store_bay_slip != null and store_bay_slip.visible:
+		_hide_store_bay_slip()
+		sound_requested.emit("paper")
+		return true
 	if active_drawer == "visitors" and recruit_drawer_open:
 		set_recruit_drawer_open(false, true)
 		sound_requested.emit("paper")
@@ -925,8 +1079,12 @@ func toggle_drawer(tab: String) -> void:
 func set_ledger_open(open: bool) -> void:
 	var was_open := ledger_open
 	ledger_open = open and active_drawer == "store"
+	if ledger_open:
+		_hide_store_bay_slip()
 	if ledger_open and not was_open and is_visible_in_tree():
 		sound_requested.emit("ledger_open")
+	elif not ledger_open and was_open and active_drawer == "store" and is_visible_in_tree():
+		sound_requested.emit("paper")
 	if ledger_dismiss != null:
 		ledger_dismiss.visible = ledger_open
 	if ledger_popover != null:
@@ -964,29 +1122,7 @@ func _maybe_trigger_storehouse_spoils() -> void:
 
 
 func set_recruit_drawer_open(open: bool, animate := true) -> void:
-	var next_open := open and active_drawer == "visitors" and not selected_candidate_id.is_empty()
-	recruit_drawer_open = next_open
-	if not next_open:
-		selected_candidate_id = ""
-		if teahouse_stage != null:
-			teahouse_stage.set_selected_candidate("", false)
-	if _recruit_drawer_tween != null:
-		_recruit_drawer_tween.kill()
-		_recruit_drawer_tween = null
-	var target_t := 1.0 if next_open else 0.0
-	if animate and motion_enabled and is_visible_in_tree():
-		if next_open and recruit_drawer_slot != null:
-			recruit_drawer_slot.visible = true
-		_recruit_drawer_tween = TweenSlots.restart_tween(self, &"recruit_drawer_tween").set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		_recruit_drawer_tween.tween_method(_apply_recruit_drawer_progress, _recruit_drawer_t, target_t, 0.17)
-		if not next_open:
-			_recruit_drawer_tween.finished.connect(func():
-				if not recruit_drawer_open and recruit_drawer_slot != null:
-					recruit_drawer_slot.visible = false)
-	else:
-		_apply_recruit_drawer_progress(target_t)
-		if recruit_drawer_slot != null:
-			recruit_drawer_slot.visible = next_open
+	RoomTransitions.set_recruit_drawer_open(self, open, animate)
 
 
 func _apply_recruit_drawer_progress(t: float) -> void:
@@ -1052,117 +1188,7 @@ func _on_teahouse_recruit_requested(hero_id: String) -> void:
 
 
 func open_drawer(tab: String, instant := false) -> void:
-	if not is_node_ready():
-		active_drawer = tab
-		return
-	var prev := active_drawer
-	var next := tab if CampContract.is_valid_room(tab) else ""
-	if next == "shop" and not is_instance_valid(shop_panel):
-		if shop_factory.is_valid():
-			shop_factory.call()
-		else:
-			_build_shop_interior()
-	if transition_active and next == _pending_room:
-		return
-	if prev == next and not transition_active:
-		_sync_window_chrome()
-		return
-
-	var cancelled_mid_transition := false
-	if _transition_tween != null:
-		_transition_tween.kill()
-		_transition_tween = null
-		transition_active = false
-		_pending_room = ""
-		cancelled_mid_transition = true
-		if transition_veil != null:
-			transition_veil.visible = false
-		stage.scale = Vector2.ONE
-		stage.pivot_offset = Vector2.ZERO
-	if cancelled_mid_transition and prev == next:
-		# Player clicked back to the room they were leaving before midpoint: settle cleanly without a bogus slide!
-		last_transition_kind = "instant"
-		_apply_room_state(next, prev, false)
-		return
-
-	# Determine spatial transition choreography
-	var kind := "instant"
-	if prev.is_empty() and next in ["store", "visitors", "neighbors", "shop"]:
-		kind = "courtyard_to_interior"
-	elif prev in ["store", "visitors", "neighbors", "shop"] and next.is_empty():
-		kind = "interior_to_courtyard"
-	elif prev != "" and next != "":
-		kind = "room_slide_right" if int(ROOM_ORDER.get(next, 1)) > int(ROOM_ORDER.get(prev, 1)) else "room_slide_left"
-	elif prev == "expansion" or next == "expansion":
-		kind = "main_hall_drawer"
-	last_transition_kind = kind
-
-	# Close transient sub-drawers on room switch
-	set_ledger_open(false)
-	if next != "visitors":
-		selected_candidate_id = ""
-		recruit_drawer_open = false
-		_recruit_drawer_t = 0.0
-		if recruit_drawer_slot != null:
-			recruit_drawer_slot.visible = false
-		if teahouse_stage != null:
-			teahouse_stage.set_selected_candidate("", false)
-			teahouse_stage.set_drawer_transition(0.0, 0.0, false)
-
-	var audible_transition := prev != next and is_visible_in_tree()
-	if audible_transition:
-		sound_requested.emit("shoji_slide")
-	var can_animate := not instant and motion_enabled and is_visible_in_tree() and size.x > 80.0 and size.y > 80.0
-	if not can_animate or kind == "main_hall_drawer" or kind == "instant":
-		_apply_room_state(next, prev, can_animate)
-		if audible_transition:
-			sound_requested.emit("shoji_settle")
-		return
-
-	# Animated shoji-screen spatial transition!
-	transition_active = true
-	_pending_room = next
-	_shoji_mode = kind
-	_shoji_direction = 1 if (kind == "room_slide_right" or (kind == "courtyard_to_interior" and next == "visitors")) else -1
-	transition_veil.visible = true
-	_shoji_progress = 0.0
-	transition_veil.queue_redraw()
-
-	_transition_tween = TweenSlots.restart_tween(self, &"transition_tween")
-	if kind == "courtyard_to_interior":
-		# 1. Brief doorway zoom toward clicked building (~0.10s) + shoji screen closing
-		var target_r: Rect2 = art.depot_rect() if next == "store" else (art.neighbors_rect() if next == "neighbors" else (art.shop_stall_rect() if next == "shop" else art.recruit_rect()))
-		stage.pivot_offset = target_r.get_center()
-		_transition_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_transition_tween.tween_property(stage, "scale", Vector2(1.09, 1.09), 0.10)
-		_transition_tween.parallel().tween_method(_set_shoji_progress, 0.0, 0.5, 0.10)
-		_transition_tween.tween_callback(func():
-			stage.scale = Vector2.ONE
-			stage.pivot_offset = Vector2.ZERO
-			_apply_room_state(next, prev, false))
-		# 2. Warm shoji screen sliding open revealing the full-bleed interior (~0.15s)
-		_transition_tween.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		_transition_tween.tween_method(_set_shoji_progress, 0.5, 1.0, 0.15)
-		_transition_tween.tween_callback(_finish_room_transition)
-	elif kind == "interior_to_courtyard":
-		_transition_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_transition_tween.tween_method(_set_shoji_progress, 0.0, 0.5, 0.08)
-		_transition_tween.tween_callback(func():
-			_apply_room_state("", prev, false)
-			stage.pivot_offset = size * 0.5
-			stage.scale = Vector2(1.04, 1.04))
-		_transition_tween.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		_transition_tween.tween_method(_set_shoji_progress, 0.5, 1.0, 0.14)
-		_transition_tween.parallel().tween_property(stage, "scale", Vector2.ONE, 0.14)
-		_transition_tween.tween_callback(_finish_room_transition)
-	else:
-		# Crisp directional horizontal shoji slide between rooms
-		_transition_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_transition_tween.tween_method(_set_shoji_progress, 0.0, 0.5, 0.08)
-		_transition_tween.tween_callback(func(): _apply_room_state(next, prev, false))
-		_transition_tween.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		_transition_tween.tween_method(_set_shoji_progress, 0.5, 1.0, 0.13)
-		_transition_tween.tween_callback(_finish_room_transition)
+	RoomTransitions.open_room(self, tab, instant)
 
 
 func _set_shoji_progress(val: float) -> void:
@@ -1207,7 +1233,10 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 		courtyard_heroes.dismiss_bubble()
 	if not in_store:
 		set_ledger_open(false)
+		_hide_store_bay_slip()
 		_focused_smelt_mat = ""
+	if not in_tea:
+		_hide_post_recruit_bar()
 	_veranda_yield_hovered = false
 	for hkey in _hotspot_buttons:
 		var hbtn: Button = _hotspot_buttons[hkey]
@@ -1237,6 +1266,13 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 
 	# Show exact stage/view for each room — set solo_hall_mode BEFORE resizing Art so horizon_y stays locked to floor_y()!
 	stage.visible = not full_interior
+	if main_hall_stage != null:
+		main_hall_stage.visible = in_main
+		if not in_main:
+			main_hall_stage.set_blueprint_active(false)
+	var weather_air: CanvasItem = stage.get_node_or_null("WeatherAir")
+	if weather_air != null:
+		weather_air.visible = not in_main
 	art.visible = not full_interior
 	art.solo_hall_mode = in_main
 	art.offset_bottom = 0.0 if in_main else -62.0
@@ -1363,23 +1399,8 @@ func _sync_room_switcher() -> void:
 
 
 func _sync_dock_buttons() -> void:
-	var pairs := [
-		[expand_tab, "expansion", GameText.camp_ui("camp_management.sync_dock_buttons")],
-		[visitors_tab, "visitors", GameText.camp_ui("camp_management.sync_dock_buttons_2")],
-		[store_tab, "store", GameText.camp_ui("camp_management.sync_dock_buttons_3")],
-	]
-	if neighbors_tab != null:
-		pairs.append([neighbors_tab, "neighbors", GameText.camp_ui("camp_management.ready.neighbors_tab_text")])
-	for entry in pairs:
-		var btn: Button = entry[0]
-		var key: String = entry[1]
-		var active: bool = active_drawer == key
-		UI.set_copy(btn, entry[2])
-		btn.set_pressed_no_signal(active)
-		if active:
-			UI.style_estate_seal_button(btn, 14.0, 5.0, false)
-		else:
-			UI.style_estate_button(btn, 14.0, 5.0)
+	# Legacy veranda dock buttons remain hidden; skip redundant per-snapshot restyling.
+	return
 
 
 func _apply_courtyard_text_theme() -> void:
@@ -1517,6 +1538,7 @@ func _layout_storehouse_overlays() -> void:
 		gold_plaque.position = gr.position
 		gold_plaque.size = gr.size
 	_layout_ledger_popover()
+	_layout_store_bay_slip()
 
 
 func _layout_ledger_popover() -> void:
@@ -1598,6 +1620,8 @@ func present(snapshot: Dictionary) -> void:
 	_present_visitors_status(snapshot)
 	_present_result(snapshot)
 
+	if main_hall_stage != null:
+		main_hall_stage.present(snapshot)
 	if storehouse_stage != null:
 		storehouse_stage.present(snapshot)
 	if teahouse_stage != null:
@@ -1606,13 +1630,16 @@ func present(snapshot: Dictionary) -> void:
 		_visitor_count = teahouse_stage.candidate_count()
 		if swap != null:
 			swap.visible = active_drawer == "visitors" and _visitor_count > 0
-		# If currently selected candidate was just recruited, close the 招贤帖 drawer gracefully!
+		# If currently selected candidate was just recruited, close the 招贤帖 drawer gracefully & surface quiet Residence link!
 		if recruit_drawer_open and not selected_candidate_id.is_empty():
-			var sel_data: Dictionary = snapshot.get("members", {}).get(selected_candidate_id, {})
+			var sel_id := selected_candidate_id
+			var sel_data: Dictionary = snapshot.get("members", {}).get(sel_id, {})
 			if sel_data.is_empty() or bool(sel_data.get("owned", false)):
 				set_recruit_drawer_open(false, true)
+				if bool(sel_data.get("owned", false)) and active_drawer == "visitors":
+					_show_post_recruit_bar(sel_id, String(sel_data.get("hero", {}).get("name", "")))
 			elif recruit_dossier != null:
-				recruit_dossier.present_candidate(snapshot, selected_candidate_id)
+				recruit_dossier.present_candidate(snapshot, sel_id)
 
 	if ledger_open:
 		_refresh_ledger_popover()
@@ -1644,6 +1671,7 @@ func _present_hub(snapshot: Dictionary) -> void:
 	if active_drawer == "shop" and shop_panel != null and shop_panel.has_method("present"):
 		shop_panel.present(snapshot)
 	if courtyard_heroes != null:
+		courtyard_heroes.set_context(_last_npc_env, String(hub.get("occasion_name", "")), int(hub.get("last_spoils_seq", 0)) > 0)
 		courtyard_heroes.present(hub.get("idle_heroes", []))
 	_maybe_trigger_storehouse_spoils()
 
@@ -1747,6 +1775,8 @@ func set_motion_enabled(enabled: bool) -> void:
 			caption.motion_enabled = enabled
 	stage.get_node("WeatherAir").material.set_shader_parameter("motion_enabled", float(enabled))
 	art.set_motion_enabled(enabled)
+	if main_hall_stage != null:
+		main_hall_stage.set_motion_enabled(enabled)
 	if storehouse_stage != null:
 		storehouse_stage.set_motion_enabled(enabled)
 	if teahouse_stage != null:
@@ -1909,10 +1939,34 @@ func _draw_scroll_seal_stamp() -> void:
 	CampManagementCanvas.draw_scroll_seal_stamp(self)
 
 
+func active_room() -> String:
+	return active_drawer
+
+
+func is_main_hall_blueprint_active() -> bool:
+	return art != null and bool(art.blueprint_active)
+
+
+func is_store_bay_slip_open() -> bool:
+	return store_bay_slip != null and store_bay_slip.visible
+
+
 func reset_session() -> void:
 	_seen_spoils_seq = 0
+	_acked_welcome_tiers.clear()
+	_hide_store_bay_slip()
+	_hide_post_recruit_bar()
+	set_ledger_open(false)
+	if is_instance_valid(main_hall_stage):
+		main_hall_stage.reset_session()
 	if is_instance_valid(storehouse_stage):
 		storehouse_stage.reset_session()
+	if is_instance_valid(teahouse_stage):
+		teahouse_stage.reset_session()
+	if is_instance_valid(neighbors_panel):
+		neighbors_panel.reset_session()
+	if is_instance_valid(shop_panel) and shop_panel.has_method("reset_session"):
+		shop_panel.reset_session()
 
 
 func finish_session_reset(_snapshot: Dictionary) -> void:

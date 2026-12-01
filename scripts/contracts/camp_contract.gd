@@ -15,6 +15,19 @@ const VALID_ROOMS := [
 	ROOM_NEIGHBORS,
 	ROOM_SHOP,
 ]
+const ROOM_ORDER := {
+	ROOM_STORE: 0,
+	ROOM_EXPANSION: 1,
+	ROOM_VISITORS: 2,
+	ROOM_NEIGHBORS: 3,
+	ROOM_SHOP: 4,
+}
+const INTERIOR_STAGE_METHODS := [
+	"set_environment",
+	"set_motion_enabled",
+	"clear_hover_state",
+	"reset_session",
+]
 
 ## Model actions accepted by GameModel.availability() / GameModel.execute() for Camp Hub.
 const ACTION_CARAVAN_BUY := "camp_caravan_buy"
@@ -30,6 +43,7 @@ const SOUND_HALL_HOVER := "hall_hover"
 const SOUND_FOCUS_TICK := "focus_tick"
 const SOUND_WOOD := "wood"
 const SOUND_PAPER := "paper"
+const SOUND_WATER := "water"
 const SOUND_PAGE_FLIP := "page_flip"
 const SOUND_VOLUME_TURN := "volume_turn"
 const SOUND_SEAL := "seal"
@@ -50,6 +64,7 @@ const VALID_SOUNDS := [
 	SOUND_FOCUS_TICK,
 	SOUND_WOOD,
 	SOUND_PAPER,
+	SOUND_WATER,
 	SOUND_PAGE_FLIP,
 	SOUND_VOLUME_TURN,
 	SOUND_SEAL,
@@ -104,6 +119,17 @@ const CARAVAN_OFFER_KEYS := [
 
 static func is_valid_room(room: String) -> bool:
 	return VALID_ROOMS.has(room)
+
+
+static func room_index(room: String) -> int:
+	return int(ROOM_ORDER.get(room, -1))
+
+
+static func step_room(current: String, dir: int) -> String:
+	var idx := VALID_ROOMS.find(current)
+	if idx < 0:
+		return ROOM_EXPANSION
+	return String(VALID_ROOMS[posmod(idx + dir, VALID_ROOMS.size())])
 
 
 static func is_valid_action(action: String) -> bool:

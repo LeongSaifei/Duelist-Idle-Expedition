@@ -296,7 +296,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		elif bool(ninfo.get("romanceable", false)) and blv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
 			var rval := int(ninfo.get("romance", 0))
 			var rtitle := String(ninfo.get("romance_title", CampNpcs.Romance.romance_title(rval, false)))
-			facts.append(["romance", GameText.codex_ui("fact.romance"), CopyFormat.meta("心动 %d" % rval, rtitle)])
+			facts.append(["romance", GameText.codex_ui("fact.romance"), rtitle])
 		var habit := String(npc.get("habit", "")).strip_edges()
 		if not habit.is_empty():
 			notes.append(["habit", GameText.codex_ui("fact.habit"), habit])

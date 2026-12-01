@@ -161,5 +161,11 @@
 	"neighbor_interaction.venue.play_tag": "场所互动",
 	"rumor.remaining.detail": "打听心愿或托付，今日还可问 {remaining} 次",
 	"hover.reward_good": "通常回礼",
-	"hover.reward_great": "上佳回礼"
+	"hover.reward_great": "上佳回礼",
+	"camp_courtyard_neighbors.festival_cheer": "同庆%s！",
+	"camp_courtyard_neighbors.festival_cheer_default": "好兆头，满院添喜！",
+	"camp_neighbor_dossier.divorce.idle": "解缘",
+	"camp_neighbor_dossier.divorce.armed": "再点解缘",
+	"camp_neighbor_dossier.romance.default_title": "微澜",
+	"camp_npc_quick_menu.spouse_badge": "★伴侣"
 }

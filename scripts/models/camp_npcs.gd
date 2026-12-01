@@ -1662,7 +1662,11 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 		var ks_claimable := unlocked and not ks_id.is_empty() and lvl >= Keepsakes.REQUIRED_BOND_LEVEL and not ks_claimed
 		var moment_info := active_moment_for(id, env) if unlocked else {}
 		var moment_pending := not moment_info.is_empty() and not moment_done_today
-		if unlocked and (not bool(row.get("met", false)) or wish_pending or favor_pending or moment_pending or ks_claimable):
+		var is_sp_row := cur_spouse_id == id
+		var sp_gift_rdy := unlocked and is_sp_row and int(row.get("spouse_gift_day", 0)) != day_n
+		var fest_id_now := active_festival_id(env)
+		var fest_pending := unlocked and not fest_id_now.is_empty() and int(row.get("festival_day", 0)) != day_n
+		if unlocked and (not bool(row.get("met", false)) or wish_pending or favor_pending or moment_pending or ks_claimable or sp_gift_rdy or fest_pending):
 			has_attention = true
 		var fcost: Dictionary = (fspec.get("cost", {}) as Dictionary).duplicate(true)
 		var frew: Dictionary = (fspec.get("reward", {}) as Dictionary).duplicate(true)

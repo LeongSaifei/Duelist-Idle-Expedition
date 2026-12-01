@@ -5,6 +5,7 @@ extends RefCounted
 ## Stateless static renderer operating on host: Control (zero RefCounted back-references).
 
 const Typography = preload("res://scripts/views/shared/typography.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
 static func draw_transition_veil(host: Control) -> void:
@@ -65,6 +66,33 @@ static func draw_veranda_deck(host: Control) -> void:
 	if bool(host._veranda_yield_hovered):
 		c.draw_rect(Rect2(14.0, 13.0, 224.0, 36.0), Color(0.24, 0.16, 0.09, 0.62))
 		c.draw_rect(Rect2(14.0, 13.0, 224.0, 1.5), Color(0.96, 0.80, 0.50, 0.44))
+	# Quiet recessed wooden seasonal / caravan / partner tally centered on the broad cedar veranda
+	var snap: Dictionary = host._full_snapshot if host.get("_full_snapshot") is Dictionary else {}
+	var hub: Dictionary = snap.get("camp_hub", {}) if snap.get("camp_hub") is Dictionary else {}
+	var npcs_d: Dictionary = snap.get("camp_npcs", {}) if snap.get("camp_npcs") is Dictionary else {}
+	var parts: PackedStringArray = []
+	var occ_name := String(hub.get("occasion_name", "")).strip_edges()
+	if not occ_name.is_empty():
+		parts.append(GameText.camp_ui("camp_management_canvas.veranda.occasion") % occ_name)
+	elif bool(hub.get("caravan_active", false)):
+		parts.append(GameText.camp_ui("camp_management_canvas.veranda.caravan_now"))
+	else:
+		var nxt := int(hub.get("caravan_next_days", 0))
+		if nxt > 0:
+			parts.append(GameText.camp_ui("camp_management_canvas.veranda.caravan_in") % nxt)
+	var sp_name := String(npcs_d.get("spouse_name", "")).strip_edges()
+	if not sp_name.is_empty():
+		parts.append(GameText.camp_ui("camp_management_canvas.veranda.spouse") % sp_name)
+	var font := Typography.CAPTION
+	if font != null and not parts.is_empty() and s.x >= 720.0:
+		var copy := CopyFormat.join_meta(parts)
+		var tw := Typography.text_width(font, copy, 11)
+		var pw := minf(tw + 26.0, 360.0)
+		var pr := Rect2(floorf((s.x - pw) * 0.5), 18.0, pw, 26.0)
+		c.draw_rect(pr, Color(0.16, 0.10, 0.06, 0.44))
+		c.draw_rect(Rect2(pr.position.x + 2.0, pr.position.y, pr.size.x - 4.0, 1.0), Color(0.86, 0.72, 0.48, 0.24))
+		c.draw_rect(Rect2(pr.position.x + 2.0, pr.end.y - 1.0, pr.size.x - 4.0, 1.0), Color(0.06, 0.03, 0.02, 0.40))
+		Typography.draw_centered_caption(c, Vector2(pr.get_center().x, pr.position.y + 17.0), pr.size.x - 16.0, font, copy, 11, Color("e6d4b3"))
 
 
 static func draw_main_hall_scroll_rollers(host: Control) -> void:

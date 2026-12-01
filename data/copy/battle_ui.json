@@ -420,5 +420,7 @@
 	"expedition_artifacts.seal_locked": "锁",
 	"expedition_artifacts.seal_next": "进",
 	"expedition_artifacts.seal_retry": "再",
-	"expedition_artifacts.seal_redeploy": "整"
+	"expedition_artifacts.seal_redeploy": "整",
+	"expedition_page.spouse_charm.subtitle": "同心护行",
+	"expedition_page.spouse_charm.extra": "★ %s相伴：%s"
 }

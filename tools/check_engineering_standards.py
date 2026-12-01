@@ -123,6 +123,7 @@ def check_hard_red_lines() -> list[str]:
     # 8. Snapshot read-only purity guard
     purity_checks = [
         ("scripts/models/camp_npcs.gd", "static func snapshot(", "ensure_state(state)"),
+        ("scripts/models/camp_hub.gd", "static func snapshot(", "ensure_state(state)"),
         ("scripts/models/forge_workshop.gd", "static func snapshot(", "ensure_state(state)"),
         ("scripts/models/bag_shop.gd", "static func snapshot_bag(", "ensure_inventory(st)"),
         ("scripts/models/bag_shop.gd", "static func snapshot_shop(", "ensure_shop(st)"),

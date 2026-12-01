@@ -245,5 +245,7 @@
 	"shop_craft_chrome.draw": "招来新货",
 	"shop_stage.hotspots.daily.label": "今日[[term:SHOP_STATIONS/daily]]摊",
 	"shop_stage.hotspots.sell.label": "[[term:VERBS/sell]]柜台",
-	"shop_stage.hotspots.staples.label": "常备[[term:SHOP_STATIONS/staples]]架"
+	"shop_stage.hotspots.staples.label": "常备[[term:SHOP_STATIONS/staples]]架",
+	"bag_page.proposal.action": "向 %s 提亲",
+	"bag_page.proposal.none": "暂无可结缘邻里"
 }

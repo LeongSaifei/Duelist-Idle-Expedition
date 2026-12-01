@@ -715,12 +715,14 @@ func _refresh_backdrop_art() -> void:
 func _sync_shader_uniforms() -> void:
 	if _backdrop_material == null:
 		return
+	var tier := float(level_tier(camp_level, CAMP_UPGRADES))
 	_backdrop_material.set_shader_parameter("window_opening", Vector4(70, 45, 420, 165))
+	_backdrop_material.set_shader_parameter("tier", tier)
 	_backdrop_material.set_shader_parameter("motion_enabled", float(motion_enabled))
-	_backdrop_material.set_shader_parameter("time_sec", elapsed if motion_enabled else 0.0)
+	_backdrop_material.set_shader_parameter("elapsed", elapsed if motion_enabled else 0.0)
 	_backdrop_material.set_shader_parameter("focus_uv", _focus_uv)
-	_backdrop_material.set_shader_parameter("focus_strength", 0.55 if not selected_id.is_empty() else 0.0)
-	_backdrop_material.set_shader_parameter("seal_pulse", _kettle_flare * 0.4)
+	_backdrop_material.set_shader_parameter("selection_strength", 0.55 if not selected_id.is_empty() else 0.0)
+	_backdrop_material.set_shader_parameter("hearth_flare", clampf(_kettle_flare * 0.65, 0.0, 1.0))
 
 
 func _queue_redraw_all() -> void:
@@ -1010,14 +1012,15 @@ func _draw_veranda_occasion_decor(ov: Control) -> void:
 	var sw := sin(t * 2.2) * 4.0 if motion_enabled else 0.0
 	match occ:
 		"new_year":
-			# Braided Shimenawa with white zigzag Shide under veranda beam + floating gold confetti
-			ov.draw_rect(Rect2(x0, eave_y, x1 - x0, 6.0), Color("cfa855"))
-			var sx := x0 + 36.0
-			while sx < x1 - 30.0:
-				ov.draw_rect(Rect2(sx, eave_y + 6.0, 6.0, 6.0), Color("faf4e6"))
-				ov.draw_rect(Rect2(sx + 4.0, eave_y + 12.0, 6.0, 6.0), Color("faf4e6"))
-				ov.draw_rect(Rect2(sx, eave_y + 18.0, 6.0, 6.0), Color("faf4e6"))
-				sx += 92.0
+			# Braided Shimenawa along the upper beam with Shide placed clear of wing noren banners + floating gold confetti
+			var rope_y := floorf(size.y * 0.132)
+			ov.draw_rect(Rect2(x0, rope_y, x1 - x0, 5.0), Color("cfa855"))
+			ov.draw_rect(Rect2(x0 + 4.0, rope_y + 1.0, x1 - x0 - 8.0, 1.5), Color("ecd080", 0.65))
+			for frac in [0.10, 0.34, 0.50, 0.66, 0.90]:
+				var sx := floorf(lerpf(x0, x1, float(frac)))
+				ov.draw_rect(Rect2(sx, rope_y + 5.0, 5.0, 5.0), Color("faf4e6"))
+				ov.draw_rect(Rect2(sx + 3.0, rope_y + 10.0, 5.0, 5.0), Color("faf4e6"))
+				ov.draw_rect(Rect2(sx, rope_y + 15.0, 5.0, 5.0), Color("faf4e6"))
 			for ci in range(14):
 				var cyc := fposmod(t * 0.12 + float(ci) * 0.17, 1.0)
 				var cx := lerpf(x0, x1, fposmod(float(ci) * 0.23, 1.0)) + sin(t * 1.8 + float(ci)) * 12.0

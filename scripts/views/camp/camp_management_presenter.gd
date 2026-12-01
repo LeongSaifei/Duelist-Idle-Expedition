@@ -25,7 +25,7 @@ const CampNpcPanel = preload("res://scripts/views/camp/camp_npc_panel.gd")
 const CourtyardNeighbors = preload("res://scripts/views/camp/camp_courtyard_neighbors.gd")
 const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
 const WelcomeCeremony = preload("res://scripts/views/camp/camp_welcome_ceremony.gd")
-const ROOM_ORDER := {"store": 0, "expansion": 1, "visitors": 2, "neighbors": 3, "shop": 4}
+const ROOM_ORDER := CampContract.ROOM_ORDER
 const MAIN_HALL_DRAWER_W := 396.0
 const RECRUIT_DRAWER_W := 332.0
 const SKY_IVORY := Color("fbf3e1")
@@ -193,8 +193,12 @@ static func _present_result(host: Control, snapshot: Dictionary) -> void:
 	if host.art != null and bool(host.art.blueprint_active):
 		host.art.blueprint_active = false
 		host.art.set_preview_level(0)
+		if host.main_hall_stage != null:
+			host.main_hall_stage.set_blueprint_active(false)
 		host._sync_preview_pills()
 	host.art.trigger_upgrade_celebration()
+	if host.main_hall_stage != null:
+		host.main_hall_stage.trigger_upgrade_flash()
 	host._layout_stage_objects.call_deferred()
 	if host.motion_enabled and host.is_visible_in_tree():
 		host._scroll_stamp_alpha = 1.0
@@ -433,6 +437,28 @@ static func _refresh_ledger_popover(host: Control) -> void:
 		for row in host._full_snapshot.get("material_rows", []):
 			if int(row.get("income", 0)) > 0 and str(row.get("id", "")) != "wood":
 				host.ledger_entries_box.add_child(_ledger_row(host, UI.resource_symbol(str(row.id)), str(row.name), GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [int(row.income), int(row.period)]))
+		var npcs_snap: Dictionary = host._full_snapshot.get("camp_npcs", {}) if host._full_snapshot.get("camp_npcs") is Dictionary else {}
+		var bonus_parts := PackedStringArray()
+		var sp_name := String(npcs_snap.get("spouse_name", ""))
+		var sp_sum := String(npcs_snap.get("spouse_bonus_summary", ""))
+		if not sp_name.is_empty() and not sp_sum.is_empty():
+			bonus_parts.append(GameText.camp_ui("camp_management_presenter.ledger.bonus_spouse") % sp_name)
+		var equipped_ks: Array = npcs_snap.get("equipped_keepsakes", [])
+		if not equipped_ks.is_empty():
+			bonus_parts.append(GameText.camp_ui("camp_management_presenter.ledger.bonus_keepsakes") % equipped_ks.size())
+		var factions: Dictionary = npcs_snap.get("faction_blessings", {})
+		var active_bl := 0
+		for fk in factions:
+			if factions[fk] is Dictionary and bool(factions[fk].get("active", false)):
+				active_bl += 1
+		if active_bl > 0:
+			bonus_parts.append(GameText.camp_ui("camp_management_presenter.ledger.bonus_blessings") % active_bl)
+		if not bonus_parts.is_empty():
+			var bonus_slot := _ledger_row(host, "reward", GameText.camp_ui("camp_management_presenter.ledger.bonus_title"), CopyFormat.join_meta(bonus_parts))
+			var val_lbl: Label = bonus_slot.get_child(0).get_child(2)
+			if val_lbl != null:
+				val_lbl.add_theme_font_size_override("font_size", 12)
+			host.ledger_entries_box.add_child(bonus_slot)
 
 	var hub: Dictionary = host._full_snapshot.get("camp_hub", {})
 	host.ledger_caravan_link.visible = bool(hub.get("caravan_active", false))

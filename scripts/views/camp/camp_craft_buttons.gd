@@ -648,7 +648,7 @@ static func style_room_charm(btn: Button, active: bool) -> void:
 	btn.add_theme_color_override("font_disabled_color", Color("c5b7a2"))
 	for color_name in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		btn.add_theme_color_override(color_name, Color("f5ede0"))
-	btn.set_meta("camp_button_kind", "eave_tag")
+	btn.set_meta("camp_button_kind", "room_charm")
 
 
 static func style_return_pass(btn: Button) -> void:

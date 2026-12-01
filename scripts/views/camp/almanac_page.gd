@@ -6,6 +6,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal page_turned(kind: String)
 signal codex_chronicle_requested(sub_filter: String)
+signal camp_jump_requested(target: String)
 signal weather_preview_requested(rates: Vector2, wind: float)
 signal weather_prayer_toggled(mode: String)
 
@@ -118,6 +119,8 @@ var sheet_moon_label: Label
 var sheet_weather_sub: Label
 var sheet_blessing_panel: PanelContainer
 var sheet_blessing_label: Label
+var sheet_camp_link: Button
+var _sheet_camp_target := ""
 var sheet_ledger_summary: Label
 var sheet_resource_grid: GridContainer
 var sheet_empty_box: VBoxContainer
@@ -648,6 +651,23 @@ func _build_day_sheet() -> void:
 	sheet_blessing_label.add_theme_font_size_override("font_size", 11)
 	sheet_blessing_label.add_theme_color_override("font_color", Color("8a551f"))
 	sheet_blessing_panel.add_child(sheet_blessing_label)
+
+	sheet_camp_link = Button.new()
+	sheet_camp_link.name = "DaySheetCampLink"
+	sheet_camp_link.flat = true
+	sheet_camp_link.visible = false
+	sheet_camp_link.theme_type_variation = "CaptionQuietButton"
+	sheet_camp_link.focus_mode = Control.FOCUS_NONE
+	sheet_camp_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	sheet_camp_link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	sheet_camp_link.add_theme_font_size_override("font_size", 11)
+	sheet_camp_link.add_theme_color_override("font_color", VERMILION)
+	sheet_camp_link.add_theme_color_override("font_hover_color", Color("b53e2e"))
+	sheet_camp_link.pressed.connect(func():
+		if not _sheet_camp_target.is_empty():
+			page_turned.emit("day")
+			camp_jump_requested.emit(_sheet_camp_target))
+	content.add_child(sheet_camp_link)
 
 	var rule := ColorRect.new()
 	rule.custom_minimum_size = Vector2(0, 1)
@@ -2062,6 +2082,19 @@ func _refresh_day_sheet() -> void:
 				bl_style.accent_color = Color("a87430") if not bl_text.is_empty() else FORECAST_INK
 				sheet_blessing_panel.queue_redraw()
 			sheet_blessing_panel.visible = not bl_text.is_empty()
+
+	if sheet_camp_link != null:
+		if is_today and day_ev_id == "caravan_market":
+			_sheet_camp_target = "caravan"
+			UI.set_copy(sheet_camp_link, CopyFormat.meta(GameText.camp_ui("almanac_page.day_sheet.caravan_now"), GameText.camp_ui("almanac_page.day_sheet.go_shop")))
+			sheet_camp_link.visible = true
+		elif is_today and (not day_fest_id.is_empty() or not day_ev_id.is_empty()):
+			_sheet_camp_target = "courtyard"
+			UI.set_copy(sheet_camp_link, CopyFormat.meta(GameText.camp_ui("almanac_page.day_sheet.festival_now"), GameText.camp_ui("almanac_page.day_sheet.go_camp_ritual")))
+			sheet_camp_link.visible = true
+		else:
+			_sheet_camp_target = ""
+			sheet_camp_link.visible = false
 
 	for child in sheet_resource_grid.get_children():
 		child.queue_free()

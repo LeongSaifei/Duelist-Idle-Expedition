@@ -63,6 +63,8 @@ var _seals_canvas: Control
 var _bond_title_label: LevelBadge
 var _bond_rank_sub: Label
 var _footer_hint: Label
+var _divorce_btn: Button
+var _divorce_armed := false
 var _beads_hit: Control
 
 var _artifact_tray: HBoxContainer
@@ -163,7 +165,7 @@ func _ready() -> void:
 	_sub_label = Label.new()
 	_sub_label.name = "NeighborRole"
 	Typography.apply(_sub_label, &"caption")
-	_sub_label.add_theme_font_size_override("font_size", 10)
+	_sub_label.add_theme_font_size_override("font_size", 11)
 	_sub_label.add_theme_color_override("font_color", MUTED)
 	title_col.add_child(_sub_label)
 
@@ -198,19 +200,49 @@ func _ready() -> void:
 	_bond_rank_sub.name = "BondRankSub"
 	_bond_rank_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	Typography.apply(_bond_rank_sub, &"caption")
-	_bond_rank_sub.add_theme_font_size_override("font_size", 9)
+	_bond_rank_sub.add_theme_font_size_override("font_size", 11)
 	_bond_rank_sub.add_theme_color_override("font_color", MUTED)
 	rank_col.add_child(_bond_rank_sub)
 
-	# Quiet bottom warmth stamp on the washi calling card
+	# Quiet bottom warmth stamp + discreet 2-click peaceful divorce link (spouse only) on the washi calling card
+	var foot_row := HBoxContainer.new()
+	foot_row.add_theme_constant_override("separation", 4)
+	card_v.add_child(foot_row)
+
 	_footer_hint = Label.new()
 	_footer_hint.name = "FooterHint"
+	_footer_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_footer_hint.clip_text = true
 	_footer_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(_footer_hint, &"caption")
-	_footer_hint.add_theme_font_size_override("font_size", 10)
+	_footer_hint.add_theme_font_size_override("font_size", 11)
 	_footer_hint.add_theme_color_override("font_color", Color("85725c"))
-	card_v.add_child(_footer_hint)
+	foot_row.add_child(_footer_hint)
+
+	_divorce_btn = Button.new()
+	_divorce_btn.name = "DivorceAction"
+	_divorce_btn.flat = true
+	_divorce_btn.focus_mode = Control.FOCUS_NONE
+	_divorce_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_divorce_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	Typography.apply(_divorce_btn, &"caption")
+	_divorce_btn.add_theme_font_size_override("font_size", 11)
+	_divorce_btn.add_theme_color_override("font_color", Color("9c6a5a"))
+	_divorce_btn.add_theme_color_override("font_hover_color", SEAL)
+	_divorce_btn.add_theme_color_override("font_pressed_color", SEAL)
+	_divorce_btn.hide()
+	_divorce_btn.pressed.connect(func():
+		if current_id.is_empty():
+			return
+		if not _divorce_armed:
+			_divorce_armed = true
+			UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.armed"))
+			_divorce_btn.add_theme_color_override("font_color", SEAL)
+			return
+		_divorce_armed = false
+		UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.idle"))
+		interact_requested.emit(current_id, "divorce"))
+	foot_row.add_child(_divorce_btn)
 
 	# 2b. Miniature 3D Stab-Bound Codex Booklet resting right beside the Washi Calling Card (0-cost -> no slip!)
 	_codex_btn = ArtifactBtn.new()
@@ -700,11 +732,17 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	var v_lbl := String(sched.get("venue_label", CampNpcs.venue_label("veranda")))
 	var v_act := String(sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
 	var footer_text := (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act])
-	if bool(info.get("is_spouse", false)):
+	var is_sp := bool(info.get("is_spouse", false))
+	if is_sp:
 		footer_text = CopyFormat.meta("★伴侣", footer_text)
 	elif bool(info.get("romance_unlocked", false)):
-		footer_text = CopyFormat.join_meta(["心动 %d" % int(info.get("romance", 0)), String(info.get("romance_title", "微澜")), v_lbl])
+		footer_text = CopyFormat.join_meta([String(info.get("romance_title", GameText.npc_interactions("camp_neighbor_dossier.romance.default_title"))), v_lbl])
 	UI.set_copy(_footer_hint, footer_text)
+	_divorce_armed = false
+	if _divorce_btn != null:
+		_divorce_btn.visible = is_sp
+		UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.idle"))
+		_divorce_btn.add_theme_color_override("font_color", Color("9c6a5a"))
 
 	_layout_table_zones()
 	if is_instance_valid(_hover_overlay):

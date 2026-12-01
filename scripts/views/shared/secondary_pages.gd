@@ -99,6 +99,14 @@ static func _bind_almanac(view: Control, page: Control) -> void:
 			if is_instance_valid(view.camp_dock) and view.camp_dock.has_method("set_weather_prayer"):
 				view.camp_dock.set_weather_prayer(mode))
 	page.codex_chronicle_requested.connect(view.open_codex_almanac)
+	if page.has_signal("camp_jump_requested"):
+		page.camp_jump_requested.connect(func(target: String):
+			view._navigate("camp")
+			if view.pages.has("camp"):
+				if target == "caravan" and view.pages.camp.has_method("open_shop_station"):
+					view.pages.camp.open_shop_station("caravan", true)
+				elif view.pages.camp.has_method("open_drawer"):
+					view.pages.camp.open_drawer("", true))
 
 
 static func _bind_shop(view: Control, page: Control) -> void:

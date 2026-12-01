@@ -114,12 +114,20 @@ static func days_until_next_caravan(day_num: int, active_now := false) -> int:
 	return 30
 
 
+static func _read_block(state: Dictionary) -> Dictionary:
+	var raw: Variant = state.get("camp_hub", {})
+	return raw if raw is Dictionary else {}
+
+
 static func _bought_ids_for_day(state: Dictionary, day_num: int) -> Array[String]:
-	var block := ensure_state(state)
+	var block := _read_block(state)
 	var out: Array[String] = []
 	if int(block.get("caravan_day", 0)) != day_num:
 		return out
-	for raw_id in block.get("caravan_bought", []):
+	var bought_raw: Variant = block.get("caravan_bought", [])
+	if not (bought_raw is Array):
+		return out
+	for raw_id in bought_raw:
 		var s := String(raw_id)
 		if not s.is_empty() and not out.has(s):
 			out.append(s)
@@ -267,7 +275,7 @@ static func ritual_spec(occasion_id: String, camp_level: int) -> Dictionary:
 
 
 static func ritual_claimed_today(state: Dictionary, day_num: int, occasion_id: String) -> bool:
-	var block := ensure_state(state)
+	var block := _read_block(state)
 	return int(block.get("ritual_day", 0)) == day_num and String(block.get("ritual_id", "")) == occasion_id and not occasion_id.is_empty()
 
 

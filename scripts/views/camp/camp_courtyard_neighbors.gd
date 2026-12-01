@@ -374,11 +374,26 @@ func actor_rects() -> Array[Rect2]:
 func _desired_cast() -> Array[String]:
 	var cast := CampNpcs.venue_cast("courtyard", camp_level, env_context, daylight, LANES.size())
 	var out: Array[String] = []
+	var sp_id := String((_full_snapshot.get("camp_npcs", {}) as Dictionary).get("spouse_id", ""))
+	if not sp_id.is_empty() and CampNpcs.is_unlocked(sp_id, camp_level):
+		var sp_sched := CampNpcs.current_schedule_for(sp_id, env_context, daylight)
+		if not bool(sp_sched.get("sleeping", false)):
+			out.append(sp_id)
 	for row in cast:
 		var id := String(row.id)
-		if not out.has(id):
+		if not out.has(id) and out.size() < LANES.size():
 			out.append(id)
 	return out
+
+
+func celebrate_festival(title: String = "") -> void:
+	if actors.is_empty():
+		return
+	var cheer := (GameText.npc_interactions("camp_courtyard_neighbors.festival_cheer") % title) if not title.is_empty() else GameText.npc_interactions("camp_courtyard_neighbors.festival_cheer_default")
+	for i in range(mini(2, actors.size())):
+		var nid := String(actors[i].npc_id)
+		if not bool(actors[i].get("sleeping", false)):
+			show_bubble(nid, cheer, true)
 
 
 func _rebuild_cast_if_needed() -> void:
@@ -554,10 +569,16 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(foot.x - 6.0, uy - 5.0, 12.0, 2.0), Color("b83c2c"))
 			ov.draw_rect(Rect2(foot.x - 1.0, uy + 4.0, 2.0, 18.0), Color("593b24"))
 
-		# Quiet hover ground pool + compact walnut nameplate (ZERO idle floating overhead dots or redundant action pills!)
+		# Quiet hover ground pool + compact walnut nameplate (spouse highlighted with warm vermilion star)
+		var sp_id := String((_full_snapshot.get("camp_npcs", {}) as Dictionary).get("spouse_id", ""))
+		var is_sp := (not sp_id.is_empty() and nid == sp_id)
+		if is_sp and not asleep:
+			ov.draw_circle(foot + Vector2(0.0, -3.0), 16.0, Color(0.92, 0.42, 0.34, 0.14))
 		if nid == hovered_npc_id and font != null:
-			ov.draw_circle(foot + Vector2(0.0, -3.0), 18.0, Color(0.68, 0.78, 0.96, 0.14) if asleep else Color(0.98, 0.84, 0.52, 0.16))
+			ov.draw_circle(foot + Vector2(0.0, -3.0), 18.0, Color(0.68, 0.78, 0.96, 0.14) if asleep else (Color(0.96, 0.56, 0.44, 0.22) if is_sp else Color(0.98, 0.84, 0.52, 0.16)))
 			var nm := String(CampNpcs.npc_of(nid).get("name", ""))
+			if is_sp:
+				nm = "★ " + nm
 			var label_txt := (GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.label_txt") % nm) if asleep else nm
 			CourtyardLabels.draw_name(ov, foot, label_txt, asleep)
 

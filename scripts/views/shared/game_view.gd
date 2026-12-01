@@ -399,6 +399,16 @@ func _bind_scene() -> void:
 	if pages.camp.has_signal("forge_smelt_requested"):
 		pages.camp.forge_smelt_requested.connect(func(mat_id: String):
 			_open_forge_station("smelt", "", mat_id))
+	if pages.camp.has_signal("frontier_expedition_requested"):
+		pages.camp.frontier_expedition_requested.connect(func():
+			if expedition != null and expedition.has_method("_jump_to_frontier"):
+				expedition._jump_to_frontier.call_deferred())
+	if pages.camp.has_signal("bag_requested"):
+		pages.camp.bag_requested.connect(func():
+			_navigate("bag"))
+	if pages.camp.has_signal("almanac_requested"):
+		pages.camp.almanac_requested.connect(func():
+			_navigate("almanac"))
 	if pages.has("roster") and pages.roster.has_signal("floor_audio_requested"):
 		pages.roster.floor_audio_requested.connect(func(kind: String):
 			if ui_audio != null:
@@ -757,12 +767,19 @@ func _apply_ambient_audio(value: bool) -> void:
 func play_action_success(action: String, payload: String) -> void:
 	var cue := ""
 	match action:
-		"camp_festival_ritual": cue = "ritual_bells"
-		"forge_smelt": cue = "furnace_bellows"
-		"npc_interact":
-			if payload.get_slice("@", 1) == "tea_party" and is_instance_valid(camp_dock.ambient_audio):
+		"camp_festival_ritual":
+			cue = "ritual_bells"
+			if is_instance_valid(camp_dock.ambient_audio):
 				camp_dock.ambient_audio.add_room_activity()
-	if action.begins_with("forge_") and is_instance_valid(camp_dock.ambient_audio):
+		"forge_smelt": cue = "furnace_bellows"
+		"camp_upgrade", "recruit":
+			if is_instance_valid(camp_dock.ambient_audio):
+				camp_dock.ambient_audio.add_room_activity()
+		"npc_interact":
+			var verb := payload.get_slice("@", 1)
+			if verb in ["tea_party", "marry", "festival"] and is_instance_valid(camp_dock.ambient_audio):
+				camp_dock.ambient_audio.add_room_activity()
+	if (action.begins_with("forge_") or action.begins_with("shop_")) and is_instance_valid(camp_dock.ambient_audio):
 		camp_dock.ambient_audio.add_room_activity()
 	if action.begins_with("shop_buy_") or action == "camp_caravan_buy":
 		cue = "purchase_receipt"
