@@ -399,7 +399,7 @@ func _panel_is_mounted(tree: SceneTree, check: Callable) -> void:
 	var first_card: Control = game.lobby_rows.get_child(0)
 	var first_action: Button = first_card.get_child(-1)
 	var first_id: String = game.presentation.lobby[0].id
-	var unavailable: Dictionary = game.presentation.members[first_id].actions.recruit
+	var _unavailable: Dictionary = game.presentation.members[first_id].actions.recruit
 	check.call(first_action.disabled and first_action.tooltip_text.is_empty(), "lobby: an unaffordable recruit is disabled without a button tooltip")
 	model.state.gold = 100000
 	game.render(model.snapshot())

@@ -32,6 +32,8 @@ NUMERIC_CAPS = (
     "views_deep_node_path_max",
     "views_theme_override_max",
     "views_hardcoded_cjk_max",
+    "scripts_untyped_params_max",
+    "scripts_untyped_return_max",
 )
 
 
@@ -62,6 +64,15 @@ def compare_ratchets(base: dict, candidate: dict) -> list[str]:
             errors.append(f"Tracked core hub removed from ratchet: {rel}")
         elif int(cand_hubs[rel]) > int(base_limit):
             errors.append(f"Core hub cap increased: {rel} {base_limit}L -> {cand_hubs[rel]}L")
+
+    base_1500: dict = base.get("large_scripts_1500_max_lines", {})
+    cand_1500: dict = candidate.get("large_scripts_1500_max_lines", {})
+    if base_1500:
+        for rel, limit in cand_1500.items():
+            if rel not in base_1500:
+                errors.append(f"New >1500L script added to ratchet: {rel} ({limit}L)")
+            elif int(limit) > int(base_1500[rel]):
+                errors.append(f">1500L script cap increased: {rel} {base_1500[rel]}L -> {limit}L")
 
     return errors
 

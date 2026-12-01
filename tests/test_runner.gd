@@ -141,7 +141,7 @@ func _test_glossary_and_copy() -> void:
 	const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 	const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 	const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-	const Names = preload("res://scripts/models/character_names.gd")
+	const _Names = preload("res://scripts/models/character_names.gd")
 
 	check(CopyFormat.quote("他说：“来喝茶。”") == "“他说：‘来喝茶。’”",
 		"copy: nested dialogue uses Chinese double and single quotation marks")

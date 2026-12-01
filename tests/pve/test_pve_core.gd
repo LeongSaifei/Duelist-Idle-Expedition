@@ -700,12 +700,12 @@ func _case06_victory_freeze() -> void:
 	check(bool(snapshot_b.get("time_frozen", false)), "T06 displayed time is already frozen in the tail")
 	check(absf(float(snapshot_b.get("time", -1.0)) - STEP) < 1e-9, "T06 displayed time frozen at the clear instant")
 	var red_projectiles := 0
-	var blue_projectiles := 0
+	var _blue_projectiles := 0
 	for projectile in snapshot_b.get("projectiles", []):
 		if String(projectile.get("team", "")) == "red":
 			red_projectiles += 1
 		if String(projectile.get("team", "")) == "blue":
-			blue_projectiles += 1
+			_blue_projectiles += 1
 	check(red_projectiles == 1, "T06 a player-only projectile is in flight at the clear tick")
 	check(_filter(tick0, "result").is_empty(), "T06 clear does not finish while a hostile effect is pending")
 	var tail_events := _run_to_end(sim_b)
@@ -823,7 +823,7 @@ func _case07_last_stand() -> void:
 	var mid := sim_d.snapshot()
 	check(int(mid.get("spawned_enemies", -1)) == 2, "T07 scheduled enemy still spawns during last_stand (spawned=%d)" % int(mid.get("spawned_enemies", -1)))
 	check(phase_at_130 == "last_stand", "T07 phase stays last_stand while friendly damage is pending")
-	var end_d := _run_to_end(sim_d)
+	var _end_d := _run_to_end(sim_d)
 	var final_d := sim_d.snapshot()
 	check(sim_d.get_result() == "defeat" and String(final_d.get("reason", "")) == "party_wiped",
 		"T07 defeat when friendly damage is exhausted (reason=%s)" % str(final_d.get("reason", "")))
@@ -968,7 +968,7 @@ func _case09_snapshot_fields() -> void:
 	for key in player_keys:
 		check(first_player.has(key), "T09 players[] has key %s" % key)
 
-	var events := _step1(sim)
+	var _events := _step1(sim)
 	var after_spawn := sim.snapshot()
 	check(int(after_spawn.get("spawned_enemies", -1)) == 1, "T09 spawned_enemies incremented on the first spawn")
 	check(int(after_spawn.get("killed_enemies", -1)) == 0, "T09 killed_enemies still 0")
@@ -1489,7 +1489,7 @@ func _case15_real_levels() -> void:
 		if not start_errors.is_empty():
 			continue
 		var guard := int((float(level["rules"]["timeout"]) / STEP) + 600.0)
-		var events := _run_to_end(sim, guard)
+		var _events := _run_to_end(sim, guard)
 		var snapshot := sim.snapshot()
 		check(String(snapshot.get("status", "")) == "finished", "T15 %s reaches a finished model (status=%s)" % [level_name, str(snapshot.get("status", ""))])
 		var result := sim.get_result()

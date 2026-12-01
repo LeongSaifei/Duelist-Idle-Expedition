@@ -6,7 +6,6 @@ const Data = preload("res://scripts/models/game_data.gd")
 
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CampHub = preload("res://scripts/models/camp_hub.gd")
-const CampForage = preload("res://scripts/models/camp_forage.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const Recruitment = preload("res://scripts/models/recruitment.gd")
 

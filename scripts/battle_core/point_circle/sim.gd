@@ -446,7 +446,7 @@ func _update_targets_and_movement(tick: int) -> void:
 	# 方案2：本阶段所有决策读同一帧初几何。stage 只读，且只在本函数内有效。
 	_begin_stage()
 	var next_positions: Dictionary = {}
-	var signatures: Dictionary = {}
+	var _signatures: Dictionary = {}
 	for unit_index in _units.size():
 		var unit: Dictionary = _units[unit_index]
 		if float(unit["hp"]) <= 0.0:

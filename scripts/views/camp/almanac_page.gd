@@ -1398,7 +1398,7 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 			ev_id,
 			term_decor
 		)
-	var weather_name := String(Calendar.WEATHERS[clampi(weather_idx, 0, Calendar.WEATHERS.size() - 1)].name)
+	var _weather_name := String(Calendar.WEATHERS[clampi(weather_idx, 0, Calendar.WEATHERS.size() - 1)].name)
 	if vista_weather_icon != null:
 		vista_weather_icon.weather = weather_idx
 		vista_weather_icon.night = _live_daylight.x >= 0.5
@@ -1557,7 +1557,6 @@ func _refresh_month() -> void:
 	var logged_days := 0
 	var season_gold := 0
 	var season_wood := 0
-	var season_battles := 0
 	var best_gold := 0
 	season_best_day_num = -1
 
@@ -1583,7 +1582,6 @@ func _refresh_month() -> void:
 			logged_days += 1
 			season_gold += g_amt
 			season_wood += w_amt
-			season_battles += int(log_entry.get("battles", 0))
 			if g_amt > best_gold:
 				best_gold = g_amt
 				season_best_day_num = day_num

@@ -150,7 +150,7 @@ static func _present_capacity(host: Control, snapshot: Dictionary, capped := fal
 		var full := int(entry[0]) >= int(entry[1])
 		var tile: Control = host.capacity_grid.get_node(key)
 		var caption: Label = tile.get_node("Body/Caption")
-		var title := caption.text
+		var _title := caption.text
 		var val_col: Color = ESTATE_GOLD if bool(rising[key]) else ESTATE_IVORY
 		tile.get_node("Body/Value").add_theme_color_override("font_color", val_col)
 		if key == "Roster":

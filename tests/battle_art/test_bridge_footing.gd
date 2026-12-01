@@ -138,7 +138,7 @@ func _test_view_grounding_and_continuity(bridge_maps: Array[Dictionary]) -> void
 		# 3. Continuity check: walking from left/top approach across the entire bridge span onto far shore has NO pop.
 		for bridge: Dictionary in plan.bridges:
 			var horiz: bool = bridge.horizontal
-			var axis := Vector2.RIGHT if horiz else Vector2.DOWN
+			var _axis := Vector2.RIGHT if horiz else Vector2.DOWN
 			var first: Vector2i = bridge.cells.front()
 			var last: Vector2i = bridge.cells.back()
 			var start_p := Vector2(first) + (Vector2(-0.8, 0.30) if horiz else Vector2(0.30, -0.8))

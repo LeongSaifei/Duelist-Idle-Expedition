@@ -50,7 +50,7 @@ func _initialize() -> void:
 	var packet_bytes_total := 0
 	var packet_bytes_max := 0
 	var sync_accumulator := 0.0
-	var displayed_snapshot := {}
+	var _displayed_snapshot := {}
 	var stats := {}
 	while consumed < steps:
 		var frame_start := Time.get_ticks_usec()
@@ -60,7 +60,7 @@ func _initialize() -> void:
 		var tick_start := Time.get_ticks_usec()
 		if mode == "buffered":
 			packets = player.advance(delta)
-			displayed_snapshot = player.snapshot()
+			_displayed_snapshot = player.snapshot()
 		else:
 			sync_accumulator += delta*speed
 			while sync_accumulator+1e-12 >= Sim.STEP and consumed+packets.size()<steps and sim.get_status()=="running":
@@ -69,7 +69,7 @@ func _initialize() -> void:
 				if delay_us>0 and tick%delay_every==0:OS.delay_usec(delay_us)
 				packets.append({"tick":tick,"snapshot":sim.snapshot(),"events":sim.drain_events()})
 				sync_accumulator-=Sim.STEP
-			if not packets.is_empty():displayed_snapshot=packets[-1].snapshot
+			if not packets.is_empty():_displayed_snapshot=packets[-1].snapshot
 		main_us.append(Time.get_ticks_usec()-tick_start)
 		for packet in packets:
 			if int(packet.tick)!=consumed+1:

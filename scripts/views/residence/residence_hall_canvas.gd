@@ -16,7 +16,7 @@ const GOLD := Color("d9ad52")
 const GOLD_HI := Color("f7dc8d")
 
 
-static func _draw_floor_markers(host) -> void:
+static func _draw_floor_markers(host: Control) -> void:
 	if not is_instance_valid(host._markers_layer) or host.size.x < 10.0 or host.size.y < 10.0:
 		return
 	var room_r = host._room_camera_rect()
@@ -37,7 +37,7 @@ static func _draw_floor_markers(host) -> void:
 	_draw_celebration_underlay(host)
 
 
-static func _draw_empty_floor_whisper(host, room_r: Rect2) -> void:
+static func _draw_empty_floor_whisper(host: Control, room_r: Rect2) -> void:
 	if host.current_floor <= 0 or host.current_floor >= host.floors.size():
 		return
 	var info: Dictionary = host.floors[host.current_floor]
@@ -108,7 +108,7 @@ static func _draw_empty_floor_whisper(host, room_r: Rect2) -> void:
 	UI.Typography.draw_text(host._markers_layer, font_caption, Vector2(roundf(cx - sw * 0.5), sub_base_y), subline, sub_fs, sub_c)
 
 
-static func _draw_live_props(host, room_r: Rect2, tier: int, night: float) -> void:
+static func _draw_live_props(host: Control, room_r: Rect2, tier: int, night: float) -> void:
 	var rx := room_r.position.x
 	var ry := room_r.position.y
 	var sx := room_r.size.x / 560.0
@@ -152,7 +152,7 @@ static func _draw_live_props(host, room_r: Rect2, tier: int, night: float) -> vo
 		host._markers_layer.draw_rect(Rect2(roundf(wp.x), roundf(wp.y), wsz, wsz), wc)
 
 
-static func _draw_hanging_lantern(host, anchor: Vector2, night: float, gilded: bool, extra_angle := 0.0, hovered := false) -> void:
+static func _draw_hanging_lantern(host: Control, anchor: Vector2, night: float, gilded: bool, extra_angle := 0.0, hovered := false) -> void:
 	var idle_sway = sin(host.elapsed * 1.45 + anchor.x * 0.02) * 1.6 if host.motion_enabled else 0.0
 	var sway = roundf(idle_sway + clampf(extra_angle * 6.5, -10.0, 10.0))
 	var p = Vector2(roundf(anchor.x + sway), roundf(anchor.y + 14.0))
@@ -176,7 +176,7 @@ static func _draw_hanging_lantern(host, anchor: Vector2, night: float, gilded: b
 	host._markers_layer.draw_rect(Rect2(p.x - 1.0, p.y + 26.0, 2.0, 2.0), GOLD)
 
 
-static func wall_plaque_rect(host) -> Rect2:
+static func wall_plaque_rect(host: Control) -> Rect2:
 	var room_r = host._room_camera_rect()
 	var sx = room_r.size.x / 560.0
 	var sy = room_r.size.y / 350.0
@@ -202,7 +202,7 @@ static func wall_plaque_rect(host) -> Rect2:
 	return Rect2(px, py, pw, ph)
 
 
-static func _draw_wall_floor_plaque(host, room_r: Rect2, tier: int, night: float) -> void:
+static func _draw_wall_floor_plaque(host: Control, room_r: Rect2, tier: int, night: float) -> void:
 	var font_plaque: Font = PLAQUE_FONT if PLAQUE_FONT != null else host.get_theme_font("font", "SectionLabel")
 	var font_caption = host.get_theme_font("font", "CaptionLabel")
 	if font_plaque == null:
@@ -291,7 +291,7 @@ static func _draw_wall_floor_plaque(host, room_r: Rect2, tier: int, night: float
 			host._markers_layer.draw_rect(Rect2(px0 + float(fi) * (pip_w + pip_gap), py, pip_w, 3.0 if is_cur else 2.0), pc)
 
 
-static func _floor_light_slant(host) -> Dictionary:
+static func _floor_light_slant(host: Control) -> Dictionary:
 	var night = clampf(host.daylight.x, 0.0, 1.0)
 	var twilight = clampf(host.daylight.y, 0.0, 1.0)
 	# Match doorway/window light slant without calling GLES3-unsupported global_shader_parameter_get.
@@ -302,7 +302,7 @@ static func _floor_light_slant(host) -> Dictionary:
 	return {"slant": slant, "strength": strength}
 
 
-static func _actor_shadow_skew(host, nx: float, slant: float) -> float:
+static func _actor_shadow_skew(host: Control, nx: float, slant: float) -> float:
 	# Strong diagonal cast shadow sweeping cleanly out past the nameplate across the sunlit tatami mat
 	var radial := clampf((nx - 0.46) * 0.36, -0.14, 0.14)
 	var base := signf(slant) * lerpf(0.76, 1.02, clampf(absf(slant) / 0.14, 0.0, 1.0))
@@ -311,7 +311,7 @@ static func _actor_shadow_skew(host, nx: float, slant: float) -> float:
 	return clampf(base + radial, -1.12, 1.12)
 
 
-static func _draw_actor_cast_shadows(host) -> void:
+static func _draw_actor_cast_shadows(host: Control) -> void:
 	if not is_instance_valid(host._shadows_layer) or host.size.x < 10.0 or host.size.y < 10.0:
 		return
 	var light := _floor_light_slant(host)
@@ -368,7 +368,7 @@ static func _draw_actor_cast_shadows(host) -> void:
 	host._shadows_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-static func _draw_actor_floor_markers(host) -> void:
+static func _draw_actor_floor_markers(host: Control) -> void:
 	for vid in host._actor_foot_points:
 		var vid_s := String(vid)
 		var foot: Vector2 = host._actor_foot_points[vid]
@@ -426,7 +426,7 @@ static func _draw_actor_floor_markers(host) -> void:
 		host._markers_layer.draw_rect(Rect2(fx - boot_w * 0.36, fy - 1.0, roundf(boot_w * 0.72), 3.0), Color(0.05, 0.03, 0.02, 0.36 if is_back else 0.44))
 
 
-static func _draw_celebration_underlay(host) -> void:
+static func _draw_celebration_underlay(host: Control) -> void:
 	for c in host._celebrations:
 		var vid := String(c.visual_id)
 		if not host._actor_foot_points.has(vid):
@@ -463,7 +463,7 @@ static func _draw_celebration_underlay(host) -> void:
 		host._markers_layer.draw_rect(Rect2(foot.x - col_w * 0.22, foot.y - col_h * 0.9, col_w * 0.44, col_h * 0.9 + 4.0), core)
 
 
-static func _fit_nameplate(host, font: Font, hero_name: String, is_owned: bool, level: int, max_pill_w: float) -> Dictionary:
+static func _fit_nameplate(host: Control, font: Font, hero_name: String, is_owned: bool, level: int, max_pill_w: float) -> Dictionary:
 	if is_owned:
 		for spec in [[12, 13, 7.0, 20.0], [11, 12, 5.0, 14.0], [10, 11, 4.0, 8.0]]:
 			var name_fs: int = spec[0]
@@ -507,7 +507,7 @@ static func _fit_nameplate(host, font: Font, hero_name: String, is_owned: bool, 
 	return {"structured": false, "text": trimmed, "font_size": min_fs, "text_w": tw, "pill_w": minf(max_pill_w, roundf(tw + 8.0))}
 
 
-static func compute_nameplate_layouts(host) -> Array[Dictionary]:
+static func compute_nameplate_layouts(host: Control) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var font_caption = host.get_theme_font("font", "CaptionLabel")
 	if font_caption == null:
@@ -571,14 +571,14 @@ static func compute_nameplate_layouts(host) -> Array[Dictionary]:
 	return out
 
 
-static func actor_nameplate_rects(host) -> Dictionary:
+static func actor_nameplate_rects(host: Control) -> Dictionary:
 	var rects := {}
 	for item in compute_nameplate_layouts(host):
 		rects[String(item.vid)] = Rect2(item.rect)
 	return rects
 
 
-static func _draw_back_row_nameplates(host) -> void:
+static func _draw_back_row_nameplates(host: Control) -> void:
 	if not is_instance_valid(host._back_plates_layer):
 		return
 	var font_caption = host.get_theme_font("font", "CaptionLabel")
@@ -589,7 +589,7 @@ static func _draw_back_row_nameplates(host) -> void:
 			_draw_nameplate_item(host, host._back_plates_layer, item, font_caption)
 
 
-static func _draw_nameplate_item(host, canvas: Control, item: Dictionary, font_caption: Font) -> void:
+static func _draw_nameplate_item(host: Control, canvas: Control, item: Dictionary, font_caption: Font) -> void:
 	var pill: Rect2 = item.rect
 	var is_sel := bool(item.is_sel)
 	var is_hov := bool(item.is_hov)
@@ -634,7 +634,7 @@ static func _draw_nameplate_item(host, canvas: Control, item: Dictionary, font_c
 		UI.Typography.draw_text(canvas, font_caption, Vector2(tx, ty), tag_text, fsize, text_col)
 
 
-static func _draw_foreground_overlay(host) -> void:
+static func _draw_foreground_overlay(host: Control) -> void:
 	if not is_instance_valid(host._vfx_overlay):
 		return
 	var font_caption = host.get_theme_font("font", "CaptionLabel")
@@ -700,7 +700,7 @@ static func _draw_foreground_overlay(host) -> void:
 			UI.Typography.draw_text(host._vfx_overlay, font_caption, Vector2(call_pos.x - sw * 0.5, call_pos.y + 17.0), subline, 11, Color(0.98, 0.95, 0.86, 0.98 * fade))
 
 
-static func _draw_prop_hover_glint(host, room_r: Rect2) -> void:
+static func _draw_prop_hover_glint(host: Control, room_r: Rect2) -> void:
 	# Hibachi, katana, and lanterns already draw bespoke form-fitting hover highlights in _draw_live_props().
 	# Reserve this overlay exclusively for the 2F incense censer so props never double-highlight.
 	if host.hovered_prop != "censer" or host.current_floor != 1 or room_r.size.x <= 1.0 or room_r.size.y <= 1.0:
@@ -713,7 +713,7 @@ static func _draw_prop_hover_glint(host, room_r: Rect2) -> void:
 	host._vfx_overlay.draw_rect(Rect2(r.position.x + 2.0, r.position.y, maxf(2.0, r.size.x - 4.0), 1.5), Color(0.96, 0.98, 1.0, 0.62 * pulse))
 
 
-static func _draw_staircase_hover_highlight(host, room_r: Rect2, font_title: Font) -> void:
+static func _draw_staircase_hover_highlight(host: Control, room_r: Rect2, font_title: Font) -> void:
 	if host.hovered_stairs.is_empty() or room_r.size.x <= 1.0 or room_r.size.y <= 1.0:
 		return
 	var rx := room_r.position.x
@@ -777,7 +777,7 @@ static func _draw_staircase_hover_highlight(host, room_r: Rect2, font_title: Fon
 		)
 
 
-static func _draw_stair_directional_badge(host, anchor: Vector2, align_right: bool, text: String, font_title: Font, pulse: float) -> void:
+static func _draw_stair_directional_badge(host: Control, anchor: Vector2, align_right: bool, text: String, font_title: Font, pulse: float) -> void:
 	if font_title == null:
 		return
 	var fs := 13
@@ -796,7 +796,7 @@ static func _draw_stair_directional_badge(host, anchor: Vector2, align_right: bo
 	UI.Typography.draw_text(host._vfx_overlay, font_title, Vector2(pill.position.x + 11.0, base_y), text, fs, text_col)
 
 
-static func _actor_head_anchor(host, visual_id: String) -> Vector2:
+static func _actor_head_anchor(host: Control, visual_id: String) -> Vector2:
 	if not host._actor_foot_points.has(visual_id):
 		return Vector2(-1.0, -1.0)
 	var foot: Vector2 = host._actor_foot_points[visual_id]
@@ -823,7 +823,7 @@ static func _actor_head_anchor(host, visual_id: String) -> Vector2:
 	return Vector2(roundf(ax), roundf(ay))
 
 
-static func _draw_life_emotes(host) -> void:
+static func _draw_life_emotes(host: Control) -> void:
 	if host._life_emotes.is_empty() or not is_instance_valid(host._vfx_overlay):
 		return
 	var p := 2.0
@@ -855,7 +855,7 @@ static func _draw_life_emotes(host) -> void:
 				_draw_px_emote_snow(host, anchor, frac, fade, phase, p)
 
 
-static func _draw_px_cell(host, origin: Vector2, gx: int, gy: int, p: float, col: Color, shadow_a := 0.52, shadow_col := Color(0.11, 0.08, 0.07)) -> void:
+static func _draw_px_cell(host: Control, origin: Vector2, gx: int, gy: int, p: float, col: Color, shadow_a := 0.52, shadow_col := Color(0.11, 0.08, 0.07)) -> void:
 	var x := roundf(origin.x + float(gx) * p)
 	var y := roundf(origin.y + float(gy) * p)
 	if shadow_a > 0.01:
@@ -865,7 +865,7 @@ static func _draw_px_cell(host, origin: Vector2, gx: int, gy: int, p: float, col
 	host._vfx_overlay.draw_rect(Rect2(x, y, p, p), col)
 
 
-static func _draw_px_emote_zzz(host, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
+static func _draw_px_emote_zzz(host: Control, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
 	var specs := [
 		{"delay": 0.00, "dx": -1.0, "dy": 4.0, "big": false},
 		{"delay": 0.14, "dx": 7.0, "dy": -6.0, "big": false},
@@ -888,7 +888,7 @@ static func _draw_px_emote_zzz(host, anchor: Vector2, frac: float, fade: float, 
 				_draw_px_cell(host, o, int(pt[0]), int(pt[1]), p, col, 0.80, ink)
 
 
-static func _draw_px_emote_tea(host, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
+static func _draw_px_emote_tea(host: Control, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
 	var bob = sin(host.elapsed * 2.6 + phase) * 1.5 - frac * 3.0
 	var o = Vector2(roundf(anchor.x - 5.0), roundf(anchor.y + 1.0 + bob))
 	var cup := Color(0.46, 0.66, 0.56, 0.96 * fade)
@@ -911,7 +911,7 @@ static func _draw_px_emote_tea(host, anchor: Vector2, frac: float, fade: float, 
 		_draw_px_cell(host, o, sx, sy, p, Color(0.99, 0.97, 0.90, sa), 0.38, Color(0.32, 0.24, 0.18))
 
 
-static func _draw_px_emote_spark(host, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
+static func _draw_px_emote_spark(host: Control, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
 	var pulse = 0.78 + 0.22 * sin(host.elapsed * 9.0 + phase)
 	var o := Vector2(roundf(anchor.x - 2.0), roundf(anchor.y - 2.0 - frac * 6.0))
 	var umber := Color(0.38, 0.21, 0.05)
@@ -928,7 +928,7 @@ static func _draw_px_emote_spark(host, anchor: Vector2, frac: float, fade: float
 	_draw_px_cell(host, o2, 0, 0, p, Color(0.98, 0.78, 0.26, fade * 0.90), 0.56, umber)
 
 
-static func _draw_px_emote_ember(host, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
+static func _draw_px_emote_ember(host: Control, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
 	var flick = sin(host.elapsed * 11.0 + phase)
 	var o := Vector2(roundf(anchor.x - 3.0), roundf(anchor.y + 1.0 - frac * 4.0))
 	var outer := Color(0.94, 0.38, 0.14, 0.95 * fade)
@@ -948,7 +948,7 @@ static func _draw_px_emote_ember(host, anchor: Vector2, frac: float, fade: float
 	_draw_px_cell(host, o, 2 if flick < 0.0 else 1, -2 - int(floorf(su * 2.5)), p, Color(1.0, 0.78, 0.30, sin(su * PI) * 0.90 * fade), 0.36)
 
 
-static func _draw_px_emote_rain(host, anchor: Vector2, _frac: float, fade: float, phase: float, p: float) -> void:
+static func _draw_px_emote_rain(host: Control, anchor: Vector2, _frac: float, fade: float, phase: float, p: float) -> void:
 	var drop_c := Color(0.28, 0.58, 0.86, 0.95 * fade)
 	var hi_c := Color(0.76, 0.92, 1.0, 0.98 * fade)
 	var ink := Color(0.08, 0.18, 0.32)
@@ -963,7 +963,7 @@ static func _draw_px_emote_rain(host, anchor: Vector2, _frac: float, fade: float
 		_draw_px_cell(host, o, 0, 2, p, Color(drop_c.r, drop_c.g, drop_c.b, a * 0.94), 0.60, ink)
 
 
-static func _draw_px_emote_snow(host, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
+static func _draw_px_emote_snow(host: Control, anchor: Vector2, frac: float, fade: float, phase: float, p: float) -> void:
 	var sway = sin(host.elapsed * 2.2 + phase) * 3.0
 	var o = Vector2(roundf(anchor.x - 2.0 + sway), roundf(anchor.y - 5.0 + frac * 7.0))
 	var ink := Color(0.14, 0.24, 0.38)

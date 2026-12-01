@@ -178,11 +178,11 @@ static func sync_zen_chrome(host: Control) -> void:
 		host.sky_chrome_layer.queue_redraw()
 
 
-static func _draw_sky_hairline(host, target: CanvasItem, x: float) -> void:
+static func _draw_sky_hairline(host: Control, target: CanvasItem, x: float) -> void:
 	target.draw_rect(Rect2(roundf(x), 11.0, 1.0, 10.0), Color(0.96, 0.92, 0.84, 0.26))
 
 
-static func _draw_sky_chrome(host) -> void:
+static func _draw_sky_chrome(host: Control) -> void:
 	if host.refs.is_empty() or host.size.x < 1 or not is_instance_valid(host.sky_chrome_layer):
 		return
 	var target = host.sky_chrome_layer
@@ -312,7 +312,7 @@ static func _draw_sky_chrome(host) -> void:
 	_draw_expedition_pulse(host, target)
 
 
-static func _draw_expedition_pulse(host, target: CanvasItem) -> void:
+static func _draw_expedition_pulse(host: Control, target: CanvasItem) -> void:
 	var txt: String = String(host._expedition_pulse_text)
 	var a: float = clampf(float(host._expedition_pulse_alpha), 0.0, 1.0)
 	if txt.is_empty() or a <= 0.02 or float(host._canopy_expand) >= 0.05:
@@ -336,7 +336,7 @@ static func _draw_expedition_pulse(host, target: CanvasItem) -> void:
 	UI.Typography.draw_text(target, font, Vector2(bx + 7.0, by + roundf((bh - font.get_height(font_sz)) * 0.5 + ascent)), txt, font_sz, Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, a))
 
 
-static func _draw_outer_rim(host) -> void:
+static func _draw_outer_rim(host: Control) -> void:
 	if not is_instance_valid(host.outer_rim_layer):
 		return
 	var w = host.size.x
@@ -366,7 +366,7 @@ static func _draw_outer_rim(host) -> void:
 		host.outer_rim_layer.draw_rect(Rect2(3.0, h - 2.0, maxf(0.0, w - 6.0), 1.0), Color(1.0, 0.80, 0.44, bot_warm))
 
 
-static func _apply_procedural_art(host, node_path: String, pack: Dictionary) -> void:
+static func _apply_procedural_art(host: Control, node_path: String, pack: Dictionary) -> void:
 	if not host.has_node(node_path):
 		return
 	var art: TextureRect = host.get_node(node_path)
@@ -386,7 +386,7 @@ static func _apply_procedural_art(host, node_path: String, pack: Dictionary) -> 
 	host.facility_packs[node_path] = pack
 
 
-static func _refresh_streetlamp_art(host, level: int) -> void:
+static func _refresh_streetlamp_art(host: Control, level: int) -> void:
 	host.streetlamp_pack = ProceduralBuildings.streetlamp_pack(level)
 	for lamp in host.streetlamps:
 		lamp.texture = host.streetlamp_pack.texture
@@ -399,7 +399,7 @@ static func _refresh_streetlamp_art(host, level: int) -> void:
 				lamp.material.set_shader_parameter("light_mask", host.streetlamp_pack.light_mask)
 
 
-static func set_headquarters_level(host, level: int) -> void:
+static func set_headquarters_level(host: Control, level: int) -> void:
 	level = clampi(level, 1, 39)
 	if host.headquarters_level == level:
 		return
@@ -448,7 +448,7 @@ static func set_headquarters_level(host, level: int) -> void:
 	host._sync_facility_lighting()
 
 
-static func _place_procedural_art(host, node_path: String, anchor_x: float, ground_y: float, max_box: Vector2) -> Rect2:
+static func _place_procedural_art(host: Control, node_path: String, anchor_x: float, ground_y: float, max_box: Vector2) -> Rect2:
 	if not host.facility_packs.has(node_path) or not host.has_node(node_path):
 		return Rect2()
 	var art: TextureRect = host.get_node(node_path)
@@ -491,7 +491,7 @@ static func _place_procedural_art(host, node_path: String, anchor_x: float, grou
 	return Rect2(art.position + vis.position, vis.size)
 
 
-static func _arrange_headquarters(host) -> void:
+static func _arrange_headquarters(host: Control) -> void:
 	if host.facility_packs.is_empty():
 		return
 	var v_origin = host.villagers.position if is_instance_valid(host.villagers) else Vector2(36.0, 32.0)

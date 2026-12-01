@@ -1,6 +1,5 @@
 extends RefCounted
 ## Desktop foraging (摇林拾薪 / 溪畔闲钓 / 28种实体鱼篓 / 传世放流 / 邻里赠鱼) save slice validator.
-const CampForage = preload("res://scripts/models/camp_forage.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 

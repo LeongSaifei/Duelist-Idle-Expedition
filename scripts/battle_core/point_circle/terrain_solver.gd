@@ -18,7 +18,7 @@ const UNIT_TOKEN_MAX := 1048576
 
 
 
-static func _unit_token(t, unit: Dictionary) -> int:
+static func _unit_token(t: RefCounted, unit: Dictionary) -> int:
 	var id := TerrainGraph._stable_id(unit)
 	if id.is_empty():
 		return 0
@@ -43,7 +43,7 @@ static func _unit_token(t, unit: Dictionary) -> int:
 	return token
 
 
-static func _witness_slot(t, unit_token: int, target_token: int) -> Dictionary:
+static func _witness_slot(t: RefCounted, unit_token: int, target_token: int) -> Dictionary:
 	var by_target = t._witness_cache.get(unit_token, null)
 	if typeof(by_target) != TYPE_DICTIONARY:
 		return {}
@@ -53,7 +53,7 @@ static func _witness_slot(t, unit_token: int, target_token: int) -> Dictionary:
 	return entry
 
 
-static func _witness_store(t, unit_token: int, target_token: int, entry: Dictionary) -> void:
+static func _witness_store(t: RefCounted, unit_token: int, target_token: int, entry: Dictionary) -> void:
 	var bucket: Dictionary = {}
 	var existing = t._witness_cache.get(unit_token, null)
 	if typeof(existing) == TYPE_DICTIONARY:
@@ -63,7 +63,7 @@ static func _witness_store(t, unit_token: int, target_token: int, entry: Diction
 	bucket[target_token] = entry
 
 
-static func _witness_drop(t, unit_token: int, target_token: int) -> void:
+static func _witness_drop(t: RefCounted, unit_token: int, target_token: int) -> void:
 	var by_target = t._witness_cache.get(unit_token, null)
 	if typeof(by_target) != TYPE_DICTIONARY:
 		return
@@ -73,7 +73,7 @@ static func _witness_drop(t, unit_token: int, target_token: int) -> void:
 		t._witness_cache.erase(unit_token)
 
 
-static func _goal_index_get(t, center: Vector2, half: Vector2, reach: float, shape: String) -> int:
+static func _goal_index_get(t: RefCounted, center: Vector2, half: Vector2, reach: float, shape: String) -> int:
 	var by_half = t._goal_index.get(center, null)
 	if typeof(by_half) != TYPE_DICTIONARY:
 		return 0
@@ -111,7 +111,7 @@ static func _goal_index_set(
 	by_shape[shape] = slot
 
 
-static func _goal_index_erase(t, center: Vector2, half: Vector2, reach: float, shape: String) -> void:
+static func _goal_index_erase(t: RefCounted, center: Vector2, half: Vector2, reach: float, shape: String) -> void:
 	var by_half = t._goal_index.get(center, null)
 	if typeof(by_half) != TYPE_DICTIONARY:
 		return
@@ -130,11 +130,11 @@ static func _goal_index_erase(t, center: Vector2, half: Vector2, reach: float, s
 		t._goal_index.erase(center)
 
 
-static func _warm_upper_bound(t, unit: Dictionary, target: Dictionary) -> float:
+static func _warm_upper_bound(t: RefCounted, unit: Dictionary, target: Dictionary) -> float:
 	return INF
 
 
-static func _validated_witness(t, entry: Dictionary, unit: Dictionary, target: Dictionary) -> float:
+static func _validated_witness(t: RefCounted, entry: Dictionary, unit: Dictionary, target: Dictionary) -> float:
 	if t.can_attack(unit, target):
 		return INF
 	var raw_position = unit.get("position", null)
@@ -225,11 +225,11 @@ static func _endpoint_feasible(
 	return TerrainGraph._segment_clear_in_graph(anchor, point, graph)
 
 
-static func _store_witness(t, unit: Dictionary, target: Dictionary) -> void:
+static func _store_witness(t: RefCounted, unit: Dictionary, target: Dictionary) -> void:
 	pass
 
 
-static func _track_cap_prunes(t, guard: int, warm_cap: bool) -> void:
+static func _track_cap_prunes(t: RefCounted, guard: int, warm_cap: bool) -> void:
 	var delta: int = int(t._query_stats["cap_anchor_prunes"]) - guard
 	if delta <= 0:
 		return
@@ -935,7 +935,7 @@ static func _global_terminal(
 	return {"cost": best if found else INF, "point": best_point, "cap_skips": cap_skips}
 
 
-static func _witness_key(t, unit: Dictionary, target: Dictionary) -> Array:
+static func _witness_key(t: RefCounted, unit: Dictionary, target: Dictionary) -> Array:
 	var unit_token := _unit_token(t, unit)
 	if unit_token <= 0:
 		return []

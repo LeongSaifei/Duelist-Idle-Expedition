@@ -89,7 +89,7 @@ func draw(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,preparing: bool=fa
 	if width<=0 or height<=0:return
 	var cell:=rect.size.x/width
 	var origin:=rect.position
-	var art:=Art.settings(map_data)
+	var _art:=Art.settings(map_data)
 	var commands:=plan(map_data)
 	if mode=="logic":
 		for y in height:
@@ -607,7 +607,7 @@ func perimeter_items(map_data: Dictionary) -> Array:
 	var result:=[]
 	var settings:=Art.settings(map_data)
 	var scene: Dictionary=Art.Library.dressing_recipe(str(settings.dressing))
-	var seed:=int(settings.seed)
+	var _seed:=int(settings.seed)
 	# Compose a few named groups; manual segment overrides always take precedence.
 	var groups:=[]
 	var field:=Art.field_theme(settings)

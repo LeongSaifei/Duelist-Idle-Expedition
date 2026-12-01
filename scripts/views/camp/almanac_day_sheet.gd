@@ -22,7 +22,7 @@ const BlessingNoteStyleBox = AlmanacChrome.BlessingNoteStyleBox
 const DayLeafStyleBox = AlmanacChrome.DayLeafStyleBox
 
 
-static func draw_vista_hover_cue(host) -> void:
+static func draw_vista_hover_cue(host: Control) -> void:
 	if host.vista_hover_cue == null or host._vista_cue_alpha <= 0.01:
 		return
 	var s: Vector2 = host.vista_hover_cue.size
@@ -41,7 +41,7 @@ static func draw_vista_hover_cue(host) -> void:
 	Typography.draw_text(host.vista_hover_cue, f, Vector2(bx + pad_x, by + 11.5), txt, 10, Color(0.965, 0.933, 0.863, a))
 
 
-static func draw_vista_corner_scrim(host) -> void:
+static func draw_vista_corner_scrim(host: Control) -> void:
 	if host.vista_corner_scrim == null:
 		return
 	var s: Vector2 = host.vista_corner_scrim.size
@@ -57,7 +57,7 @@ static func draw_vista_corner_scrim(host) -> void:
 	)
 
 
-static func draw_colophon_rule(host) -> void:
+static func draw_colophon_rule(host: Control) -> void:
 	if host.colophon_label == null:
 		return
 	var s: Vector2 = host.colophon_label.size
@@ -66,7 +66,7 @@ static func draw_colophon_rule(host) -> void:
 	host.colophon_label.draw_line(Vector2(0.0, 0.5), Vector2(s.x, 0.5), Color(0.42, 0.34, 0.24, 0.16), 1.0)
 
 
-static func build_day_sheet(host) -> void:
+static func build_day_sheet(host: Control) -> void:
 	var sheet: PanelContainer = host.get_node("Body/Cards/Details/DaySheet")
 	host.day_sheet_style = DayLeafStyleBox.new()
 	host.day_sheet_style.content_margin_left = 10
@@ -207,7 +207,7 @@ static func build_day_sheet(host) -> void:
 	host.sheet_empty_box.add_child(host.sheet_empty_note)
 
 
-static func draw_ruled_ledger_grid(host) -> void:
+static func draw_ruled_ledger_grid(host: Control) -> void:
 	var grid: GridContainer = host.get_node("Body/Cards/Month/Content/Grid")
 	var s := grid.size
 	if s.x < 60.0 or s.y < 60.0:
@@ -234,7 +234,7 @@ static func draw_ruled_ledger_grid(host) -> void:
 			grid.draw_line(Vector2(x, y - 2.5), Vector2(x, y + 2.5), tick_col, 1.0)
 
 
-static func draw_day_cell_decor(host, cell_index: int) -> void:
+static func draw_day_cell_decor(host: Control, cell_index: int) -> void:
 	if cell_index < 0 or cell_index >= host.dates.size() or cell_index >= host.cell_meta.size():
 		return
 	var meta: Dictionary = host.cell_meta[cell_index]
@@ -330,7 +330,7 @@ static func draw_day_cell_decor(host, cell_index: int) -> void:
 		cell.draw_line(Vector2(w - m, h - m), Vector2(w - m, h - m - arm), corner_col, 1.3)
 
 
-static func refresh_day_sheet(host) -> void:
+static func refresh_day_sheet(host: Control) -> void:
 	if host.calendar == null or host.today.is_empty() or host.selected_day_num < 1:
 		return
 	var day_num: int = int(host.selected_day_num)

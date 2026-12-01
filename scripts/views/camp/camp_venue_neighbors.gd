@@ -619,7 +619,7 @@ func _draw_overlay() -> void:
 		var foot := Vector2(floorf(float(a.norm_x) * size.x), floorf(float(lane.y) * size.y))
 		var is_pet := nid.begins_with("pet_")
 		var info: Dictionary = _npcs_by_id.get(nid, {})
-		var venue_done := bool(info.get("venue_done_today", false))
+		var _venue_done := bool(info.get("venue_done_today", false))
 		var asleep := bool(a.get("sleeping", false))
 
 		# Subtle grounded contact shadow beneath feet

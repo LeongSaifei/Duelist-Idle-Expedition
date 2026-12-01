@@ -12,7 +12,7 @@ const SKY_TUNIC = CampVillagersSpecs.SKY_TUNIC
 const RAINBOW_SPARK_COLORS = CampVillagersSpecs.RAINBOW_SPARK_COLORS
 
 
-static func set_npc_highlights(host, birthdays: Array, stories: Array, spouse: String) -> void:
+static func set_npc_highlights(host: Control, birthdays: Array, stories: Array, spouse: String) -> void:
 	host.birthday_npc_ids.clear()
 	for v in birthdays:
 		host.birthday_npc_ids.append(String(v))
@@ -24,7 +24,7 @@ static func set_npc_highlights(host, birthdays: Array, stories: Array, spouse: S
 	host.queue_redraw()
 
 
-static func set_npc_status_sets(host, wishes: Array, favors: Array, close_friends: Array, ungreeted: Array, new_spouse_id := "") -> void:
+static func set_npc_status_sets(host: Control, wishes: Array, favors: Array, close_friends: Array, ungreeted: Array, new_spouse_id := "") -> void:
 	host.wish_npc_ids.clear()
 	for v in wishes:
 		host.wish_npc_ids.append(String(v))
@@ -42,7 +42,7 @@ static func set_npc_status_sets(host, wishes: Array, favors: Array, close_friend
 	host.queue_redraw()
 
 
-static func sync_npc_status_from_snapshot(host, snapshot: Dictionary) -> void:
+static func sync_npc_status_from_snapshot(host: Control, snapshot: Dictionary) -> void:
 	var npcs_snap: Dictionary = snapshot.get("camp_npcs", {}) if snapshot.get("camp_npcs") is Dictionary else {}
 	var wish_ids: Array = npcs_snap.get("wish_ids", [])
 	var favor_ids: Array = []
@@ -62,7 +62,7 @@ static func sync_npc_status_from_snapshot(host, snapshot: Dictionary) -> void:
 	set_npc_status_sets(host, wish_ids, favor_ids, close_ids, ungreet_ids, String(npcs_snap.get("spouse_id", "")))
 
 
-static func set_fishing_companion(host, active: bool, pond_pos: Vector2) -> bool:
+static func set_fishing_companion(host: Control, active: bool, pond_pos: Vector2) -> bool:
 	host.fishing_companion_active = active and not String(host.spouse_npc_id).is_empty()
 	host.fishing_pond_pos = pond_pos
 	if host.fishing_companion_active:
@@ -77,7 +77,7 @@ static func set_fishing_companion(host, active: bool, pond_pos: Vector2) -> bool
 	return false
 
 
-static func step_hover_probe(host, dt: float) -> void:
+static func step_hover_probe(host: Control, dt: float) -> void:
 	for r in host.residents:
 		r["hover_react"] = maxf(0.0, float(r.get("hover_react", 0.0)) - dt)
 		r["hover_cd"] = maxf(0.0, float(r.get("hover_cd", 0.0)) - dt)
@@ -95,7 +95,7 @@ static func step_hover_probe(host, dt: float) -> void:
 		host.trigger_hover_probe(mp)
 
 
-static func step_residents(host, dt: float) -> void:
+static func step_residents(host: Control, dt: float) -> void:
 	var mode: String = host.weather_mode()
 	var phase: String = host.time_phase()
 	var phenom: String = host.active_phenomenon()
@@ -216,7 +216,7 @@ static func step_residents(host, dt: float) -> void:
 			r.state = host._target_resident_phenomenon_state(r, phenom)
 
 
-static func try_start_social_visit(host) -> void:
+static func try_start_social_visit(host: Control) -> void:
 	var visitors: Array[Dictionary] = []
 	for r in host.residents:
 		var st := String(r.get("state", "inside"))
@@ -246,7 +246,7 @@ static func try_start_social_visit(host) -> void:
 	mover["state"] = "social_walk"
 
 
-static func step_commuters(host, dt: float) -> void:
+static func step_commuters(host: Control, dt: float) -> void:
 	var keys: Array[String] = host._door_keys()
 	if keys.size() < 2:
 		return
@@ -406,7 +406,7 @@ static func step_commuters(host, dt: float) -> void:
 					c.timer = host._rng.randf_range(1.2, 2.5) if arch == "elder" else host._rng.randf_range(0.8, 1.8)
 
 
-static func step_pets(host, dt: float) -> void:
+static func step_pets(host: Control, dt: float) -> void:
 	var mode: String = host.weather_mode()
 	var phase: String = host.time_phase()
 	var phenom: String = host.active_phenomenon()
@@ -475,7 +475,7 @@ static func step_pets(host, dt: float) -> void:
 				pet.state = "trot"
 
 
-static func step_watchman(host, dt: float) -> void:
+static func step_watchman(host: Control, dt: float) -> void:
 	if host.watchman.is_empty():
 		return
 	var keys: Array[String] = host._door_keys()
@@ -537,14 +537,14 @@ static func step_watchman(host, dt: float) -> void:
 			host.watchman.clap_phase = 0.0
 
 
-static func is_resident_working(host, role_name: String) -> bool:
+static func is_resident_working(host: Control, role_name: String) -> bool:
 	for r in host.residents:
 		if String(r.role) == role_name:
 			return String(r.state) == "work" and float(r.alpha) > 0.8
 	return false
 
 
-static func step_particles(host, dt: float) -> void:
+static func step_particles(host: Control, dt: float) -> void:
 	var sched = Calendar.night_schedule(host.minute, 0.5)
 	var hearth_on := float(sched.forge_hearth)
 	var cold_boost = 1.0 + clampf((8.0 - host.temperature) / 14.0, 0.0, 1.0) * 0.95 + host.snow_depth * 0.5

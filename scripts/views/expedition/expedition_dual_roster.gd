@@ -187,8 +187,8 @@ class HeroTile extends PanelContainer:
 		UI.set_copy(job_lbl, String(entry.get("job", "")))
 		col.add_child(job_lbl)
 
-		var stats: Dictionary = entry.get("stats", {})
-		var power := int(entry.get("power", 0))
+		var _stats: Dictionary = entry.get("stats", {})
+		var _power := int(entry.get("power", 0))
 
 		_drop_overlay = Control.new()
 		_drop_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE

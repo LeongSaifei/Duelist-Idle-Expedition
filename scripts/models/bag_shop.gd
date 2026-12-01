@@ -18,7 +18,6 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
 const Supplies = preload("res://scripts/models/expedition_supplies.gd")
-const CampForage = preload("res://scripts/models/camp_forage.gd")
 
 static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.season_names"])
 
@@ -765,7 +764,7 @@ static func _purchase_quote(read: Dictionary, offers: Array, action: String, id 
 		"cost": 0, "gold_cost": price, "qty": count, "remaining": remaining, "used": used}
 
 
-static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
+static func snapshot_bag(model: RefCounted, forge_snap: Dictionary = {}) -> Dictionary:
 	var st: Dictionary = model.state
 	var inv := _read_inventory(st)
 	var camp := maxi(1, int(st.get("camp", 1)))
@@ -1125,7 +1124,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 	}
 
 
-static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
+static func snapshot_shop(model: RefCounted, forge_snap: Dictionary = {}) -> Dictionary:
 	var day_n: int = model.journey_day()
 	var st := _shop_for_day(model.state, day_n, CalendarModel.context_of(model))
 	var camp := maxi(1, int(st.get("camp", 1)))

@@ -414,7 +414,7 @@ static func _draw_region_landmark(img: Image, w: int, h: int, gy: int, r: int, p
 	var leaf_hi: Color = p.leaf_hi
 	var acc_c: Color = p.acc
 	var mid_c: Color = p.mid
-	var far_c: Color = p.far
+	var _far_c: Color = p.far
 	match r:
 		0: # 风语林地：清溪卵石 + 拱形朱栏木桥 + 层叠古杉与摇曳青竹
 			PixelPainter.tint_ellipse(img, w / 2, gy + gh / 2 + 1, int(float(w) * 0.34), maxi(3, gh / 2 - 1), acc_c)

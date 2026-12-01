@@ -299,12 +299,12 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		var personality := String(npc.get("personality", ""))
 		if not personality.is_empty():
 			facts.append(["personality", GameText.codex_ui("fact.personality"), personality])
-		var sig_id := String(ninfo.get("signature_trinket_id", CampNpcs.Trinkets.signature_id_for(id)))
+		var _sig_id := String(ninfo.get("signature_trinket_id", CampNpcs.Trinkets.signature_id_for(id)))
 		var sig_name := String(ninfo.get("signature_trinket_name", String(CampNpcs.Trinkets.signature_def_for(id).get("name", ""))))
 		if not sig_name.is_empty():
 			var sig_tag := GameText.codex_ui("codex_v10.trinket.owned" if bool(ninfo.get("signature_trinket_owned", false)) else "codex_v10.trinket.unowned")
 			facts.append(["trinket", GameText.codex_ui("fact.trinket"), CopyFormat.meta(sig_name, sig_tag)])
-		var ks_id := String(ninfo.get("keepsake_id", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("id", ""))))
+		var _ks_id := String(ninfo.get("keepsake_id", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("id", ""))))
 		var ks_name := String(ninfo.get("keepsake_name", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("name", ""))))
 		if not ks_name.is_empty():
 			var ks_tag := GameText.codex_ui("codex_v10.keepsake.claimed") if bool(ninfo.get("keepsake_claimed", false)) else CopyFormat.level(CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL)

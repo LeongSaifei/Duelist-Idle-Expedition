@@ -5,7 +5,7 @@ const WindowMode = preload("res://scripts/views/shared/window_mode.gd")
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 
 
-static func apply_preferences(view, values: Dictionary) -> void:
+static func apply_preferences(view: Control, values: Dictionary) -> void:
 	var environment: Variant = values.get("camp_environment", {})
 	view.pages.settings.set_developer_mode(environment is Dictionary and environment.get("developer", false) == true)
 	var thunder: Variant = values.get("thunder_enabled", true)
@@ -111,7 +111,7 @@ static func apply_preferences(view, values: Dictionary) -> void:
 	view._sync_dock_mode()
 
 
-static func get_preferences(view) -> Dictionary:
+static func get_preferences(view: Control) -> Dictionary:
 	var amb_enabled: bool = view.refs.ambient_audio.button_pressed if view.refs.has("ambient_audio") else view.camp_dock.ambient_audio_enabled
 	var audio_prefs = view._services().audio.export_preferences()
 	return {

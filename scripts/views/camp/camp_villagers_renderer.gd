@@ -217,7 +217,7 @@ static func draw_all(host: Control) -> void:
 	if font != null and not host.hovered_npc_id.is_empty() and not active_bubble_ids.has(host.hovered_npc_id):
 		var hentry := CampNpcs.npc_of(host.hovered_npc_id)
 		if not hentry.is_empty():
-			var is_sp: bool = (host.hovered_npc_id == host.spouse_id)
+			var _is_sp: bool = (host.hovered_npc_id == host.spouse_id)
 			var hname := String(hentry.get("name", ""))
 			var hbday: bool = host.birthday_npc_ids.has(host.hovered_npc_id)
 			var hstory: bool = host.story_npc_ids.has(host.hovered_npc_id)

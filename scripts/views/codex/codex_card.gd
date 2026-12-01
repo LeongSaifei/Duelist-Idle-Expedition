@@ -449,7 +449,7 @@ func _sync_state() -> void:
 	var hover := is_hovered() and is_visible_in_tree()
 	var focused := has_focus() and is_visible_in_tree() and UI.is_keyboard_focus_visible()
 	focus_frame.visible = focused
-	var active := not disabled and (hover or focused or selected_card)
+	var _active := not disabled and (hover or focused or selected_card)
 	set_process(motion_enabled and hover and not disabled)
 	_sync_actor_motion()
 	var key := (1 if hover else 0) + (2 if focused else 0) + (4 if disabled else 0) + (8 if selected_card else 0) + (16 if _craft_tier == "unseen" else 0)

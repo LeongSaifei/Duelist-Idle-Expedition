@@ -287,7 +287,7 @@ func _debug_edge_precise(record: Dictionary, first_id: String, second_id: String
 			continue
 		var pa: Vector2 = first["position"]
 		var pb: Vector2 = second["position"]
-		var center := pa.distance_to(pb)
+		var _center := pa.distance_to(pb)
 		var edge := _edge_between(pa, float(first["radius"]), pb, float(second["radius"]))
 		print("t=%d edge=%.15f over=%.15f ph=%s a=(%.15f,%.15f) b=(%.15f,%.15f)" % [
 			index, edge, edge - range_value - 1e-9, _phase(snaps[index], first_id),

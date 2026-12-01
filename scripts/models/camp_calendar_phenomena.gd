@@ -5,7 +5,7 @@ extends RefCounted
 const _RareWeather = preload("res://scripts/models/camp_rare_weather.gd")
 
 
-static func celestial_at(cal, day_num: int, season: int, minute: float) -> Dictionary:
+static func celestial_at(cal: Object, day_num: int, season: int, minute: float) -> Dictionary:
 	var safe_day := maxi(1, day_num)
 	var d: Dictionary = cal.date_dict(safe_day)
 	var s := clampi(season, 0, cal.SEASONS_PER_YEAR - 1)
@@ -70,7 +70,7 @@ static func celestial_at(cal, day_num: int, season: int, minute: float) -> Dicti
 	}
 
 
-static func intraday_weather_arc(cal, day_num: int, base_weather: int, season: int) -> Dictionary:
+static func intraday_weather_arc(cal: Object, day_num: int, base_weather: int, season: int) -> Dictionary:
 	var weathers: Array = cal.WEATHERS
 	var safe_day := maxi(1, day_num)
 	var s := clampi(season, 0, cal.SEASONS_PER_YEAR - 1)
@@ -141,7 +141,7 @@ static func intraday_weather_arc(cal, day_num: int, base_weather: int, season: i
 	}
 
 
-static func intraday_profile(cal, day_num: int, base_weather: int, season: int, minute: float) -> Dictionary:
+static func intraday_profile(cal: Object, day_num: int, base_weather: int, season: int, minute: float) -> Dictionary:
 	var weathers: Array = cal.WEATHERS
 	var safe_day := maxi(1, day_num)
 	var m := fposmod(minute, 1440.0)
@@ -206,7 +206,7 @@ static func intraday_profile(cal, day_num: int, base_weather: int, season: int, 
 	}
 
 
-static func phenomena_at(cal, day_num: int, season: int, weather: int, minute: float, wind := 0.0, temp := 12.0, daylight_x := -1.0) -> Dictionary:
+static func phenomena_at(cal: Object, day_num: int, season: int, weather: int, minute: float, wind := 0.0, temp := 12.0, daylight_x := -1.0) -> Dictionary:
 	var weathers: Array = cal.WEATHERS
 	var safe_day := maxi(1, day_num)
 	var s := clampi(season, 0, cal.SEASONS_PER_YEAR - 1)
@@ -368,7 +368,7 @@ static func phenomena_at(cal, day_num: int, season: int, weather: int, minute: f
 	}
 
 
-static func daily_phenomenon_windows(cal, day_num: int, season: int, weather: int, wind_hint := 0.15) -> Array[Dictionary]:
+static func daily_phenomenon_windows(cal: Object, day_num: int, season: int, weather: int, wind_hint := 0.15) -> Array[Dictionary]:
 	var weathers: Array = cal.WEATHERS
 	var specs: Array = cal.SPECS
 	var safe_day := maxi(1, day_num)
@@ -493,7 +493,7 @@ static func _make_weather_blessing(row: Array) -> Dictionary:
 	return out
 
 
-static func climate_blessing_at(cal, day_num: int, season: int, weather: int, _minute := 720.0, festival_id := "", event_id := "") -> Dictionary:
+static func climate_blessing_at(cal: Object, day_num: int, season: int, weather: int, _minute := 720.0, festival_id := "", event_id := "") -> Dictionary:
 	var safe_day := maxi(1, day_num)
 	var s := clampi(season, 0, cal.SEASONS_PER_YEAR - 1)
 	var w := clampi(weather, 0, cal.WEATHERS.size() - 1)

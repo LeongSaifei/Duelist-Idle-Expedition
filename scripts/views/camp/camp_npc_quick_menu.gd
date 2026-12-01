@@ -802,8 +802,8 @@ func _draw_hover_slip() -> void:
 	if font == null:
 		return
 	var bounds := (_hover_slip.get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(-12.0)
-	var visible_y := Vector2(bounds.position.y, bounds.end.y)
-	var below_y := _tray.size.y + 8.0
+	var _visible_y := Vector2(bounds.position.y, bounds.end.y)
+	var _below_y := _tray.size.y + 8.0
 	var anchor := HoverPlacement.rect_in(_hover_slip, _tray)
 	if _beads_hovered:
 		var txt := GameText.npc_interactions("camp_neighbor_dossier.draw_hover_slip.txt") % [_tea_rem, _tea_max]

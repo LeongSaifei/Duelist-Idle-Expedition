@@ -83,7 +83,7 @@ class Worker:
     var _definitions: Dictionary
     var _options: Dictionary
 
-    func _init(shared, map_data: Dictionary, placements: Array, definitions: Dictionary, options: Dictionary) -> void:
+    func _init(shared: RefCounted, map_data: Dictionary, placements: Array, definitions: Dictionary, options: Dictionary) -> void:
         _shared = shared
         _map = map_data
         _placements = placements

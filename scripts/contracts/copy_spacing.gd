@@ -36,7 +36,7 @@ static func clean(text: String) -> String:
 	return replace_legacy(text).lstrip(EDGE_SPACES).rstrip(EDGE_SPACES)
 
 
-static func join_parts(parts, separator := GAP) -> String:
+static func join_parts(parts: Variant, separator := GAP) -> String:
 	var cleaned := PackedStringArray()
 	for part in parts:
 		var text := clean(str(part))

@@ -410,7 +410,7 @@ func _draw_hinoki_ema_shape(canvas: Control, r: Rect2, halo_col: Color, hovered:
 	var x1 := r.end.x
 	var y1 := r.end.y
 	var w := x1 - x0
-	var h := y1 - y0
+	var _h := y1 - y0
 	var cx := floorf((x0 + x1) * 0.5)
 	var peak_drop := 5.0
 

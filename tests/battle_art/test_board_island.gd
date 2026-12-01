@@ -78,7 +78,7 @@ func _run() -> void:
 	cedar.map.visual.cells["0,0"]={"material":"cedar","variant":2,"locked":true}
 	check(Art.validate(cedar.map).is_empty() and Layout.build(cedar.map).floor[0].id=="ground/cedar_02","locked cedar selection validates and retains its exact variant")
 	var renderer=preload("res://scripts/battle_art/board_art_renderer.gd").new()
-	var groups: Array=renderer.perimeter_items(document.map)
+	var _groups: Array=renderer.perimeter_items(document.map)
 	document.map.visual.edge_style="garden"
 	check(Island.build(document.map).faces.is_empty(),"garden style omits cliff modules")
 	check(Layout.build(document.map).wet==before.wet,"style switch preserves exact river topology")

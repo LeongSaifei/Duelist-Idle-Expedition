@@ -1095,7 +1095,7 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 	if journal_cap_label != null:
 		journal_cap_label.visible = owned
 		if owned:
-			var level := int(data.get("member", {}).get("level", 1))
+			var _level := int(data.get("member", {}).get("level", 1))
 			var cap := int(data.get("level_cap", 1))
 			var at_cap := bool(data.get("level_at_limit", false))
 			UI.set_copy(journal_cap_label, "/%d" % cap)

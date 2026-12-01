@@ -189,7 +189,7 @@ static func _facility_whispers(snapshot: Dictionary, hints: Dictionary, dock: Co
 	}
 
 
-static func bind_camp_signals(view) -> void:
+static func bind_camp_signals(view: Control) -> void:
 	var camp = view.pages.camp
 	camp.lobby_refresh_requested.connect(func():
 		var pref: String = camp.recruit_preference() if camp.has_method("recruit_preference") else ""

@@ -698,7 +698,7 @@ func _ordered_stations() -> Array[String]:
 
 func _relayout() -> void:
 	var vw := size.x if size.x > 100.0 else 1120.0
-	var vh := size.y if size.y > 100.0 else 700.0
+	var _vh := size.y if size.y > 100.0 else 700.0
 
 	# Edge peek rects for seamless diegetic adjacent-station navigation
 	var order := _ordered_stations()

@@ -124,7 +124,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	browser.journal_tabs.current_tab=1
 	var predicted: Dictionary=game.presentation.members.knight.display_member.duplicate(true)
 	predicted.gear+=1
-	var expected: Dictionary=preload("res://scripts/models/game_data.gd").stats(predicted)
+	var _expected: Dictionary=preload("res://scripts/models/game_data.gd").stats(predicted)
 	check.call(browser.weapon_forge.visible and browser.equip_tile_rows.interval.val.text.begins_with("%.2f"%float(game.presentation.members.knight.stats.interval)), "roster: equipment tab displays procedural weapon forge and attack interval")
 	check.call(not browser.equip_tile_rows.def.delta.visible, "roster: unchanged defense hides superfluous delta badge")
 	check.call(browser.equipment_cost.get_parent()==browser.equipment_footer.get_child(0), "roster: material cost lives inside the fixed forge footer")

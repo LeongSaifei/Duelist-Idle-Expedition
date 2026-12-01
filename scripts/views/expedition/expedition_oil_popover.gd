@@ -166,7 +166,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	var oname := String(entry.get("name", oid))
 	var eff := String(entry.get("effect_text", entry.get("subtitle", "")))
 	var stock := int(entry.get("stock", 0))
-	var accent := Color(String(entry.get("accent", "8f6b43")))
+	var _accent := Color(String(entry.get("accent", "8f6b43")))
 	var apply_offers: Array = entry.get("apply_actions", [])
 	var offer: Dictionary = apply_offers[_selected_team] if _selected_team < apply_offers.size() and apply_offers[_selected_team] is Dictionary else {}
 	var ok := bool(offer.get("ok", false))

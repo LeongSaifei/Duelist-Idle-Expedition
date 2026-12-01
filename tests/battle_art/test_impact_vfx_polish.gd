@@ -231,7 +231,7 @@ func _test_hitstop_jitter_kill_flash_zoom_lockstep(battle: Battle, map: Dictiona
 
 	var zoom_before := battle.view_zoom
 	var pan_before := battle.view_pan
-	var lights_before := battle._combat_light.lights.size()
+	var _lights_before := battle._combat_light.lights.size()
 
 	# Boss heavy hit -> 26% dim + shockwave + hitstop jitter ONLY on struck target + zoom punch
 	var boss_hit := [{

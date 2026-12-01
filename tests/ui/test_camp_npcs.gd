@@ -236,12 +236,12 @@ func _test_model_and_pacing(check: Callable) -> void:
 
 	# Meeting all 36 neighbors at Lv.30 (advancing days as Tea Spirit refills) unlocks npc_meet_all & Codex milestones
 	model.state.camp = 30
-	var greet_batch := 0
+	var _greet_batch := 0
 	for id in CampNpcs.all_ids():
 		if CampNpcs.tea_spirit_remaining(model.state, model.journey_day()) <= 0:
 			model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
 		model.execute("npc_interact", id + "@greet")
-		greet_batch += 1
+		_greet_batch += 1
 	for day_step in range(15):
 		model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
 		model.execute("npc_interact", "innkeeper_osuzu@greet")

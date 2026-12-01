@@ -406,7 +406,7 @@ static func _draw_new_year(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var camp := _fac(ctx, "camp")
 	var ach := _fac(ctx, "achievements")
 	var roster := _fac(ctx, "roster")
-	var forge := _fac(ctx, "forge")
+	var _forge := _fac(ctx, "forge")
 	var pvp := _fac(ctx, "pvp")
 	var cr: Rect2 = camp.rect
 	var ar: Rect2 = ach.rect
@@ -493,7 +493,7 @@ static func _draw_hanami(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var roster := _fac(ctx, "roster")
 	var ach := _fac(ctx, "achievements")
 	var cr: Rect2 = camp.rect
-	var rr: Rect2 = roster.rect
+	var _rr: Rect2 = roster.rect
 	var ar: Rect2 = ach.rect
 
 	# 2a. Soft pastel-rose sakura twilight ground glow across the lane
@@ -944,7 +944,7 @@ static func _draw_christmas(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var roster := _fac(ctx, "roster")
 	var camp := _fac(ctx, "camp")
 	var ach := _fac(ctx, "achievements")
-	var pvp := _fac(ctx, "pvp")
+	var _pvp := _fac(ctx, "pvp")
 	var cr: Rect2 = camp.rect
 	var gy := roundf(float(camp.ground_y))
 
@@ -1111,7 +1111,7 @@ static func _draw_new_years_eve(canvas: CanvasItem, ctx: Dictionary) -> void:
 # ---------------------------------------------------------------------------
 static func _draw_caravan_market(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
-	var t: float = ctx.t
+	var _t: float = ctx.t
 	var sway: float = ctx.sway
 	var roster := _fac(ctx, "roster")
 	var forge := _fac(ctx, "forge")

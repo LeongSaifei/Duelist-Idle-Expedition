@@ -522,7 +522,7 @@ static func _draw_sell_desk(h: Control, c: Control) -> void:
 static func _draw_giant_brass_scale(h: Control, c: Control) -> void:
 	var panel_r := Rect2(568.0, 86.0, 456.0, 382.0)
 	var cx := panel_r.get_center().x - 8.0
-	var base_y := panel_r.end.y - 26.0
+	var _base_y := panel_r.end.y - 26.0
 	var pivot := Vector2(cx, panel_r.position.y + 82.0)
 	var brass_dk := Color("6e4c17")
 	var brass_md := Color("cc9c3f")

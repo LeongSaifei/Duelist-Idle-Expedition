@@ -945,8 +945,6 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	host.tug_of_war_bar.visible = true
 	host.wave_label.visible = true
 
-	var ally_alive  := 0
-	var enemy_alive  := 0
 	var ally_hp  := 0.0
 	var enemy_hp  := 0.0
 	var has_boss  := false
@@ -959,12 +957,8 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		var team  := String(unit.get("team", "red"))
 		if team == "red":
 			ally_hp += hp
-			if hp > 0.0:
-				ally_alive += 1
 		else:
 			enemy_hp += hp
-			if hp > 0.0:
-				enemy_alive += 1
 			if bool(unit.get("boss", false)):
 				has_boss = true
 				boss_hp += hp
@@ -1110,7 +1104,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 static func _update_status_caption(host: Control, snapshot: Dictionary, wave: int, waves: int,
 		resting: bool, timeout_warn: bool) -> void:
 	var team := int(snapshot.get("team", 0))
-	var surface := &"dark" if host._hud_palette.dark else &"light"
+	var _surface := &"dark" if host._hud_palette.dark else &"light"
 	host.team_flag.texture = UIIcons.team_banner(team, TEAM_FLAG_SIZE)
 	host.team_flag.accessibility_name = Glossary.team_name(team)
 	var ink: Color = Color(host._hud_palette.ink).lerp(Color(host._hud_palette.muted), 0.25)

@@ -134,11 +134,11 @@ static func arrow_step(before_text: String, after_text: String) -> String:
 	return "%s%s%s" % [before_text, SEP_ARROW, after_text]
 
 
-static func meta(left, right) -> String:
+static func meta(left: Variant, right: Variant) -> String:
 	return join_meta([left, right])
 
 
-static func join_meta(parts, sep := META_SPACE) -> String:
+static func join_meta(parts: Variant, sep := META_SPACE) -> String:
 	return Spacing.join_parts(parts, sep)
 
 

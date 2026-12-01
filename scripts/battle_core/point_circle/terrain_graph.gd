@@ -13,7 +13,7 @@ const FLOYD_VERTEX_LIMIT := 240
 
 
 
-static func _build_graph(t, body_size: Vector2) -> Dictionary:
+static func _build_graph(t: RefCounted, body_size: Vector2) -> Dictionary:
 	var started := Time.get_ticks_usec()
 	t._query_stats["point_graph_builds"] = int(t._query_stats.get("point_graph_builds", 0)) + 1
 	var half := Vector2(maxf(body_size.x, 0.0) * 0.5, maxf(body_size.y, 0.0) * 0.5)
@@ -466,7 +466,7 @@ static func _apsp_floyd(adjacency: Array, vertices: Array) -> Dictionary:
 				next[source][target] = target
 	for middle in range(count):
 		var dist_middle: Array = dist[middle]
-		var next_middle: Array = next[middle]
+		var _next_middle: Array = next[middle]
 		for source in range(count):
 			var via_middle := float(dist[source][middle])
 			if via_middle >= INF * 0.5:

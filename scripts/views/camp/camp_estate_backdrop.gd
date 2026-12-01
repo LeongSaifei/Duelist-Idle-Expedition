@@ -449,7 +449,7 @@ func _draw() -> void:
 
 	var sun_alt := celestial.y
 	var sun_x_n := clampf(celestial.x, 0.08, 0.92)
-	var sky_bot := _tint_env(Color("b4bea6"), dark, dusk)
+	var _sky_bot := _tint_env(Color("b4bea6"), dark, dusk)
 
 	# 3. Distant mountain ridge + cedar grove baked once per climate/size bucket via BakedLayer2D (SubViewport UPDATE_ONCE).
 	if is_instance_valid(_horizon_bake):

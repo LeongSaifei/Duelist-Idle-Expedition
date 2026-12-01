@@ -424,7 +424,7 @@ func _refresh_talent() -> void:
 	var data: Dictionary = presentation.members.get(talent_id, {})
 	talent_block.visible = bool(data.get("owned", false))
 	var talent: Dictionary = data.get("talent", {})
-	var tiers: Dictionary = data.get("talent_tiers", {})
+	var _tiers: Dictionary = data.get("talent_tiers", {})
 	var owned := bool(data.get("owned", false))
 	var attempt := int(data.get("talent_attempt", 0))
 	var talisman_qty := 0

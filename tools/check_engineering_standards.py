@@ -13,6 +13,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
+from collections import defaultdict
 import json
 import re
 import subprocess
@@ -28,8 +30,111 @@ PRINT_WHITELIST = {
     "scripts/sprites/sprite_animation_preview.gd",
     "scripts/backgrounds/animation_preview.gd",
 }
+LAYER_FORBIDDEN: dict[str, set[str]] = {
+    "battle_core": {"models", "services", "views", "controllers"},
+    "services": {"views", "controllers"},
+    "models": {"views", "controllers"},
+    "contracts": {"views", "controllers"},
+    "views": {"models", "controllers"},
+}
+CONTRACTS_MODEL_FACADE_WHITELIST = {
+    "scripts/contracts/game_catalog_view.gd",
+    "scripts/contracts/camp_npc_catalog_view.gd",
+    "scripts/contracts/codex_contract.gd",
+    "scripts/contracts/page_contract.gd",
+}
 NEW_VIEW_MAX_LINES = 1200
 CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def _split_top_level(text: str) -> list[str]:
+    """Split comma-separated parameter text ignoring nested (), [], {}, and string literals."""
+    parts: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    in_str: str | None = None
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_str:
+            buf.append(ch)
+            if ch == "\\" and i + 1 < n:
+                buf.append(text[i + 1])
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+        else:
+            if ch in ('"', "'"):
+                in_str = ch
+                buf.append(ch)
+            elif ch in "([{":
+                depth += 1
+                buf.append(ch)
+            elif ch in ")]}":
+                depth = max(0, depth - 1)
+                buf.append(ch)
+            elif ch == "," and depth == 0:
+                parts.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(ch)
+        i += 1
+    if buf:
+        parts.append("".join(buf).strip())
+    return [p for p in parts if p]
+
+
+def _extract_func_signature(line: str) -> tuple[str, str, bool] | None:
+    """Return (func_name, params_str, has_return_type) for single-line GDScript func headers."""
+    m = re.match(r"^\s*(?:static\s+)?func\s+([A-Za-z_]\w*)\s*\(", line)
+    if not m:
+        return None
+    depth = 1
+    in_str: str | None = None
+    i = m.end()
+    n = len(line)
+    while i < n and depth > 0:
+        ch = line[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+        else:
+            if ch in ('"', "'"):
+                in_str = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+        i += 1
+    if depth != 0:
+        return None
+    params_str = line[m.end() : i - 1]
+    tail = line[i:].split("#", 1)[0].strip()
+    has_return = "->" in tail
+    return m.group(1), params_str, has_return
+
+
+def _count_untyped_in_lines(lines: list[str]) -> tuple[int, int]:
+    """Return (untyped_params, untyped_returns) for a GDScript file's lines."""
+    untyped_params = 0
+    untyped_returns = 0
+    for line in lines:
+        sig = _extract_func_signature(line)
+        if not sig:
+            continue
+        _, params_str, has_return = sig
+        if not has_return:
+            untyped_returns += 1
+        for param in _split_top_level(params_str):
+            head = param.split("=", 1)[0]
+            if ":" not in head:
+                untyped_params += 1
+    return untyped_params, untyped_returns
 
 
 def _extract_gd_string_literals(line: str) -> list[str]:
@@ -293,6 +398,94 @@ def check_hard_red_lines() -> list[str]:
             if raw_print_re.search(code):
                 errors.append(f"{rel}:{idx}: raw print() forbidden in runtime scripts (use AppServices.of(self).logger)")
 
+    # 15. Full 6-layer DAG dependency boundary enforcement
+    layer_preload_re = re.compile(r'(?:preload|load)\(\s*["\']res://scripts/([^"\']+)["\']')
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        parts = rel.split("/")
+        src_layer = parts[1] if len(parts) > 2 else "root"
+        forbidden_targets = LAYER_FORBIDDEN.get(src_layer, set())
+        for idx, line in enumerate(gd.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            for m in layer_preload_re.finditer(line):
+                target = m.group(1)
+                dst_layer = target.split("/")[0] if "/" in target else "root"
+                if dst_layer in forbidden_targets:
+                    errors.append(
+                        f"{rel}:{idx}: forbidden layer dependency {src_layer} -> {dst_layer} (scripts/{target})"
+                    )
+                elif src_layer == "contracts" and dst_layer == "models" and rel not in CONTRACTS_MODEL_FACADE_WHITELIST:
+                    errors.append(
+                        f"{rel}:{idx}: contracts -> models only allowed for read-only catalog facades (scripts/{target})"
+                    )
+
+    # 16. Full-repo UID hygiene (paired .gd.uid across tests/addons/tools, zero orphans/duplicates),
+    #     .tscn [connection] method verification, Python tool syntax check, and SaveStore fixture parity.
+    for folder in ("tests", "addons", "tools"):
+        for gd in _iter_gd_files(folder):
+            if not Path(f"{gd}.uid").exists():
+                rel = gd.relative_to(ROOT).as_posix()
+                errors.append(f"{rel}: missing sibling .gd.uid (run Godot --headless --path . --import)")
+    uid_owners: dict[str, list[str]] = defaultdict(list)
+    for uid_file in sorted(ROOT.rglob("*.uid")):
+        rel = uid_file.relative_to(ROOT).as_posix()
+        if rel.startswith((".godot/", "archive/", ".local/", ".tools/", "outputs/", "artifacts/")):
+            continue
+        target = Path(str(uid_file)[:-4])
+        if not target.exists():
+            errors.append(f"{rel}: orphan .uid file (target '{target.relative_to(ROOT).as_posix()}' missing)")
+        uid_val = uid_file.read_text(encoding="utf-8", errors="ignore").strip()
+        if uid_val:
+            uid_owners[uid_val].append(rel)
+    for uid_val, owners in sorted(uid_owners.items()):
+        if len(owners) > 1:
+            errors.append(f"Duplicate UID {uid_val} shared by: {', '.join(owners)}")
+
+    conn_re = re.compile(r'\[connection\s+signal="[^"]+"\s+from="[^"]+"\s+to="([^"]+)"\s+method="([^"]+)"')
+    ext_id_re = re.compile(r'\[ext_resource\s+[^\]]*path="(res://[^"]+\.gd)"[^\]]*id="([^"]+)"')
+    script_attach_re = re.compile(r'script\s*=\s*ExtResource\(\s*"([^"]+)"\s*\)')
+    scenes_dir = ROOT / "scenes"
+    if scenes_dir.exists():
+        for tscn in sorted(scenes_dir.rglob("*.tscn")):
+            rel = tscn.relative_to(ROOT).as_posix()
+            txt = tscn.read_text(encoding="utf-8", errors="ignore")
+            ext_scripts = {m.group(2): m.group(1) for m in ext_id_re.finditer(txt)}
+            root_script_path: str | None = None
+            first_node = re.search(r'(?ms)^\[node\b[^\n]*\n(.*?)(?=^\[|\Z)', txt)
+            if first_node:
+                sm = script_attach_re.search(first_node.group(1))
+                if sm and sm.group(1) in ext_scripts:
+                    root_script_path = ext_scripts[sm.group(1)]
+            for cm in conn_re.finditer(txt):
+                to_node, method_name = cm.group(1), cm.group(2)
+                if to_node == "." and root_script_path:
+                    sp = ROOT / root_script_path[len("res://"):]
+                    if sp.is_file():
+                        stxt = sp.read_text(encoding="utf-8", errors="ignore")
+                        if not re.search(rf"^\s*(?:static\s+)?func\s+{re.escape(method_name)}\s*\(", stxt, re.M):
+                            errors.append(f"{rel}: [connection] target method '{method_name}' not found in {root_script_path}")
+
+    for py_dir in (ROOT / "tools", ROOT / "tools" / "content_editor"):
+        if not py_dir.is_dir():
+            continue
+        for py_file in sorted(py_dir.glob("*.py")):
+            try:
+                ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+            except SyntaxError as exc:
+                errors.append(f"{py_file.relative_to(ROOT).as_posix()}:{exc.lineno}: Python syntax error: {exc.msg}")
+
+    save_store = ROOT / "scripts/services/save_store.gd"
+    if save_store.is_file():
+        m_ver = re.search(r"const\s+CURRENT_VERSION\s*:?=\s*(\d+)", save_store.read_text(encoding="utf-8"))
+        if m_ver:
+            cur_ver = int(m_ver.group(1))
+            fixture = ROOT / "tests/fixtures/saves" / f"v{cur_ver}.json"
+            if not fixture.is_file():
+                errors.append(
+                    f"scripts/services/save_store.gd defines CURRENT_VERSION={cur_ver} without fixture {fixture.relative_to(ROOT).as_posix()}"
+                )
+
     return errors
 
 
@@ -342,12 +535,15 @@ def check_new_view_files(base_ref: str | None = None, staged: bool = False) -> l
 
 def measure_ratchet_metrics() -> dict:
     large_scripts: dict[str, int] = {}
+    large_scripts_1500: dict[str, int] = {}
     stylebox_flat_count = 0
     bare_tween_count = 0
     view_model_preload_count = 0
     view_deep_node_path_count = 0
     view_theme_override_count = 0
     view_hardcoded_cjk_count = 0
+    untyped_params_count = 0
+    untyped_return_count = 0
     model_preload_re = re.compile(r'preload\(\s*["\']res://scripts/models/')
     deep_path_re = re.compile(r'\$[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+){3,}')
     theme_override_re = re.compile(r'add_theme_[a-z_]+_override\(')
@@ -356,8 +552,13 @@ def measure_ratchet_metrics() -> dict:
         rel = gd.relative_to(ROOT).as_posix()
         text = gd.read_text(encoding="utf-8")
         lines = text.splitlines()
+        up, ur = _count_untyped_in_lines(lines)
+        untyped_params_count += up
+        untyped_return_count += ur
         if len(lines) > 2000:
             large_scripts[rel] = len(lines)
+        if len(lines) > 1500:
+            large_scripts_1500[rel] = len(lines)
         if rel.startswith("scripts/views/"):
             for line in lines:
                 stripped = line.lstrip()
@@ -396,6 +597,7 @@ def measure_ratchet_metrics() -> dict:
     return {
         "max_large_script_count": len(large_scripts),
         "large_scripts_max_lines": dict(sorted(large_scripts.items())),
+        "large_scripts_1500_max_lines": dict(sorted(large_scripts_1500.items())),
         "core_hubs_max_lines": tracked_hubs,
         "views_stylebox_flat_new_max": stylebox_flat_count,
         "views_bare_create_tween_max": bare_tween_count,
@@ -403,6 +605,8 @@ def measure_ratchet_metrics() -> dict:
         "views_deep_node_path_max": view_deep_node_path_count,
         "views_theme_override_max": view_theme_override_count,
         "views_hardcoded_cjk_max": view_hardcoded_cjk_count,
+        "scripts_untyped_params_max": untyped_params_count,
+        "scripts_untyped_return_max": untyped_return_count,
     }
 
 
@@ -461,6 +665,26 @@ def check_ratchet(current: dict, baseline: dict) -> list[str]:
             f"Hardcoded CJK string literals in scripts/views/ grew: {current['views_hardcoded_cjk_max']} > "
             f"baseline {baseline['views_hardcoded_cjk_max']} (move player copy to data/copy/ and use GameText)"
         )
+
+    if "scripts_untyped_params_max" in baseline and current["scripts_untyped_params_max"] > baseline["scripts_untyped_params_max"]:
+        errors.append(
+            f"Untyped function parameters in scripts/ grew: {current['scripts_untyped_params_max']} > "
+            f"baseline {baseline['scripts_untyped_params_max']} (add explicit parameter types)"
+        )
+
+    if "scripts_untyped_return_max" in baseline and current["scripts_untyped_return_max"] > baseline["scripts_untyped_return_max"]:
+        errors.append(
+            f"Untyped function returns in scripts/ grew: {current['scripts_untyped_return_max']} > "
+            f"baseline {baseline['scripts_untyped_return_max']} (add explicit -> ReturnType)"
+        )
+
+    base_1500: dict[str, int] = baseline.get("large_scripts_1500_max_lines", {})
+    if base_1500:
+        for rel, count in current.get("large_scripts_1500_max_lines", {}).items():
+            if rel not in base_1500:
+                errors.append(f"New >1500L script introduced: {rel} ({count}L; split before crossing 1500L)")
+            elif count > base_1500[rel]:
+                errors.append(f">1500L script grew past cap: {rel} ({count}L > baseline {base_1500[rel]}L)")
 
     return errors
 
@@ -521,11 +745,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(
-        "ENGINEERING STANDARDS OK: 14 hard red lines passed; ratchet metrics "
-        f"(>2000L scripts={current['max_large_script_count']}, "
-        f"StyleBoxFlat.new={current['views_stylebox_flat_new_max']}, "
-        f"create_tween={current['views_bare_create_tween_max']}, "
-        f"hardcoded_cjk={current['views_hardcoded_cjk_max']}) within baseline."
+        "ENGINEERING STANDARDS OK: 17 hard red lines passed; ratchet metrics "
+        f"(>2000L={current['max_large_script_count']}, "
+        f"StyleBoxFlat={current['views_stylebox_flat_new_max']}, "
+        f"tween={current['views_bare_create_tween_max']}, "
+        f"hardcoded_cjk={current['views_hardcoded_cjk_max']}, "
+        f"untyped_params={current['scripts_untyped_params_max']}) within baseline."
     )
     return 0
 

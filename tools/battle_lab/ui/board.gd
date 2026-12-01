@@ -195,8 +195,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), COL_BG, true)
 		if is_instance_valid(_effects):_effects.visible=false
 		return
-	var width := int(_map_data.get("width", 0))
-	var height := int(_map_data.get("height", 0))
+	var _width := int(_map_data.get("width", 0))
+	var _height := int(_map_data.get("height", 0))
 	var use_effects: bool=is_instance_valid(_effects) and _effects.sync(_map_data,Rect2(_origin,_map_px),art_mode)
 	if use_effects:_art.draw_marks(self,_map_data,Rect2(_origin,_map_px),_preparing,art_mode,_deploy_opacity)
 	else:

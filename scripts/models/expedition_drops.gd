@@ -163,7 +163,6 @@ static func roll(state: Dictionary, stage_index: int, first_clear: bool) -> Dict
 	var result := {"items": {}, "rows": []}
 	if stage_index < 0 or stage_index >= Expedition.total_stages():
 		return result
-	var region := Expedition.region_of(stage_index)
 	var camp := maxi(1, int(state.get("camp", 1)))
 	var entries := entries_for_stage(stage_index, first_clear)
 	for entry: Dictionary in entries:

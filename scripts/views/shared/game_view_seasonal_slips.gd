@@ -6,7 +6,7 @@ const CampNpcOverlays = preload("res://scripts/views/camp/camp_npc_overlays.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 
 
-static func mount_seasonal_slips(view) -> void:
+static func mount_seasonal_slips(view: Control) -> void:
 	if view.seasonal_showcase_window == null:
 		view.seasonal_showcase_window = Window.new()
 		view.seasonal_showcase_window.name = "SeasonalShowcaseWindow"
@@ -39,7 +39,7 @@ static func mount_seasonal_slips(view) -> void:
 	view.seasonal_slip_dock = null
 
 
-static func present_seasonal_slip(view, title: String, subtitle: String, stamp_tex: Texture2D, accent := Color("9c3e2e"), duration := 5.5, context: Dictionary = {}) -> void:
+static func present_seasonal_slip(view: Control, title: String, subtitle: String, stamp_tex: Texture2D, accent := Color("9c3e2e"), duration := 5.5, context: Dictionary = {}) -> void:
 	if view.window_mode.is_hidden_to_tray():
 		return
 	mount_seasonal_slips(view)
@@ -58,7 +58,7 @@ static func present_seasonal_slip(view, title: String, subtitle: String, stamp_t
 		view.ui_audio.play_almanac("ink_brush")
 
 
-static func live_showcase_scene_state(view) -> Dictionary:
+static func live_showcase_scene_state(view: Control) -> Dictionary:
 	if not is_instance_valid(view.camp_dock) or view.camp_dock.conditions.is_empty():
 		return {"season": 0, "weather": 0, "day_num": 1, "minute": 600.0}
 	var cond: Dictionary = view.camp_dock.conditions
@@ -87,7 +87,7 @@ static func live_showcase_scene_state(view) -> Dictionary:
 	}
 
 
-static func build_showcase_scene_state(view, day_num: int, s_idx: int, w_idx: int, minute: float, fest_id := "", ev_id := "", term_decor := "", boost_phenom := "") -> Dictionary:
+static func build_showcase_scene_state(view: Control, day_num: int, s_idx: int, w_idx: int, minute: float, fest_id := "", ev_id := "", term_decor := "", boost_phenom := "") -> Dictionary:
 	var Cal = view.camp_dock.Calendar
 	var sun: Dictionary = Cal.sun_window_at(day_num, s_idx)
 	var dl: Vector3 = Cal.daylight_at_minute(minute, float(sun.sunrise), float(sun.sunset))
@@ -119,7 +119,7 @@ static func build_showcase_scene_state(view, day_num: int, s_idx: int, w_idx: in
 	}
 
 
-static func check_seasonal_arrival_slips(view) -> void:
+static func check_seasonal_arrival_slips(view: Control) -> void:
 	if not is_instance_valid(view.camp_dock) or view.camp_dock.conditions.is_empty():
 		return
 	var stamp_size := SeasonalSlipToast.stamp_size(false)
@@ -272,7 +272,7 @@ static func check_seasonal_arrival_slips(view) -> void:
 					return
 
 
-static func replay_codex_almanac_showcase(view, entry: Dictionary) -> void:
+static func replay_codex_almanac_showcase(view: Control, entry: Dictionary) -> void:
 	if not is_instance_valid(view.camp_dock) or entry.is_empty():
 		return
 	var cat := String(entry.get("category", ""))

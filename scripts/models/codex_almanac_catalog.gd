@@ -7,7 +7,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ##   3. terms     — 24 节气物候（四季各 6 气）
 ##   4. occasions — 12 岁时节庆与营地事件（8 传统节庆 + 4 周期事件）
 
-const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
+const Calendar = preload("res://scripts/models/camp_calendar_model.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 
 const CAT_PHENOMENA := "phenomena"
