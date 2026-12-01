@@ -5,6 +5,7 @@ extends Node
 const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 var _actor_samples := {}
 const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
+const ForgeFoley := preload("res://scripts/views/shared/forge_foley.gd")
 var _variant_index := {}
 const SAMPLE_RATE := 22050
 const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume", "taiko_war_drum", "blade_unsheathe", "gong_retreat"]
@@ -60,6 +61,11 @@ const KIND_COOLDOWN_MS := {
 	"brass_latch": 55,
 	"vernier_tick": 48,
 	"furnace_bellows": 110,
+	"bellows_draw": 95,
+	"molten_pour": 140,
+	"quench_hiss": 150,
+	"cork_pop": 70,
+	"oil_pour": 120,
 	"oil_brew": 110,
 	"anvil_tink": 38,
 	"abacus_clack": 36,
@@ -79,6 +85,16 @@ const KIND_COOLDOWN_MS := {
 	"shop_wrap_cloth": 55,
 	"shop_shortage_knock": 80,
 	"ritual_bells": 350,
+	"festival_taiko_far": 280,
+	"festival_kagura_bell": 240,
+	"festival_sleigh_bell": 240,
+	"festival_night_owl": 320,
+	"festival_lantern_whoosh": 280,
+	"festival_market_chime": 220,
+	"festival_star_chime": 260,
+	"festival_firework_crackle": 320,
+	"festival_new_year_bell": 420,
+	"wind_chime": 260,
 	"cart_roll": 155,
 	"stone_lantern": 85,
 	"taiko_war_drum": 180,
@@ -154,6 +170,10 @@ const CAMP_VOLUME_DB := {
 	"coin_spill": -17.5, "ingot_clink": -17.0, "hide_fold": -14.5,
 	"powder_shift": -15.0, "amber_tap": -16.0, "cart_roll": -15.5,
 	"stone_lantern": -17.0, "ritual_bells": -17.5,
+	"festival_taiko_far": -15.5, "festival_kagura_bell": -16.5, "festival_sleigh_bell": -16.5,
+	"festival_night_owl": -17.0, "festival_lantern_whoosh": -16.0, "festival_market_chime": -16.5,
+	"festival_star_chime": -17.0, "festival_firework_crackle": -15.0, "festival_new_year_bell": -14.5,
+	"wind_chime": -19.5,
 	"ema_hover": -25.0,
 	"hall_hover": -25.5,
 	"focus_tick": -22.0,
@@ -208,6 +228,11 @@ const FORGE_VOLUME_DB := {
 	"blade_ring": -16.0,
 	"hearth_crackle": -15.5,
 	"furnace_bellows": -14.5,
+	"bellows_draw": -16.5,
+	"molten_pour": -15.0,
+	"quench_hiss": -15.5,
+	"cork_pop": -16.0,
+	"oil_pour": -15.0,
 	"oil_brew": -15.0,
 	"ink_brush": -18.0,
 	"level_up": -13.5,
@@ -250,7 +275,7 @@ const KNOWN_KINDS := [
 	"bolt_on", "bolt_off", "brass_latch", "vernier_tick",
 	"ema_hover", "ema_tap", "ema_blind_tap", "focus_tick",
 	"claim_celebrate", "claim_secret", "milestone_chime", "locked_thud",
-	"hall_hover", "drawer_open", "drawer_close", "level_up", "forge_anvil", "anvil_tink", "furnace_bellows", "oil_brew", "recruit_seal",
+	"hall_hover", "drawer_open", "drawer_close", "level_up", "forge_anvil", "anvil_tink", "furnace_bellows", "bellows_draw", "molten_pour", "quench_hiss", "cork_pop", "oil_pour", "oil_brew", "recruit_seal",
 	"abacus_clack", "lucky_bell", "chest_latch",
 	"porcelain_tap", "silk_rustle", "sand_pour", "incense_ignite", "pouch_cinch", "lamp_wick",
 	"shop_pick", "shop_place", "shop_scale_tip", "shop_coin_cascade", "shop_bell_brush", "shop_wrap_cloth", "shop_shortage_knock",
@@ -348,6 +373,11 @@ static func _build_cue(kind: String) -> AudioStreamWAV:
 		"brass_latch": return _build_brass_latch()
 		"vernier_tick": return _build_vernier_tick()
 		"furnace_bellows": return _build_furnace_bellows()
+		"bellows_draw": return ForgeFoley.build_bellows_draw()
+		"molten_pour": return ForgeFoley.build_molten_pour()
+		"quench_hiss": return ForgeFoley.build_quench_hiss()
+		"cork_pop": return ForgeFoley.build_cork_pop()
+		"oil_pour": return ForgeFoley.build_oil_pour()
 		"oil_brew": return _build_oil_brew()
 		"anvil_tink": return _build_anvil_tink()
 		"abacus_clack": return _build_abacus_clack()
@@ -397,6 +427,30 @@ func play_codex(kind: String) -> void:
 
 func play_camp(kind: String) -> void:
 	play(kind, float(CAMP_VOLUME_DB.get(kind, -16.5)))
+
+
+static func ritual_cue_for(occasion_id: String) -> String:
+	match occasion_id:
+		"new_year", "new_years_eve":
+			return "festival_new_year_bell"
+		"summer_matsuri":
+			return "festival_firework_crackle"
+		"hanami":
+			return "festival_kagura_bell"
+		"tanabata", "mid_autumn", "starlight_watch":
+			return "festival_star_chime"
+		"halloween":
+			return "festival_night_owl"
+		"christmas":
+			return "festival_sleigh_bell"
+		"lantern_night":
+			return "festival_lantern_whoosh"
+		"bonfire_feast":
+			return "festival_taiko_far"
+		"caravan_market":
+			return "festival_market_chime"
+		_:
+			return "ritual_bells"
 
 func play_shop(kind: String) -> void:
 	play(kind, float(SHOP_VOLUME_DB.get(kind, -16.5)))
@@ -954,9 +1008,9 @@ static func _build_level_up() -> AudioStreamWAV:
 	return _make_wav(_smooth_edges(buf))
 
 
-## Japanese blacksmith forge: crisp steel anvil ring + weighted hammer thud + warm oil-quench hiss (240ms).
+## Japanese blacksmith forge: tamahagane steel inharmonic anvil ring + weighted stump thud + warm quench hiss (280ms).
 static func _build_forge_anvil() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.240)
+	var count := int(SAMPLE_RATE * 0.280)
 	var buf := PackedFloat32Array()
 	buf.resize(count)
 	var lp := 0.0
@@ -966,19 +1020,24 @@ static func _build_forge_anvil() -> AudioStreamWAV:
 		var t := float(i) / float(SAMPLE_RATE)
 		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
 		var white := (float(seed_val) / 1073741824.0) - 1.0
-		lp = lp * 0.52 + white * 0.48
+		lp = lp * 0.50 + white * 0.50
 		var hiss_bp := lp - hp_prev * 0.80
 		hp_prev = lp
-		var hammer := sin(TAU * lerpf(265.0, 112.0, minf(1.0, t * 34.0)) * t) * exp(-t * 72.0) * minf(1.0, t * 1500.0) * 0.44
+		# Heavy iron hammer impact + cedar stump body resonance
+		var hammer := sin(TAU * lerpf(280.0, 96.0, minf(1.0, t * 38.0)) * t) * exp(-t * 68.0) * minf(1.0, t * 1800.0) * 0.46
+		# Authentic tamahagane steel inharmonic partials (1.0, 2.76, 4.07, 5.40 + subtle stereo beat)
+		var ring_env := exp(-t * 13.5) * minf(1.0, t * 2000.0)
 		var anvil := (
-			sin(TAU * 1640.0 * t) * 0.46
-			+ sin(TAU * 2460.0 * t) * exp(-t * 21.0) * 0.32
-			+ sin(TAU * 3690.0 * t) * exp(-t * 34.0) * 0.22
-		) * exp(-t * 16.0) * minf(1.0, t * 1700.0) * 0.38
+			sin(TAU * 1580.0 * t) * 0.42
+			+ sin(TAU * 1586.0 * t) * 0.16
+			+ sin(TAU * 4360.0 * t) * exp(-t * 24.0) * 0.24
+			+ sin(TAU * 2390.0 * t) * exp(-t * 19.0) * 0.26
+			+ sin(TAU * 6430.0 * t) * exp(-t * 42.0) * 0.12
+		) * ring_env * 0.42
 		var quench := 0.0
-		if t >= 0.036 and t <= 0.165:
-			var u := (t - 0.036) / 0.129
-			quench = hiss_bp * sin(PI * u) * exp(-u * 1.05) * 0.24
+		if t >= 0.042 and t <= 0.210:
+			var u := (t - 0.042) / 0.168
+			quench = hiss_bp * sin(PI * u) * exp(-u * 1.15) * 0.22
 		buf[i] = clampf(hammer + anvil + quench, -1.0, 1.0)
 	return _make_wav(_smooth_edges(buf))
 

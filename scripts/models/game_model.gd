@@ -85,6 +85,11 @@ func recruit_discount_rate() -> float:
 	return Data.recruit_discount_rate(climate_blessing)
 
 
+func sync_weather_prayer(mode: String, target_day: int) -> void:
+	calendar.restore_weather_prayer({"mode": mode, "target_day": target_day})
+	notify_changed()
+
+
 func effective_recruit_cost(roster_size := -1) -> int:
 	var n: int = roster_size if roster_size >= 0 else int(state.roster.size())
 	return Data.recruit_cost(n, recruit_discount_rate())
@@ -250,7 +255,7 @@ func expedition_cleared(stage_id: String) -> bool:
 func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, stage := 1,
 		mutual := false) -> Dictionary:
 	var result := ExpeditionRewards.grant(state, ledger, journey_day(), region, stage,
-		{"gold": gold, "wood": wood, "metals": metals}, mutual)
+		{"gold": gold, "wood": wood, "metals": metals}, mutual, camp_calendar_context)
 	recent_loot = result.message
 	_last_expedition_spoils_seq += 1
 	_last_expedition_spoils = result.spoils

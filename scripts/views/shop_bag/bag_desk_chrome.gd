@@ -209,10 +209,13 @@ static func sort_neighbors_for_slot(unlocked: Array[Dictionary], slot: Dictionar
 		var n: Dictionary = unlocked[i]
 		var nid := String(n.id)
 		var blv := int(n.get("bond_level", 0))
+		var is_bday := bool(n.get("is_birthday_today", false))
 		var tier := 50
 		if use_kind == "trinket":
 			if not fest_id.is_empty() and (in_fest or nid == fav_id):
 				tier = 0 if nid == fav_id else 5
+			elif is_bday:
+				tier = 8
 			elif not spouse_id.is_empty() and nid == spouse_id:
 				tier = 10
 			elif not fav_id.is_empty() and nid == fav_id:
@@ -222,8 +225,10 @@ static func sort_neighbors_for_slot(unlocked: Array[Dictionary], slot: Dictionar
 			else:
 				tier = 40 - mini(blv, 10)
 		else:
-			if art_gain > 0 and artisan_fn.is_valid() and bool(artisan_fn.call(nid)):
+			if is_bday:
 				tier = 0
+			elif art_gain > 0 and artisan_fn.is_valid() and bool(artisan_fn.call(nid)):
+				tier = 5
 			elif not spouse_id.is_empty() and nid == spouse_id:
 				tier = 10
 			else:
@@ -346,7 +351,9 @@ static func build_neighbor_slips(target_box: VBoxContainer, unlocked: Array[Dict
 			suffix = CopyFormat.level(int(n.get("bond_level", 0)))
 		else:
 			var is_art := art_gain > 0 and artisan_fn.is_valid() and bool(artisan_fn.call(nid))
-			if not spouse_id.is_empty() and nid == spouse_id:
+			if bool(n.get("is_birthday_today", false)):
+				suffix = GameText.shop_bag_ui("bag_page.neighbor.tag_birthday")
+			elif not spouse_id.is_empty() and nid == spouse_id:
 				suffix = GameText.shop_bag_ui("bag_page.neighbor.tag_spouse")
 			elif use_kind == "trinket" and not giver_id.is_empty() and nid == giver_id:
 				suffix = GameText.shop_bag_ui("bag_page.neighbor.tag_origin")
@@ -468,12 +475,23 @@ static func dup_batch_summary(bag: Dictionary, active_category: String) -> Dicti
 	return {"count": cnt, "gold": gold}
 
 
-static func weather_pray_preview(weather_cat: String, weather_title: String) -> Dictionary:
-	if weather_cat in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
-		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text", true)}
-	if weather_cat in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
-		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2", true)}
-	return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3", true)}
+static func weather_pray_preview(camp_lv: int, weather_cat: String, weather_title: String) -> Dictionary:
+	var spec := BagShop.weather_pray_yield(camp_lv, weather_cat, 1)
+	var mats: Dictionary = spec.mats
+	if String(spec.kind) == "rain":
+		return {
+			"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % weather_title,
+			"yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text", true) % [int(spec.gold), int(mats.get("iron", 2)), int(mats.get("ash", 2))],
+		}
+	if String(spec.kind) == "snow":
+		return {
+			"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % weather_title,
+			"yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2", true) % [int(spec.gold), int(mats.get("dust", 2)), int(mats.get("amber", 2))],
+		}
+	return {
+		"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % weather_title,
+		"yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3", true) % [int(spec.gold), int(spec.wood), int(mats.get("hide", 2))],
+	}
 
 
 static func append_provenance_rows(washi_back: VBoxContainer, bag: Dictionary, slot: Dictionary) -> void:

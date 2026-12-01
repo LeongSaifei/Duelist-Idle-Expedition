@@ -561,8 +561,9 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(owned_only_count > 0 and unowned_only_count > 0 and owned_only_count + unowned_only_count == ItemCatalog.total_count(),
 		"codex items: ownership filter cleanly partitions all 45 items into owned/collected and unowned subsets")
 	page.items_spread.category_buttons["curios"].pressed.emit()
-	check.call(page.items_spread._visible_entries.size() == 10,
-		"codex items: category filter focuses cleanly on the 10 curios")
+	var expected_curios: int = preload("res://scripts/models/bag_shop.gd").ITEMS.filter(func(it): return String((it as Dictionary).get("category", "")) == "curios").size()
+	check.call(page.items_spread._visible_entries.size() == expected_curios and expected_curios >= 14,
+		"codex items: category filter focuses cleanly on all %d curios" % expected_curios)
 	page.items_spread.category_buttons["all"].pressed.emit()
 	page.items_spread.select_item("sandglass", false)
 	page.items_spread.pulse_active_item()

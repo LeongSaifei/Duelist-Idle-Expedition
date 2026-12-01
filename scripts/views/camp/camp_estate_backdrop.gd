@@ -4,6 +4,8 @@ const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 ## Full-bleed close-up 16-bit pixel-art samurai estate courtyard enclosure.
 ## Clean ukiyo-e pixel sky + pine grove canopy + tiled Japanese plastered compound wall (瓦塀) + raked courtyard ground.
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const FestivalDecor = preload("res://scripts/views/camp/camp_festival_decor.gd")
+const LivingFx = preload("res://scripts/views/camp/camp_living_fx.gd")
 
 var sky: ColorRect
 var ground: ColorRect
@@ -25,9 +27,14 @@ var frost := 0.0
 var festival_id := ""
 var event_id := ""
 var term_decor := ""
+var decor_enabled := true
 var horizon_y := 220.0
 var motion_enabled := true
 var elapsed := 0.0
+var growth_tier := 0
+var _celebration_elapsed := 0.0
+var _celebration_duration := 0.0
+var _celebration_occ := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -126,6 +133,27 @@ func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> v
 	term_decor = new_term_decor
 	queue_redraw()
 
+
+func set_growth_tier(tier: int) -> void:
+	var next := clampi(tier, 0, 4)
+	if growth_tier != next:
+		growth_tier = next
+		queue_redraw()
+
+
+func trigger_celebration_burst(occ_id := "", duration := 4.5) -> void:
+	var occ := occ_id if not occ_id.is_empty() else (festival_id if not festival_id.is_empty() else event_id)
+	if occ.is_empty():
+		return
+	_celebration_occ = Occasions.art_id(occ)
+	_celebration_duration = maxf(0.5, duration)
+	_celebration_elapsed = 0.001
+	queue_redraw()
+
+
+func is_celebrating() -> bool:
+	return _celebration_duration > 0.0 and _celebration_elapsed < _celebration_duration
+
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	if sky != null:
@@ -140,7 +168,14 @@ func _sync_process() -> void:
 	MotionGuard.sync(self, motion_enabled)
 
 func _process(delta: float) -> void:
-	elapsed += minf(delta, 0.1)
+	var dt := minf(delta, 0.1)
+	elapsed += dt
+	if _celebration_duration > 0.0:
+		_celebration_elapsed += dt
+		if _celebration_elapsed >= _celebration_duration:
+			_celebration_duration = 0.0
+			_celebration_elapsed = 0.0
+			_celebration_occ = ""
 	queue_redraw()
 
 func _draw_canopy_silhouettes(s: Vector2, wall_top_y: float, p: float, col_back: Color, col_front: Color) -> void:
@@ -384,9 +419,26 @@ func _draw() -> void:
 	var grove_front: Color = grove_front_day.lerp(Color("2f2122"), dusk * 0.55).lerp(Color("1b2532"), dark * 0.82)
 	_draw_canopy_silhouettes(s, h_y - 56.0, p, grove_back, grove_front)
 	_draw_courtyard_trees(s, h_y, dark, dusk)
-	_draw_courtyard_sky_occasions(s, h_y, dark, dusk, p)
+	var active_occ := (festival_id if not festival_id.is_empty() else event_id) if decor_enabled else ""
+	var night_air := clampf(dark * 0.85 + dusk * 0.45, 0.0, 1.0)
+	if not active_occ.is_empty():
+		FestivalDecor.draw_atmosphere_wash(self, {
+			"size": s, "t": elapsed, "motion": motion_enabled, "night_air": night_air,
+			"facilities": {"camp": {"ground_y": h_y + 18.0}},
+			"lamps": [Vector2(s.x * 0.16, h_y + 10.0), Vector2(s.x * 0.50, h_y + 10.0), Vector2(s.x * 0.84, h_y + 10.0)],
+		}, active_occ)
+	if decor_enabled:
+		_draw_courtyard_sky_occasions(s, h_y, dark, dusk, p)
 	_draw_compound_wall(s, h_y, dark, dusk)
-	_draw_courtyard_wall_occasions(s, h_y, dark, dusk, p)
+	if decor_enabled:
+		_draw_courtyard_wall_occasions(s, h_y, dark, dusk, p)
+	if growth_tier > 0:
+		LivingFx.draw_courtyard_growth_ornaments(self, s, h_y, daylight, season, elapsed, growth_tier)
+	if is_celebrating():
+		FestivalDecor.draw_celebration_burst(self, {
+			"size": s, "motion": motion_enabled,
+			"facilities": {"camp": {"ground_y": h_y + 22.0}},
+		}, _celebration_occ, _celebration_elapsed / _celebration_duration)
 
 	# 4. Crisp pixel-art courtyard terrace ground (mossy grass verge along wall base + packed earth courtyard).
 	var grass_day: Color = [Color("596d49"), Color("4a6540"), Color("786440"), Color("6b787d")][season]

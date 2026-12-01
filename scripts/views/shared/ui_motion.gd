@@ -253,15 +253,28 @@ func _sync_effect(button: BaseButton) -> void:
 		var effect: Node2D = button.get_meta("ui_motion_effect")
 		effect.visible = enabled and not button.disabled
 
+var _background_silent := false
+const BACKGROUND_FPS := 15
+
 func set_fps_cap(cap: int) -> void:
 	_active_fps = clampi(cap, IDLE_FPS, ACTIVE_FPS)
 	_settle_framerate()
 
+func set_background_silent(silent: bool) -> void:
+	if _background_silent != silent:
+		_background_silent = silent
+		_settle_framerate()
+
 func wake(duration := 0.4) -> void:
+	if _background_silent:
+		return
 	Engine.max_fps = _active_fps
 	idle_timer.start(maxf(duration, idle_timer.time_left))
 
 func _settle_framerate() -> void:
+	if _background_silent:
+		Engine.max_fps = BACKGROUND_FPS
+		return
 	Engine.max_fps = _active_fps if ui_open.is_valid() and ui_open.call() else IDLE_FPS
 
 func _can_animate(control: CanvasItem) -> bool:

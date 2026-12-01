@@ -27,6 +27,10 @@ var ground_image: Image
 var ground_dirty := false
 var wind := 0.0
 var season := 0
+var rain_rate := 0.0
+var hail_rate := 0.0
+var weather_id := 0
+var season_progress := 0.5
 var emission_credit := 0.0
 var lift_credit := 0.0
 var motion_enabled := true
@@ -60,6 +64,13 @@ func set_conditions(new_season: int, new_wind: float) -> void:
 	wind = new_wind
 	_sync_processing()
 
+
+func set_weather_detail(new_rain_rate: float, new_hail: float, new_weather_id: int, new_season_progress := 0.5) -> void:
+	rain_rate = maxf(new_rain_rate, 0.0)
+	hail_rate = clampf(new_hail, 0.0, 1.0)
+	weather_id = new_weather_id
+	season_progress = clampf(new_season_progress, 0.0, 1.0)
+
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	visible = enabled
@@ -70,10 +81,19 @@ func _sync_processing() -> void:
 
 func _process(delta: float) -> void:
 	var strength := absf(wind)
-	# Individual leaves occasionally fall in still air. Autumn gusts shake loose the most.
-	var seasonal_rate := 1.0 if season == 2 else (0.55 if season == 0 else 0.16)
+	# Individual leaves occasionally fall in still air. Autumn gusts, spring sakura-blizzards (晴风),
+	# and heavy rain / hail shake loose far more petals and leaves!
+	var seasonal_rate := 1.0 if season == 2 else (0.62 if season == 0 else 0.16)
+	if season == 0:
+		# Peak cherry blossom shower in mid-spring (days 6..23), gentler during early buds / late hazakura.
+		seasonal_rate *= lerpf(0.65, 1.35, sin(clampf(season_progress, 0.0, 1.0) * PI))
+	elif season == 2:
+		# Autumn leaf shedding intensifies from early autumn through late autumn while keeping a lively calm baseline.
+		seasonal_rate *= lerpf(0.92, 1.38, smoothstep(0.12, 0.85, season_progress))
+	var breezy_boost := (1.75 if weather_id == 18 else (1.28 if weather_id == 21 else 1.0)) if strength >= 0.25 else 1.0
+	var rain_knockdown := 1.0 + clampf(rain_rate * 0.45 + hail_rate * 1.45, 0.0, 2.2)
 	if season != 3:
-		emission_credit += delta * seasonal_rate * (0.45 + 9.0 * strength * strength)
+		emission_credit += delta * seasonal_rate * breezy_boost * rain_knockdown * (0.45 + 9.0 * strength * strength)
 	while emission_credit >= 1.0:
 		_release_leaf()
 		emission_credit -= 1.0
@@ -171,9 +191,9 @@ func _release_leaf() -> void:
 	leaf.offset = leaf.tree.size * Vector2(random.randf_range(0.26, 0.74), random.randf_range(0.16, 0.45))
 	var canopy_bend: float = leaf.tree.material.get_shader_parameter("canopy_bend_pixels")
 	leaf.offset.x += wind * (1.0 - leaf.offset.y / leaf.tree.size.y) * canopy_bend
-	leaf.velocity = Vector2(wind * 20.0, random.randf_range(9.0, 15.0))
+	leaf.velocity = Vector2(wind * (24.0 if weather_id == 18 else 20.0), random.randf_range(9.0, 15.0) * (1.0 + clampf(rain_rate * 0.30 + hail_rate * 0.60, 0.0, 1.1)))
 	leaf.phase = random.randf() * TAU
-	leaf.pigment = season
+	leaf.pigment = 1 if (season == 0 and season_progress > 0.78 and random.randf() < 0.45) else season
 	leaf.color = _leaf_color(random.randf(), leaf.pigment)
 	leaves.append(leaf)
 

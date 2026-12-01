@@ -3,16 +3,18 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const ExpeditionProgressPie = preload("res://scripts/views/shared/expedition_progress_pie.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
+const DioramaArt = preload("res://scripts/views/shared/floating_diorama_art.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-## Desktop companion mini-widget ("案头微景卡片", 360x160).
-## Features a full-bleed 36px living pixel camp horizon banner, hover-reveal quiet utility strip
-## (Hide-to-Tray / Settings / Quit), direct clickable Lv/Weather/Stock jumps, whole-card drag
-## + double-click expand, and restrained airy washi actions. Never adds dynamic child Controls.
+## Desktop companion mini-widget ("案头微景漆木匣", 360x176).
+## Living pixel diorama window, handmade washi ledger with pixel bamboo water-clock,
+## dark-cedar hover-reveal craft drawer giving 1-click access to all 10 major panels,
+## direct clickable teams/reminders/balances, and zero native tooltips.
+## Never adds dynamic child Controls in _ready().
 
 signal drag_requested
 signal expand_requested
@@ -23,13 +25,36 @@ signal storehouse_requested
 signal expedition_requested
 signal settings_requested
 signal quit_requested
+signal page_requested(page_key: String)
+signal team_requested(team_idx: int)
+signal reminder_requested(reminder_id: String)
+signal sound_requested(kind: String)
 
+const CHARM_KEYS: Array[String] = [
+	"expedition", "roster", "camp", "forge", "bag",
+	"shop", "achievements", "codex", "pvp", "settings",
+]
+const CHARM_REFS: Dictionary = {
+	"expedition": "expedition_button",
+	"roster": "roster_button",
+	"camp": "camp_nav_button",
+	"forge": "forge_button",
+	"bag": "bag_button",
+	"shop": "shop_button",
+	"achievements": "achievements_button",
+	"codex": "codex_button",
+	"pvp": "pvp_button",
+	"settings": "settings_button",
+}
+const ANIM_INTERVAL := 1.0 / 24.0
+
+var banner: MarginContainer
 var drag_handle: Button
 var camp_button: Button
 var almanac_button: Button
 var utility_strip: PanelContainer
 var hide_button: Button
-var settings_button: Button
+var expand_button: Button
 var quit_button: Button
 var heading: Label
 var reminder_label: Label
@@ -40,37 +65,67 @@ var team_b_pie: ExpeditionProgressPie
 var level_label: LevelBadge
 var season_icon: Control
 var weather_icon: Control
+var term_label: Label
 var progress: ProgressBar
 var progress_label: Label
 var yield_amounts: RichTextLabel
 var resources: RichTextLabel
-var expand_button: Button
+var metals_readout: RichTextLabel
+var craft_tray: MarginContainer
 var expedition_button: Button
+var roster_button: Button
+var camp_nav_button: Button
+var forge_button: Button
+var bag_button: Button
+var shop_button: Button
+var achievements_button: Button
+var codex_button: Button
+var pvp_button: Button
+var settings_button: Button
 
 var _team_captions: Array[Label] = []
 var _team_pies: Array[ExpeditionProgressPie] = []
 var _team_kinds: Array[int] = [TeamStatus.Kind.IDLE, TeamStatus.Kind.IDLE]
 var _reminder_snapshot: Dictionary = {}
 var _reminders: Dictionary[String, String] = {}
+var _charm_buttons: Dictionary = {}
+var _attention_map: Dictionary = {}
 
-# Live camp environment mirrored into the full-bleed 36px top micro-horizon banner
+# Live camp environment mirrored into the top pixel diorama window
 var env_daylight := Vector3.ZERO
 var env_season := 0
 var env_weather := 0
 var env_snow_depth := 0.0
 var env_camp_level := 1
+var env_term_name := ""
+var env_festival_id := ""
+var env_event_id := ""
 
-var _utility_glass: StyleBoxFlat
+var _motion_enabled := true
+var _anim_t := 0.0
+var _anim_accum := 0.0
+var _progress_fraction := 0.0
+var _pulse_glow := 0.0
+var _metals_full := false
 var _card_hovered := false
+var _tray_reveal := 0.0
+var _hovered_charm_key := ""
 var _resources_hovered := false
-var _utility_alpha := 0.16
-var _utility_tween: Tween
+var _metals_hovered := false
+var _reminder_hovered := false
+var _team_hovered := -1
 
 
 func _ready() -> void:
 	var nodes := Bindings.collect(self, "floating_ref")
 	for key in nodes:
 		set(key, nodes[key])
+
+	for page_key: String in CHARM_KEYS:
+		var ref_name := String(CHARM_REFS[page_key])
+		var btn: Button = get(ref_name)
+		if is_instance_valid(btn):
+			_charm_buttons[page_key] = btn
 
 	level_label.set_sky_mode(true)
 	weather_icon.bright = true
@@ -86,89 +141,86 @@ func _ready() -> void:
 		team_row.add_theme_constant_override("separation", UI.Typography.inline_gap(status_size))
 	heading.mouse_filter = Control.MOUSE_FILTER_PASS
 	reminder_label.resized.connect(_update_reminder_label)
+	visibility_changed.connect(_sync_animation_loop)
 	_update_reminder_label()
 	_style_controls()
 	_wire_interactions()
 	_sync_env_badges()
-	_sync_utility_visibility(true)
+	_sync_hover_chrome(true)
+	_sync_animation_loop()
+
+
+func set_motion_enabled(enabled: bool) -> void:
+	_motion_enabled = enabled
+	_sync_animation_loop()
+	queue_redraw()
+
+
+func _sync_animation_loop() -> void:
+	var active := visible and _motion_enabled and DisplayServer.get_name() != "headless"
+	set_process(active)
+
+
+func _process(delta: float) -> void:
+	_anim_t += delta
+	if _pulse_glow > 0.0:
+		_pulse_glow = maxf(0.0, _pulse_glow - delta * 1.65)
+	_anim_accum += delta
+	if _anim_accum >= ANIM_INTERVAL:
+		_anim_accum = fposmod(_anim_accum, ANIM_INTERVAL)
+		queue_redraw()
 
 
 func _style_controls() -> void:
-	var camp_fill := StyleBoxFlat.new()
-	camp_fill.bg_color = Color("526d4a")
-	camp_fill.border_width_top = 1
-	camp_fill.border_color = Color(0.58, 0.72, 0.53, 0.72)
-	camp_fill.set_corner_radius_all(2)
-	progress.add_theme_stylebox_override("fill", camp_fill)
-
-	# Frosted warm-washi pill behind hover-revealed top-right utility trio (crisp on any sky!)
-	_utility_glass = StyleBoxFlat.new()
-	_utility_glass.bg_color = Color("f6efe0e8")
-	_utility_glass.set_border_width_all(0)
-	_utility_glass.set_corner_radius_all(3)
-	_utility_glass.shadow_color = Color(0.08, 0.05, 0.03, 0.18)
-	_utility_glass.shadow_size = 3
-	_utility_glass.shadow_offset = Vector2(0, 1)
-	_utility_glass.content_margin_left = 3.0
-	_utility_glass.content_margin_right = 3.0
-	_utility_glass.content_margin_top = 1.0
-	_utility_glass.content_margin_bottom = 1.0
+	# Translucent smoked-lacquer pill behind top-right hover utility trio (harmonizes with sky badges!)
 	if is_instance_valid(utility_strip):
-		utility_strip.add_theme_stylebox_override("panel", _utility_glass)
+		var glass := UI.make_box(Color(0.09, 0.07, 0.055, 0.78), Color.TRANSPARENT, 2, 0, 3.0, 1.0)
+		glass.border_width_top = 1
+		glass.border_color = Color(0.95, 0.85, 0.62, 0.28)
+		utility_strip.add_theme_stylebox_override("panel", glass)
 
-	for btn in [hide_button, settings_button, quit_button, drag_handle]:
-		if btn == null:
+	var empty := StyleBoxEmpty.new()
+	var hover_pill := UI.make_box(Color(0.96, 0.88, 0.70, 0.20), Color.TRANSPARENT, 2, 0, 0.0, 0.0)
+	var press_pill := UI.make_box(Color(0.96, 0.84, 0.56, 0.30), Color.TRANSPARENT, 2, 0, 0.0, 0.0)
+	var quit_hover := UI.make_box(Color(0.76, 0.28, 0.22, 0.55), Color.TRANSPARENT, 2, 0, 0.0, 0.0)
+	var quit_press := UI.make_box(Color(0.65, 0.22, 0.16, 0.78), Color.TRANSPARENT, 2, 0, 0.0, 0.0)
+	for btn in [hide_button, expand_button, quit_button, drag_handle]:
+		if not is_instance_valid(btn):
 			continue
 		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		btn.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
-		btn.add_theme_stylebox_override("hover", UI.ornament("faf4e6", "b59e7c", 2, "button"))
-		btn.add_theme_stylebox_override("pressed", UI.ornament("e5dbc3", "7a6347", 2, "button", "", true))
-		btn.add_theme_stylebox_override("focus", UI.ornament("00000000", "9e4232", 2, "focus"))
+		btn.set_meta("ui_custom_audio", true)
+		btn.add_theme_stylebox_override("normal", empty)
+		btn.add_theme_stylebox_override("disabled", empty)
+		btn.add_theme_stylebox_override("hover", hover_pill)
+		btn.add_theme_stylebox_override("pressed", press_pill)
+		btn.add_theme_stylebox_override("focus", UI.ornament("00000000", "d9b26a", 2, "focus"))
+		btn.add_theme_color_override("icon_normal_color", Color("efe3cc"))
+		btn.add_theme_color_override("icon_hover_color", Color("fff8e8"))
+		btn.add_theme_color_override("icon_pressed_color", Color("f2cf84"))
+		btn.add_theme_color_override("icon_focus_color", Color("fff8e8"))
 	if is_instance_valid(quit_button):
-		quit_button.add_theme_stylebox_override("hover", UI.ornament("f6e3dd", "c37c6b", 2, "button"))
-		quit_button.add_theme_stylebox_override("pressed", UI.ornament("a64636", "782f23", 2, "primary"))
+		quit_button.add_theme_stylebox_override("hover", quit_hover)
+		quit_button.add_theme_stylebox_override("pressed", quit_press)
 
-	# Light, restrained washi footer buttons (zero heavy solid red bricks on a 360px desk companion!)
-	_style_washi_action(expedition_button, false)
-	_style_washi_action(expand_button, true)
+	for btn in [camp_button, almanac_button]:
+		if is_instance_valid(btn):
+			btn.set_meta("ui_custom_audio", true)
 
-
-func _style_washi_action(button: Button, warm_accent: bool) -> void:
-	if button == null:
-		return
-	var norm_bg := Color("f2e4dc") if warm_accent else Color("eee5d2")
-	var hov_bg := Color("9e4232") if warm_accent else Color("faf4e6")
-	var prs_bg := Color("843426") if warm_accent else Color("e3d8c0")
-	var norm_ink := Color("943728") if warm_accent else Color("3e3328")
-	var hov_ink := Color("fbf4e4") if warm_accent else Color("2f251c")
-
-	var mk := func(bg: Color, shadow_a: float, top_hi: float) -> StyleBoxFlat:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = bg
-		sb.set_border_width_all(0)
-		sb.border_width_top = 1
-		sb.border_color = Color(1.0, 0.99, 0.96, top_hi)
-		sb.set_corner_radius_all(3)
-		sb.shadow_color = Color(0.14, 0.10, 0.05, shadow_a)
-		sb.shadow_size = 2
-		sb.shadow_offset = Vector2(0, 1)
-		sb.content_margin_left = 10.0
-		sb.content_margin_right = 10.0
-		sb.content_margin_top = 3.0
-		sb.content_margin_bottom = 3.0
-		return sb
-
-	button.add_theme_stylebox_override("normal", mk.call(norm_bg, 0.10, 0.72))
-	button.add_theme_stylebox_override("hover", mk.call(hov_bg, 0.14, 0.25 if warm_accent else 0.90))
-	button.add_theme_stylebox_override("pressed", mk.call(prs_bg, 0.04, 0.12))
-	button.add_theme_stylebox_override("hover_pressed", mk.call(prs_bg, 0.04, 0.12))
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	button.add_theme_color_override("font_color", norm_ink)
-	button.add_theme_color_override("font_focus_color", norm_ink)
-	button.add_theme_color_override("font_hover_color", hov_ink)
-	button.add_theme_color_override("font_pressed_color", hov_ink)
-	button.add_theme_color_override("font_hover_pressed_color", hov_ink)
+	# 10 inlaid pixel charms inside the dark-cedar craft drawer (zero borders, zero native tooltips)
+	for page_key: String in _charm_buttons:
+		var charm: Button = _charm_buttons[page_key]
+		charm.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		charm.set_meta("ui_custom_audio", true)
+		charm.accessibility_name = Glossary.page_name(page_key)
+		charm.add_theme_stylebox_override("normal", empty)
+		charm.add_theme_stylebox_override("hover", empty)
+		charm.add_theme_stylebox_override("pressed", empty)
+		charm.add_theme_stylebox_override("disabled", empty)
+		charm.add_theme_stylebox_override("focus", empty)
+		charm.add_theme_color_override("icon_normal_color", Color("e4d6bc"))
+		charm.add_theme_color_override("icon_hover_color", Color("fff9ea"))
+		charm.add_theme_color_override("icon_pressed_color", Color("f4d286"))
+		charm.add_theme_color_override("icon_focus_color", Color("fff9ea"))
 
 
 func _wire_interactions() -> void:
@@ -176,6 +228,7 @@ func _wire_interactions() -> void:
 	gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			if event.double_click:
+				sound_requested.emit("shoji_slide")
 				expand_requested.emit()
 			else:
 				drag_requested.emit())
@@ -184,40 +237,93 @@ func _wire_interactions() -> void:
 			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 				drag_requested.emit())
 
-	# Hover-reveal quiet utility strip across the entire card & child buttons
+	# Watch hover across the card, header shortcuts, utility trio, balances, and all 10 craft charms
 	var watch_hover := func(ctrl: Control):
-		if ctrl == null:
+		if not is_instance_valid(ctrl):
 			return
 		ctrl.mouse_entered.connect(_on_card_hover_changed)
 		ctrl.mouse_exited.connect(_on_card_hover_changed)
 		ctrl.focus_entered.connect(_on_card_hover_changed)
 		ctrl.focus_exited.connect(_on_card_hover_changed)
-	for ctrl in [self, camp_button, almanac_button, hide_button, settings_button, quit_button, resources, expedition_button, expand_button]:
+
+	for ctrl in [self, camp_button, almanac_button, hide_button, expand_button, quit_button, resources, metals_readout, reminder_label, craft_tray]:
 		watch_hover.call(ctrl)
+	for team_caption: Label in _team_captions:
+		watch_hover.call(team_caption.get_parent() as Control)
+	for page_key: String in _charm_buttons:
+		watch_hover.call(_charm_buttons[page_key])
 
 	for redraw_btn in [camp_button, almanac_button]:
-		if redraw_btn != null:
+		if is_instance_valid(redraw_btn):
 			redraw_btn.mouse_entered.connect(queue_redraw)
 			redraw_btn.mouse_exited.connect(queue_redraw)
 			redraw_btn.focus_entered.connect(queue_redraw)
 			redraw_btn.focus_exited.connect(queue_redraw)
 
 	if is_instance_valid(camp_button):
-		camp_button.pressed.connect(func(): camp_requested.emit())
+		camp_button.pressed.connect(func():
+			sound_requested.emit("wood")
+			camp_requested.emit())
 	if is_instance_valid(almanac_button):
-		almanac_button.pressed.connect(func(): almanac_requested.emit())
+		almanac_button.pressed.connect(func():
+			sound_requested.emit("paper")
+			almanac_requested.emit())
 	if is_instance_valid(hide_button):
-		hide_button.pressed.connect(func(): hide_requested.emit())
-	if is_instance_valid(settings_button):
-		settings_button.pressed.connect(func(): settings_requested.emit())
-	if is_instance_valid(quit_button):
-		quit_button.pressed.connect(func(): quit_requested.emit())
+		hide_button.pressed.connect(func():
+			sound_requested.emit("shoji_slide")
+			hide_requested.emit())
 	if is_instance_valid(expand_button):
-		expand_button.pressed.connect(func(): expand_requested.emit())
-	if is_instance_valid(expedition_button):
-		expedition_button.pressed.connect(func(): expedition_requested.emit())
+		expand_button.pressed.connect(func():
+			sound_requested.emit("shoji_slide")
+			expand_requested.emit())
+	if is_instance_valid(quit_button):
+		quit_button.pressed.connect(func():
+			sound_requested.emit("wood")
+			quit_requested.emit())
 
-	# Direct clickable bottom-left resource readout -> Camp Storehouse!
+	# 10 Craft Drawer Charms -> direct panel jump + in-place page-name echo (zero native tooltips)
+	for page_key: String in _charm_buttons:
+		var charm: Button = _charm_buttons[page_key]
+		charm.mouse_entered.connect(_on_charm_hovered.bind(page_key))
+		charm.mouse_exited.connect(_on_charm_unhovered.bind(page_key))
+		charm.focus_entered.connect(_on_charm_hovered.bind(page_key))
+		charm.focus_exited.connect(_on_charm_unhovered.bind(page_key))
+		charm.pressed.connect(_on_charm_pressed.bind(page_key))
+
+	# Direct clickable team rows -> Expedition focused on that team
+	for team_idx in _team_captions.size():
+		var team_row := _team_captions[team_idx].get_parent() as Control
+		team_row.mouse_entered.connect(func():
+			_team_hovered = team_idx
+			queue_redraw())
+		team_row.mouse_exited.connect(func():
+			if _team_hovered == team_idx:
+				_team_hovered = -1
+				queue_redraw())
+		team_row.gui_input.connect(func(event: InputEvent):
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+				sound_requested.emit("wood")
+				team_requested.emit(team_idx)
+				team_row.accept_event())
+
+	# Clickable active reminder line -> opens the highest-priority reminder panel directly
+	if is_instance_valid(reminder_label):
+		reminder_label.mouse_entered.connect(func():
+			_reminder_hovered = not _reminders.is_empty()
+			queue_redraw())
+		reminder_label.mouse_exited.connect(func():
+			_reminder_hovered = false
+			queue_redraw())
+		reminder_label.gui_input.connect(func(event: InputEvent):
+			if _reminders.is_empty():
+				return
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+				var top_id := String(_reminders.keys()[0])
+				sound_requested.emit("paper")
+				reminder_requested.emit(top_id)
+				reminder_label.accept_event())
+
+	# Direct clickable balances (Gold/Wood & Metals) -> Camp Storehouse
 	if is_instance_valid(resources):
 		resources.mouse_filter = Control.MOUSE_FILTER_STOP
 		resources.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -229,8 +335,49 @@ func _wire_interactions() -> void:
 			queue_redraw())
 		resources.gui_input.connect(func(event: InputEvent):
 			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+				sound_requested.emit("wood")
 				storehouse_requested.emit()
 				resources.accept_event())
+
+	if is_instance_valid(metals_readout):
+		metals_readout.mouse_filter = Control.MOUSE_FILTER_STOP
+		metals_readout.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		metals_readout.mouse_entered.connect(func():
+			_metals_hovered = true
+			queue_redraw())
+		metals_readout.mouse_exited.connect(func():
+			_metals_hovered = false
+			queue_redraw())
+		metals_readout.gui_input.connect(func(event: InputEvent):
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+				sound_requested.emit("wood")
+				storehouse_requested.emit()
+				metals_readout.accept_event())
+
+
+func _on_charm_hovered(page_key: String) -> void:
+	if _hovered_charm_key != page_key:
+		_hovered_charm_key = page_key
+		sound_requested.emit("ema_hover")
+		_update_reminder_label()
+		queue_redraw()
+
+
+func _on_charm_unhovered(page_key: String) -> void:
+	if _hovered_charm_key == page_key:
+		_hovered_charm_key = ""
+		_update_reminder_label()
+		queue_redraw()
+
+
+func _on_charm_pressed(page_key: String) -> void:
+	sound_requested.emit("wood")
+	if page_key == "expedition":
+		expedition_requested.emit()
+	elif page_key == "settings":
+		settings_requested.emit()
+	else:
+		page_requested.emit(page_key)
 
 
 func _on_card_hover_changed() -> void:
@@ -238,46 +385,98 @@ func _on_card_hover_changed() -> void:
 	var det := get_global_transform_with_canvas().determinant()
 	if not is_zero_approx(det):
 		over = Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position())
-	for btn in [hide_button, settings_button, quit_button]:
+	for btn in [hide_button, expand_button, quit_button]:
 		if is_instance_valid(btn) and (btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())):
 			over = true
 			break
+	if not over:
+		for page_key: String in _charm_buttons:
+			var charm: Button = _charm_buttons[page_key]
+			if charm.is_hovered() or (charm.has_focus() and UI.is_keyboard_focus_visible()):
+				over = true
+				break
 	if over != _card_hovered:
 		_card_hovered = over
-		_sync_utility_visibility(false)
+		if not over and not _hovered_charm_key.is_empty():
+			_hovered_charm_key = ""
+			_update_reminder_label()
+		if over:
+			sound_requested.emit("drawer_peek")
+		_sync_hover_chrome(false)
 		queue_redraw()
 
 
-func _sync_utility_visibility(instant := false) -> void:
-	if not is_instance_valid(utility_strip):
+func _sync_hover_chrome(instant := false) -> void:
+	var util_target := 1.0 if _card_hovered else 0.22
+	var tray_alpha := 1.0 if _card_hovered else 0.46
+	var reveal_target := 1.0 if _card_hovered else 0.0
+	if instant or not is_inside_tree() or not _motion_enabled:
+		TweenSlots.kill_tween(self, &"hover_chrome")
+		_tray_reveal = reveal_target
+		if is_instance_valid(utility_strip):
+			utility_strip.modulate.a = util_target
+		if is_instance_valid(craft_tray):
+			craft_tray.modulate.a = tray_alpha
+		queue_redraw()
 		return
-	var target := 1.0 if _card_hovered else 0.16
-	if _utility_tween != null:
-		_utility_tween.kill()
-		_utility_tween = null
-	if instant or not is_inside_tree():
-		_utility_alpha = target
-		utility_strip.modulate = Color(1, 1, 1, target)
-		return
-	_utility_tween = TweenSlots.restart_tween(self, &"utility_tween")
-	_utility_tween.tween_property(utility_strip, "modulate:a", target, 0.14 if _card_hovered else 0.22).set_trans(Tween.TRANS_SINE)
+	var tw := TweenSlots.restart_tween(self, &"hover_chrome")
+	var dur := 0.14 if _card_hovered else 0.22
+	tw.set_parallel(true)
+	if is_instance_valid(utility_strip):
+		tw.tween_property(utility_strip, "modulate:a", util_target, dur).set_trans(Tween.TRANS_SINE)
+	if is_instance_valid(craft_tray):
+		tw.tween_property(craft_tray, "modulate:a", tray_alpha, dur).set_trans(Tween.TRANS_SINE)
+	tw.tween_method(func(v: float):
+		_tray_reveal = v
+		queue_redraw(), _tray_reveal, reveal_target, dur).set_trans(Tween.TRANS_SINE)
 
 
 func apply_environment_context(env: Dictionary) -> void:
-	set_environment(env.daylight, int(env.season), int(env.weather), float(env.snow_depth), int(env.camp_level))
+	set_environment(
+		env.daylight,
+		int(env.season),
+		int(env.weather),
+		float(env.snow_depth),
+		int(env.camp_level),
+		String(env.get("term_name", "")),
+		String(env.get("festival_id", "")),
+		String(env.get("event_id", ""))
+	)
 
 
-func set_environment(daylight: Vector3, season: int, weather: int, snow_depth := 0.0, camp_level := 0) -> void:
+func set_environment(
+	daylight: Vector3,
+	season: int,
+	weather: int,
+	snow_depth := 0.0,
+	camp_level := 0,
+	term_name := "",
+	festival_id := "",
+	event_id := ""
+) -> void:
 	var s := clampi(season, 0, 3)
 	var w := maxi(0, weather)
 	var sn := clampf(snow_depth, 0.0, 1.0)
 	var lvl := camp_level if camp_level > 0 else env_camp_level
-	if not env_daylight.is_equal_approx(daylight) or env_season != s or env_weather != w or not is_equal_approx(env_snow_depth, sn) or env_camp_level != lvl:
+	var tn := term_name if not term_name.is_empty() else env_term_name
+	if (
+		not env_daylight.is_equal_approx(daylight)
+		or env_season != s
+		or env_weather != w
+		or not is_equal_approx(env_snow_depth, sn)
+		or env_camp_level != lvl
+		or env_term_name != tn
+		or env_festival_id != festival_id
+		or env_event_id != event_id
+	):
 		env_daylight = daylight
 		env_season = s
 		env_weather = w
 		env_snow_depth = sn
 		env_camp_level = lvl
+		env_term_name = tn
+		env_festival_id = festival_id
+		env_event_id = event_id
 		_sync_env_badges()
 		queue_redraw()
 
@@ -290,9 +489,21 @@ func _sync_env_badges() -> void:
 		weather_icon.night = env_daylight.x >= 0.5
 	if is_instance_valid(level_label):
 		level_label.set_level(env_camp_level)
+	if is_instance_valid(term_label):
+		var show_term := not env_term_name.is_empty()
+		term_label.visible = show_term
+		if show_term and term_label.text != env_term_name:
+			UI.set_copy(term_label, env_term_name)
+		if is_instance_valid(almanac_button):
+			almanac_button.custom_minimum_size.x = 78.0 if show_term else 46.0
 
 
 func set_camp_status(resource_text: String, fraction: float, caption: String, yield_text: String = "") -> void:
+	var next_frac := clampf(fraction, 0.0, 1.0)
+	# Detect water-clock cycle rollover for soft golden completion shimmer
+	if _progress_fraction > 0.85 and next_frac < 0.20:
+		_pulse_glow = 1.0 if _motion_enabled else 0.0
+	_progress_fraction = next_frac
 	if yield_amounts.source_text != yield_text:
 		yield_amounts.set_value(yield_text)
 	yield_amounts.visible = not yield_text.is_empty()
@@ -300,24 +511,72 @@ func set_camp_status(resource_text: String, fraction: float, caption: String, yi
 		resources.set_value(resource_text)
 		if _resources_hovered:
 			queue_redraw()
-	progress.value = clampf(fraction, 0.0, 1.0) * 100.0
+	progress.value = next_frac * 100.0
 	if progress_label.text != caption:
 		UI.set_copy(progress_label, caption)
+	queue_redraw()
+
+
+func set_metals_status(metals: int, metal_cap: int) -> void:
+	if not is_instance_valid(metals_readout):
+		return
+	var cap := maxi(1, metal_cap)
+	var text := "%s %d/%d" % [Glossary.RESOURCES.metals, metals, cap]
+	var full := metals >= cap
+	if metals_readout.source_text != text:
+		metals_readout.set_value(text)
+	if _metals_full != full:
+		_metals_full = full
+		metals_readout.add_theme_color_override("default_color", Color("8f5c18") if full else Color("5c4e3e"))
+		queue_redraw()
 
 
 func present_reminders(snapshot: Dictionary) -> void:
 	_reminder_snapshot = snapshot
+	if snapshot.has("metals") or snapshot.has("metal_cap"):
+		set_metals_status(int(snapshot.get("metals", 0)), int(snapshot.get("metal_cap", 3)))
 	var entries := FloatingReminders.collect(snapshot, _team_kinds.count(TeamStatus.Kind.FAILED))
+	_sync_attention_map(entries)
 	if _reminders == entries:
+		queue_redraw()
 		return
 	_reminders = entries
 	_update_reminder_label()
+	queue_redraw()
+
+
+func _sync_attention_map(entries: Dictionary[String, String]) -> void:
+	_attention_map.clear()
+	if entries.has("defeated"):
+		_attention_map["expedition"] = 2
+	if entries.has("achievements"):
+		_attention_map["achievements"] = 1
+	if entries.has("expansion") or entries.has("neighbors") or entries.has("metals"):
+		_attention_map["camp"] = 1
+	if entries.has("caravan"):
+		_attention_map["shop"] = 1
+	if entries.has("bag"):
+		_attention_map["bag"] = 1
 
 
 func _update_reminder_label() -> void:
+	if not is_instance_valid(reminder_label):
+		return
+	# In-place page-name echo while hovering a dark-cedar craft charm (zero native tooltips!)
+	if not _hovered_charm_key.is_empty():
+		var name := Glossary.page_name(_hovered_charm_key)
+		UI.set_copy(reminder_label, name)
+		reminder_label.add_theme_color_override("font_color", UI.SEAL)
+		return
+	reminder_label.add_theme_color_override("font_color", Color(0.32, 0.27, 0.21, 1.0))
 	if _reminders.is_empty():
+		# Idle card center stays transparent to whole-card drag!
+		reminder_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		reminder_label.mouse_default_cursor_shape = Control.CURSOR_MOVE
 		UI.set_copy(reminder_label, GameText.interface("floating_status.reminders.idle"))
 		return
+	reminder_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	reminder_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var font := reminder_label.get_theme_font("font")
 	var font_size := reminder_label.get_theme_font_size("font_size")
 	var caption := ""
@@ -359,132 +618,95 @@ func _has_team_status() -> bool:
 	return _team_kinds.has(TeamStatus.Kind.STAGE) or _team_kinds.has(TeamStatus.Kind.FAILED)
 
 
+func first_failed_team() -> int:
+	for idx in _team_kinds.size():
+		if _team_kinds[idx] == TeamStatus.Kind.FAILED:
+			return idx
+	return 0
+
+
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	if w < 80.0 or h < 64.0:
+	if w < 80.0 or h < 80.0:
 		return
+	var banner_h := banner.size.y if is_instance_valid(banner) and banner.size.y > 0.0 else 54.0
+	var tray_y := craft_tray.position.y if is_instance_valid(craft_tray) and craft_tray.size.y > 0.0 else (h - 28.0)
 	var in_activity := _has_team_status()
-	var banner_h := 36.0
-	var paper := Color("f6f0e2")
+	var has_defeat := _team_kinds.has(TeamStatus.Kind.FAILED)
 
-	# 0. Handmade washi paper grain across the lower card body
-	UI.draw_washi_grain(self, Rect2(0.0, banner_h, w, h - banner_h), 0.22)
+	# 1. Lacquered dark-cedar outer frame, recessed handmade washi body, & carved craft drawer shelf
+	DioramaArt.draw_lacquer_shell(self, size, banner_h, tray_y, _card_hovered, _tray_reveal)
 
-	# 1. Full-bleed 36px Living Pixel Camp Micro-Horizon Banner!
-	var dark := clampf(env_daylight.x, 0.0, 1.0)
-	var dusk := clampf(env_daylight.y, 0.0, 1.0)
-	var snow := clampf(env_snow_depth + (0.40 if env_season == 3 else 0.0), 0.0, 1.0)
-	var sky_tops: Array[Color] = [Color("5f8b8e"), Color("44778b"), Color("6f6965"), Color("566e81")]
-	var sky_bots: Array[Color] = [Color("c9ccb6"), Color("a9c5b4"), Color("d7be98"), Color("b7c2c7")]
-	var top_c: Color = sky_tops[env_season].lerp(Color("414763"), dusk * 0.82).lerp(Color("19253e"), dark * 0.92)
-	var bot_c: Color = sky_bots[env_season].lerp(Color("dc9257"), dusk * 0.82).lerp(Color("344968"), dark * 0.86)
-	if in_activity:
-		# Subtle warm sky tint while a team status is shown
-		top_c = top_c.lerp(Color("452a2e"), 0.34)
-		bot_c = bot_c.lerp(Color("c46945"), 0.30)
+	# 2. Living Pixel Diorama Window inside upper lacquer aperture
+	DioramaArt.draw_diorama(
+		self,
+		Rect2(3.0, 3.0, w - 6.0, maxf(0.0, banner_h - 3.0)),
+		{
+			"daylight": env_daylight,
+			"season": env_season,
+			"weather": env_weather,
+			"snow_depth": env_snow_depth,
+			"camp_level": env_camp_level,
+			"occasion": env_festival_id if not env_festival_id.is_empty() else env_event_id,
+		},
+		_anim_t,
+		in_activity,
+		has_defeat
+	)
 
-	var bands := 6
-	var bh_band := banner_h / float(bands)
-	for b in bands:
-		var tb := float(b) / float(bands - 1)
-		draw_rect(Rect2(0.0, float(b) * bh_band, w, ceilf(bh_band) + 0.5), top_c.lerp(bot_c, tb))
-
-	# Pixel moon + stars (night) OR soft warm sun (day)
-	if dark >= 0.44:
-		var sa := smoothstep(0.44, 0.84, dark) * 0.90
-		var mx := floorf((w * 0.40) / 2.0) * 2.0
-		draw_circle(Vector2(mx, 10.0), 8.0, Color(0.95, 0.92, 0.78, sa * 0.14))
-		draw_rect(Rect2(mx - 2.0, 8.0, 4.0, 4.0), Color(0.98, 0.95, 0.82, sa))
-		for pt in [Vector2(0.32, 6), Vector2(0.48, 8), Vector2(0.57, 5), Vector2(0.68, 10), Vector2(0.75, 6)]:
-			draw_rect(Rect2(floorf(w * pt.x / 2.0) * 2.0, pt.y, 2.0, 2.0), Color(0.95, 0.94, 0.86, sa * 0.72))
-	else:
-		var sx := floorf((w * 0.40) / 2.0) * 2.0
-		var sun_c := Color(1.0, 0.95, 0.82).lerp(Color(1.0, 0.78, 0.48), dusk)
-		draw_circle(Vector2(sx, 11.0), 8.0, Color(sun_c.r, sun_c.g, sun_c.b, 0.16))
-		draw_rect(Rect2(sx - 2.0, 9.0, 4.0, 4.0), Color(sun_c.r, sun_c.g, sun_c.b, 0.86))
-
-	# Borderless Mount Fuji & distant cedar ridge
-	var fuji_c := bot_c.lerp(Color("5c717e").darkened(dark * 0.52), 0.46)
-	var fuji_snow := bot_c.lerp(Color("edf1f4").darkened(dark * 0.42), 0.74)
-	var fx := floorf((w * 0.48) / 2.0) * 2.0
-	for r in 8:
-		var frac := float(r) / 8.0
-		var hw := floorf((2.0 + frac * frac * 28.0 + frac * 8.0) / 2.0) * 2.0
-		var ry := banner_h - 18.0 + float(r) * 2.0
-		draw_rect(Rect2(fx - hw, ry, hw * 2.0, 2.0), fuji_c)
-		if r < 3:
-			draw_rect(Rect2(fx - maxf(2.0, hw * 0.75), ry, maxf(4.0, hw * 1.5), 2.0), fuji_snow)
-
-	var ridge_pal: Array[Color] = [Color("5a7357"), Color("496552"), Color("826b4b"), Color("647885")]
-	var ridge_c: Color = bot_c.lerp(ridge_pal[env_season].darkened(dark * 0.55), 0.58)
-	var rx := 0.0
-	while rx < w:
-		var u := rx / maxf(w, 1.0)
-		var rh := floorf((6.0 + sin(u * TAU * 2.2 + 0.5) * 3.0) / 2.0) * 2.0
-		draw_rect(Rect2(rx, banner_h - 4.0 - rh, 2.0, rh), ridge_c)
-		rx += 2.0
-
-	# Ground verge
-	var ground_c: Color = Color("6b5d47").lerp(Color("d6e0e6"), snow * 0.65).darkened(dark * 0.50)
-	draw_rect(Rect2(0.0, banner_h - 4.0, w, 4.0), ground_c)
-
-	# Tiny living Campfire ember & miniature Tiered HQ silhouette (kept strictly inside banner_h!)
-	var camp_x := floorf((w * 0.42) / 2.0) * 2.0
-	draw_rect(Rect2(camp_x - 10.0, banner_h - 4.0, 20.0, 2.0), Color(1.0, 0.72, 0.28, 0.24 if dark > 0.3 else 0.14))
-	draw_circle(Vector2(camp_x, banner_h - 7.0), 5.5, Color(1.0, 0.74, 0.30, 0.18 if dark > 0.3 else 0.11))
-	draw_rect(Rect2(camp_x - 2.0, banner_h - 6.0, 4.0, 2.0), Color("e8822e"))
-	draw_rect(Rect2(camp_x, banner_h - 8.0, 2.0, 2.0), Color("ffd875"))
-
-	var hq_x := floorf((w * 0.60) / 2.0) * 2.0
-	var hq_y := banner_h - 4.0
-	var tile_c := Color("3b444f").darkened(dark * 0.45)
-	var wall_c := Color("ddd2bc").darkened(dark * 0.52)
-	var win_c := Color("f8d67a")
-	draw_rect(Rect2(hq_x - 12.0, hq_y - 8.0, 24.0, 8.0), wall_c)
-	draw_rect(Rect2(hq_x - 2.0, hq_y - 6.0, 4.0, 4.0), win_c)
-	draw_rect(Rect2(hq_x - 8.0, hq_y - 6.0, 4.0, 2.0), win_c)
-	draw_rect(Rect2(hq_x + 4.0, hq_y - 6.0, 4.0, 2.0), win_c)
-	draw_rect(Rect2(hq_x - 16.0, hq_y - 10.0, 32.0, 2.0), tile_c)
-	draw_rect(Rect2(hq_x - 12.0, hq_y - 12.0, 24.0, 2.0), tile_c)
-	if env_camp_level >= 10:
-		draw_rect(Rect2(hq_x - 8.0, hq_y - 16.0, 16.0, 4.0), wall_c)
-		draw_rect(Rect2(hq_x - 2.0, hq_y - 14.0, 4.0, 2.0), win_c)
-		draw_rect(Rect2(hq_x - 10.0, hq_y - 18.0, 20.0, 2.0), tile_c)
-		if env_camp_level >= 20:
-			draw_rect(Rect2(hq_x - 4.0, hq_y - 20.0, 8.0, 2.0), Color("d9ad52"))
-
-	# Seasonal snow / sakura flecks across the horizon
-	if snow > 0.25:
-		for pt in [Vector2(0.36, 12), Vector2(0.52, 8), Vector2(0.66, 16), Vector2(0.76, 10)]:
-			draw_rect(Rect2(floorf(w * pt.x), pt.y, 2.0, 2.0), Color(0.96, 0.98, 1.0, 0.78))
-	elif env_season == 0:
-		for pt in [Vector2(0.35, 14), Vector2(0.55, 10), Vector2(0.70, 16)]:
-			draw_rect(Rect2(floorf(w * pt.x), pt.y, 2.0, 1.5), Color(0.97, 0.78, 0.83, 0.75))
-
-	# Seamless 3px woodblock seam melting banner into warm washi paper below
-	draw_rect(Rect2(0.0, banner_h - 2.0, w, 2.0), Color(paper.r, paper.g, paper.b, 0.55))
-	draw_rect(Rect2(0.0, banner_h, w, 2.0), Color(0.14, 0.10, 0.06, 0.06))
-
-	# Both shortcuts share the same translucent sky backing.
+	# 3. Smoked-lacquer sky backing behind Camp Lv & Almanac/Term shortcuts
 	for btn: Button in [camp_button, almanac_button]:
 		if not is_instance_valid(btn) or not btn.visible:
 			continue
 		var r := Rect2(btn.get_global_rect().position - global_position, btn.size)
 		var hovered := btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())
-		draw_rect(r, Color(0.07, 0.065, 0.06, 0.68 if hovered else 0.43))
+		draw_rect(r, Color(0.09, 0.07, 0.055, 0.72 if hovered else 0.46))
+		draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1.0), Color(0.95, 0.85, 0.62, 0.28 if hovered else 0.14))
 
-	# Subtle footer hairline divider + hover highlight on clickable resource readout
-	var footer_y := h - 40.0
-	draw_rect(Rect2(14.0, footer_y, w - 28.0, 1.0), Color(0.45, 0.37, 0.27, 0.13))
+	# 4. Skeuomorphic Pixel Bamboo Water-Clock painted inside Progress rect
+	if is_instance_valid(progress) and progress.visible:
+		var pr := Rect2(progress.get_global_rect().position - global_position, progress.size)
+		DioramaArt.draw_bamboo_clock(self, pr, _progress_fraction, _anim_t, _pulse_glow)
+
+	# 5. Subtle hover highlights for interactive ledger rows (Team / Reminder / Resources / Metals)
+	if _team_hovered >= 0 and _team_hovered < _team_captions.size():
+		var trow := _team_captions[_team_hovered].get_parent() as Control
+		if is_instance_valid(trow) and trow.visible:
+			var tr := Rect2(trow.get_global_rect().position - global_position - Vector2(4.0, 1.0), trow.size + Vector2(8.0, 2.0))
+			draw_rect(tr, Color(0.62, 0.26, 0.20, 0.08))
+	if _reminder_hovered and is_instance_valid(reminder_label) and not _reminders.is_empty() and _hovered_charm_key.is_empty():
+		var rr := Rect2(reminder_label.get_global_rect().position - global_position - Vector2(3.0, 0.0), Vector2(minf(reminder_label.size.x, 220.0) + 6.0, reminder_label.size.y))
+		draw_rect(rr, Color(0.62, 0.26, 0.20, 0.07))
 	if _resources_hovered and is_instance_valid(resources) and not resources.source_text.is_empty():
 		var rpos := resources.get_global_rect().position - global_position
-		var padding := 5.0
-		var content_width := minf(resources.get_content_width(), resources.size.x)
-		var rr := Rect2(rpos.x - padding, rpos.y - 1.0, content_width + 2.0 * padding, resources.size.y + 2.0)
+		var pad := 4.0
+		var cw := minf(resources.get_content_width(), resources.size.x)
+		var rr := Rect2(rpos.x - pad, rpos.y - 1.0, cw + 2.0 * pad, resources.size.y + 2.0)
 		draw_rect(Rect2(rr.position + Vector2(0.0, 1.0), rr.size), Color(0.14, 0.10, 0.05, 0.09))
 		draw_rect(rr, Color("fbf6ea"))
 		draw_rect(Rect2(rr.position.x + 1.0, rr.position.y, rr.size.x - 2.0, 1.0), Color(1.0, 0.99, 0.96, 0.88))
+	if is_instance_valid(metals_readout) and not metals_readout.source_text.is_empty() and (_metals_full or _metals_hovered):
+		var mpos := metals_readout.get_global_rect().position - global_position
+		var mcw := minf(metals_readout.get_content_width(), metals_readout.size.x)
+		var mr := Rect2(mpos.x + metals_readout.size.x - mcw - 5.0, mpos.y - 1.0, mcw + 10.0, metals_readout.size.y + 2.0)
+		if _metals_full:
+			var glow := 0.14 + 0.08 * sin(_anim_t * 3.0)
+			draw_rect(mr, Color(0.92, 0.72, 0.28, glow + (0.10 if _metals_hovered else 0.0)))
+			draw_rect(Rect2(mr.position.x + 1.0, mr.position.y, mr.size.x - 2.0, 1.0), Color(0.98, 0.86, 0.50, 0.55))
+		elif _metals_hovered:
+			draw_rect(mr, Color("fbf6ea"))
+
+	# 6. Craft Drawer Charm Hover Glow & Attention Dots
+	DioramaArt.draw_charm_accents(
+		self,
+		global_position,
+		_charm_buttons,
+		_hovered_charm_key,
+		_attention_map,
+		_anim_t,
+		_tray_reveal
+	)
 
 
 func finish_session_reset(_snapshot: Dictionary) -> void:

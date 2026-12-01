@@ -256,7 +256,8 @@ static func _sample(voice: StringName, note: int, length: int) -> AudioStreamWAV
 		var v := 0.0
 		match voice:
 			&"koto":
-				v = (sin(p) + 0.47 * sin(1.004 * p) + 0.50 * sin(2.002 * p) * exp(-7.0 * t) + 0.31 * sin(3.0 * p) * exp(-11.0 * t)) * exp(-4.0 * t)
+				var shimmer := 0.22 * sin(2.006 * p) * exp(-5.5 * t)
+				v = (sin(p) + 0.45 * sin(1.0035 * p) + 0.46 * sin(2.002 * p) * exp(-7.0 * t) + shimmer + 0.26 * sin(3.0 * p) * exp(-11.0 * t)) * exp(-3.6 * t)
 			&"biwa":
 				var snap := p + 0.9 * (1.0 - exp(-36.0 * t))
 				v = (sin(snap) + 0.48 * sin(2.0 * snap) + 0.43 * sin(4.0 * snap) * exp(-8.0 * t) + breath * exp(-24.0 * t)) * exp(-6.0 * t)
@@ -280,10 +281,10 @@ static func _sample(voice: StringName, note: int, length: int) -> AudioStreamWAV
 				filter_fc = clampf(hz * 5.2, 1400.0, 4800.0)
 				filter_q = 1.1
 			&"harp":
-				v = (sin(p) + 0.38 * sin(2.0 * p) * exp(-3.0 * t) + 0.18 * sin(3.0 * p)) * exp(-3.4 * t)
+				v = (sin(p) + 0.36 * sin(2.0 * p) * exp(-2.8 * t) + 0.16 * sin(3.0 * p) * exp(-5.0 * t) + 0.08 * sin(4.0 * p) * exp(-9.0 * t)) * exp(-3.0 * t)
 			&"bamboo":
-				var flute := p + 0.12 * sin(30.0 * t) + 0.35 * exp(-25.0 * t)
-				v = sin(flute) + 0.19 * sin(2.0 * flute) + 0.21 * breath
+				var flute := p + 0.11 * sin(28.0 * t) + 0.32 * exp(-24.0 * t)
+				v = sin(flute) + 0.20 * sin(2.0 * flute) + 0.06 * sin(3.0 * flute) + 0.18 * breath
 			&"shakuhachi":
 				# Expressive Japanese Shakuhachi: meri pitch-scoop onset + warm breathy tube
 				var vib := 0.14 * sin(TAU * 5.4 * t) * smoothstep(0.08, 0.28, t)
@@ -403,7 +404,8 @@ static func _sample(voice: StringName, note: int, length: int) -> AudioStreamWAV
 				filter_fc = 2600.0
 				filter_q = 0.85
 			&"suzu":
-				v = (sin(TAU * 1811.0 * t) + 0.57 * sin(TAU * 2407.0 * t) + 0.33 * sin(TAU * 3219.0 * t)) * (0.75 + 0.25 * sin(71.0 * t)) * exp(-8.0 * t)
+				# Bright layered Kagura / winter sleigh bell shimmer with gentle jingle modulation
+				v = (0.82 * sin(TAU * 1820.0 * t) + 0.54 * sin(TAU * 2440.0 * t) + 0.34 * sin(TAU * 3260.0 * t) + 0.18 * sin(TAU * 4410.0 * t)) * (0.72 + 0.28 * sin(58.0 * t)) * exp(-7.2 * t)
 		var attack := minf(t * (11.0 if sustained else 650.0), 1.0)
 		var tail := 0.26 if sustained else (0.18 if voice == &"piano" else (0.35 if voice in [&"gong", &"cymbal"] else 0.04))
 		var release := clampf((seconds - t) / tail, 0.0, 1.0)

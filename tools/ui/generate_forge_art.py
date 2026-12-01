@@ -808,6 +808,8 @@ def main() -> None:
     build_tier_mid().save(OUT_DIR / "smithy_tier_mid.png")
     build_tier_high().save(OUT_DIR / "smithy_tier_high.png")
     build_oil_bottles_atlas().save(OUT_DIR / "oil_bottles_atlas.png")
+    import generate_forge_closeups
+    generate_forge_closeups.main()
     print("FORGE ART GENERATED in", OUT_DIR)
 
 

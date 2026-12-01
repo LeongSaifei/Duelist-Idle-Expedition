@@ -16,6 +16,7 @@ static func draw_occasion(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var occ := String(ctx.get("occ", ""))
 	if occ.is_empty():
 		return
+	draw_atmosphere_wash(canvas, ctx, occ)
 	match occ:
 		"new_year":
 			_draw_new_year(canvas, ctx)
@@ -1400,3 +1401,190 @@ static func _draw_starlight_watch(canvas: CanvasItem, ctx: Dictionary) -> void:
 		var dy := lerpf(gy - 4.0, SKY_SAFE_TOP + 6.0, cyc)
 		var dc := Color("b8e2ff") if di % 2 == 0 else Color("fff2b8")
 		canvas.draw_rect(Rect2(roundf(dx), roundf(dy), 1.5, 1.5), Color(dc.r, dc.g, dc.b, sin(cyc * PI) * (0.42 + 0.48 * night_air)))
+
+
+# ---------------------------------------------------------------------------
+# 13. Festival Atmospheric Lighting Wash & Ground Reflections (all 12 occasions)
+# ---------------------------------------------------------------------------
+static func draw_atmosphere_wash(canvas: CanvasItem, ctx: Dictionary, occ: String) -> void:
+	var s: Vector2 = ctx.size
+	var night_air: float = clampf(float(ctx.get("night_air", 0.0)), 0.0, 1.0)
+	var t: float = float(ctx.get("t", 0.0))
+	var motion: bool = bool(ctx.get("motion", true))
+	var gy := float(_fac(ctx, "camp").get("ground_y", s.y * 0.84))
+	var sky_col := Color.TRANSPARENT
+	var ground_col := Color.TRANSPARENT
+	var strength := 0.0
+	match occ:
+		"new_year":
+			sky_col = Color("e8844c")
+			ground_col = Color("e5543e")
+			strength = 0.08 + 0.08 * night_air
+		"hanami":
+			sky_col = Color("f09db5")
+			ground_col = Color("f5b6c9")
+			strength = 0.08 + 0.07 * night_air
+		"tanabata":
+			sky_col = Color("5a9be8")
+			ground_col = Color("64c8e8")
+			strength = 0.06 + 0.11 * night_air
+		"summer_matsuri":
+			sky_col = Color("e8683a")
+			ground_col = Color("f29a44")
+			strength = 0.07 + 0.12 * night_air
+		"mid_autumn":
+			sky_col = Color("e6c878")
+			ground_col = Color("f0d484")
+			strength = 0.06 + 0.11 * night_air
+		"halloween":
+			sky_col = Color("7b46a8")
+			ground_col = Color("f27e26")
+			strength = 0.07 + 0.13 * night_air
+		"christmas":
+			sky_col = Color("4a87b8")
+			ground_col = Color("f5cc64")
+			strength = 0.06 + 0.11 * night_air
+		"new_years_eve":
+			sky_col = Color("c94836")
+			ground_col = Color("f28b38")
+			strength = 0.07 + 0.13 * night_air
+		"caravan_market":
+			sky_col = Color("d99a42")
+			ground_col = Color("e8ad52")
+			strength = 0.06 + 0.07 * night_air
+		"lantern_night":
+			sky_col = Color("e89e3c")
+			ground_col = Color("f5b956")
+			strength = 0.06 + 0.13 * night_air
+		"bonfire_feast":
+			sky_col = Color("d96832")
+			ground_col = Color("f2923d")
+			strength = 0.07 + 0.12 * night_air
+		"starlight_watch":
+			sky_col = Color("4e88cc")
+			ground_col = Color("86c4f2")
+			strength = 0.05 + 0.10 * night_air
+	if strength <= 0.005:
+		return
+
+	# Soft lower-horizon atmospheric tint strictly below SKY_SAFE_TOP (zero top-bar intrusion)
+	var band_top := SKY_SAFE_TOP + 6.0
+	var band_h := maxf(8.0, gy - band_top)
+	var steps := 5
+	for i in steps:
+		var frac := float(i + 1) / float(steps)
+		var y0 := band_top + band_h * (float(i) / float(steps))
+		var h := ceilf(band_h / float(steps)) + 0.5
+		var a := strength * frac * frac * 0.72
+		canvas.draw_rect(Rect2(0.0, y0, s.x, h), Color(sky_col.r, sky_col.g, sky_col.b, a))
+
+	# Warm roadside festival bounce pools reflected along the courtyard street
+	var pool_h := maxf(4.0, s.y - gy)
+	var breath := (0.86 + 0.14 * sin(t * 2.8)) if motion else 0.94
+	var lamps: Array = ctx.get("lamps", [])
+	for idx in lamps.size():
+		var lp: Vector2 = lamps[idx]
+		var px := roundf(lp.x)
+		var pulse := (0.85 + 0.15 * sin(t * 3.4 + float(idx) * 1.9)) if motion else 0.94
+		var pool_a := (0.08 + 0.15 * night_air) * pulse
+		canvas.draw_rect(Rect2(px - 26.0, gy + 1.0, 52.0, minf(pool_h, 6.0)), Color(ground_col.r, ground_col.g, ground_col.b, pool_a * 0.55))
+		canvas.draw_rect(Rect2(px - 14.0, gy + 1.0, 28.0, minf(pool_h, 4.0)), Color(ground_col.r, ground_col.g, ground_col.b, pool_a))
+	# Central hearth / courtyard bounce glow
+	var cx := roundf(s.x * 0.5)
+	canvas.draw_rect(Rect2(cx - 72.0, gy + 1.0, 144.0, minf(pool_h, 5.0)), Color(ground_col.r, ground_col.g, ground_col.b, (0.06 + 0.11 * night_air) * breath))
+
+
+# ---------------------------------------------------------------------------
+# 14. Festival Ritual Celebration Climax (triggered on camp_festival_ritual)
+# ---------------------------------------------------------------------------
+static func draw_celebration_burst(canvas: CanvasItem, ctx: Dictionary, occ: String, progress: float) -> void:
+	var p := clampf(progress, 0.0, 1.0)
+	if p <= 0.0 or p >= 1.0:
+		return
+	var s: Vector2 = ctx.size
+	var motion: bool = bool(ctx.get("motion", true))
+	var gy := float(_fac(ctx, "camp").get("ground_y", s.y * 0.84))
+	var env_alpha := sin(p * PI)
+	if env_alpha <= 0.02:
+		return
+
+	match occ:
+		"summer_matsuri", "new_years_eve":
+			# Grand multi-valley pixel firework salute!
+			var pal: Array[Color] = [Color("ff5e4d"), Color("ffde6b"), Color("7ce8ff"), Color("ff92b6"), Color("9ef58c")]
+			var valleys: Array[float] = [0.16, 0.34, 0.52, 0.70, 0.86]
+			for bi in valleys.size():
+				var local_p := clampf((p - float(bi) * 0.08) / 0.62, 0.0, 1.0) if motion else 0.42
+				if local_p <= 0.01 or local_p >= 0.99:
+					continue
+				var cx := roundf(s.x * valleys[bi])
+				var cy := roundf(SKY_SAFE_TOP + 18.0 + float((bi * 9) % 16))
+				var col: Color = pal[bi % pal.size()]
+				var rad := ease(local_p, 0.35) * 32.0
+				var fade := (1.0 - smoothstep(0.45, 1.0, local_p)) * env_alpha
+				_soft_halo(canvas, Vector2(cx, cy), rad * 1.25, col, fade * 0.42)
+				for ri in 16:
+					var ang := TAU * float(ri) / 16.0 + float(bi) * 0.3
+					var droop := local_p * local_p * 11.0
+					var px := cx + cos(ang) * rad
+					var py := cy + sin(ang) * rad + droop
+					if py >= SKY_SAFE_TOP:
+						canvas.draw_rect(Rect2(roundf(px), roundf(py), 2.2, 2.2), Color(col.r, col.g, col.b, fade))
+					var px2 := cx + cos(ang) * rad * 0.56
+					var py2 := cy + sin(ang) * rad * 0.56 + droop * 0.5
+					if py2 >= SKY_SAFE_TOP:
+						canvas.draw_rect(Rect2(roundf(px2), roundf(py2), 1.6, 1.6), Color(1.0, 0.96, 0.82, fade * 0.90))
+		"hanami":
+			# Swirling pink sakura blizzard sweeping across the entire camp
+			for pi in 36:
+				var seed_u := fposmod(float(pi) * 0.271, 1.0)
+				var px := fposmod(s.x * seed_u + p * (140.0 + float(pi % 5) * 28.0), s.x)
+				var py := lerpf(SKY_SAFE_TOP + 4.0, gy - 2.0, fposmod(float(pi) * 0.173 + p * 1.1, 1.0)) + sin(p * 12.0 + float(pi)) * 4.0
+				var col := Color("ffbfd0") if pi % 2 == 0 else Color("fff0f5")
+				canvas.draw_rect(Rect2(roundf(px), roundf(py), 2.5, 1.8), Color(col.r, col.g, col.b, env_alpha * 0.92))
+		"tanabata", "starlight_watch":
+			# Luminous golden-cyan meteor shower arcing cleanly below SKY_SAFE_TOP
+			for si in 6:
+				var local_p := clampf((p - float(si) * 0.10) / 0.45, 0.0, 1.0) if motion else 0.45
+				if local_p <= 0.01 or local_p >= 0.99:
+					continue
+				var sx := lerpf(s.x * (0.10 + float(si) * 0.14), s.x * (0.28 + float(si) * 0.14), local_p)
+				var sy := lerpf(SKY_SAFE_TOP + 5.0, SKY_SAFE_TOP + 34.0, local_p)
+				var sa := sin(local_p * PI) * env_alpha
+				var col := Color("9be0ff") if si % 2 == 0 else Color("ffe89c")
+				canvas.draw_line(Vector2(sx, sy), Vector2(sx - 22.0, sy - 8.0), Color(col.r, col.g, col.b, sa * 0.85), 1.6)
+				_soft_halo(canvas, Vector2(sx, sy), 6.0, col, sa * 0.55)
+				canvas.draw_rect(Rect2(roundf(sx - 1.0), roundf(sy - 1.0), 2.4, 2.4), Color(1.0, 0.99, 0.92, sa))
+		"lantern_night", "mid_autumn":
+			# Rising fleet of glowing warm golden sky-lanterns
+			for li in 12:
+				var lx := s.x * (0.08 + float(li) * 0.078) + sin(p * 7.0 + float(li) * 1.7) * 8.0
+				var ly := lerpf(gy - 10.0, SKY_SAFE_TOP + 8.0, clampf(p * (0.85 + float(li % 3) * 0.18), 0.0, 1.0))
+				if ly < SKY_SAFE_TOP:
+					continue
+				_soft_halo(canvas, Vector2(lx, ly), 9.0, Color("ffba52"), env_alpha * 0.46)
+				canvas.draw_rect(Rect2(roundf(lx - 2.0), roundf(ly - 2.5), 4.0, 5.0), Color(1.0, 0.82, 0.42, env_alpha * 0.95))
+				canvas.draw_rect(Rect2(roundf(lx - 1.0), roundf(ly - 1.0), 2.0, 2.5), Color(1.0, 0.97, 0.86, env_alpha))
+		"christmas":
+			# Shimmering snow-starlight cascade & golden-red festive sparkles
+			for ci in 32:
+				var cx := s.x * fposmod(float(ci) * 0.193, 1.0) + sin(p * 8.0 + float(ci)) * 6.0
+				var cy := lerpf(SKY_SAFE_TOP + 4.0, gy - 2.0, fposmod(float(ci) * 0.23 + p * 0.95, 1.0))
+				var cc: Color = [Color("ffe680"), Color("ff6654"), Color("eef8ff")][ci % 3]
+				_soft_halo(canvas, Vector2(cx, cy), 4.0, cc, env_alpha * 0.30)
+				canvas.draw_rect(Rect2(roundf(cx), roundf(cy), 2.0, 2.0), Color(cc.r, cc.g, cc.b, env_alpha * 0.95))
+		"halloween":
+			# Spiraling amber & spectral-teal will-o'-wisps
+			for wi in 14:
+				var wx := s.x * (0.07 + float(wi) * 0.068) + sin(p * 10.0 + float(wi) * 1.5) * 12.0
+				var wy := lerpf(gy - 8.0, SKY_SAFE_TOP + 12.0, clampf(p * 0.9 + float(wi % 4) * 0.05, 0.0, 1.0))
+				var wc := Color("ff922e") if wi % 2 == 0 else Color("6be8d4")
+				_soft_halo(canvas, Vector2(wx, wy), 8.5, wc, env_alpha * 0.48)
+				canvas.draw_rect(Rect2(roundf(wx - 1.0), roundf(wy - 1.0), 2.4, 2.4), Color(wc.r, wc.g, wc.b, env_alpha))
+		_:
+			# New Year / Caravan Market / Bonfire Feast: gilded gold-foil & vermilion celebration shower
+			for gi in 30:
+				var gx := s.x * fposmod(float(gi) * 0.217, 1.0) + sin(p * 9.0 + float(gi) * 1.9) * 9.0
+				var gy_p := lerpf(gy - 12.0, SKY_SAFE_TOP + 6.0, clampf(fposmod(float(gi) * 0.14 + p * 1.15, 1.0), 0.0, 1.0))
+				var gc := GOLD_HI if gi % 3 != 0 else VERMILION.lightened(0.22)
+				canvas.draw_rect(Rect2(roundf(gx), roundf(gy_p), 2.2, 2.2), Color(gc.r, gc.g, gc.b, env_alpha * 0.94))

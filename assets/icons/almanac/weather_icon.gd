@@ -32,7 +32,7 @@ static func has_icon(key: String) -> bool:
 	if key in ["season_0", "season_1", "season_2", "season_3"]:
 		return true
 	var number := key.trim_prefix("weather_")
-	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(17)
+	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(22)
 
 static func icon_texture(key: String, surface: StringName, variant: StringName) -> Texture2D:
 	if key == "teru_bozu_0" or key.begins_with("moon_phase_"):
@@ -84,7 +84,7 @@ func _ink(color: Color) -> Color:
 	return color.lightened(0.55)
 
 func _paint(u: float, o: Vector2) -> void:
-	if u < 1.0 and weather in [2, 4, 5, 6, 7, 8, 10, 11, 15, 16]:
+	if u < 1.0 and weather in [2, 4, 5, 6, 7, 8, 10, 11, 15, 16, 20]:
 		_paint_small_precipitation(u, o)
 		return
 	match weather:
@@ -145,6 +145,76 @@ func _paint(u: float, o: Vector2) -> void:
 			# Overcast stacked pixel clouds
 			_cloud(3, 1, false, u, o)
 			_cloud(1, 5, true, u, o)
+		17:
+			# Rime (雾凇): frosted winter branch coated in bright pale-cyan ice crystals & hanging icicles
+			var r_dark := Color("58859a") if bright else INK
+			var r_mid := Color("94d4e8") if bright else ICE
+			var r_hi := Color("f2fbff") if bright else ICE_HI
+			# Angled dark twig spine
+			_px(2, 11, 4, 2, r_dark, u, o, true)
+			_px(5, 9, 4, 2, r_dark, u, o, true)
+			_px(8, 7, 5, 2, r_dark, u, o, true)
+			_px(6, 5, 2, 4, r_dark, u, o, true)
+			# Sparkling frost rime puff along top of branches
+			_px(2, 9, 5, 2, r_hi, u, o, true)
+			_px(5, 7, 5, 2, r_hi, u, o, true)
+			_px(8, 5, 6, 2, r_hi, u, o, true)
+			_px(5, 3, 4, 2, r_hi, u, o, true)
+			_px(3, 8, 3, 1, r_mid, u, o, true)
+			_px(9, 4, 4, 1, r_mid, u, o, true)
+			# Delicate crystal icicles hanging below twig
+			_px(4, 13, 1, 2, r_mid, u, o, true)
+			_px(8, 11, 1, 3, r_hi, u, o, true)
+			_px(11, 9, 1, 3, r_mid, u, o, true)
+		18:
+			# Breezy / Clear Gale (晴风): sun/moon peeking above sweeping curled wind ribbons + drifting leaf
+			_sky_body(1, 1, false, u, o)
+			# Upper curling wind stream
+			_px(4, 7, 8, 2, INK, u, o)
+			_px(11, 5, 3, 3, INK, u, o)
+			_px(5, 7, 7, 1, CLOUD_HI, u, o)
+			_px(11, 6, 2, 1, CLOUD_HI, u, o)
+			# Lower sweeping wind stream
+			_px(2, 11, 10, 2, INK, u, o)
+			_px(10, 12, 3, 2, INK, u, o)
+			_px(3, 11, 9, 1, ICE_HI, u, o)
+			_px(11, 13, 1, 1, CLOUD, u, o)
+			# Tiny dancing breeze petal/leaf accent
+			_px(13, 2, 2, 2, GOLD_HI, u, o)
+		19:
+			# Heatwave (酷暑): blazing radiant crimson-gold sun + shimmering heat waves below
+			var hot := Color("d65a38")
+			var hot_hi := Color("f5c85c")
+			_px(7, 0, 2, 2, hot, u, o)
+			_px(2, 5, 2, 2, hot, u, o)
+			_px(12, 5, 2, 2, hot, u, o)
+			_px(3, 2, 1, 1, hot, u, o)
+			_px(12, 2, 1, 1, hot, u, o)
+			_px(6, 2, 4, 7, INK, u, o)
+			_px(4, 4, 8, 4, INK, u, o)
+			_px(5, 3, 6, 5, hot, u, o)
+			_px(6, 4, 4, 3, GOLD, u, o)
+			_px(6, 4, 2, 2, hot_hi, u, o)
+			# Shimmering wavy heat bars below
+			_px(2, 11, 4, 1, hot, u, o)
+			_px(6, 12, 4, 1, GOLD, u, o)
+			_px(10, 11, 4, 1, hot, u, o)
+			_px(3, 14, 4, 1, GOLD, u, o)
+			_px(8, 13, 5, 1, hot, u, o)
+		21:
+			# Dust Haze (浮尘): veiled amber sun behind warm ochre sand-haze bands & wind motes
+			var sand := Color("c49654")
+			var sand_hi := Color("e6c88a")
+			var sand_d := Color("8c6536")
+			_px(5, 2, 6, 5, INK, u, o)
+			_px(6, 3, 4, 3, sand_hi, u, o)
+			_px(7, 3, 2, 2, GOLD_HI, u, o)
+			for row in [[1, 7, 13], [3, 10, 12], [1, 13, 11]]:
+				_px(row[0], row[1], row[2], 2, sand_d, u, o)
+				_px(row[0] + 1, row[1], row[2] - 2, 1, sand_hi, u, o)
+				_px(row[0] + 1, row[1] + 1, row[2] - 2, 1, sand, u, o)
+			_px(13, 4, 1, 1, sand_hi, u, o)
+			_px(2, 4, 1, 1, sand, u, o)
 		_:
 			var dark_cloud := not (weather in [2, 4])
 			_cloud(2, 1, dark_cloud, u, o)
@@ -179,6 +249,13 @@ func _paint(u: float, o: Vector2) -> void:
 					# Sleet (雨夹雪): raindrop + snowflake falling side by side
 					_drop(4, 11, u, o)
 					_flake(10, 11, u, o)
+				20:
+					# Freezing Rain (冻雨): icy-cyan rain needle + sparkling ice crystal diamond
+					_drop(4, 11, u, o)
+					_px(9, 10, 3, 1, ICE_HI, u, o)
+					_px(8, 11, 5, 2, ICE, u, o)
+					_px(10, 11, 1, 2, ICE_HI, u, o)
+					_px(9, 13, 3, 1, ICE, u, o)
 				8:
 					# Hailstones
 					for pt in [[4, 11], [8, 13], [11, 11]]:
@@ -195,15 +272,18 @@ func _paint_small_precipitation(u: float, o: Vector2) -> void:
 	var center := size / 2
 	var row := size - 4
 	match weather:
-		2, 5, 6, 7, 15, 16:
+		2, 5, 6, 7, 15, 16, 20:
 			var drops: Array = {2: [center], 5: [center - 3], 6: [center - 4, center, center + 4],
-				7: [center - 2, center + 2], 15: [center - 2, center + 2], 16: [center - 3]}[weather]
+				7: [center - 2, center + 2], 15: [center - 2, center + 2], 16: [center - 3], 20: [center - 3]}[weather]
 			for x: int in drops:
-				_px(x, row, 1, 2, GOLD if weather == 15 and x > center else RAIN, 1.0, o)
-				_px(x - 1, row + 2, 2, 1, GOLD if weather == 15 and x > center else RAIN, 1.0, o)
+				_px(x, row, 1, 2, GOLD if weather == 15 and x > center else (ICE_HI if weather == 20 else RAIN), 1.0, o)
+				_px(x - 1, row + 2, 2, 1, GOLD if weather == 15 and x > center else (ICE if weather == 20 else RAIN), 1.0, o)
 		8:
 			for dx: int in [-3, 0, 3]:
 				_px(center + dx - 1, row + (1 if dx == 0 else 0), 2, 2, ICE, 1.0, o)
+	if weather == 20:
+		_px(center + 1, row, 2, 2, ICE_HI, 1.0, o)
+		_px(center + 1, row + 2, 2, 1, ICE, 1.0, o)
 	if weather in [4, 11, 16]:
 		var flakes: Array = {4: [center], 11: [center - 3, center + 3], 16: [center + 2]}[weather]
 		for x: int in flakes:

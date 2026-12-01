@@ -409,6 +409,14 @@
       64
     ]
   },
+  "achievements/npc_festival_spirit": {
+    "owner": "achievements/npc_festival_spirit.png",
+    "image": "achievements/npc_festival_spirit.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
   "achievements/npc_first_greet": {
     "owner": "achievements/npc_first_greet.png",
     "image": "achievements/npc_first_greet.png",
@@ -425,9 +433,49 @@
       64
     ]
   },
+  "achievements/npc_peacemaker": {
+    "owner": "achievements/npc_peacemaker.png",
+    "image": "achievements/npc_peacemaker.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
   "achievements/npc_pet_whisperer": {
     "owner": "achievements/npc_pet_whisperer.png",
     "image": "achievements/npc_pet_whisperer.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_red_thread": {
+    "owner": "achievements/npc_red_thread.png",
+    "image": "achievements/npc_red_thread.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_story_keeper": {
+    "owner": "achievements/npc_story_keeper.png",
+    "image": "achievements/npc_story_keeper.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_stroll_buddy": {
+    "owner": "achievements/npc_stroll_buddy.png",
+    "image": "achievements/npc_stroll_buddy.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_trinket_collector": {
+    "owner": "achievements/npc_trinket_collector.png",
+    "image": "achievements/npc_trinket_collector.png",
     "sizes": [
       50,
       64
@@ -2238,7 +2286,82 @@
       64
     ]
   },
+  "almanac/weather_17": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_18": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_19": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
   "almanac/weather_2": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_20": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_21": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
     "variants": [
@@ -4077,7 +4200,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4107,7 +4230,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4137,7 +4260,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4167,7 +4290,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4197,7 +4320,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/blood_moon_obsidian": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -4227,7 +4380,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4257,7 +4410,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4287,7 +4440,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4317,7 +4470,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4347,7 +4500,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4377,7 +4530,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4407,7 +4560,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/frost_jade_mirror": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      224,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -4437,7 +4620,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/ginger_broth": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -4467,7 +4680,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4497,7 +4710,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4527,7 +4740,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4557,7 +4770,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4587,7 +4800,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4617,7 +4830,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4647,7 +4860,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4677,7 +4890,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4707,7 +4920,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4737,7 +4950,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4767,7 +4980,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4797,7 +5010,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4827,7 +5040,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4857,7 +5070,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4887,7 +5100,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4917,7 +5130,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4947,7 +5160,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4977,7 +5190,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5007,7 +5220,97 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rain_bronze_bell": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rain_oil_umbrella": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rainbow_glass_pendant": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      192,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -5037,7 +5340,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5088,7 +5391,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5118,7 +5421,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5148,7 +5451,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5178,7 +5481,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5208,7 +5511,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/stargaze_lantern": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -5238,7 +5571,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5268,7 +5601,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5298,7 +5631,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -6462,7 +6795,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -6492,7 +6825,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -6522,7 +6855,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -6552,7 +6885,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -6582,7 +6915,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/wind_chime_talisman": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -6612,7 +6975,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -6642,7 +7005,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,

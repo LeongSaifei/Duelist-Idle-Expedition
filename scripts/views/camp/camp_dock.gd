@@ -23,6 +23,8 @@ signal dock_snap_requested
 signal npc_clicked(npc_id: String)
 signal npc_quick_greet_requested(npc_id: String)
 signal weather_prayer_changed(mode: String, target_day: int)
+signal occasion_changed(festival_id: String, event_id: String)
+signal scenery_audio_requested(kind: String)
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
@@ -30,6 +32,7 @@ const ProceduralFacilities = preload("res://scripts/views/camp/camp_facilities_p
 const CampVillagers = preload("res://scripts/views/camp/camp_villagers.gd")
 const CampBuildingFx = preload("res://scripts/views/camp/camp_building_fx.gd")
 const CampTactileFx = preload("res://scripts/views/camp/camp_tactile_fx.gd")
+const CampLivingFx = preload("res://scripts/views/camp/camp_living_fx.gd")
 const CampAmbientAudio = preload("res://scripts/views/camp/camp_ambient_audio.gd")
 const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
@@ -52,8 +55,15 @@ var weather := preload("res://scripts/views/camp/camp_weather_transition.gd").ne
 const TextureMotion = preload("res://scripts/views/camp/camp_texture_motion.gd")
 const FoliageShader = preload("res://assets/camp/shaders/camp_foliage.gdshader")
 var thunder_enabled := true
+var precipitation_enabled := true
+var seasonal_particles_enabled := true
+var festival_decor_enabled := true
+var daylight_mode := "cycle"
 var ambient_audio_enabled := true
 var ambient_audio: Node
+var living_fx: Control
+var _streetlamp_lit := PackedFloat32Array()
+var _unlocked_achievements := 0
 var temperature := 0.0
 var wind := 0.0
 var current_minute := 480.0
@@ -538,8 +548,26 @@ func _process(delta: float) -> void:
 		_update_weather(Time.get_unix_time_from_system())
 
 func set_thunder_enabled(enabled: bool) -> void:
-	thunder_enabled = enabled
-	$Thunder.set_strength(weather.storm.z if enabled else 0.0)
+	thunder_enabled = enabled; $Thunder.set_strength(weather.storm.z if enabled else 0.0)
+func set_precipitation_enabled(enabled: bool) -> void:
+	precipitation_enabled = enabled; _update_weather(Time.get_unix_time_from_system())
+func set_seasonal_particles_enabled(enabled: bool) -> void:
+	seasonal_particles_enabled = enabled
+	if is_instance_valid(scenery):
+		var fl := scenery.get_node("FallingLeaves")
+		fl.visible = enabled; fl.set_motion_enabled(_weather_motion_enabled and enabled)
+		scenery.get_node("LeafPiles").visible = enabled
+
+func set_festival_decor_enabled(enabled: bool) -> void:
+	festival_decor_enabled = enabled
+	if is_instance_valid(building_fx): building_fx.decor_enabled = enabled; building_fx.queue_redraw()
+func set_daylight_mode(mode: String) -> void:
+	daylight_mode = mode if mode in ["cycle", "realtime", "day", "night"] else "cycle"
+	_sync_daylight()
+func set_villager_bubbles_enabled(enabled: bool) -> void:
+	if not is_instance_valid(villagers): return
+	villagers.bubbles_enabled = enabled; villagers.queue_redraw()
+	if not enabled: villagers.speech_bubbles.clear()
 
 func set_ambient_audio_enabled(enabled: bool) -> void:
 	ambient_audio_enabled = enabled
@@ -568,12 +596,12 @@ func _update_weather(now: float) -> void:
 	if dock_visible:
 		scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
 		$Thunder.set_strength(weather.storm.z if thunder_enabled else 0.0)
-	RenderingServer.global_shader_parameter_set(&"camp_precipitation", weather.rates)
-	RenderingServer.global_shader_parameter_set(&"camp_storm", weather.storm)
-	RenderingServer.global_shader_parameter_set(&"camp_wetness", weather.wetness)
-	RenderingServer.global_shader_parameter_set(&"camp_ice", Vector2(weather.ice, weather.crust))
-	RenderingServer.global_shader_parameter_set(&"camp_roof_drip", weather.roof_drip)
-	RenderingServer.global_shader_parameter_set(&"camp_snow_depth", weather.snow_depth)
+	RenderingServer.global_shader_parameter_set(&"camp_precipitation", weather.rates if precipitation_enabled else Vector2.ZERO)
+	RenderingServer.global_shader_parameter_set(&"camp_storm", weather.storm if thunder_enabled else Vector3(weather.storm.x, weather.storm.y, 0.0))
+	RenderingServer.global_shader_parameter_set(&"camp_wetness", weather.wetness if precipitation_enabled else 0.0)
+	RenderingServer.global_shader_parameter_set(&"camp_ice", Vector2(weather.ice, weather.crust) if precipitation_enabled else Vector2.ZERO)
+	RenderingServer.global_shader_parameter_set(&"camp_roof_drip", weather.roof_drip if precipitation_enabled else 0.0)
+	RenderingServer.global_shader_parameter_set(&"camp_snow_depth", weather.snow_depth if precipitation_enabled else Vector2.ZERO)
 	RenderingServer.global_shader_parameter_set(&"camp_climate", Vector4(conditions.season, weather.sky.x, weather.sky.y, weather.sky.z))
 	if dock_visible:
 		_sync_facility_lighting()
@@ -602,7 +630,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	TextureMotion.apply(self, enabled)
 	if is_instance_valid(scenery) and scenery.has_method("set_motion_enabled"):
 		scenery.set_motion_enabled(enabled)
-	scenery.get_node("FallingLeaves").set_motion_enabled(enabled)
+	scenery.get_node("FallingLeaves").set_motion_enabled(enabled and seasonal_particles_enabled)
 	if is_instance_valid(building_fx):
 		building_fx.set_motion_enabled(enabled)
 	if is_instance_valid(tactile_fx):
@@ -638,6 +666,9 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	if preview_minute >= 0:
 		minute = preview_minute
 		phase = _phase_for_minute(minute)
+	elif daylight_mode != "cycle":
+		minute = CampLivingFx.resolve_daylight_minute(daylight_mode, minute)
+		phase = _phase_for_minute(minute)
 	current_minute = float(minute)
 	var season: int = int(conditions.season)
 	var sun_sr := float(conditions.get("sunrise", -1.0))
@@ -651,7 +682,8 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	else:
 		weather.intraday_rain = 0.0
 		weather.intraday_cloud = 0.0
-	_update_wind(calendar.wind_at(day, minute))
+	var raw_wind := calendar.wind_at(day, minute)
+	_update_wind(raw_wind if calendar.overrides.has("wind") else Calendar.effective_wind_for_weather(raw_wind, int(conditions.weather)))
 	var desired_thermal_offset := effective_seconds - wall_now - DAY_CYCLE_SECONDS * 0.5
 	if weather.held_minute != preview_minute or not is_equal_approx(weather.clock_offset, desired_thermal_offset):
 		weather.sample(wall_now)
@@ -676,15 +708,22 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	daylight = daylight_at(phase, sun_sr, sun_ss)
 	celestial = Calendar.celestial_at(day, season, current_minute)
 	celestial_vec = celestial.vector
+	var prev_fest := active_festival_id
+	var prev_ev := active_event_id
 	active_festival_id = String(conditions.get("festival_id", ""))
 	active_event_id = String(conditions.get("special_event_id", ""))
 	active_term_decor = String(conditions.get("solar_term_decor", ""))
+	if active_festival_id != prev_fest or active_event_id != prev_ev:
+		occasion_changed.emit(active_festival_id, active_event_id)
 	phenomena = Calendar.phenomena_at(day, season, int(conditions.weather), current_minute, wind, temperature, daylight.x)
 	phenomena_vec = phenomena.vector
-	# Also surface a natural post-rain rainbow whenever rain clears in daytime while ground stays damp.
+	var phenomena_ext_vec: Vector4 = phenomena.get("ext_vector", Vector4.ZERO)
+	var micro_vec: Vector4 = phenomena.get("microclimate_vector", Vector4(Calendar.season_progress_at(day, current_minute), 0.0, 0.0, 0.0))
+	# Also surface a natural post-rain rainbow (+ faint secondary rainbow) whenever rain clears in daytime while ground stays damp.
 	if int(conditions.weather) in [0, 1] and weather.wetness >= 0.14 and weather.rates.x <= 0.35 and weather.target_rates.x < 0.12 and daylight.x < 0.58:
 		var wet_rb := clampf(smoothstep(0.14, 0.45, weather.wetness) * (1.0 - smoothstep(0.32, 0.58, daylight.x)), 0.0, 1.0)
 		phenomena_vec.x = maxf(phenomena_vec.x, wet_rb)
+		phenomena_ext_vec.z = maxf(phenomena_ext_vec.z, smoothstep(0.50, 0.92, phenomena_vec.x) * 0.85)
 	climate_blessing = conditions.blessing
 	var occ_name := String(conditions.get("occasion_name", ""))
 	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
@@ -697,6 +736,8 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	RenderingServer.global_shader_parameter_set(&"camp_daylight", daylight)
 	RenderingServer.global_shader_parameter_set(&"camp_moon", Vector2(float(conditions.get("moon_phase", 0.5)), float(conditions.get("moon_illumination", 1.0))))
 	RenderingServer.global_shader_parameter_set(&"camp_phenomena", phenomena_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_phenomena_ext", phenomena_ext_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_microclimate", micro_vec)
 	RenderingServer.global_shader_parameter_set(&"camp_celestial", celestial_vec)
 	var intra_dict: Dictionary = phenomena.get("intraday", {})
 	var eff_frost := maxf(weather.frost, float(intra_dict.get("frost_now", 0.0)) * 0.65)
@@ -715,8 +756,26 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		queue_redraw()
 
 func _sync_villagers_env(snap := false) -> void:
+	var eff_frost := maxf(weather.frost, float((phenomena.get("intraday", {}) as Dictionary).get("frost_now", 0.0)) * 0.65)
+	var s_prog := float(phenomena.get("season_progress", Calendar.season_progress_at(int(conditions.get("day", 1)), current_minute)))
+	var rime_val := float(phenomena.get("rime_glaze", 0.0))
+	var afterglow_val := float(phenomena.get("afterglow", 0.0))
+	var dust_val := float(phenomena.get("dust_haze", 0.0))
+	var flash_val := 0.0
+	if has_node("Thunder") and weather.storm.z > 0.0:
+		var thunder_node := $Thunder
+		if thunder_node != null and float(thunder_node.strength) > 0.0:
+			var lt_age := float(thunder_node.age)
+			flash_val = clampf(smoothstep(0.0, 0.06, lt_age) * (1.0 - smoothstep(0.08, 0.42, lt_age)) * weather.storm.z, 0.0, 1.0)
 	if is_instance_valid(scenery) and scenery.has_method("set_environment"):
-		scenery.set_environment(daylight, int(conditions.get("season", 0)), weather.sky.x, weather.snow_depth.y, wind)
+		scenery.set_environment(
+			daylight, int(conditions.get("season", 0)), weather.sky.x, weather.snow_depth.y, wind,
+			s_prog, weather.wetness, eff_frost, rime_val, weather.rates.x, phenomena_vec.z, afterglow_val, flash_val, dust_val
+		)
+	if is_instance_valid(scenery) and scenery.has_node("FallingLeaves"):
+		var fl := scenery.get_node("FallingLeaves")
+		if fl.has_method("set_weather_detail"):
+			fl.set_weather_detail(weather.rates.x, weather.storm.y, int(conditions.get("weather", 0)), s_prog)
 	if is_instance_valid(villagers):
 		if villagers.has_method("set_occasion"):
 			villagers.set_occasion(active_festival_id, active_event_id, active_term_decor)
@@ -743,12 +802,12 @@ func _sync_villagers_env(snap := false) -> void:
 	if is_instance_valid(building_fx):
 		if building_fx.has_method("set_occasion"):
 			building_fx.set_occasion(active_festival_id, active_event_id, active_term_decor)
-		var eff_frost := maxf(weather.frost, float((phenomena.get("intraday", {}) as Dictionary).get("frost_now", 0.0)) * 0.65)
 		building_fx.set_environment(
 			daylight, wind, int(conditions.get("season", 0)), current_minute,
 			weather.rates.x, weather.storm, phenomena_vec,
 			eff_frost, int(conditions.get("weather", 0)),
-			float(conditions.get("sunrise", -1.0)), float(conditions.get("sunset", -1.0))
+			float(conditions.get("sunrise", -1.0)), float(conditions.get("sunset", -1.0)),
+			temperature
 		)
 
 
@@ -838,25 +897,35 @@ func set_occasion_override(fest_id: String, ev_id: String) -> void:
 	calendar.event_override = ev_id
 	refresh_environment()
 
+
+func trigger_festival_celebration(occ_id := "") -> void:
+	var occ := occ_id if not occ_id.is_empty() else (active_festival_id if not active_festival_id.is_empty() else active_event_id)
+	if is_instance_valid(building_fx): building_fx.trigger_celebration_burst(occ, 4.5)
+	if is_instance_valid(ambient_audio): ambient_audio.trigger_festival_burst(occ)
+	CampLivingFx.cheer_villagers(villagers, "upgrade")
+
+func trigger_milestone_celebration(kind: String) -> void:
+	CampLivingFx.cheer_villagers(villagers, kind)
+	if is_instance_valid(living_fx):
+		var cr: Rect2 = building_fx.facility_layouts.get("camp", {}).get("rect", Rect2(size.x * 0.45, size.y * 0.4, 90.0, 70.0)) if is_instance_valid(building_fx) else Rect2(size.x * 0.45, size.y * 0.4, 90.0, 70.0)
+		living_fx.emit_milestone_celebration(kind, cr.get_center().x, cr.end.y, size.x)
+
+func set_growth_progress(camp_lv: int, unlocked_ach: int) -> void:
+	_unlocked_achievements = maxi(0, unlocked_ach)
+	if is_instance_valid(building_fx): building_fx.set_growth_tier(CampLivingFx.growth_tier(camp_lv, _unlocked_achievements))
+
 func _sync_facility_lighting() -> void:
 	var sun_sr := float(conditions.get("sunrise", -1.0))
 	var sun_ss := float(conditions.get("sunset", -1.0))
 	var sched_global := Calendar.night_schedule(current_minute, 0.5, sun_sr, sun_ss)
 	RenderingServer.global_shader_parameter_set(&"camp_night_schedule", Vector4(
-		float(sched_global.window_lit),
-		float(sched_global.plaque_lamp),
-		float(sched_global.street_lamp),
-		float(sched_global.forge_hearth)
-	))
+		float(sched_global.window_lit), float(sched_global.plaque_lamp),
+		float(sched_global.street_lamp), float(sched_global.forge_hearth)))
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		if nav.has(key) and nav[key].has_method("set_environment_light"):
 			var s := Calendar.night_schedule(current_minute, float(FACILITY_STAGGER.get(key, 0.5)), sun_sr, sun_ss)
 			nav[key].set_environment_light(daylight, weather.sky.x, float(s.window_lit), float(s.plaque_lamp), float(s.forge_hearth))
-	for lamp in streetlamps:
-		if lamp.material is ShaderMaterial:
-			lamp.material.set_shader_parameter("window_lit", 0.0)
-			lamp.material.set_shader_parameter("plaque_lit", float(sched_global.street_lamp))
-			lamp.material.set_shader_parameter("hearth_lit", 0.0)
+	CampLivingFx.sync_dock_lamps(self, sun_sr, sun_ss, Calendar)
 	_sync_villagers_env()
 	_update_ground_lights()
 	_sync_resource_colors()
@@ -864,8 +933,12 @@ func _sync_facility_lighting() -> void:
 
 func set_camp_progress(fraction: float) -> void:
 	var bar_width := maxf(0.0, _camp_plaque_rect.size.x - 12.0)
+	var prev_frac := camp_progress_fraction
 	var previous := _camp_progress_pixels(camp_progress_fraction, bar_width)
 	camp_progress_fraction = clampf(fraction, 0.0, 1.0)
+	if prev_frac > 0.85 and camp_progress_fraction < 0.20 and is_instance_valid(living_fx) and is_instance_valid(building_fx) and is_visible_in_tree():
+		var cr: Rect2 = building_fx.facility_layouts.get("camp", {}).get("rect", Rect2(size.x * 0.45, size.y * 0.4, 90.0, 70.0))
+		living_fx.emit_production_motes(Vector2(cr.get_center().x, float(building_fx.facility_layouts.get("camp", {}).get("eave_y", cr.position.y + 24.0))), false)
 	if previous != _camp_progress_pixels(camp_progress_fraction, bar_width):
 		queue_redraw()
 
@@ -1533,6 +1606,7 @@ func _mount_tactile_fx() -> void:
 	if has_node("Atmosphere"):
 		move_child(layer, $Atmosphere.get_index())
 	tactile_fx = layer
+	living_fx = CampLivingFx.mount_on_dock(self, RAIL)
 
 
 func _mount_teru_bozu_hit() -> void:
@@ -1623,6 +1697,7 @@ func brush_scenery_at(local_pos: Vector2, force := false) -> bool:
 				_last_chime_poke_ms = now_ms
 				var impulse := 2.4 if b_pos.x >= building_fx.wind_chime_rect.get_center().x else -2.4
 				building_fx.poke_wind_chime(impulse)
+				scenery_audio_requested.emit("wind_chime")
 				hit = true
 	if tactile_fx.brush_at(local_pos - tactile_fx.position, int(conditions.get("season", 0)), wind, weather.wetness, weather.snow_depth.y, _canopy_rects(), force):
 		hit = true
@@ -1686,22 +1761,10 @@ func _gui_input(event: InputEvent) -> void:
 			elif event.double_click and pos.y < TOP:
 				dock_snap_requested.emit()
 				accept_event()
-			elif pos.y >= TOP and is_instance_valid(villagers):
-				var hit_npc: String = villagers.pick_npc_at(pos - villagers.position)
-				if not hit_npc.is_empty():
-					npc_clicked.emit(hit_npc)
-					accept_event()
-				elif villagers.has_method("interact_commuter_at") and villagers.interact_commuter_at(pos - villagers.position):
-					accept_event()
-				else:
-					brush_scenery_at(pos, true)
-		elif event.button_index == MOUSE_BUTTON_RIGHT and pos.y >= TOP and is_instance_valid(villagers):
-			var r_npc: String = villagers.pick_npc_at(pos - villagers.position, 24.0)
-			if not r_npc.is_empty():
-				npc_quick_greet_requested.emit(r_npc)
+			elif pos.y >= TOP and CampLivingFx.handle_dock_click(self, pos, false):
 				accept_event()
-			elif villagers.has_method("interact_commuter_at") and villagers.interact_commuter_at(pos - villagers.position, 24.0):
-				accept_event()
+		elif event.button_index == MOUSE_BUTTON_RIGHT and pos.y >= TOP and CampLivingFx.handle_dock_click(self, pos, true):
+			accept_event()
 
 func _style_chrome() -> void:
 	var chrome_btns: Array = [refs.home, nav.expedition, nav.codex]
@@ -2120,14 +2183,9 @@ func _arrange_headquarters() -> void:
 			"ground_y": ground + to_v.y,
 		}
 		var f_local := Rect2(smith_rect.position + forge.position - fx_origin, smith_rect.size)
-		fx_layouts["forge"] = {
-			"rect": f_local,
-			"ground_y": ground + forge.position.y - fx_origin.y,
-			"eave_y": f_local.position.y + f_local.size.y * 0.48,
-		}
+		fx_layouts["forge"] = {"rect": f_local, "ground_y": ground + forge.position.y - fx_origin.y, "eave_y": f_local.position.y + f_local.size.y * 0.48}
 		if is_instance_valid(building_fx) and building_fx.has_method("set_forge_anchor"):
-			var hearth_pt := Vector2(smith_rect.position.x + smith_rect.size.x * 0.44, ground - 8.0) + forge.position - fx_origin
-			building_fx.set_forge_anchor(hearth_pt)
+			building_fx.set_forge_anchor(Vector2(smith_rect.position.x + smith_rect.size.x * 0.44, ground - 8.0) + forge.position - fx_origin)
 
 	# 3. 本阵 (Camp — focal centerpiece recessed slightly back to anchor the settlement vista)
 	var camp: Button = $Camp
@@ -2143,23 +2201,14 @@ func _arrange_headquarters() -> void:
 		var hq_canvas := Vector2(headquarters_pack.get("canvas_size", Vector2i(160, 140)))
 		var smoke_pt := Vector2(headquarters_pack.get("smoke_anchor", Vector2i(92, 46)))
 		var smoke_v := hq_node.position + Vector2(smoke_pt.x * hq_node.size.x / maxf(hq_canvas.x, 1.0), smoke_pt.y * hq_node.size.y / maxf(hq_canvas.y, 1.0)) + to_v
-		var c_anchor := {
-			"door": Vector2(hq_rect.get_center().x, ground) + to_v,
-			"chimney": smoke_v,
-			"ground_y": ground + to_v.y,
-		}
+		var c_anchor := {"door": Vector2(hq_rect.get_center().x, ground) + to_v, "chimney": smoke_v, "ground_y": ground + to_v.y}
 		if $Camp/ParasolBench.visible:
 			c_anchor["bench"] = Vector2(bench_rect.get_center().x, ground) + to_v
 		v_anchors["camp"] = c_anchor
 		var c_local := Rect2(hq_rect.position + camp.position - fx_origin, hq_rect.size)
-		fx_layouts["camp"] = {
-			"rect": c_local,
-			"ground_y": ground + camp.position.y - fx_origin.y,
-			"eave_y": c_local.position.y + c_local.size.y * 0.58,
-		}
+		fx_layouts["camp"] = {"rect": c_local, "ground_y": ground + camp.position.y - fx_origin.y, "eave_y": c_local.position.y + c_local.size.y * 0.58}
 		if is_instance_valid(building_fx):
-			var hq_local := Rect2(hq_node.position + camp.position - fx_origin, hq_node.size)
-			building_fx.set_hq_layout(headquarters_pack, hq_local)
+			building_fx.set_hq_layout(headquarters_pack, Rect2(hq_node.position + camp.position - fx_origin, hq_node.size))
 			_sync_teru_bozu_hit()
 
 	# 4. 功绩阁 (Achievements — Vermilion & Gold Pagoda + Red Torii Gate)
@@ -2173,19 +2222,12 @@ func _arrange_headquarters() -> void:
 		var board_rect := _place_procedural_art("Achievements/VotiveBoard", pav_rect.end.x + 14.0, ground + 1.0, Vector2(34.0, 32.0))
 		$Achievements/VotiveBoard.visible = board_rect.size.x > 0.0 and board_rect.end.x <= w - 4.0
 		var to_v := ach.position - v_origin
-		var a_anchor := {
-			"door": Vector2(pav_rect.position.x + pav_rect.size.x * 0.60, ground) + to_v,
-			"ground_y": ground + to_v.y,
-		}
+		var a_anchor := {"door": Vector2(pav_rect.position.x + pav_rect.size.x * 0.60, ground) + to_v, "ground_y": ground + to_v.y}
 		if $Achievements/VotiveBoard.visible:
 			a_anchor["board"] = Vector2(board_rect.get_center().x, ground) + to_v
 		v_anchors["achievements"] = a_anchor
 		var a_local := Rect2(pav_rect.position + ach.position - fx_origin, pav_rect.size)
-		fx_layouts["achievements"] = {
-			"rect": a_local,
-			"ground_y": ground + ach.position.y - fx_origin.y,
-			"eave_y": a_local.position.y + a_local.size.y * 0.55,
-		}
+		fx_layouts["achievements"] = {"rect": a_local, "ground_y": ground + ach.position.y - fx_origin.y, "eave_y": a_local.position.y + a_local.size.y * 0.55}
 
 	# 5. 道场 (Pvp — stepped slightly forward opposite Forge for balanced settlement depth)
 	var pvp: Button = $Pvp
@@ -2209,11 +2251,7 @@ func _arrange_headquarters() -> void:
 			"ground_y": ground + to_v.y,
 		}
 		var p_local := Rect2(gate_rect.position + pvp.position - fx_origin, gate_rect.size)
-		fx_layouts["pvp"] = {
-			"rect": p_local,
-			"ground_y": ground + pvp.position.y - fx_origin.y,
-			"eave_y": p_local.position.y + p_local.size.y * 0.54,
-		}
+		fx_layouts["pvp"] = {"rect": p_local, "ground_y": ground + pvp.position.y - fx_origin.y, "eave_y": p_local.position.y + p_local.size.y * 0.54}
 
 	if is_instance_valid(building_fx) and building_fx.has_method("set_facility_layouts") and not fx_layouts.is_empty():
 		building_fx.set_facility_layouts(fx_layouts)

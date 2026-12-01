@@ -14,6 +14,16 @@ const BASE_TEX: Texture2D = preload("res://assets/forge/smithy_base.png")
 const TIER_MID_TEX: Texture2D = preload("res://assets/forge/smithy_tier_mid.png")
 const TIER_HIGH_TEX: Texture2D = preload("res://assets/forge/smithy_tier_high.png")
 const OIL_BOTTLES_ATLAS: Texture2D = preload("res://assets/forge/oil_bottles_atlas.png")
+const CLOSEUP_TEX := {
+	"smelt": preload("res://assets/forge/closeup_smelt.png"),
+	"inscriptions": preload("res://assets/forge/closeup_inscriptions.png"),
+	"doctrines": preload("res://assets/forge/closeup_doctrines.png"),
+	"oils": preload("res://assets/forge/closeup_oils.png"),
+}
+
+
+static func closeup_texture(station_key: String) -> Texture2D:
+	return CLOSEUP_TEX.get(station_key, CLOSEUP_TEX["smelt"])
 
 static var _cache := {}
 static var _src_imgs := {}

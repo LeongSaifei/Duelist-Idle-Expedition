@@ -745,8 +745,34 @@ func bind_backdrop(node: Control) -> void:
 		backdrop.set_environment(env_daylight, env_season, env_mist, env_rain, env_snow, env_snow_depth, env_wetness, env_storm, env_wind, env_moon_phase, env_phenomena, env_celestial, env_frost)
 		if backdrop.has_method("set_occasion"):
 			backdrop.set_occasion(env_festival_id, env_event_id, env_term_decor)
+		if backdrop.has_method("set_growth_tier"):
+			backdrop.set_growth_tier(_growth_tier)
 		backdrop.set_motion_enabled(motion_enabled)
 		_sync_backdrop_horizon.call_deferred()
+
+
+var _growth_tier := 0
+
+
+func set_growth_progress(camp_lv: int, unlocked_ach: int) -> void:
+	const LivingFx := preload("res://scripts/views/camp/camp_living_fx.gd")
+	_growth_tier = LivingFx.growth_tier(camp_lv, unlocked_ach)
+	if backdrop != null and backdrop.has_method("set_growth_tier"):
+		backdrop.set_growth_tier(_growth_tier)
+
+
+func set_festival_decor_enabled(enabled: bool) -> void:
+	if backdrop != null:
+		backdrop.decor_enabled = enabled
+		backdrop.queue_redraw()
+
+
+func trigger_festival_celebration(occ_id := "") -> void:
+	var occ := occ_id if not occ_id.is_empty() else (env_festival_id if not env_festival_id.is_empty() else env_event_id)
+	if backdrop != null and backdrop.has_method("trigger_celebration_burst"):
+		backdrop.trigger_celebration_burst(occ, 4.5)
+	if courtyard_neighbors != null and courtyard_neighbors.has_method("trigger_cheer"):
+		courtyard_neighbors.trigger_cheer()
 
 
 func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> void:

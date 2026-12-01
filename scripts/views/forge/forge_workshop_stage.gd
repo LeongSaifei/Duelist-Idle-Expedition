@@ -126,8 +126,29 @@ func set_environment(dl: Vector3, s_idx := -1, mp := -1.0) -> void:
 	if mp >= 0.0:
 		moon_phase = mp
 	_refresh_backdrop_texture()
+	if _shader_mat != null:
+		_shader_mat.set_shader_parameter("night_amt", clampf(daylight.x, 0.0, 1.0))
+		_shader_mat.set_shader_parameter("twilight_amt", clampf(daylight.y, 0.0, 1.0))
 	if _overlay != null:
 		_overlay.queue_redraw()
+
+
+func set_zoom_focus(station_key: String, t: float) -> void:
+	var clamped := clampf(t, 0.0, 1.0)
+	if station_key.is_empty() or clamped <= 0.001:
+		visible = true
+		scale = Vector2.ONE
+		pivot_offset = Vector2.ZERO
+		modulate = Color.WHITE
+		return
+	var r: Rect2 = STATION_RECTS.get(station_key, Rect2(0.4, 0.4, 0.2, 0.2))
+	var vw := size.x if size.x > 100.0 else 1120.0
+	var vh := size.y if size.y > 100.0 else 700.0
+	pivot_offset = Vector2(r.get_center().x * vw, r.get_center().y * vh)
+	var sc := lerpf(1.0, 1.28, clamped)
+	scale = Vector2(sc, sc)
+	modulate = Color(1.0, 1.0, 1.0, clampf(1.0 - clamped, 0.0, 1.0))
+	visible = clamped < 0.999
 
 
 func set_drawer_focus(station_key: String, drawer_width: float) -> void:

@@ -10,6 +10,7 @@ const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const FestivalDecor = preload("res://scripts/views/camp/camp_festival_decor.gd")
+const LivingFx = preload("res://scripts/views/camp/camp_living_fx.gd")
 
 const INK := Color("1f1713")
 const WOOD_DEEP := Color("3e2b1d")
@@ -30,6 +31,7 @@ var storm := Vector3.ZERO
 var phenomena := Vector4.ZERO
 var frost := 0.0
 var weather_id := 0
+var temperature := 15.0
 var sunrise_min := -1.0
 var sunset_min := -1.0
 var festival_id := ""
@@ -43,11 +45,17 @@ var _chime_swing := 0.0
 var _chime_vel := 0.0
 var _teru_swing := 0.0
 var _teru_vel := 0.0
+var _celebration_elapsed := 0.0
+var _celebration_duration := 0.0
+var _celebration_occ := ""
 
 var hq_pack := {}
 var hq_rect := Rect2() # Local to this overlay
 var facility_layouts: Dictionary = {} # key -> {"rect": Rect2, "ground_y": float, "eave_y": float}
 var streetlamp_anchors: Array[Vector2] = [] # Fire-box centers in overlay local space
+var streetlamp_lit := PackedFloat32Array() # West-to-East dusk stagger per lamp
+var growth_tier := 0 # 0..4 camp level / achievement courtyard ornaments
+var decor_enabled := true # user weather/festival decor preference
 var plaque_anchors: Array[Vector2] = [] # Building doorway plaque centers in overlay local space
 var forge_anchor := Vector2(-1.0, -1.0) # Active forge hearth mouth in overlay local space
 
@@ -126,12 +134,24 @@ func set_light_anchors(lamps: Array[Vector2], plaques: Array[Vector2]) -> void:
 	queue_redraw()
 
 
+func set_streetlamp_lit(vals: PackedFloat32Array) -> void:
+	streetlamp_lit = vals
+	queue_redraw()
+
+
+func set_growth_tier(tier: int) -> void:
+	var next := clampi(tier, 0, 4)
+	if growth_tier != next:
+		growth_tier = next
+		queue_redraw()
+
+
 func set_forge_anchor(anchor: Vector2) -> void:
 	forge_anchor = anchor
 	queue_redraw()
 
 
-func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, new_minute: float, new_rain := 0.0, new_storm := Vector3.ZERO, new_phenomena := Vector4(-1, -1, -1, -1), new_frost := 0.0, new_weather_id := 0, new_sunrise := -1.0, new_sunset := -1.0) -> void:
+func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, new_minute: float, new_rain := 0.0, new_storm := Vector3.ZERO, new_phenomena := Vector4(-1, -1, -1, -1), new_frost := 0.0, new_weather_id := 0, new_sunrise := -1.0, new_sunset := -1.0, new_temp := 15.0) -> void:
 	daylight = new_daylight
 	wind = new_wind
 	season = clampi(new_season, 0, 3)
@@ -144,6 +164,7 @@ func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, ne
 	weather_id = new_weather_id
 	sunrise_min = new_sunrise
 	sunset_min = new_sunset
+	temperature = new_temp
 	queue_redraw()
 
 
@@ -188,6 +209,20 @@ func poke_teru_bozu(impulse := 2.4) -> void:
 	queue_redraw()
 
 
+func trigger_celebration_burst(occ_id: String, duration := 4.5) -> void:
+	var occ := occ_id if not occ_id.is_empty() else active_occasion()
+	if occ.is_empty():
+		return
+	_celebration_occ = Occasions.art_id(occ)
+	_celebration_duration = maxf(0.5, duration)
+	_celebration_elapsed = 0.001
+	queue_redraw()
+
+
+func is_celebrating() -> bool:
+	return _celebration_duration > 0.0 and _celebration_elapsed < _celebration_duration
+
+
 func active_occasion() -> String:
 	return festival_id if not festival_id.is_empty() else event_id
 
@@ -200,6 +235,12 @@ func _process(delta: float) -> void:
 	_chime_swing = clampf(_chime_swing + _chime_vel * dt, -5.0, 5.0)
 	_teru_vel += (-24.0 * _teru_swing - 3.8 * _teru_vel) * dt
 	_teru_swing = clampf(_teru_swing + _teru_vel * dt, -5.0, 5.0)
+	if _celebration_duration > 0.0:
+		_celebration_elapsed += dt
+		if _celebration_elapsed >= _celebration_duration:
+			_celebration_duration = 0.0
+			_celebration_elapsed = 0.0
+			_celebration_occ = ""
 	if _redraw_clock.step(dt):
 		queue_redraw()
 
@@ -314,11 +355,31 @@ func _draw() -> void:
 
 	if street_lamp > 0.04 and night_air > 0.02:
 		for i in streetlamp_anchors.size():
+			var lamp_val := streetlamp_lit[i] if i < streetlamp_lit.size() else street_lamp
+			if lamp_val <= 0.02:
+				continue
 			var flick := 0.93 + 0.07 * sin(t * 3.6 + float(i) * 2.3)
-			_draw_soft_halo(streetlamp_anchors[i], 20.0, Color(1.0, 0.80, 0.38), street_lamp * night_air * flick * 0.92)
+			_draw_soft_halo(streetlamp_anchors[i], 20.0, Color(1.0, 0.80, 0.38), lamp_val * night_air * flick * 0.92)
 
-	# 2b. Subtle rising 1px forge hearth sparks drifting upward from the smithy furnace
+	# 2b. Subtle rising 1px forge hearth sparks + wind-bent chimney smoke plume (crisper pale steam in freezing cold!)
 	var hearth_on := float(sched.forge_hearth)
+	if forge_anchor.x > 0.0 and hearth_on > 0.35 and rain_rate < 1.5:
+		var cold_steam := clampf((6.0 - temperature) / 10.0, 0.0, 1.0)
+		var smoke_alpha_base := (0.20 + 0.16 * cold_steam) * (1.0 - clampf(rain_rate * 0.45, 0.0, 0.65))
+		var smoke_col := Color(0.84, 0.86, 0.88).lerp(Color(0.95, 0.98, 1.0), cold_steam * 0.72)
+		if night_air > 0.15:
+			smoke_col = smoke_col.lerp(Color(0.46, 0.52, 0.62), night_air * 0.55)
+		var puff_n := 5 if cold_steam > 0.35 else 4
+		for pi in range(puff_n):
+			var cyc := fposmod((t if motion_enabled else 0.45) * 0.22 + float(pi) / float(puff_n), 1.0)
+			var drift_x := wind * cyc * cyc * 34.0 + sin(cyc * 5.2 + float(pi) * 1.6) * 2.2
+			var px := roundf(forge_anchor.x + drift_x - 1.0)
+			var py := roundf(forge_anchor.y - 8.0 - cyc * (18.0 + cold_steam * 6.0))
+			var pa := sin(cyc * PI) * smoke_alpha_base
+			var pw := 3.0 if cyc < 0.45 else 4.0
+			var ph := 2.0 if cyc < 0.55 else 3.0
+			if pa > 0.03:
+				draw_rect(Rect2(px, py, pw, ph), Color(smoke_col.r, smoke_col.g, smoke_col.b, pa))
 	if forge_anchor.x > 0.0 and hearth_on > 0.35 and rain_rate < 1.2:
 		var spark_vis := smoothstep(0.35, 0.85, hearth_on) * (0.65 + 0.35 * night_air)
 		for i in range(4):
@@ -504,7 +565,16 @@ func _draw_occasion_decor(t: float, night_air: float, plaque_lamp: float) -> voi
 	var hq_eave_y := hq_rect.position.y + hq_rect.size.y * 0.58 if has_hq else size.y * 0.54
 	var sway := (sin(t * 2.5) * 1.4 + wind * 2.5) if motion_enabled else (wind * 1.5)
 
+	# 0. 4-Tier Camp Growth & Achievement Courtyard Ornaments (always visible alongside daily or festival dress)
+	if growth_tier > 0:
+		LivingFx.draw_dock_growth_ornaments(self, {
+			"facilities": facility_layouts, "daylight": daylight,
+			"night_air": night_air, "season": season, "sway": sway,
+		}, growth_tier)
+
 	# A & B. All 12 Major Festivals & Special Events rendered via bespoke multi-zone FestivalDecor!
+	if not decor_enabled:
+		return
 	if not occ.is_empty():
 		var ctx := {
 			"occ": Occasions.art_id(occ),
@@ -523,7 +593,12 @@ func _draw_occasion_decor(t: float, night_air: float, plaque_lamp: float) -> voi
 			"plaques": plaque_anchors,
 		}
 		FestivalDecor.draw_occasion(self, ctx)
+		if is_celebrating():
+			FestivalDecor.draw_celebration_burst(self, ctx, _celebration_occ, _celebration_elapsed / _celebration_duration)
 		return
+	if is_celebrating():
+		var burst_ctx := {"size": size, "motion": motion_enabled, "facilities": facility_layouts}
+		FestivalDecor.draw_celebration_burst(self, burst_ctx, _celebration_occ, _celebration_elapsed / _celebration_duration)
 
 	# C. 24 Solar-Term Subtle Micro-Decorations (when no major festival/event overrides)
 	match term_decor:

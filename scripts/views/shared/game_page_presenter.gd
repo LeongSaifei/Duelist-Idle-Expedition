@@ -21,3 +21,9 @@ static func refresh_status(view: Control) -> void:
 	view._refresh_floating_reminders()
 	view._sync_camp_page_environment()
 	view.camp_dock.set_headquarters_level(int(view.presentation.camp.level))
+	var camp_lv := int(view.presentation.camp.level)
+	var unlocked_ach := int(snapshot.get("achievements", {}).get("unlocked", 0))
+	if view.camp_dock.has_method("set_growth_progress"):
+		view.camp_dock.set_growth_progress(camp_lv, unlocked_ach)
+	if view.pages.has("camp") and is_instance_valid(view.pages.camp) and view.pages.camp.has_method("set_growth_progress"):
+		view.pages.camp.set_growth_progress(camp_lv, unlocked_ach)

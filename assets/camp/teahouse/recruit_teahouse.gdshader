@@ -3,7 +3,7 @@ render_mode unshaded;
 
 
 #include "res://assets/camp/shaders/interior_window.gdshaderinc"
-uniform vec4 window_opening = vec4(204,68,144,84);
+uniform vec4 window_opening = vec4(168,68,220,84);
 uniform float tier = 0.0;
 uniform float elapsed = 0.0;
 uniform float motion_enabled = 1.0;

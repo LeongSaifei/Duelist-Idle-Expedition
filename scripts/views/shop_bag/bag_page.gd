@@ -1421,7 +1421,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_16"))
 			bag_action_requested.emit("bag_use", iid))
 
-	elif use_kind in ["camp_harvest", "charm_fortune", "charm_edict", "seasonal_brew", "seasonal_hearth"]:
+	elif use_kind in ["camp_harvest", "charm_fortune", "charm_edict", "seasonal_brew", "seasonal_hearth", "weather_hearth", "weather_stargaze", "weather_talisman"]:
 		var can_use := use_blocked.is_empty()
 		var seal_lbl := String(slot.use_label) if can_use else GameText.shop_bag_ui("bag_page.desk.seal_full_short")
 		_set_seal(seal_lbl, can_use, func():
@@ -1488,7 +1488,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var is_propose := (use_kind == "propose_npc")
 		var res := BagDeskChrome.build_neighbor_slips(washi_body, unlocked, {
 			"slot": slot,
-			"active_occasion": String((_snapshot.get("camp_hub", {}) as Dictionary).get("occasion_id", "")),
+			"active_occasion": CampNpcs.active_festival_id({}, _snapshot),
 			"spouse_id": spouse_id, "spouse_name": spouse_name,
 			"selected_npc_id": _selected_npc_id, "expanded": _neighbors_expanded,
 			"art_gain": int(slot.get("artisan_bond_gain", 0)),
@@ -1558,7 +1558,9 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 
 func _weather_pray_preview() -> Dictionary:
-	return BagDeskChrome.weather_pray_preview(_live_weather_cat, _live_weather_title)
+	var camp_raw: Variant = _snapshot.get("camp", 1)
+	var camp_lv := maxi(1, int((camp_raw as Dictionary).get("level", 1)) if camp_raw is Dictionary else int(camp_raw))
+	return BagDeskChrome.weather_pray_preview(camp_lv, _live_weather_cat, _live_weather_title)
 
 
 func _selected_curio_partner_ids() -> Dictionary:

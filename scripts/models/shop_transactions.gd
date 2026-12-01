@@ -12,10 +12,11 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
 	var state: Dictionary = model.state
 	var day: int = model.journey_day()
-	var quote := BagShop.purchase_quote(state, day, "shop_buy_daily", str(slot_idx))
+	var cal_ctx := Data.Calendar.context_of(model)
+	var quote := BagShop.purchase_quote(state, day, "shop_buy_daily", str(slot_idx), 1, cal_ctx)
 	if not quote.ok:
 		return false
-	var row: Dictionary = BagShop.ensure_daily_offers(state, day)[slot_idx]
+	var row: Dictionary = BagShop.ensure_daily_offers(state, day, cal_ctx)[slot_idx]
 	var price := int(quote.gold_cost)
 	var kind := String(row.kind)
 	var target_id := String(row.target_id)
@@ -58,13 +59,14 @@ static func buy_staple(model: RefCounted, item_id: String, qty := 1) -> bool:
 static func restock(model: RefCounted) -> bool:
 	var state: Dictionary = model.state
 	var day: int = model.journey_day()
-	var quote := BagShop.purchase_quote(state, day, "shop_restock")
+	var cal_ctx := Data.Calendar.context_of(model)
+	var quote := BagShop.purchase_quote(state, day, "shop_restock", "", 1, cal_ctx)
 	if not quote.ok:
 		return false
-	BagShop.ensure_daily_offers(state, day)
+	BagShop.ensure_daily_offers(state, day, cal_ctx)
 	var cost := int(quote.gold_cost)
 	state.gold = int(state.gold) - cost
-	BagShop.reroll_daily_offers(state, day)
+	BagShop.reroll_daily_offers(state, day, cal_ctx)
 	model._ledger("out", "shop", cost, 0, GameText.interface("shop_transactions.restock"))
 	model.notify_message(GameText.interface("shop_transactions.restock_2") % cost)
 	model.notify_changed()

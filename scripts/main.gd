@@ -70,6 +70,8 @@ func _ready() -> void:
 	view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.refresh_model_projection()
 	controller.attach_view(view, not smoke)
+	if not smoke and view.start_compact_enabled:
+		view._set_compact(true)
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
 	controller.session_reset.connect(expedition_controller.reset_session)
@@ -113,6 +115,8 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and controller != null:
 		controller.flush_pending_save()
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_instance_valid(view) and view.window_mode.should_wake_on_app_focus():
+		view._set_concealed(false)
 	if what == NOTIFICATION_WM_ABOUT and is_instance_valid(view):
 		view.handle_desktop_action("about")
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and controller != null:

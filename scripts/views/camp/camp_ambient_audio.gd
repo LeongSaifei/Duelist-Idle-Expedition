@@ -24,6 +24,7 @@ var _point_wait := 2.5
 var _point_bank := {}
 var _point_last := ""
 var _space := "dock"
+var _forge_station := ""
 var _window_open := true
 var _wind_chime := 0.0
 var _activity_remaining := 0.0
@@ -58,7 +59,9 @@ const LAYER_PEAK_DB := {
 	"hearth": -27.5,
 }
 var _rain_pitch := 1.0
-var _festival_mode := "fireworks" # "fireworks" | "bell"
+var _festival_mode := "fireworks" # Legacy mode tag ("fireworks" | "bell" | occasion id)
+var _festival_points: Array[String] = []
+var _festival_burst_remaining := 0.0
 var _streams_ready := false
 
 
@@ -98,12 +101,21 @@ func set_space(space: String, window_open: bool) -> void:
 		_drip.stop()
 		_point_wait = _rng.randf_range(2.8, 6.0)
 		_activity_remaining = 0.0
+		if space != "forge":
+			_forge_station = ""
 	_space = space
 	_window_open = window_open
 	if not window_open:
 		_stop_all()
 	else:
 		_sync_process()
+
+
+func set_forge_station(station: String) -> void:
+	if _forge_station == station:
+		return
+	_forge_station = station
+	_sync_process()
 
 
 func set_ornaments(value: bool) -> void:
@@ -120,6 +132,21 @@ func add_room_activity() -> void:
 		_sync_process()
 
 
+func trigger_festival_burst(occasion_id := "") -> void:
+	if not has_audible_space() or not ornaments:
+		return
+	_festival_burst_remaining = 12.0
+	_point_wait = minf(_point_wait, 1.8)
+	var cue := ""
+	if not _festival_points.is_empty():
+		cue = _festival_points[0]
+	elif not occasion_id.is_empty():
+		cue = "festival_kagura_bell"
+	if not cue.is_empty() and _space in OUTDOOR and not _preview.playing:
+		_play_point(_point, cue, -25.0)
+	_sync_process()
+
+
 func _space_level(key: String) -> float:
 	if _space.is_empty():
 		return 0.0
@@ -129,6 +156,21 @@ func _space_level(key: String) -> float:
 		return float(_targets.get(key, 0.0))
 	if key == "roof":
 		return float(_targets.rain) * (0.24 if _space in READING else 0.62)
+	if _space == "forge":
+		if key == "forge_fire":
+			var base := 0.55
+			match _forge_station:
+				"smelt":
+					base = 0.88
+				"inscriptions":
+					base = 0.64
+				"doctrines":
+					base = 0.26
+				"oils":
+					base = 0.44
+			return minf(1.0, base + 0.30 * clampf(_activity_remaining / 9.0, 0.0, 1.0))
+		if key == "kettle" and _forge_station == "oils":
+			return 0.42 + 0.25 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key == ROOM_LEVELS.get(_space, ""):
 		return 0.55 + 0.3 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key in ["wind", "hearth"]:
@@ -183,17 +225,23 @@ func set_conditions(
 	var bird_scale := 1.0 if season == 0 else 0.68
 	_targets["bird"] = clampf((1.0 - smoothstep(0.15, 0.36, dark)) * (1.0 - wind_abs * 1.1) * bird_scale, 0.0, 1.0) if bird_ok else 0.0
 
-	# Warm summer daytime cicada shimmer (plus subtle glass wind-chime when breezing under summer decor)
-	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.60 and temp >= 21.0
-	var chime_boost := 0.24 if (term_decor == "wind_chime" and wind_abs >= 0.12 and wind_abs <= 0.62 and eff_rain < 0.20) else 0.0
-	var cicada_lv := (1.0 - smoothstep(0.18, 0.38, dark)) * clampf((temp - 19.0) / 10.0, 0.25, 1.0) if cicada_ok else 0.0
+	# Warm summer daytime cicada shimmer (peaking in 酷暑 heatwaves + subtle glass wind-chime under summer decor)
+	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.62 and temp >= 21.0
+	var chime_boost := 0.26 if (term_decor == "wind_chime" and wind_abs >= 0.12 and wind_abs <= 0.78 and eff_rain < 0.20) else 0.0
+	var cicada_lv := (1.0 - smoothstep(0.18, 0.38, dark)) * clampf((temp - 19.0) / 9.0, 0.25, 1.0) if cicada_ok else 0.0
+	if temp >= 30.0 and cicada_ok:
+		cicada_lv = clampf(cicada_lv * 1.22, 0.0, 1.0)
 	_targets["cicada"] = clampf(cicada_lv, 0.0, 1.0)
 	_wind_chime = chime_boost
 
-	# Cozy winter/snow night or active brazier / bonfire / New Year's Eve hearth ember crackle
+	# Cozy winter/snow night or active brazier / bonfire / New Year's Eve / Christmas / Lantern Night hearth crackle
 	var hearth_lv := 0.0
 	if event_id == "bonfire_feast" or festival_id == "new_years_eve":
-		hearth_lv = 0.85 if dark >= 0.28 else 0.45
+		hearth_lv = 0.85 if dark >= 0.28 else 0.48
+	elif festival_id == "christmas":
+		hearth_lv = 0.68 if dark >= 0.30 else 0.36
+	elif event_id == "lantern_night" or festival_id == "halloween":
+		hearth_lv = 0.46 if dark >= 0.34 else 0.18
 	elif term_decor in ["brazier", "yuzu_hearth"] and (dark >= 0.32 or temp <= 4.0):
 		hearth_lv = 0.62 * clampf(maxf(smoothstep(0.32, 0.68, dark), (4.0 - temp) / 10.0), 0.25, 1.0)
 	elif (season == 3 or snow_rate > 0.15) and dark >= 0.42:
@@ -202,17 +250,76 @@ func set_conditions(
 		hearth_lv *= 0.35
 	_targets["hearth"] = clampf(hearth_lv, 0.0, 1.0)
 
-	# Ultra-soft distant festival ambience (summer matsuri / NYE fireworks, or New Year bronze temple bell)
+	# Rich occasion-aware festival ambience across all 12 calendar festivals & special events
+	var occ := festival_id if not festival_id.is_empty() else event_id
 	var fest_lv := 0.0
-	if festival_id == "summer_matsuri" and dark >= 0.42 and eff_rain < 0.85:
-		_festival_mode = "fireworks"
-		fest_lv = smoothstep(0.42, 0.72, dark) * 0.85
-	elif festival_id == "new_years_eve" and dark >= 0.38 and eff_rain < 0.85:
-		_festival_mode = "fireworks"
-		fest_lv = smoothstep(0.38, 0.70, dark) * 0.90
-	elif festival_id == "new_year" and dark < 0.45 and eff_rain < 0.50:
-		_festival_mode = "bell"
-		fest_lv = 0.55
+	_festival_points.clear()
+	match occ:
+		"new_year":
+			_festival_mode = "bell"
+			if eff_rain < 0.85:
+				fest_lv = 0.68 if dark < 0.55 else 0.52
+				_festival_points.assign(["festival_new_year_bell", "festival_kagura_bell", "festival_taiko_far"])
+		"hanami":
+			_festival_mode = "hanami"
+			if eff_rain < 0.75:
+				fest_lv = 0.56 if dark < 0.55 else 0.42
+				_festival_points.assign(["festival_kagura_bell", "wind_chime"])
+		"tanabata":
+			_festival_mode = "tanabata"
+			if eff_rain < 0.75:
+				fest_lv = 0.62 if dark >= 0.36 else 0.44
+				_festival_points.assign(["wind_chime", "festival_star_chime"])
+		"summer_matsuri":
+			_festival_mode = "fireworks"
+			if dark >= 0.42 and eff_rain < 0.85:
+				fest_lv = smoothstep(0.42, 0.72, dark) * 0.88
+				_festival_points.assign(["festival_firework_crackle", "festival_taiko_far", "distant_firework"])
+			elif eff_rain < 0.70:
+				fest_lv = 0.46
+				_festival_points.assign(["festival_taiko_far", "festival_kagura_bell"])
+		"mid_autumn":
+			_festival_mode = "mid_autumn"
+			if eff_rain < 0.75:
+				fest_lv = 0.60 if dark >= 0.36 else 0.38
+				_festival_points.assign(["festival_star_chime", "tea_cup"])
+		"halloween":
+			_festival_mode = "halloween"
+			if eff_rain < 0.90:
+				fest_lv = 0.66 if dark >= 0.32 else 0.38
+				_festival_points.assign(["festival_night_owl", "stone_lantern"])
+		"christmas":
+			_festival_mode = "christmas"
+			fest_lv = 0.64 if dark >= 0.32 else 0.48
+			_festival_points.assign(["festival_sleigh_bell", "festival_kagura_bell"])
+		"new_years_eve":
+			_festival_mode = "fireworks"
+			if dark >= 0.38 and eff_rain < 0.85:
+				fest_lv = smoothstep(0.38, 0.70, dark) * 0.92
+				_festival_points.assign(["festival_firework_crackle", "festival_new_year_bell", "distant_firework"])
+			else:
+				fest_lv = 0.52
+				_festival_points.assign(["festival_new_year_bell", "festival_kagura_bell"])
+		"caravan_market":
+			_festival_mode = "caravan_market"
+			if eff_rain < 0.85:
+				fest_lv = 0.58 if dark < 0.60 else 0.36
+				_festival_points.assign(["festival_market_chime", "cart_roll"])
+		"lantern_night":
+			_festival_mode = "lantern_night"
+			if eff_rain < 0.75:
+				fest_lv = 0.68 if dark >= 0.32 else 0.36
+				_festival_points.assign(["festival_lantern_whoosh", "festival_star_chime"])
+		"bonfire_feast":
+			_festival_mode = "bonfire_feast"
+			if eff_rain < 0.90:
+				fest_lv = 0.64 if dark >= 0.28 else 0.44
+				_festival_points.assign(["festival_taiko_far", "tea_cup"])
+		"starlight_watch":
+			_festival_mode = "starlight_watch"
+			if eff_rain < 0.50:
+				fest_lv = 0.60 if dark >= 0.38 else 0.30
+				_festival_points.assign(["festival_star_chime"])
 	_targets["festival"] = clampf(fest_lv, 0.0, 1.0)
 
 	_sync_process()
@@ -275,6 +382,7 @@ func _ensure_streams() -> void:
 func _process(delta: float) -> void:
 	var audible := has_audible_space()
 	_activity_remaining = maxf(0.0, _activity_remaining - delta)
+	_festival_burst_remaining = maxf(0.0, _festival_burst_remaining - delta)
 	var step := minf(delta * 1.8, 0.25)
 	var any_nonzero := false
 	for k: String in _levels.keys():
@@ -319,14 +427,20 @@ func _schedule_points(delta: float) -> void:
 		if _wind_chime > 0.0:
 			choices.append("wind_chime")
 		if float(_levels.festival) > 0.05:
-			choices.append("distant_bell" if _festival_mode == "bell" else "distant_firework")
-	_point_wait = _rng.randf_range(7.5, 22.0)
+			if not _festival_points.is_empty():
+				for pt_kind: String in _festival_points:
+					choices.append(pt_kind)
+			else:
+				choices.append("distant_bell" if _festival_mode == "bell" else "distant_firework")
+	var lively := _festival_burst_remaining > 0.0 or float(_levels.festival) > 0.45
+	_point_wait = _rng.randf_range(3.6, 8.5) if _festival_burst_remaining > 0.0 else (_rng.randf_range(5.8, 14.5) if lively else _rng.randf_range(7.5, 22.0))
 	if choices.is_empty():
 		return
 	if choices.size() > 1:
 		choices.erase(_point_last)
 	_point_last = choices[_rng.randi_range(0, choices.size() - 1)]
-	_play_point(_point, _point_last, -29.0)
+	var point_db := -26.5 if _point_last.begins_with("festival_") else -29.0
+	_play_point(_point, _point_last, point_db)
 
 
 func _play_point(player: AudioStreamPlayer, kind: String, db: float) -> void:

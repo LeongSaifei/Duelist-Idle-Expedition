@@ -1362,9 +1362,10 @@ func _test_achievements() -> void:
 	weather_fight.daily_logs = {"1-1-15": {"battles": 0}} # zero battles on day 15 should not trigger
 	check(not secret_done.call(weather_fight, "storm_battle") and not secret_done.call(weather_fight, "moonlit_battle"),
 		"achievement: zero battles on a storm or full-moon day keeps battle secrets locked")
-	weather_fight.daily_logs = {"1-1-15": {"battles": 1}} # Day 15 is both severe weather and full moon (望月)
-	check(secret_done.call(weather_fight, "storm_battle"), "achievement: winning a battle on a severe weather day unlocks 顶风冒雪去干架")
+	weather_fight.daily_logs = {"1-1-15": {"battles": 1}} # Day 15 is full moon (望月)
 	check(secret_done.call(weather_fight, "moonlit_battle"), "achievement: winning a battle on a full moon day unlocks 赏月顺便打个架")
+	weather_fight.daily_logs = {"1-2-26": {"battles": 1}} # Year 1 Summer Day 26 is Typhoon transit (hurricane = 9, severe weather)
+	check(secret_done.call(weather_fight, "storm_battle"), "achievement: winning a battle on a severe weather day unlocks 顶风冒雪去干架")
 
 	# 图鉴成就（小本本记了一半 / 远征怪物全摸透 / 四大天王全放倒）
 	var codex_state: Dictionary = secret_state.call()

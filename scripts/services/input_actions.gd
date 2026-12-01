@@ -132,3 +132,29 @@ static func _apply_keys(action_name: StringName, keycodes: Array) -> void:
 		var ev := InputEventKey.new()
 		ev.keycode = int(kc)
 		InputMap.action_add_event(action_name, ev)
+
+
+static func display_label(action_name: StringName) -> String:
+	ensure_registered()
+	var events := InputMap.action_get_events(action_name)
+	if events.is_empty():
+		var fallback: Array = DEFAULT_BINDINGS.get(action_name, [])
+		return _format_keycode(int(fallback[0])) if not fallback.is_empty() else ""
+	for ev in events:
+		if ev is InputEventKey:
+			return _format_keycode(int(ev.keycode))
+	return ""
+
+
+static func _format_keycode(kc: int) -> String:
+	match kc:
+		KEY_ESCAPE: return "Esc"
+		KEY_SPACE: return "Space"
+		KEY_ENTER, KEY_KP_ENTER: return "Enter"
+		KEY_TAB: return "Tab"
+		KEY_BACKSPACE: return "Bksp"
+		KEY_LEFT: return "←"
+		KEY_RIGHT: return "→"
+		KEY_UP: return "↑"
+		KEY_DOWN: return "↓"
+	return OS.get_keycode_string(kc)

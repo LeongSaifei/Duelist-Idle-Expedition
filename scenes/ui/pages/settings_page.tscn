@@ -258,7 +258,7 @@ follow_focus = true
 [node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Display"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 7
+theme_override_constants/separation = 5
 
 [node name="VisualHeading" type="Label" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
@@ -268,7 +268,7 @@ text = "@copy"
 
 [node name="Scale" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Scale"]
@@ -355,7 +355,7 @@ text = "@copy"
 
 [node name="Pinned" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Pinned"]
@@ -411,7 +411,7 @@ text = "@copy"
 
 [node name="Motion" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Motion"]
@@ -452,9 +452,66 @@ mouse_default_cursor_shape = 2
 texture_filter = 1
 metadata/game_ref = "motion"
 
+[node name="Companion" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Companion"]
+layout_mode = 2
+texture = SubResource("icon_compact")
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(20, 20)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Display/Content/Companion"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/Companion/Copy"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Display/Content/Companion/Copy"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Bubbles" type="CheckButton" parent="Main/Body/Pages/Display/Content/Companion"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 32)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+button_pressed = true
+accessibility_name = "@copy"
+metadata/game_ref = "villager_bubbles"
+text = "@copy"
+
+[node name="StartCompact" type="CheckButton" parent="Main/Body/Pages/Display/Content/Companion"]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 32)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+button_pressed = false
+accessibility_name = "@copy"
+metadata/game_ref = "start_compact"
+text = "@copy"
+
 [node name="AudioGap" type="Control" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 4)
+custom_minimum_size = Vector2(0, 2)
 mouse_filter = 2
 
 [node name="AudioHeading" type="Label" parent="Main/Body/Pages/Display/Content"]
@@ -465,7 +522,7 @@ text = "@copy"
 
 [node name="VolumeRow" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 38)
 theme_override_constants/separation = 8
 
 [node name="MuteButton" type="Button" parent="Main/Body/Pages/Display/Content/VolumeRow"]
@@ -515,12 +572,20 @@ text = "@copy"
 
 [node name="MusicRow" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 38)
 theme_override_constants/separation = 8
 
-[node name="Indent" type="Control" parent="Main/Body/Pages/Display/Content/MusicRow"]
-custom_minimum_size = Vector2(22, 0)
-mouse_filter = 2
+[node name="MuteButton" type="Button" parent="Main/Body/Pages/Display/Content/MusicRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(22, 24)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+icon_alignment = 1
+expand_icon = true
+theme_override_constants/icon_max_width = 18
+accessibility_name = "@copy"
+metadata/game_ref = "bgm_mute"
 
 [node name="Title" type="Label" parent="Main/Body/Pages/Display/Content/MusicRow"]
 layout_mode = 2
@@ -557,7 +622,7 @@ metadata/game_ref = "bgm_volume_label"
 
 [node name="UiSfxRow" type="HBoxContainer" parent="Main/Body/Pages/Display/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
@@ -591,7 +656,10 @@ text = "@copy"
 
 [node name="Battle" type="CheckButton" parent="Main/Body/Pages/Display/Content/UiSfxRow"]
 layout_mode = 2
+custom_minimum_size = Vector2(88, 32)
 size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
 text = "@copy"
 button_pressed = true
 accessibility_name = "@copy"
@@ -703,7 +771,7 @@ follow_focus = true
 [node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Almanac"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 7
 
 [node name="SummaryHeader" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
 layout_mode = 2
@@ -811,9 +879,72 @@ autowrap_mode = 3
 mouse_filter = 2
 metadata/game_ref = "climate_blessing"
 
+[node name="ClimateGap" type="Control" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 6)
+mouse_filter = 2
+
+[node name="ClimateHeading" type="Label" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+theme_type_variation = "SectionLabel"
+mouse_filter = 2
+text = "@copy"
+
+[node name="DaylightRow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+theme_override_constants/separation = 14
+
+[node name="Icon" type="Control" parent="Main/Body/Pages/Almanac/Content/DaylightRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("weather_icon")
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/DaylightRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/DaylightRow/Copy"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Almanac/Content/DaylightRow/Copy"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Options" type="OptionButton" parent="Main/Body/Pages/Almanac/Content/DaylightRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(114, 34)
+theme_type_variation = "CaptionButton"
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+selected = 0
+item_count = 4
+accessibility_name = "@copy"
+metadata/game_ref = "daylight_mode"
+popup/item_0/id = 0
+popup/item_1/id = 1
+popup/item_2/id = 2
+popup/item_3/id = 3
+popup/item_0/text = "@copy"
+popup/item_1/text = "@copy"
+popup/item_2/text = "@copy"
+popup/item_3/text = "@copy"
+
 [node name="ThunderRow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 44)
 theme_override_constants/separation = 14
 
 [node name="Icon" type="Control" parent="Main/Body/Pages/Almanac/Content/ThunderRow"]
@@ -853,10 +984,140 @@ accessibility_name = "@copy"
 button_pressed = true
 metadata/game_ref = "thunder"
 
+[node name="PrecipitationRow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+theme_override_constants/separation = 14
+
+[node name="Icon" type="Control" parent="Main/Body/Pages/Almanac/Content/PrecipitationRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("weather_icon")
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/PrecipitationRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/PrecipitationRow/Copy"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Almanac/Content/PrecipitationRow/Copy"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Value" type="CheckButton" parent="Main/Body/Pages/Almanac/Content/PrecipitationRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 34)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+accessibility_name = "@copy"
+button_pressed = true
+metadata/game_ref = "precipitation"
+
+[node name="LeavesRow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Almanac/Content/LeavesRow"]
+layout_mode = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(24, 24)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/LeavesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/LeavesRow/Copy"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Almanac/Content/LeavesRow/Copy"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Value" type="CheckButton" parent="Main/Body/Pages/Almanac/Content/LeavesRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 34)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+accessibility_name = "@copy"
+button_pressed = true
+metadata/game_ref = "seasonal_particles"
+
+[node name="FestivalDecorRow" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Almanac/Content/FestivalDecorRow"]
+layout_mode = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(24, 24)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content/FestivalDecorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Main/Body/Pages/Almanac/Content/FestivalDecorRow/Copy"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Note" type="Label" parent="Main/Body/Pages/Almanac/Content/FestivalDecorRow/Copy"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+autowrap_mode = 3
+mouse_filter = 2
+text = "@copy"
+
+[node name="Value" type="CheckButton" parent="Main/Body/Pages/Almanac/Content/FestivalDecorRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 34)
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+texture_filter = 1
+accessibility_name = "@copy"
+button_pressed = true
+metadata/game_ref = "festival_decor"
+
 [node name="Editor" type="VBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
 layout_mode = 2
 visible = false
-theme_override_constants/separation = 7
+theme_override_constants/separation = 4
 
 [node name="EditorHeader" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
 layout_mode = 2
@@ -889,30 +1150,30 @@ mouse_filter = 2
 
 [node name="DateRow" type="HFlowContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
 layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
 
 [node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
 layout_mode = 2
-custom_minimum_size = Vector2(4, 0)
+custom_minimum_size = Vector2(6, 0)
 mouse_filter = 2
 
 [node name="Label" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
 layout_mode = 2
-custom_minimum_size = Vector2(40, 30)
+custom_minimum_size = Vector2(40, 28)
 vertical_alignment = 1
 text = "@copy"
 
 [node name="Input" type="LineEdit" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
 layout_mode = 2
-custom_minimum_size = Vector2(138, 30)
+custom_minimum_size = Vector2(138, 28)
 accessibility_name = "@copy"
 max_length = 10
 placeholder_text = "@copy"
 
 [node name="Apply" type="Button" parent="Main/Body/Pages/Almanac/Content/Editor/DateRow"]
 layout_mode = 2
-custom_minimum_size = Vector2(60, 30)
+custom_minimum_size = Vector2(60, 28)
 mouse_default_cursor_shape = 2
 texture_filter = 1
 text = "@copy"
@@ -1186,7 +1447,7 @@ mouse_filter = 2
 
 [node name="CampTime" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content/Editor"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 26)
 theme_override_constants/separation = 10
 
 [node name="PadL" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
@@ -1208,7 +1469,7 @@ text = "@copy"
 
 [node name="Slider" type="HSlider" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
 layout_mode = 2
-custom_minimum_size = Vector2(100, 26)
+custom_minimum_size = Vector2(100, 24)
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
@@ -1230,7 +1491,7 @@ text = "@copy"
 
 [node name="TimeTag" type="Label" parent="Main/Body/Pages/Almanac/Content/Editor/CampTime"]
 layout_mode = 2
-custom_minimum_size = Vector2(54, 26)
+custom_minimum_size = Vector2(54, 24)
 theme_type_variation = "CaptionLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -1244,7 +1505,7 @@ mouse_filter = 2
 
 [node name="EditorEnd" type="Control" parent="Main/Body/Pages/Almanac/Content/Editor"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 4)
 mouse_filter = 2
 
 [node name="Progress" type="ScrollContainer" parent="Main/Body/Pages"]
@@ -1488,7 +1749,7 @@ follow_focus = true
 [node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Controls"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="NavCard" type="PanelContainer" parent="Main/Body/Pages/Controls/Content"]
 layout_mode = 2
@@ -1496,7 +1757,7 @@ texture_filter = 1
 
 [node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="Heading" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body"]
 layout_mode = 2
@@ -1506,9 +1767,9 @@ text = "@copy"
 
 [node name="Grid" type="GridContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body"]
 layout_mode = 2
-columns = 2
-theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 12
+columns = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 8
 
 [node name="0" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
 layout_mode = 2
@@ -1686,6 +1947,94 @@ mouse_filter = 2
 size_flags_horizontal = 3
 text = "@copy"
 
+[node name="8" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/8"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+custom_minimum_size = Vector2(38, 28)
+text = "@copy"
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/8"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+text = "@copy"
+
+[node name="9" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/9"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+custom_minimum_size = Vector2(38, 28)
+text = "@copy"
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/9"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+text = "@copy"
+
+[node name="10" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/10"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+custom_minimum_size = Vector2(38, 28)
+text = "@copy"
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/10"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+text = "@copy"
+
+[node name="11" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/11"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+custom_minimum_size = Vector2(38, 28)
+text = "@copy"
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/NavCard/Body/Grid/11"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+text = "@copy"
+
 [node name="ActionCards" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content"]
 layout_mode = 2
 theme_override_constants/separation = 24
@@ -1697,7 +2046,7 @@ texture_filter = 1
 
 [node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Heading" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body"]
 layout_mode = 2
@@ -1793,6 +2142,27 @@ mouse_filter = 2
 size_flags_horizontal = 3
 text = "@copy"
 
+[node name="4" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Key" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/4"]
+layout_mode = 2
+theme_type_variation = "CaptionLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+custom_minimum_size = Vector2(54, 28)
+text = "@copy"
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/4"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+text = "@copy"
+
 [node name="WindowCard" type="PanelContainer" parent="Main/Body/Pages/Controls/Content/ActionCards"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1800,7 +2170,7 @@ texture_filter = 1
 
 [node name="Body" type="VBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Heading" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body"]
 layout_mode = 2
@@ -1907,6 +2277,38 @@ size_flags_vertical = 4
 mouse_filter = 2
 
 [node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/3"]
+layout_mode = 2
+theme_type_variation = "BodyLabel"
+vertical_alignment = 1
+mouse_filter = 2
+size_flags_horizontal = 3
+text = "@copy"
+
+[node name="4" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="KeySlot" type="HBoxContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/4"]
+layout_mode = 2
+custom_minimum_size = Vector2(54, 28)
+
+[node name="KeyIcon" type="PanelContainer" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/4/KeySlot"]
+layout_mode = 2
+custom_minimum_size = Vector2(54, 28)
+texture_filter = 1
+
+[node name="Icon" type="TextureRect" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/4/KeySlot/KeyIcon"]
+layout_mode = 2
+texture = SubResource("icon_eye")
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(16, 16)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Action" type="Label" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/4"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
 vertical_alignment = 1

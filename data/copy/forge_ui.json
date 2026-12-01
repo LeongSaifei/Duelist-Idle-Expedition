@@ -21,6 +21,7 @@
 	"forge_operations.smelt.note": "[[term:FORGE_STATIONS/smelt]]产出[[icon:wood]] ×%d",
 	"forge_operations.smelt_2": "已[[term:VERBS/smelt]]：%d %s → %d %s",
 	"forge_operations.craft_inscription": "已[[term:VERBS/inscribe]][[term:FORGE_STATIONS/inscriptions]]“%s”。",
+	"forge_operations.craft_inscription_quench": "已[[term:VERBS/inscribe]][[term:FORGE_STATIONS/inscriptions]]“%s”，淬火天时返还 %s +1。",
 	"forge_operations.upgrade_inscription": "已将“%s”[[term:VERBS/refine]]至 %d 阶",
 	"forge_operations.upgrade_inscription_2": "[[term:FORGE_STATIONS/inscriptions]]已[[term:VERBS/refine]]：“%s”",
 	"forge_operations.equip_inscription": "已为 %s 装备“%s”。",

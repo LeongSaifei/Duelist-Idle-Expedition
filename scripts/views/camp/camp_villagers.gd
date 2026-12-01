@@ -59,6 +59,7 @@ const PARASOL_PALETTES = CampVillagersSpecs.PARASOL_PALETTES
 const RAINBOW_SPARK_COLORS = CampVillagersSpecs.RAINBOW_SPARK_COLORS
 
 var motion_enabled := true
+var bubbles_enabled := true
 var camp_level := 1
 var daylight := Vector3.ZERO
 var wind := 0.0
@@ -459,7 +460,7 @@ func _npc_anchor_pos(npc_id: String) -> Vector2:
 
 
 func show_speech_bubble(npc_id: String, text: String, is_heart := false) -> void:
-	if text.strip_edges().is_empty():
+	if not bubbles_enabled or text.strip_edges().is_empty():
 		return
 	var trimmed := text.strip_edges()
 	if trimmed.length() > 18:
@@ -528,6 +529,10 @@ func weather_key() -> String:
 		15:
 			return "sunshower"
 		16:
+			return "sleet"
+		17:
+			return "hoarfrost"
+		20:
 			return "sleet"
 	return ""
 

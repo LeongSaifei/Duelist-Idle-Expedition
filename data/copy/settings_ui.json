@@ -16,6 +16,7 @@
 	"save_store.read.warning_2": "存档来自较新版本，已暂停自动保存。",
 	"save_store.read.warning_3": "主存档读取失败，已恢复上次备份。",
 	"save_store.read.warning_4": "读取失败，已新建[[term:GUILD_NAME]]。原存档保存在 .damaged 文件中。",
+	"settings_folio_art.draw.titles_display": "案头视窗",
 	"settings_folio_art.draw.titles": "观象仪盘",
 	"settings_folio_art.draw.titles_2": "封缄卷宗",
 	"settings_folio_art.draw.titles_3": "案头捷径",
@@ -47,6 +48,12 @@
 	"settings_page.sync_switches_2": "管理窗",
 	"settings_page.sync_switches_3": "微音效",
 	"settings_page.sync_switches_4": "环境声",
+	"settings_page.sync_switches_bubbles": "邻里气泡",
+	"settings_page.sync_switches_start_compact": "启动为小窗",
+	"settings_page.daylight.cycle": "20 分/日",
+	"settings_page.daylight.realtime": "跟随现实",
+	"settings_page.daylight.day": "常昼",
+	"settings_page.daylight.night": "常夜",
 	"settings_page.sync_switches.button_text": "已开启",
 	"settings_page.sync_switches.button_text_2": "已关闭",
 	"settings_page.present_save_status.status": "进度变更后自动保存，退出时也会保存。",
@@ -57,5 +64,7 @@
 	"settings_page.present_economy.body": "经济测试未开启",
 	"settings_page.format_backup_hint": "最近留存：%04d-%02d-%02d %02d:%02d 可随时恢复",
 	"settings_page.format_backup_hint_2": "已有上次[[term:GUILD_NAME]]备份，可随时恢复",
-	"settings_page.present_archive_meta": "建营第 %d 日 [[term:CAMPFIRE_NAME]] [[level:%d]] [[term:GUILD_NAME]] %d 人 第 %d-%d 关"
+	"settings_page.present_archive_meta": "建营第 %d 日 [[term:CAMPFIRE_NAME]] [[level:%d]] [[term:GUILD_NAME]] %d 人 第 %d-%d 关",
+	"settings_page.controls.camp_toys_heading": "[[term:SETTLEMENT_NAME]]微互动",
+	"settings_page.controls.camp_toys_note": "左键轻点：抚摸街猫柴犬、拨旺石灯铁炉、节庆点天空放烟花/天灯　｜　右键小动物直达茶亭"
 }

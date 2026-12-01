@@ -93,12 +93,14 @@ static func _sky_gradient(img: Image, x: int, y: int, w: int, h: int, db: int) -
 
 
 static func _draw_courtyard_vista(img: Image, db: int, season: int) -> void:
-	# Veranda window cutout: x=204..348, y=68..152
+	# Veranda window cutout + flanking shoji lattice slits: full opening x=168..388, y=68..152
+	var full_x := 168
+	var full_w := 220
 	var ox := 204
 	var oy := 68
 	var ow := 144
 	var oh := 84
-	_sky_gradient(img, ox, oy, ow, oh, db)
+	_sky_gradient(img, full_x, oy, full_w, oh, db)
 
 	# Layered soft pixel clouds (day / dusk)
 	if db < 2:
@@ -109,27 +111,27 @@ static func _draw_courtyard_vista(img: Image, db: int, season: int) -> void:
 			PixelPainter.rect(img, cl.x + 4, cl.y - 3, cl.z - 8, 4, cl_hi)
 			PixelPainter.rect(img, cl.x + 8, cl.y - 5, cl.z - 16, 2, cl_hi)
 
-	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh), true)
-	# 3-layer misty mountain silhouettes
+	InteriorStage.mark_window(img, Rect2i(full_x, oy, full_w, oh), true)
+	# 3-layer misty mountain silhouettes across full veranda + side slits
 	var far_hill := Color("9bb0ab") if db == 0 else (Color("8c6c7c") if db == 1 else Color("243452"))
 	var mid_hill := Color("769186") if db == 0 else (Color("735262") if db == 1 else Color("1c2942"))
 	var near_hill := Color("557363") if db == 0 else (Color("5c424f") if db == 1 else Color("162136"))
-	for hx in range(ow):
+	for hx in range(full_w):
 		var fh := roundi(34.0 + sin(float(hx) * 0.042) * 8.0 + cos(float(hx) * 0.088) * 3.0)
-		PixelPainter.rect(img, ox + hx, oy + oh - fh, 1, fh, far_hill)
+		PixelPainter.rect(img, full_x + hx, oy + oh - fh, 1, fh, far_hill)
 		var mh := roundi(24.0 + sin(float(hx) * 0.058 + 1.5) * 6.0 + cos(float(hx) * 0.12) * 2.0)
-		PixelPainter.rect(img, ox + hx, oy + oh - mh, 1, mh, mid_hill)
+		PixelPainter.rect(img, full_x + hx, oy + oh - mh, 1, mh, mid_hill)
 		var nh := roundi(15.0 + sin(float(hx) * 0.082 + 2.7) * 4.0)
-		PixelPainter.rect(img, ox + hx, oy + oh - nh, 1, nh, near_hill)
+		PixelPainter.rect(img, full_x + hx, oy + oh - nh, 1, nh, near_hill)
 
-	# White-plaster tiled garden compound wall (瓦塀)
+	# White-plaster tiled garden compound wall (瓦塀) across full width
 	var wall_y := oy + oh - 16
-	PixelPainter.rect(img, ox, wall_y, ow, 16, InteriorStage.shade_environment(PLASTER_LO, db, DUSK_TINT, NIGHT_TINT))
-	PixelPainter.rect(img, ox, wall_y - 4, ow, 4, InteriorStage.shade_environment(Color("353c45"), db, DUSK_TINT, NIGHT_TINT))
-	PixelPainter.rect(img, ox, wall_y - 4, ow, 1, InteriorStage.shade_environment(Color("66717e"), db, DUSK_TINT, NIGHT_TINT))
+	PixelPainter.rect(img, full_x, wall_y, full_w, 16, InteriorStage.shade_environment(PLASTER_LO, db, DUSK_TINT, NIGHT_TINT))
+	PixelPainter.rect(img, full_x, wall_y - 4, full_w, 4, InteriorStage.shade_environment(Color("353c45"), db, DUSK_TINT, NIGHT_TINT))
+	PixelPainter.rect(img, full_x, wall_y - 4, full_w, 1, InteriorStage.shade_environment(Color("66717e"), db, DUSK_TINT, NIGHT_TINT))
 	if season == 3:
-		PixelPainter.rect(img, ox, wall_y - 5, ow, 2, InteriorStage.shade_environment(SNOW_HI, db, DUSK_TINT, NIGHT_TINT))
-	for px in range(ox + 16, ox + ow, 32):
+		PixelPainter.rect(img, full_x, wall_y - 5, full_w, 2, InteriorStage.shade_environment(SNOW_HI, db, DUSK_TINT, NIGHT_TINT))
+	for px in range(full_x + 16, full_x + full_w, 32):
 		PixelPainter.rect(img, px, wall_y, 2, 16, InteriorStage.shade_environment(BEAM_DARK, db, DUSK_TINT, NIGHT_TINT))
 
 	# Asymmetrical seasonal courtyard garden: gnarled overhanging tree on right + slender bamboo stalks on left!
@@ -219,7 +221,7 @@ static func _draw_courtyard_vista(img: Image, db: int, season: int) -> void:
 	PixelPainter.rect(img, lx - 6, ly - 2, 12, 2, st_m)
 	PixelPainter.rect(img, lx - 3, ly - 3, 6, 1, st_h)
 	PixelPainter.rect(img, lx - 1, ly - 4, 2, 1, st_h)
-	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh))
+	InteriorStage.mark_window(img, Rect2i(full_x, oy, full_w, oh))
 
 
 static func _apply_daylight_tint(img: Image, db: int, overlay_mask: Image) -> void:

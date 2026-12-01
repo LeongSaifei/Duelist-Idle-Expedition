@@ -140,6 +140,31 @@ func run() -> void:
  check(floating_rect.encloses(floating.resources.get_global_rect()) and floating_rect.encloses(floating.expedition_button.get_global_rect()) and floating.resources.tooltip_text.is_empty(),"active expedition keeps the compact balances and navigation within the floating window")
  game.expedition.set_battle({}, 0);game.expedition.set_battle({}, 1);await settle()
  check(floating.heading.visible and floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield,"idle status restores the camp heading without changing yield amounts")
+ # Verify all 10 dark-cedar craft drawer charms: zero native tooltips, in-place page-name echo on hover, direct panel routing, and metals readout.
+ var all_charms_ok: bool = floating._charm_buttons.size() == 10
+ var no_tooltips := true
+ for pk: String in floating._charm_buttons:
+  var charm: Button = floating._charm_buttons[pk]
+  no_tooltips = no_tooltips and charm.tooltip_text.is_empty() and floating_rect.encloses(charm.get_global_rect())
+ check(all_charms_ok and no_tooltips, "floating dark-cedar craft drawer exposes all 10 panel charms inside bounds with zero native tooltips")
+ var prev_reminder: String = floating.reminder_label.text
+ floating._on_charm_hovered("forge")
+ check(floating.reminder_label.text == "锻造坊", "hovering a craft charm echoes its canonical page name in-place inside the reminder line")
+ floating._on_charm_unhovered("forge")
+ check(floating.reminder_label.text == prev_reminder, "exiting a craft charm restores the original reminder text immediately")
+ floating._on_charm_pressed("forge");await settle()
+ check(game.management_window.visible and game.active_page == "forge", "floating craft drawer opens forge directly")
+ floating._on_charm_pressed("pvp");await settle()
+ check(game.management_window.visible and game.active_page == "pvp", "floating craft drawer opens dojo directly")
+ floating._on_charm_pressed("bag");await settle()
+ check(game.management_window.visible and game.active_page == "bag", "floating craft drawer opens bag directly")
+ floating._on_charm_pressed("codex");await settle()
+ check(game.management_window.visible and game.active_page == "codex", "floating craft drawer opens codex directly")
+ game._return_to_camp();await settle()
+ check(floating.metals_readout.is_visible_in_tree() and floating.metals_readout.source_text.begins_with("秘银 "), "floating ledger surfaces metals stock alongside gold and wood balances")
+ floating.set_motion_enabled(false)
+ check(not floating.is_processing(), "reduced motion disables floating diorama animation loop")
+ floating.set_motion_enabled(true)
  game._set_compact(false)
  game._navigate("expedition");game.management_window.size=Vector2i(1120,700);await settle()
  var layer=game.expedition.battle_layer

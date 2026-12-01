@@ -475,4 +475,94 @@ const TRACKS := {
 			[60, 59, 57, -1, -1, 0, 52, 0],
 		],
 	},
+	# ── 5 Original Festival & Seasonal-Occasion Scores ──────────────────────────
+	# 1) 新年 / 夏祭 / 除夜 / 集市：江户祭典明快阳调，筝与尺八对答、太鼓轻敲与神乐铃点缀
+	"festival_festive": {
+		"strings": &"koto", "reply": &"bamboo", "thirds": [4, 4, 3, 4],
+		"arpeggio": [0, 2, -1, 1, 3, -1, 2, 1], "rhythm": "D.t.w.ts",
+		"answers": [[69, 0, 74, 71, 69, 0, 66, 0], [74, 0, 76, 74, 71, 69, 62, 0]],
+		"bpm": 106, "voice": &"snap", "roots": [50, 55, 57, 50],
+		"bass": [0, -1, 7, -1, 12, -1, 7, -1],
+		"bars": [
+			[62, 66, 69, 0, 74, 71, 69, 0],
+			[67, 71, 74, -1, 76, 74, 71, 0],
+			[69, 0, 74, 76, 78, 74, 71, 69],
+			[67, 66, 64, 62, -1, 0, 69, 0],
+		],
+	},
+	# 2) 花见 / 丰宴：春樱雅集与暖炉欢宴，柔和古筝泛音、暖笙铺底与轻脆铃木
+	"festival_blossom": {
+		"strings": &"koto", "reply": &"sho", "thirds": [4, 3, 4, 4],
+		"arpeggio": [0, -1, 1, 2, -1, 3, 2, 1], "rhythm": "...w..s.",
+		"answers": [[67, 0, 71, 74, -1, 71, 67, 0], [76, 0, 74, 71, 69, 0, 67, 0]],
+		"bpm": 90, "voice": &"pluck", "roots": [55, 52, 48, 55],
+		"bass": [0, -1, -1, 7, -1, -1, 12, -1],
+		"bars": [
+			[71, -1, 74, 76, 74, 0, 71, 67],
+			[64, 67, 71, -1, 74, 0, 71, 0],
+			[72, 76, 79, -1, 76, 74, 72, 0],
+			[71, 69, 67, -1, 62, 67, -1, 0],
+		],
+	},
+	# 3) 七夕 / 中秋 / 天灯 / 观象：空灵诗意的星河赏月夜曲，竖琴涟漪、清透钟琴与尺八长吟
+	"festival_starlight": {
+		"strings": &"harp", "reply": &"bamboo", "thirds": [3, 4, 4, 3],
+		"arpeggio": [0, -1, 2, 1, 3, -1], "rhythm": "..s..m",
+		"answers": [[0, 64, 69, -1, 72, 0], [76, 0, 74, 72, 69, 0]],
+		"bpm": 74, "voice": &"bell", "roots": [57, 53, 55, 57],
+		"bass": [0, -1, 7, -1, 12, -1],
+		"bars": [
+			[76, -1, 72, 69, 0, 64],
+			[69, 72, 74, -1, 72, 0],
+			[79, -1, 76, 74, 72, 67],
+			[71, 69, 64, 69, -1, 0],
+		],
+	},
+	# 4) 万圣：顽皮俏皮的百鬼夜行小调，琵琶跳音、清脆木琴与小鼓铜铃点缀
+	"festival_spooky": {
+		"strings": &"biwa", "reply": &"bowed", "thirds": [3, 4, 3, 3],
+		"arpeggio": [0, -1, 1, 2, 0, -1, 2, 1], "rhythm": "t.r.w.rs",
+		"answers": [[59, 0, 64, 67, 66, 0, 63, 0], [67, 66, 0, 64, 63, 0, 59, 0]],
+		"bpm": 102, "voice": &"mallet", "roots": [52, 48, 47, 52],
+		"bass": [0, -1, 7, -1, 0, 6, 7, -1],
+		"bars": [
+			[64, 0, 67, 71, 67, 0, 66, 0],
+			[64, 60, 67, 0, 72, 71, 67, 0],
+			[66, 69, 71, 0, 75, 71, 69, 66],
+			[67, 66, 64, 0, 59, 63, 64, 0],
+		],
+	},
+	# 5) 圣诞：晶莹温暖的冬夜雪铃颂歌，清脆八音盒钟琴、暖笙铺底与轻快雪橇银铃
+	"festival_winter": {
+		"strings": &"harp", "reply": &"sho", "thirds": [4, 4, 3, 4],
+		"arpeggio": [0, 1, 2, 3, -1, 2, 1, 2], "rhythm": "s..w.s.s",
+		"answers": [[65, -1, 69, 72, 0, 74, 72, 0], [77, 0, 76, 72, 69, 0, 65, 0]],
+		"bpm": 86, "voice": &"bell", "roots": [53, 58, 55, 53],
+		"bass": [0, -1, -1, 7, -1, -1, 12, -1],
+		"bars": [
+			[69, 72, 77, -1, 76, 74, 72, 0],
+			[70, 74, 77, -1, 74, 70, 69, 0],
+			[67, 70, 74, 76, 79, 76, 72, 0],
+			[74, 72, 69, 65, -1, 0, 72, 0],
+		],
+	},
 }
+
+const OCCASION_TRACKS := {
+	"new_year": "festival_festive",
+	"summer_matsuri": "festival_festive",
+	"new_years_eve": "festival_festive",
+	"caravan_market": "festival_festive",
+	"hanami": "festival_blossom",
+	"bonfire_feast": "festival_blossom",
+	"tanabata": "festival_starlight",
+	"mid_autumn": "festival_starlight",
+	"lantern_night": "festival_starlight",
+	"starlight_watch": "festival_starlight",
+	"halloween": "festival_spooky",
+	"christmas": "festival_winter",
+}
+
+
+static func occasion_track(occasion_id: String) -> String:
+	return String(OCCASION_TRACKS.get(occasion_id, ""))

@@ -411,7 +411,31 @@ func _tier() -> int:
 
 
 func _is_rainy() -> bool:
-	return weather_id in [3, 4, 5, 11, 12]
+	return weather_id in [2, 5, 6, 7, 9, 15, 16, 20]
+
+
+func _is_snowy() -> bool:
+	return weather_id in [4, 11, 16]
+
+
+func _is_foggy() -> bool:
+	return weather_id in [3, 13, 17, 21]
+
+
+func _is_hail() -> bool:
+	return weather_id == 8
+
+
+func _is_stormy() -> bool:
+	return weather_id in [5, 6, 9, 10]
+
+
+func _is_frosty() -> bool:
+	return weather_id in [14, 17, 20]
+
+
+func _is_sunshower() -> bool:
+	return weather_id == 15
 
 
 func _draw() -> void:
@@ -1069,20 +1093,67 @@ func _draw_puff(cx: float, cy: float, rx: float, ry: float, c_d: Color, c_m: Col
 func _draw_atmosphere(s: Vector2, gy: float, dark: float, dusk: float, snow: float, t: float) -> void:
 	var p := 2.0
 	var mult := 2 if is_bountiful else 1
-	if _is_rainy() and snow <= 0.22:
-		var rain_col := Color(0.76, 0.85, 0.94, 0.34 if dark > 0.4 else 0.42)
-		for i in 22:
-			var ph := fposmod(t * 0.95 + float(i) * 0.13, 1.0)
-			var rx := floorf(fposmod(float(i) * 37.0 - ph * 34.0, s.x) / p) * p
+	# Subtle drifting fog / dense fog / warm dust haze veil across courtyard
+	if _is_foggy():
+		var dense := weather_id == 13
+		var dusty := weather_id == 21
+		var mist_c := _tint(Color("d6ba8a") if dusty else Color("dce6eb"), dark, dusk)
+		var bands := 5 if dense else 3
+		for bi in bands:
+			var fy := gy - 12.0 - float(bi) * (18.0 if dense else 22.0)
+			var drift := sin(t * (0.28 if dusty else (0.22 + float(bi) * 0.06)) + float(bi) * 1.7) * (36.0 if dusty else 28.0) if motion_enabled else 0.0
+			var a := (0.18 if dense else (0.14 if dusty else 0.10)) * (1.0 - float(bi) * 0.12)
+			_fg_layer.draw_rect(Rect2(drift - 32.0, fy, s.x + 64.0, 20.0 if dense else 14.0), Color(mist_c.r, mist_c.g, mist_c.b, a))
+	# Sunshower rainbow arc across upper sky
+	if _is_sunshower() and dark < 0.45:
+		var rc := Vector2(s.x * 0.56, gy + 30.0)
+		var rcols := [Color("e87266", 0.24), Color("f2bd63", 0.24), Color("8ac482", 0.22), Color("6aa9d4", 0.22)]
+		for ri in rcols.size():
+			_fg_layer.draw_arc(rc, 128.0 - float(ri) * 3.5, PI * 1.12, PI * 1.88, 28, rcols[ri], 2.5)
+	# Rain, heavy storm, sunshower, sleet, or freezing rain
+	if _is_rainy():
+		var heavy := _is_stormy()
+		var freezing := weather_id == 20
+		var rain_n := 36 if heavy else (18 if _is_sunshower() else 24)
+		var rain_col := Color(0.96, 0.92, 0.78, 0.40) if _is_sunshower() else (Color(0.86, 0.96, 1.0, 0.48) if freezing else Color(0.76, 0.85, 0.94, (0.44 if heavy else 0.34) if dark > 0.4 else (0.52 if heavy else 0.42)))
+		var slant := -7.0 if heavy else -4.0
+		var streak_h := 13.0 if heavy else 10.0
+		for i in rain_n:
+			var ph := fposmod(t * (1.28 if heavy else 0.95) + float(i) * 0.11, 1.0)
+			var rx := floorf(fposmod(float(i) * 31.0 + ph * slant * 9.0, s.x) / p) * p
 			var ry := floorf((ph * (gy + 32.0)) / p) * p
-			_fg_layer.draw_line(Vector2(rx, ry), Vector2(rx - 4.0, ry + 10.0), rain_col, 1.0)
-	if snow > 0.22:
-		for i in 16 * mult:
-			var ph := fposmod(t * (0.13 + fposmod(float(i) * 0.03, 0.09)) + float(i) * 0.17, 1.0)
-			var sx := floorf(fposmod(float(i) * 43.0 + sin(t * 1.4 + float(i)) * 8.0, s.x) / p) * p
+			_fg_layer.draw_line(Vector2(rx, ry), Vector2(rx + slant, ry + streak_h), rain_col, 1.0)
+	# Occasional quiet lightning sheet flash in thunderstorms / typhoons
+	if _is_stormy() and motion_enabled:
+		var pulse := fposmod(t * 0.27, 1.0)
+		if pulse < 0.045:
+			var flash := sin(pulse / 0.045 * PI) * 0.16
+			_fg_layer.draw_rect(Rect2(0.0, 0.0, s.x, gy), Color(0.90, 0.95, 1.0, flash))
+	# Hail pellets
+	if _is_hail():
+		var hail_col := Color(0.88, 0.96, 1.0, 0.76)
+		for i in 22:
+			var ph := fposmod(t * 1.45 + float(i) * 0.14, 1.0)
+			var hx := floorf(fposmod(float(i) * 39.0 - ph * 26.0, s.x) / p) * p
+			var hy := floorf((ph * (gy + 28.0)) / p) * p
+			_fg_layer.draw_rect(Rect2(hx, hy, p * 1.5, p * 1.5), hail_col)
+	# Snowfall / blizzard / winter sleet
+	if _is_snowy() or snow > 0.22:
+		var blizzard := weather_id == 11
+		var snow_n := (28 if blizzard else 18) * mult
+		for i in snow_n:
+			var ph := fposmod(t * ((0.24 if blizzard else 0.13) + fposmod(float(i) * 0.03, 0.09)) + float(i) * 0.17, 1.0)
+			var drift_x := (-ph * 48.0) if blizzard else (sin(t * 1.4 + float(i)) * 8.0)
+			var sx := floorf(fposmod(float(i) * 43.0 + drift_x, s.x) / p) * p
 			var sy := floorf((ph * (gy + 52.0)) / p) * p
-			_fg_layer.draw_rect(Rect2(sx, sy, p, p), Color(0.95, 0.97, 1.0, sin(ph * PI) * 0.80))
-	elif season == 0 or season == 2:
+			_fg_layer.draw_rect(Rect2(sx, sy, p, p), Color(0.95, 0.97, 1.0, sin(ph * PI) * 0.84))
+	elif _is_frosty():
+		for i in 18:
+			var tw := 0.35 + 0.65 * (0.5 + 0.5 * sin(t * 2.1 + float(i) * 1.9)) if motion_enabled else 0.72
+			var fx := floorf((s.x * (0.05 + fposmod(float(i) * 0.19, 0.90))) / p) * p
+			var fy := floorf((gy + 4.0 + fposmod(float(i) * 9.0, 26.0)) / p) * p
+			_fg_layer.draw_rect(Rect2(fx, fy, p, p), Color(0.84, 0.95, 1.0, 0.68 * tw))
+	elif not _is_rainy() and (season == 0 or season == 2):
 		var lc := Color("f5c4ce") if season == 0 else Color("df7540")
 		lc = lc.lerp(Color("8a6f82"), dark * 0.42)
 		for i in 10 * mult:
@@ -1090,7 +1161,7 @@ func _draw_atmosphere(s: Vector2, gy: float, dark: float, dusk: float, snow: flo
 			var lx := floorf(fposmod(float(i) * 67.0 + ph * 52.0 + sin(t * 2.0 + float(i)) * 10.0, s.x) / p) * p
 			var ly := floorf((ph * (gy + 46.0)) / p) * p
 			_fg_layer.draw_rect(Rect2(lx, ly, p * 2.0, p), Color(lc.r, lc.g, lc.b, sin(ph * PI) * 0.78))
-	if (season == 1 and (dark > 0.22 or dusk > 0.22)) or is_bountiful:
+	if not _is_stormy() and ((season == 1 and (dark > 0.22 or dusk > 0.22)) or is_bountiful):
 		var ff_n := 14 if is_bountiful else 10
 		for i in ff_n:
 			var pulse := pow(maxf(0.0, 0.5 + 0.5 * sin(t * 2.4 + float(i) * 1.7)), 2.0) if motion_enabled else 0.74

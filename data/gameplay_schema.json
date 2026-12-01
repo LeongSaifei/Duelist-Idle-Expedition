@@ -358,6 +358,9 @@
         "min_region?": "int",
         "season?": "int",
         "season_bond_gain?": "int",
+        "weather_bonus?": "string",
+        "weather_bond_gain?": "int",
+        "weather_resonance?": "string",
         "codex_jump": "string",
         "codex_short": "string",
         "codex_source": "string",
@@ -397,7 +400,8 @@
         "val": "float",
         "label": "string",
         "theme": "string",
-        "season?": "int"
+        "season?": "int",
+        "weather_resonance?": "string"
       }
     },
     "material_sell_base": {
@@ -1281,5 +1285,93 @@
         ]
       }
     ]
+  },
+  "camp_npc_stories": {
+    "birthdays": {
+      "*": {
+        "season": "int",
+        "day": "int",
+        "wish_line": "string",
+        "gift_line": "string"
+      }
+    },
+    "story_arcs": {
+      "*": {
+        "arc_title": "string",
+        "epilogue_title": "string",
+        "acts": [
+          {
+            "unlock_bond_level": "int",
+            "title": "string",
+            "prompt": "string",
+            "choices": [
+              "string"
+            ],
+            "replies": [
+              "string"
+            ],
+            "reward": {
+              "*": "int"
+            },
+            "chronicle": "string"
+          }
+        ]
+      }
+    },
+    "living_memory": {
+      "*": {
+        "*": "string"
+      }
+    },
+    "romance_dates": {
+      "*": {
+        "title": "string",
+        "prompt": "string",
+        "choices": [
+          "string"
+        ],
+        "best": "int",
+        "warm": "int",
+        "replies": [
+          "string"
+        ]
+      }
+    },
+    "wedding_vows": {
+      "*": "string"
+    },
+    "spouse_whispers_by_id": {
+      "*": [
+        "string"
+      ]
+    },
+    "spouse_whispers_default": [
+      "string"
+    ],
+    "festival_specs": {
+      "*": {
+        "verb": "string",
+        "item_id": "string",
+        "accent": "string",
+        "trim": "string",
+        "reward": {
+          "*": "int"
+        },
+        "spouse_line": "string",
+        "child_line": "string",
+        "monk_line": "string",
+        "noble_line": "string"
+      }
+    },
+    "stroll_specs": {
+      "*": {
+        "verb": "string",
+        "tag": "string",
+        "line": "string",
+        "reward": {
+          "*": "int"
+        }
+      }
+    }
   }
 }

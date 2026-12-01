@@ -15,6 +15,7 @@ func run(check: Callable) -> void:
 	_test_sale_settlement(check)
 	_test_material_sale(check)
 	_test_trinket_regift_tags(check)
+	_test_weather_items_and_linkages(check)
 	# 1. 零套利数学守卫（满级铃子 -15% 购 / +15% 售 + 最高 25% 日替折后，购价仍严格高于售价）
 	var m_arb := Model.new()
 	m_arb.state.camp = 10
@@ -428,3 +429,156 @@ func _test_trinket_regift_tags(check: Callable) -> void:
 	var self_res := model.execute("bag_use", "trinket_crooked_iron_pony@blacksmith_genzo")
 	check.call(self_res.ok and String(self_res.get("relation", "")) == "self" and String(self_res.get("note", "")).contains("物归原主"),
 		"bag_shop: returning trinket to original giver produces '物归原主' tag")
+
+
+func _test_weather_items_and_linkages(check: Callable) -> void:
+	var FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
+	var ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+	# 1. Weather prayer sync & gameplay_at cache invalidation
+	var m := Model.new()
+	m.state.camp = 10
+	m.state.gold = 50000
+	m.state.wood = 5000
+	# Day 41 = Summer Day 11 (Plum Rain day 1, weather = rain)
+	m.state.game_seconds = 40.0 * Data.Calendar.CYCLE + 420.0
+	var natural_ctx: Dictionary = m.camp_calendar_context
+	m.sync_weather_prayer("sunny", 41)
+	var prayed_ctx: Dictionary = m.camp_calendar_context
+	check.call(int(natural_ctx.weather) != int(prayed_ctx.weather) and bool(prayed_ctx.prayer_active),
+		"weather_sync: GameModel.sync_weather_prayer invalidates cache and updates live weather & blessing")
+	m.sync_weather_prayer("", 0)
+
+	# 2. weather_incense falls back to model weather_category and scales with camp level
+	m.calendar.weather_override = 6 # heavy rain
+	m.calendar._gameplay_day = -1
+	BagShop.add_item(m.state, "weather_incense", 2)
+	var iron0 := m.material_amount("iron")
+	var inc_res := m.execute("bag_use", "weather_incense@2")
+	var expected_spec := BagShop.weather_pray_yield(10, "rain", 1)
+	check.call(bool(inc_res.ok) and m.material_amount("iron") == iron0 + int(expected_spec.mats.iron) * 2
+		and int(expected_spec.gold) > 14,
+		"weather_incense: reads real model rain weather on bare batch use and scales yield with camp level")
+
+	# 3. Four new weather items: rain_oil_umbrella, ginger_broth, stargaze_lantern, wind_chime_talisman
+	BagShop.add_item(m.state, "rain_oil_umbrella", 2)
+	var u0 := int(CampNpcs.entry_row(m.state, "innkeeper_osuzu").get("bond", 0))
+	check.call(bool(m.execute("bag_use", "rain_oil_umbrella@innkeeper_osuzu").ok), "weather_items: gifts rain_oil_umbrella in rain")
+	var u1 := int(CampNpcs.entry_row(m.state, "innkeeper_osuzu").get("bond", 0))
+	m.calendar.weather_override = 0 # clear
+	m.calendar._gameplay_day = -1
+	check.call(bool(m.execute("bag_use", "rain_oil_umbrella@innkeeper_osuzu").ok), "weather_items: gifts rain_oil_umbrella in clear")
+	var u2 := int(CampNpcs.entry_row(m.state, "innkeeper_osuzu").get("bond", 0))
+	check.call((u1 - u0) > (u2 - u1) and (u1 - u0) == 58 and (u2 - u1) == 34,
+		"weather_items: rain_oil_umbrella grants higher bond in rain (+58) than clear (+34)")
+
+	m.calendar.weather_override = 4 # light snow
+	m.calendar._gameplay_day = -1
+	BagShop.add_item(m.state, "ginger_broth", 1)
+	var gb_gold0 := int(m.state.gold)
+	var gb_res := m.execute("bag_use", "ginger_broth")
+	check.call(bool(gb_res.ok) and bool(gb_res.get("boosted", false)) and int(m.state.gold) > gb_gold0
+		and int(m.state.inventory.charms.drum_wins) >= 2,
+		"weather_items: ginger_broth triggers +40% snow boost and adds battle drum wins")
+
+	m.calendar.weather_override = 0
+	m.state.game_seconds = 14.0 * Data.Calendar.CYCLE + 1100.0 # Day 15 Full Moon night
+	m.calendar._gameplay_day = -1
+	m.state.metals = 0
+	m.state.metal_clock = 0.0
+	BagShop.add_item(m.state, "stargaze_lantern", 2)
+	var sg_res := m.execute("bag_use", "stargaze_lantern")
+	check.call(bool(sg_res.ok) and bool(sg_res.get("boosted", false))
+		and float(m.state.metal_clock) >= float(Data.METAL_PERIOD) * 0.65
+		and int(m.state.inventory.charms.edict_wins) >= 2,
+		"weather_items: stargaze_lantern doubles metal condensation (+70%) and edict wins on celestial night")
+	var sg_res2 := m.execute("bag_use", "stargaze_lantern")
+	check.call(bool(sg_res2.ok) and int(sg_res2.get("metals_gained", 0)) == 1 and int(m.state.metals) == 1
+		and String(sg_res2.get("note", "")).contains("+1"),
+		"weather_items: stargaze_lantern completing a Mithril credits ledger and reports completion")
+
+	m.calendar.restore_weather_prayer({"mode": "sunny", "target_day": 5}) # Expired prayer before Day 15
+	BagShop.add_item(m.state, "wind_chime_talisman", 1)
+	var wt_res := m.execute("bag_use", "wind_chime_talisman")
+	check.call(bool(wt_res.ok) and String(wt_res.get("prayer_mode", "")) == "sunny"
+		and m.calendar.prayer_mode == "sunny" and m.calendar.prayer_target_day == 16,
+		"weather_items: wind_chime_talisman clears expired prayer first and activates tomorrow prayer")
+
+	var atmo_rain := Data.Calendar.vista_atmosphere(6)
+	var light_d41 := Data.Calendar.daily_conditions_light(41)
+	var exp_clear := Data.Calendar.expedition_weather_bonus({"weather": 0, "is_night": false, "spell_id": "", "prayer_active": false, "moon_phase_id": 0, "day": 1})
+	var exp_rain := Data.Calendar.expedition_weather_bonus({"weather": 6, "is_night": false, "spell_id": "", "prayer_active": false, "moon_phase_id": 0, "day": 10, "blessing": {"gold_mult": 1.0, "wood_mult": 1.15}})
+	check.call(Data.Calendar.context_of(m).has("weather_category") and float(atmo_rain.rain) > 0.5
+		and String(light_d41.spell_id) == "plum_rain"
+		and not bool(exp_clear.active) and bool(exp_rain.active) and float(exp_rain.wood_pct) > 0.05,
+		"weather_api: unified CampCalendarModel context_of, vista_atmosphere, daily_conditions_light and expedition_weather_bonus work consistently")
+
+	# 4. Weather-resonant curios & weather_four set bonus
+	BagShop.add_item(m.state, "rain_bronze_bell", 1)
+	BagShop.add_item(m.state, "blood_moon_obsidian", 1)
+	m.execute("bag_display_curio", "rain_bronze_bell")
+	m.execute("bag_display_curio", "blood_moon_obsidian")
+	var rain_ctx := {"weather": 6, "is_night": false, "moon_phase_id": 1, "day": 10, "spell_id": "", "phenomena": {}}
+	var dry_ctx := {"weather": 0, "is_night": false, "moon_phase_id": 1, "day": 10, "spell_id": "", "phenomena": {}}
+	var bon_rain := BagShop.curio_display_bonuses(m.state, rain_ctx)
+	var bon_dry := BagShop.curio_display_bonuses(m.state, dry_ctx)
+	check.call(float(bon_rain.bonuses.mat_prod) > float(bon_dry.bonuses.mat_prod) + 0.025
+		and (bon_rain.in_season_ids as Array).has("rain_bronze_bell")
+		and (bon_rain.active_sets as Array).any(func(s): return String(s.id) == "weather_four"),
+		"weather_curios: rain_bronze_bell doubles mat_prod in rain and pairs with blood_moon_obsidian for 观天四雅 set")
+
+	# 5. FloatingReminders festival_ritual reminder appears when unclaimed and clears after claim
+	var m_rem := Model.new()
+	m_rem.state.camp = 2
+	m_rem.state.game_seconds = 14.0 * Data.Calendar.CYCLE + 420.0 # Spring Day 15 = Hanami
+	var rem_before := FloatingReminders.collect(m_rem.snapshot(), 0)
+	check.call(rem_before.has("festival_ritual"), "floating_reminders: shows festival_ritual on unclaimed festival day")
+	m_rem.execute("camp_festival_ritual", "hanami")
+	var rem_after := FloatingReminders.collect(m_rem.snapshot(), 0)
+	check.call(not rem_after.has("festival_ritual"), "floating_reminders: clears festival_ritual after ritual is claimed")
+
+	# 6. Forge Quenching refunds 1 base material in quench weather (and not in dry sunny weather)
+	var m_fg := Model.new()
+	m_fg.state.camp = 6
+	m_fg.state.gold = 50000
+	for mk in ["iron", "hide", "dust", "ash", "amber"]:
+		m_fg._add_material(mk, 40)
+	var kind := String(ForgeWorkshop.INSCRIPTIONS[0].id)
+	var cost := ForgeWorkshop.inscription_cost(m_fg.state, kind, 1)
+	var first_mat := ""
+	for mk in cost.mats:
+		first_mat = String(mk)
+		break
+	var mat_cost := int(cost.mats[first_mat])
+	m_fg.calendar.weather_override = 6 # heavy rain -> quench weather
+	m_fg.calendar._gameplay_day = -1
+	var before_q := m_fg.material_amount(first_mat)
+	check.call(m_fg.forge_craft_inscription(kind) and m_fg.material_amount(first_mat) == before_q - mat_cost + 1,
+		"forge_quench: crafting an inscription in rain refunds 1 base material")
+	m_fg.calendar.weather_override = 0 # dry clear -> no quench
+	m_fg.calendar._gameplay_day = -1
+	var before_dry := m_fg.material_amount(first_mat)
+	check.call(m_fg.forge_craft_inscription(kind) and m_fg.material_amount(first_mat) == before_dry - mat_cost,
+		"forge_quench: crafting an inscription in dry clear weather pays exact material cost")
+
+	# 7. Expedition weather loot applies pure-positive climate gold bonus
+	var m_exp := Model.new()
+	m_exp.state.game_seconds = 14.0 * Data.Calendar.CYCLE + 420.0 # Hanami (+10% gold blessing)
+	var cred := m_exp.grant_expedition_reward(100, 50, 0, 0, 1, false)
+	check.call(int(cred.gold) > 100 and int(cred.wood) >= 50,
+		"expedition_weather: victory payout includes pure-positive climate blessing bonus")
+
+	# 8. PageContract integer weather category + intraday shower/frost microclimate sync
+	var PageContractRef = preload("res://scripts/contracts/page_contract.gd")
+	check.call(PageContractRef.weather_category({"weather": 3}, Vector2.ZERO) == "snow"
+		and PageContractRef.weather_category({"weather": 13}, Vector2.ZERO) == "snow"
+		and PageContractRef.weather_category({"weather": 14}, Vector2.ZERO) == "snow"
+		and PageContractRef.weather_category({"weather": 8}, Vector2.ZERO) == "snow"
+		and PageContractRef.weather_category({"weather": 1}, Vector2(0.8, 0.0)) == "rain",
+		"weather_sync: PageContract.weather_category matches CampCalendarModel for fog/frost/hail and live showers")
+	var shower_ctx := {"weather": 1, "spell_id": "", "day": 10, "intraday": {"shower_strength": 0.65, "frost_now": 0.0}}
+	var frost_ctx := {"weather": 0, "spell_id": "", "day": 100, "intraday": {"shower_strength": 0.0, "frost_now": 0.55}}
+	check.call(Data.Calendar.weather_resonance_matched(shower_ctx, "rain")
+		and Data.Calendar.is_quench_weather(shower_ctx)
+		and Data.Calendar.weather_resonance_matched(frost_ctx, "snow_frost")
+		and Data.Calendar.is_quench_weather(frost_ctx),
+		"weather_sync: intraday afternoon shower and overnight frost trigger weather resonance and forge quenching")

@@ -5,14 +5,15 @@ extends RefCounted
 ## - NEWS_LINES：营中大事当日首句问候（远征凯旋 / 决斗首胜 / 新人入团 / 营地扩建）× 四大派系贺词
 
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
+const Stories = preload("res://scripts/models/camp_npc_stories.gd")
 
 const TIER_STRANGER := 0
 const TIER_FAMILIAR := 1
 const TIER_FRIEND := 2
 
-const NEWS_KINDS := ["expedition", "recruit", "camp", "duel"]
+const NEWS_KINDS := ["expedition", "recruit", "camp", "duel", "wedding"]
 ## 同一营历日多件大事时保留更醒目者（数值越大越优先）
-const NEWS_PRIORITY := {"expedition": 1, "recruit": 2, "camp": 3, "duel": 4}
+const NEWS_PRIORITY := {"expedition": 1, "recruit": 2, "camp": 3, "duel": 4, "wedding": 5}
 
 static var NEWS_LINES: Dictionary:
 	get:
@@ -43,6 +44,8 @@ static func poke_lines(npc_id: String) -> Array[String]:
 
 
 static func news_line(kind: String, group: String) -> String:
+	if kind == "wedding":
+		return Stories.wedding_news_line(group)
 	var block: Dictionary = NEWS_LINES.get(kind, {})
 	return String(block.get(group, block.get("resident", "")))
 
