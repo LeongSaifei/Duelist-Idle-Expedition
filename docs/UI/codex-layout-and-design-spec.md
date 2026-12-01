@@ -59,7 +59,8 @@
 | 木格和纸行灯 | `DeskArt.LANTERN_RECT`（左上案角） | `(4, 26, 44, 92)` | 点击切换「暖夜烛光 ⇄ 窗边日光」，驱动像素烛火与着色器 `lantern_level` |
 | 黄铜放大镜垫托 | `DeskArt.LOUPE_RECT`（左下案角） | `(4, 566, 46, 114)` | 点击拾起 `104px` 圆形 `4× NEAREST` 放大镜；右键 / 再点垫托 / `Esc` 轻放回 |
 | 青瓷朱泥印盒 | `DeskArt.SEAL_BOX_RECT`（右下案角） | `(1042, 594, 68, 86)` | 点击蘸朱泥，底部「博物」朱印绽放光晕并触发当前右页方印落印弹动 |
-| 书脊垂坠朱丝书签带 | 中缝底端动态定位 | `(spine_x - 16, book.end.y - 6, 32, 46)` | 向下轻拉并回弹，跳转当前卷的推荐条目（首领 / 当令 / 珍品 / 高情谊邻里） |
+| 书脊垂坠朱丝书签带 | 中缝底端动态定位 | `(spine_x - 16, book.end.y - 6, 32, 46)` | 向下轻拉并回弹，优先轮巡本卷盖有「赏」印的藏书收藏，无赏印时跳转本卷精选条目 |
+| 四季案头风物微景 | `DeskArt.SEASON_TOKEN_RECT`（书签底与印盒间） | `(1042, 514, 66, 62)` | 随营地实时季节切换 2× `NEAREST` 像素案头小物（春樱笺 / 夏竹穗 / 秋红枫 / 冬雪松） |
 
 ---
 
@@ -147,12 +148,12 @@
 
 | 分卷 | 总条目数 | 左页目录布局与筛选 | 右页主画窗（2× NEAREST） | 三阶纸本工艺状态 |
 | --- | --- | --- | --- | --- |
-| **魔物卷** | 50（40 常规 + 10 首领） | 3 列标本墙 + 7 枚 `16×16` 像素系谱印章（全/沼/亡/虚/机/深/炼） | `224×108` 实景浮世绘像素栖境 + `2.0×` 真实比例活态精灵 + 弹道演武 | `unseen` 古宣石拓（汉字版号） / `seen` 素宣淡彩 / `defeated` 全彩裱角（首领加泥金霞纹与「主」印） |
-| **人物卷** | 50（六职业） | 3 列标本墙 + 7 枚 `16×16` 像素职业印章（全/剑/骑/弓/法/刺/护） | 同上（同 `2.0×` 世界身高标尺，全动作锁定缩放不抖动） | `locked` 未锁石拓 / `unrecruited` 淡彩「可募」 / `recruited` 全彩「麾下」 |
-| **邻里卷** | 36（营地邻里与猫犬） | 3 列标本墙 + 町家设施分类像素印章 | 町家四景（客栈/工坊/神社/猫犬庭院）+ `28×36` 高精邻里立绘 + 五阶情谊珠轨 | `locked` 未至 / `unrecruited` 待结识 / `recruited` 已相识 |
-| **器物卷** | 45（资材/补给/礼盒/珍玩/刀铭/药油） | 4 列贴画墙 + 6 枚品类印章 + 1 枚苔松三态拥有印章（全/已拥/未拥） | `224×98` 床之间漆木花台 + `96×96`（`3× NEAREST`）器物主图 + 珍品光晕 | `unowned` 盲压四隅墨拓 / `discovered` 淡彩「曾」印 / `owned` 全彩矿彩点 + `×N` |
+| **魔物卷** | 50（40 常规 + 10 首领） | 3 列标本墙 + 7 枚 `16×16` 像素系谱印章 + 苔松三态收录快筛（全/已录/未录） | `224×108` 实景浮世绘像素栖境 + `2.0×` 真实比例活态精灵 + 弹道演武 | `unseen` 古宣石拓（汉字版号） / `seen` 素宣淡彩 / `defeated` 全彩裱角（首领加泥金霞纹与「主」印） |
+| **人物卷** | 50（六职业） | 3 列标本墙 + 7 枚 `16×16` 像素职业印章 + 苔松三态收录快筛 | 同上（同 `2.0×` 世界身高标尺，全动作锁定缩放不抖动） | `locked` 未锁石拓 / `unrecruited` 淡彩「可募」 / `recruited` 全彩「麾下」 |
+| **邻里卷** | 36（营地邻里与猫犬） | 3 列标本墙 + 町家设施分类像素印章 + 苔松三态收录快筛 | 町家四景 + `28×36` 高精立绘 + 伴侣朱金「伴侣」印与祝言 + 五阶情谊珠轨 + 夹签内 16×16 信物/签名小物与故交直跳芯片 | `locked` 未至 / `unrecruited` 待结识 / `recruited` 已相识（伴侣落朱金「伴侣」印） |
+| **器物卷** | 100（7 资材 / 12 补给 / 7 礼盒 / 54 闲趣小物 / 10 珍玩 / 10 锻件） | 4 列贴画墙 + 7 枚品类印章（含专属 `trinkets` 风铃印）+ 苔松三态拥有印章 | `224×98` 床之间漆木花台 + `96×96` 器物主图 + 床之间微标 + 夹签内「铃子点评」与出自/合拍邻里、节庆直跳芯片（含 55 件 `"camp"` 物品茶亭直达与行囊精确选中） | `unowned` 盲压四隅墨拓 / `discovered` 淡彩「曾」印 / `owned` 全彩矿彩点 + `×N` |
 | **地志卷** | 10 远征地域（50 关） | 2 列 × 5 行横幅浮世绘名所贴画（一屏零滚动） | `224×112` 一域一景手绘名所版画 + 活态微粒 + 五关踏破珠轨 | `unvisited` 水墨舆图拓影 / `visited` 淡彩初稿 + `X/5` / `cleared` 全彩泥金 + 左上「通」印 |
-| **岁时卷** | 53（12 天象 / 5 季候 / 24 节气 / 12 节庆） | 4 枚像素印章切换四目，四目皆零滚动一屏见底（24 节气按春夏秋冬 4×6 排布） | `224×98` 时令浮世绘景窗 + `72×72`（`3× NEAREST`）圆形朱印特写 | 未遇古宣盲压灰印（明示出现条件） / 已录朱彩 / 当令加右上「今」标与鎏金方印 |
+| **岁时卷** | 53（12 天象 / 5 季候 / 24 节气 / 12 节庆） | 4 枚像素印章切换四目，四目皆零滚动一屏见底（24 节气按春夏秋冬 4×6 排布） | `224×98` 时令浮世绘景窗 + `72×72` 圆形朱印特写 + 12 节庆夹签内 16×16 节庆限定小物直跳芯片 | 未遇古宣盲压灰印（明示出现条件） / 已录朱彩 / 当令加右上「今」标与鎏金方印 |
 
 ---
 
@@ -215,7 +216,7 @@
 
 ### 1. 专属对开分卷统一契约（`CodexContract.SPREAD_METHODS`）
 
-器物卷（`codex_items_spread.gd`）、地志卷（`codex_regions_spread.gd`）、岁时卷（`codex_almanac_spread.gd`）及未来任何新增专属对开分卷，**必须**实现 `CodexContract.SPREAD_METHODS` 定义的 11 项统一方法，由 `CodexContract.validate_spread_interface(spread)` 自动校验，`CodexPage` 通过 `_active_spread()` / `_all_spreads()` 与统一 `_on_spread_page_flipped(dir, spread)` 调度，严禁在主控页编写重复的逐卷 `if/elif` 分支：
+器物卷（`codex_items_spread.gd`）、地志卷（`codex_regions_spread.gd`）、岁时卷（`codex_almanac_spread.gd`）及未来任何新增专属对开分卷，**必须**实现 `CodexContract.SPREAD_METHODS` 定义的 **13 项统一方法**，由 `CodexContract.validate_spread_interface(spread)` 自动校验，`CodexPage` 通过 `_active_spread()` / `_all_spreads()` 与统一 `_on_spread_page_flipped(dir, spread)` 调度，严禁在主控页编写重复的逐卷 `if/elif` 分支。同时三态筛选（`CodexContract.COLLECTION_FILTERS`）、器物跳转目标（`CodexContract.VALID_JUMPS`）、器物快照字段（`CodexContract.ITEM_ROW_KEYS`）与邻里快照字段（`CodexContract.NEIGHBOR_ROW_KEYS`）均由 `CodexContract` 统一契约收口：
 
 | 统一方法签名 | 职责 | 兼容别名（如有） |
 | --- | --- | --- |
@@ -230,16 +231,21 @@
 | `play_hanko_stamp(animated := true) -> void` | 响应右下印盒蘸泥，触发当前页 `HankoSeal` 落印微弹 | — |
 | `loupe_inspect(global_pos: Vector2) -> Dictionary` | 响应 `4× NEAREST` 黄铜放大镜查询，返回 `{texture, region, stage_rect, zoom, modulate, clue, bg_color}` | — |
 | `get_right_page() -> Control` | 返回右页内容根节点，供 `CodexPage._on_spread_page_flipped()` 施加统一翻页淡入 | — |
+| `current_entry_id() -> String` | 返回当前展示条目 ID，供跨卷单步回溯与「赏」藏书印键生成 | — |
+| `is_full_mastery() -> bool` | 返回该分卷是否达成 100% 满收录，驱动右缘书签鎏金丝与左页「满」印 | — |
 
 ### 2. 共享拟物组件与缓存管理规范
 
 | 模块 | 公开入口 | 缓存登记（`CacheRegistry`） |
 | --- | --- | --- |
-| `codex_desk_art.gd` | `get_base_texture()`、`get_loupe_texture()`、`clear_cache()` | 已登记 `CacheRegistry.register(clear_cache)` |
-| `codex_icons.gd` | `get_icon_16(id, col)`、`configure_seal_filter_button(...)`、`configure_wooden_stamp_button(...)`、`clear_cache()` | 已登记 `CacheRegistry.register(clear_cache)` |
-| `codex_interactive_layer.gd` | `layout_props(...)`、`show_whisper(...)`、`hide_whisper()`、`toggle_lantern(...)`、`set_loupe_active(...)`、`trigger_ribbon_pull(...)`、`trigger_seal_dip(...)`、`CodexRubbingOverlay` | 已登记 `CacheRegistry.register(clear_cache)` |
-| `codex_margin_slip.gd` | `set_open(open, emit_audio)`、`get_content_box()`、`HankoSeal`（`set_seal` / `play_stamp_in`）、`IconSummaryBar`（`set_items`） | 无静态大纹理缓存 |
+| `codex_desk_art.gd` | `get_base_texture()`、`get_loupe_texture()`、`get_season_token_texture(season_idx)`、`clear_cache()` | 已登记 `CacheRegistry.register(clear_cache)` |
+| `codex_icons.gd` | `get_icon_16(id, col)`、`get_icon_12(id, col)`、`configure_seal_filter_button(...)`、`configure_wooden_stamp_button(...)`、`clear_cache()` | 已登记 `CacheRegistry.register(clear_cache)` |
+| `codex_fact_table.gd` | `set_facts(facts, notes)`、`style_story(label)`、`scroll_body(page)`、`create_colophon_link(...)`、`create_colophon_badge(...)`（全卷考据夹签跨卷锚点与 18×18 像素图标唯一构建入口） | 无静态大纹理缓存 |
+| `codex_interactive_layer.gd` | `layout_props(...)`、`set_season(idx)`、`show_whisper(...)`、`hide_whisper()`、`toggle_lantern(...)`、`set_loupe_active(...)`、`trigger_ribbon_pull(...)`、`trigger_seal_dip(...)`、`CodexRubbingOverlay` | 已登记 `CacheRegistry.register(clear_cache)` |
+| `codex_margin_slip.gd` | `set_open(open, emit_audio)`、`get_content_box()`、`HankoSeal`（`set_seal` / `play_stamp_in`，按 `Typography.text_width` 光学定宽）、`IconSummaryBar`（`set_items`） | 无静态大纹理缓存 |
 | `codex_items_spread.gd` | `_pedestal_texture(st, rarity)`、`clear_cache()` | 已登记 `CacheRegistry.register(clear_cache)` |
+
+> **叠加层避让红线（Codex 10.0 精算坐标）**：跨卷折返印（`back_volume_btn`，`22×22`）固定落于中缝顶端空槽 `(sx - 11, b.y + 12)`，距左右页版心各有 `13px` 净空；满卷鎏金「满」章（`18×18`，`11px` CJK）落于左页卷名右侧 `(b.x + 116, b.y + 20)`，距右端计数 `>250px`；藏书「赏」朱砂印（`22×22`，`11px` CJK）落于 `(b.end.x - 50, b.end.y - 74)`，与右下「博物」章 `(b.end.x - 50, b.end.y - 44)` 形成垂直压角印列；行囊反向查图鉴图标严禁跨模块引用 `codex_icons.gd`，统一走已登记的 `UIIcons.texture_at("book", 16, &"dark")` 并落于右栏顶沿空木面 `(right - 34, -1)`。
 
 ### 3. 必过工程门禁与视觉验收清单
 

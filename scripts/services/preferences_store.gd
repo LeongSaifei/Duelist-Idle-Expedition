@@ -10,6 +10,7 @@ const DISPLAY_KEYS: Array[String] = [
 	"thunder_enabled",
 	"ambient_audio_enabled",
 	"climate_chronicle",
+	"codex_favorites",
 	"dock_scale",
 	"fps_cap",
 	"master_volume",

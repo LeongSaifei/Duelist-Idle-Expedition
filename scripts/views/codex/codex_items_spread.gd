@@ -3,15 +3,18 @@ extends Control
 const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
 var detail_facts: Facts
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-## 「器物卷」百物器用图录 · 左目右鉴对开组件（Codex 7.0）
-## 完整收录全仓 41 件物品（7 资材 / 8 补给 / 6 礼盒 / 10 珍玩 / 10 刀铭与油膏），
+## 「器物卷」百物器用图录 · 左目右鉴对开组件（Codex 10.0）
+## 完整收录全仓 100 件物品（资材 / 补给 / 礼盒 / 闲趣小物 / 珍玩 / 刀铭与油膏），
 ## 实时对接 BagShop / ForgeWorkshop / GameModel 快照，区分「持有 / 曾得 / 未拥」三阶状态，
-## 支持品类与拥有态筛选、床之间花台 3× 像素大展、与行囊 / 商铺 / 锻造坊 / 远征双向跳转。
+## 支持品类与拥有态筛选、床之间花台 3× 像素大展、与行囊 / 商铺 / 锻造坊 / 远征 / 茶亭双向跳转。
 
 signal bag_requested(item_id: String)
 signal shop_requested(tab: String)
 signal forge_requested(station: String)
 signal expedition_requested()
+signal camp_neighbor_requested(npc_id: String)
+signal neighbor_codex_requested(npc_id: String)
+signal almanac_occasion_requested(occasion_id: String)
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 
@@ -25,6 +28,8 @@ const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
+const CampNpcFestivals = preload("res://scripts/models/camp_npc_festivals.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 
@@ -60,6 +65,9 @@ var hanko_seal: Control
 var summary_bar: Control
 var story_label: Label
 var margin_slip: MarginSlip
+var colophon_box: VBoxContainer
+var osuzu_note_label: Label
+var colophon_row: HFlowContainer
 var jump_btn: Button
 var whisper_show: Callable = Callable()
 var whisper_hide: Callable = Callable()
@@ -67,7 +75,7 @@ var whisper_hide: Callable = Callable()
 var active_category := "all"
 var ownership_filter := "all" # "all" / "owned" / "unowned"
 var active_item_id := ""
-var available_jumps := {"bag": false, "shop": false, "forge": false, "expedition": true}
+var available_jumps := {"bag": false, "shop": false, "forge": false, "expedition": true, "camp": false}
 var daylight := Vector3.ZERO
 var motion_enabled := true
 
@@ -429,6 +437,32 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	detail_facts = Facts.new()
 	slip_box.add_child(detail_facts)
 
+	colophon_box = VBoxContainer.new()
+	colophon_box.name = "ItemColophonBox"
+	colophon_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colophon_box.add_theme_constant_override("separation", 6)
+	colophon_box.hide()
+	slip_box.add_child(colophon_box)
+
+	colophon_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
+
+	osuzu_note_label = Label.new()
+	osuzu_note_label.name = "ItemOsuzuNote"
+	osuzu_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	osuzu_note_label.add_theme_constant_override("line_spacing", 4)
+	Typography.apply(osuzu_note_label, &"caption")
+	osuzu_note_label.add_theme_font_size_override("font_size", 11)
+	osuzu_note_label.add_theme_color_override("font_color", Color("665643"))
+	osuzu_note_label.hide()
+	colophon_box.add_child(osuzu_note_label)
+
+	colophon_row = HFlowContainer.new()
+	colophon_row.name = "ItemColophonRow"
+	colophon_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colophon_row.add_theme_constant_override("h_separation", 8)
+	colophon_row.add_theme_constant_override("v_separation", 4)
+	colophon_box.add_child(colophon_row)
+
 	_sync_filter_buttons()
 
 
@@ -454,6 +488,15 @@ func layout_pages(lp: Rect2, rp: Rect2) -> void:
 
 func get_right_page() -> Control:
 	return right_page
+
+
+func current_entry_id() -> String:
+	return active_item_id
+
+
+func is_full_mastery() -> bool:
+	var c := ItemCatalog.summary_counts(_entries)
+	return int(c.total) > 0 and int(c.collected) >= int(c.total)
 
 
 func play_hanko_stamp(animated := true) -> void:
@@ -916,7 +959,7 @@ func _refresh_detail() -> void:
 	var target_jump := _resolve_jump_target(ent)
 	jump_btn.visible = not target_jump.is_empty()
 	if jump_btn.visible:
-		jump_btn.set_meta("stamp_icon_id", target_jump)
+		jump_btn.set_meta("stamp_icon_id", "neighbors" if target_jump == "camp" else target_jump)
 		match target_jump:
 			"bag":
 				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_items_spread.build.jump_btn_text"))
@@ -926,6 +969,8 @@ func _refresh_detail() -> void:
 				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text_2"))
 			"expedition":
 				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_regions_spread.build.expedition_btn_text"))
+			"camp":
+				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_v10.whisper.camp_visit"))
 		jump_btn.queue_redraw()
 
 	var status := GameText.codex_ui("codex_items_spread.refresh_detail" if st == CodexContract.STATE_OWNED else ("codex_items_spread.create_item_tile" if st == CodexContract.STATE_DISCOVERED else "codex_items_spread.create_item_tile_2"))
@@ -943,15 +988,17 @@ func _refresh_detail() -> void:
 		["value", GameText.codex_ui("codex_items_spread.build_3"), price],
 		["status", GameText.codex_ui("fact.status"), status],
 	]
-	for spec: Array in [["season_tag", "fact.season"], ["extra_meta", "fact.other"]]:
-		var value := String(ent.get(spec[0], ""))
-		if not value.is_empty():
-			facts.append([spec[0], GameText.codex_ui(spec[1]), value])
+	var season_val := String(ent.get("season_tag", ""))
+	if not season_val.is_empty():
+		facts.append(["season_tag", GameText.codex_ui("fact.season"), season_val])
 	var desc := CopyCatalog.item_desc_for_rich_text(String(ent.id), String(ent.desc))
 	var notes: Array = [
 		["effect", GameText.codex_ui("fact.effect"), desc if not desc.is_empty() else String(ent.short)],
 		["source", GameText.codex_ui("fact.source"), String(ent.source)],
 	]
+	var extra_val := String(ent.get("extra_meta", ""))
+	if not extra_val.is_empty():
+		notes.append(["extra_meta", GameText.codex_ui("fact.other"), extra_val])
 	detail_facts.set_facts(facts, notes)
 	if hanko_seal != null:
 		var seal_tone := "seal" if st == CodexContract.STATE_OWNED else ("moss" if st == CodexContract.STATE_DISCOVERED else "muted")
@@ -971,7 +1018,10 @@ func _refresh_detail() -> void:
 		var stag := String(ent.get("season_tag", ""))
 		if not stag.is_empty():
 			s_items.append({"icon": "season", "value": stag, "whisper": GameText.codex_ui("codex_v9.whisper.season"), "accent": Color("a64253")})
+		if bool(ent.get("displayable", false)):
+			s_items.append({"icon": "display", "value": GameText.codex_ui("codex_v10.whisper.displayable"), "whisper": GameText.codex_ui("codex_v10.meta.displayable"), "accent": Color("8e6a32")})
 		summary_bar.set_items(s_items)
+	_refresh_item_colophon(ent)
 	if rubbing_overlay != null:
 		rubbing_overlay.configure(unowned, String(ent.source))
 	if story_label != null:
@@ -1016,6 +1066,63 @@ func _trigger_system_jump() -> void:
 			forge_requested.emit(st_key)
 		"expedition":
 			expedition_requested.emit()
+		"camp":
+			camp_neighbor_requested.emit(String(ent.get("giver_npc", "")))
+
+
+func _refresh_item_colophon(ent: Dictionary) -> void:
+	if colophon_box == null or colophon_row == null:
+		return
+	for ch in colophon_row.get_children():
+		colophon_row.remove_child(ch)
+		ch.queue_free()
+	var osuzu := String(ent.get("osuzu_note", "")).strip_edges()
+	var show_osuzu := not osuzu.is_empty() and bool(ent.get("collected", false))
+	if osuzu_note_label != null:
+		osuzu_note_label.visible = show_osuzu
+		UI.set_copy(osuzu_note_label, CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.osuzu_note"), CopyFormat.quote(osuzu)) if show_osuzu else "")
+	var has_links := false
+	var giver_id := String(ent.get("giver_npc", ""))
+	if not giver_id.is_empty():
+		var gname := String(GameplayCatalog.neighbor(giver_id).get("name", ""))
+		if not gname.is_empty():
+			colophon_row.add_child(Facts.create_colophon_link(
+				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.giver"), gname),
+				"ItemGiver_" + giver_id,
+				_apply_ink_tab_fn,
+				func():
+					sound_requested.emit(CodexContract.SOUND_WOOD)
+					neighbor_codex_requested.emit(giver_id)
+			))
+			has_links = true
+	var fav_id := String(ent.get("fav_recipient", ""))
+	if not fav_id.is_empty() and fav_id != giver_id:
+		var fname := String(GameplayCatalog.neighbor(fav_id).get("name", ""))
+		if not fname.is_empty():
+			colophon_row.add_child(Facts.create_colophon_link(
+				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.fav"), fname),
+				"ItemFav_" + fav_id,
+				_apply_ink_tab_fn,
+				func():
+					sound_requested.emit(CodexContract.SOUND_WOOD)
+					neighbor_codex_requested.emit(fav_id)
+			))
+			has_links = true
+	var fest_id := String(ent.get("festival_id", ""))
+	if not fest_id.is_empty():
+		var fest_name := CampNpcFestivals.festival_name(fest_id)
+		if not fest_name.is_empty():
+			colophon_row.add_child(Facts.create_colophon_link(
+				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.festival"), fest_name),
+				"ItemFest_" + fest_id,
+				_apply_ink_tab_fn,
+				func():
+					sound_requested.emit(CodexContract.SOUND_WOOD)
+					almanac_occasion_requested.emit(fest_id)
+			))
+			has_links = true
+	colophon_row.visible = has_links
+	colophon_box.visible = show_osuzu or has_links
 
 
 func _draw_stage_item() -> void:

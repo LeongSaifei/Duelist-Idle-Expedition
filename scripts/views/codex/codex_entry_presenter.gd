@@ -5,6 +5,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
 const Specs = preload("res://scripts/views/codex/codex_page_specs.gd")
+const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
@@ -280,23 +281,27 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		var personality := String(npc.get("personality", ""))
 		if not personality.is_empty():
 			facts.append(["personality", GameText.codex_ui("fact.personality"), personality])
+		var sig_id := String(ninfo.get("signature_trinket_id", CampNpcs.Trinkets.signature_id_for(id)))
 		var sig_name := String(ninfo.get("signature_trinket_name", String(CampNpcs.Trinkets.signature_def_for(id).get("name", ""))))
 		if not sig_name.is_empty():
-			var sig_tag := "已藏" if bool(ninfo.get("signature_trinket_owned", false)) else "未得"
+			var sig_tag := GameText.codex_ui("codex_v10.trinket.owned" if bool(ninfo.get("signature_trinket_owned", false)) else "codex_v10.trinket.unowned")
 			facts.append(["trinket", GameText.codex_ui("fact.trinket"), CopyFormat.meta(sig_name, sig_tag)])
+		var ks_id := String(ninfo.get("keepsake_id", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("id", ""))))
 		var ks_name := String(ninfo.get("keepsake_name", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("name", ""))))
 		if not ks_name.is_empty():
-			var ks_tag := "已领" if bool(ninfo.get("keepsake_claimed", false)) else CopyFormat.level(CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL)
+			var ks_tag := GameText.codex_ui("codex_v10.keepsake.claimed") if bool(ninfo.get("keepsake_claimed", false)) else CopyFormat.level(CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL)
 			facts.append(["keepsake", GameText.codex_ui("fact.keepsake"), CopyFormat.meta(ks_name, ks_tag)])
-		if bool(ninfo.get("is_spouse", false)):
-			facts.append(["romance", GameText.codex_ui("fact.romance"), "营地伴侣"])
+		var is_sp := bool(ninfo.get("is_spouse", false))
+		var rom_ok := bool(ninfo.get("romanceable", false))
+		var rval := int(ninfo.get("romance", 0))
+		var rtitle := String(ninfo.get("romance_title", CampNpcs.Romance.romance_title(rval, is_sp)))
+		if is_sp:
+			facts.append(["romance", GameText.codex_ui("fact.romance"), GameText.codex_ui("codex_v10.romance.camp_spouse")])
 			var sp_sum := String(ninfo.get("spouse_bonus_summary", ""))
 			if not sp_sum.is_empty():
 				notes.append(["spouse_bond", GameText.codex_ui("fact.spouse_bond"), sp_sum])
-		elif bool(ninfo.get("romanceable", false)) and blv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
-			var rval := int(ninfo.get("romance", 0))
-			var rtitle := String(ninfo.get("romance_title", CampNpcs.Romance.romance_title(rval, false)))
-			facts.append(["romance", GameText.codex_ui("fact.romance"), CopyFormat.meta("心动 %d" % rval, rtitle)])
+		elif rom_ok and blv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			facts.append(["romance", GameText.codex_ui("fact.romance"), rtitle])
 		var habit := String(npc.get("habit", "")).strip_edges()
 		if not habit.is_empty():
 			notes.append(["habit", GameText.codex_ui("fact.habit"), habit])
@@ -313,8 +318,12 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		if unlocked:
 			facts.append(["home", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", ""))])
 	host.detail_stats_block.set_facts(facts, notes)
+	var is_spouse_now: bool = (not masked) and bool(ninfo.get("is_spouse", false))
+	var rom_open: bool = (not masked) and bool(ninfo.get("romanceable", false)) and blv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL
 	if host.detail_hanko_seal != null:
-		if not masked:
+		if is_spouse_now:
+			host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v10.romance.spouse"), "gold")
+		elif not masked:
 			host.detail_hanko_seal.set_seal(btitle if blv >= 3 else GameText.codex_ui("codex_v9.seal.met"), "gold" if blv >= 3 else "seal")
 		elif unlocked:
 			host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.unmet"), "moss")
@@ -323,12 +332,18 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	if host.detail_summary_bar != null:
 		var n_items: Array = []
 		if not masked:
+			if is_spouse_now:
+				n_items.append({"icon": "heart", "value": GameText.codex_ui("codex_v10.romance.spouse"), "whisper": GameText.codex_ui("codex_v10.whisper.spouse"), "accent": Color("b83b32")})
+			elif rom_open:
+				var rv := int(ninfo.get("romance", 0))
+				var rt := String(ninfo.get("romance_title", CampNpcs.Romance.romance_title(rv, false)))
+				n_items.append({"icon": "heart", "value": rt, "whisper": GameText.codex_ui("codex_v10.whisper.romance"), "accent": Color("b84b44")})
 			n_items.append({"icon": "bond", "value": CopyFormat.meta(CopyFormat.level(blv), btitle), "whisper": GameText.codex_ui("codex_v9.whisper.bond"), "accent": Color("9e4232") if blv >= 3 else Color("7a6953")})
 			var fac := String(npc.get("facility_label", ""))
 			if not fac.is_empty():
 				n_items.append({"icon": "region", "value": fac, "whisper": GameText.codex_ui("codex_v9.whisper.home"), "accent": Color("4c6b53")})
 			var gname := String(npc.get("gift_name", ""))
-			if not gname.is_empty():
+			if not gname.is_empty() and not is_spouse_now:
 				n_items.append({"icon": "rarity", "value": gname, "whisper": GameText.codex_ui("codex_v9.whisper.gift"), "accent": Color("9a722d")})
 		elif unlocked:
 			var fac2 := String(npc.get("facility_label", ""))
@@ -345,13 +360,68 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	var story := String(npc.get("bio", "")) if not masked else ""
 	if not masked and blv >= 3:
 		story = "%s\n%s" % [story, npc.get("bond_note", "")]
+	if is_spouse_now:
+		var vow := CampNpcs.Romance.wedding_vow_for(id).strip_edges()
+		if not vow.is_empty():
+			story = "%s\n%s" % [story, vow]
 	host.detail_story.visible = not story.is_empty()
 	UI.set_copy(host.detail_story, story)
 	host.detail_story.add_theme_color_override("font_color", Color("3f3326"))
-	_clear_colophon(host)
-	host.detail_colophon_box.hide()
+	_refresh_neighbor_colophon(host, id, masked, ninfo)
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
+
+
+static func _refresh_neighbor_colophon(host: Control, id: String, masked: bool, ninfo: Dictionary) -> void:
+	if host.detail_colophon_box == null:
+		return
+	_clear_colophon(host)
+	if masked:
+		host.detail_colophon_box.hide()
+		return
+	var added := false
+	var sig_id := String(ninfo.get("signature_trinket_id", CampNpcs.Trinkets.signature_id_for(id)))
+	var sig_name := String(ninfo.get("signature_trinket_name", String(CampNpcs.Trinkets.signature_def_for(id).get("name", ""))))
+	if not sig_id.is_empty() and not sig_name.is_empty():
+		host.detail_colophon_row.add_child(Facts.create_colophon_link(
+			CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.signature_trinket"), sig_name),
+			"NeighborTrinket_" + sig_id,
+			host._apply_ink_tab_skin,
+			func():
+				host.sound_requested.emit(CodexContract.SOUND_WOOD)
+				host._cross_jump_to_item(sig_id),
+			UIIcons.item_at(sig_id, 18)
+		))
+		added = true
+	var ks_id := String(ninfo.get("keepsake_id", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("id", ""))))
+	var ks_name := String(ninfo.get("keepsake_name", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("name", ""))))
+	if not ks_id.is_empty() and not ks_name.is_empty():
+		host.detail_colophon_row.add_child(Facts.create_colophon_badge(
+			CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.keepsake"), ks_name),
+			UIIcons.texture_at(ItemIcons.id_for(ks_id), 18),
+			not bool(ninfo.get("keepsake_claimed", false))
+		))
+		added = true
+	for pair: Dictionary in CampNpcs.Ext.SOCIAL_PAIRS:
+		var a := String(pair.get("a", ""))
+		var b := String(pair.get("b", ""))
+		if a != id and b != id:
+			continue
+		var other_id := b if a == id else a
+		var other_name := String(CampNpcs.npc_of(other_id).get("name", ""))
+		if other_name.is_empty():
+			continue
+		var cap_other := other_id
+		host.detail_colophon_row.add_child(Facts.create_colophon_link(
+			CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.relations"), other_name),
+			"NeighborRel_" + other_id,
+			host._apply_ink_tab_skin,
+			func():
+				host.sound_requested.emit(CodexContract.SOUND_WOOD)
+				host._cross_jump_to_neighbor(cap_other)
+		))
+		added = true
+	host.detail_colophon_box.visible = added
 
 
 static func _neighbor_relations_text(id: String) -> String:
@@ -425,6 +495,18 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, enc_met
 				break
 		if stages.size() > added:
 			_add_colophon_note(host, GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry_2") % stages.size())
+		if not shown_regions.is_empty():
+			var first_reg := shown_regions[0]
+			host.detail_colophon_row.add_child(Facts.create_colophon_link(
+				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.regions"), String(Codex.Data.REGIONS[first_reg].name)),
+				"SightingRegion_%d" % first_reg,
+				host._apply_ink_tab_skin,
+				func():
+					host.sound_requested.emit(CodexContract.SOUND_WOOD)
+					host._cross_jump_to_region(first_reg),
+				null,
+				Color("3f5e5c")
+			))
 		host.detail_colophon_box.show()
 		return
 

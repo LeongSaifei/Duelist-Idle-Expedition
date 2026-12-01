@@ -9,6 +9,7 @@ var detail_facts: Facts
 ##   - 右页为 224×98 时令浮世绘景窗（2× NEAREST）+ 居中 3× 朱印特写 + 邂逅条件（未遇亦明示）+
 ##     天时祝福与风物札记（亲历或当令启封）
 
+signal item_codex_requested(item_id: String)
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 signal spread_flipped(dir: int)
@@ -23,6 +24,7 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 const AlmanacArtHelper = preload("res://scripts/views/codex/codex_almanac_art.gd")
+const CampNpcTrinkets = preload("res://scripts/models/camp_npc_trinkets.gd")
 
 const SEASON_COLORS := [Color("a64253"), Color("396b4d"), Color("b05a28"), Color("3e6282")]
 const SEASON_TINTS := [Color("f5e5e7"), Color("e3efe7"), Color("f5e9db"), Color("e4edf3")]
@@ -53,6 +55,8 @@ var name_label: Label
 var hanko_seal: Control
 var summary_bar: Control
 var margin_slip: MarginSlip
+var colophon_box: VBoxContainer
+var colophon_row: HFlowContainer
 var lore_label: Label
 var page_counter_label: Label
 var whisper_show: Callable = Callable()
@@ -320,6 +324,22 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	detail_facts = Facts.new()
 	slip_box.add_child(detail_facts)
 
+	colophon_box = VBoxContainer.new()
+	colophon_box.name = "AlmanacColophonBox"
+	colophon_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colophon_box.add_theme_constant_override("separation", 6)
+	colophon_box.hide()
+	slip_box.add_child(colophon_box)
+
+	colophon_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
+
+	colophon_row = HFlowContainer.new()
+	colophon_row.name = "AlmanacColophonRow"
+	colophon_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colophon_row.add_theme_constant_override("h_separation", 8)
+	colophon_row.add_theme_constant_override("v_separation", 4)
+	colophon_box.add_child(colophon_row)
+
 
 func bind_whisper(show_fn: Callable, hide_fn: Callable) -> void:
 	whisper_show = show_fn
@@ -343,6 +363,26 @@ func layout_pages(lp: Rect2, rp: Rect2) -> void:
 
 func get_right_page() -> Control:
 	return right_page
+
+
+func current_entry_id() -> String:
+	return active_entry_key
+
+
+func is_full_mastery() -> bool:
+	var c := AlmanacCatalog.summary_counts(_entries)
+	return int(c.total) > 0 and int(c.collected) >= int(c.total)
+
+
+func focus_occasion(occasion_id: String, emit_cue := true) -> void:
+	if occasion_id.is_empty():
+		return
+	if _entries.is_empty():
+		refresh(true)
+	for ent in _entries:
+		if String(ent.get("category", "")) == AlmanacCatalog.CAT_OCCASIONS and String(ent.get("id", "")) == occasion_id:
+			select_entry(String(ent.key), emit_cue)
+			return
 
 
 func play_hanko_stamp(animated := true) -> void:
@@ -1006,6 +1046,35 @@ func _refresh_detail() -> void:
 			break
 	if page_counter_label != null:
 		UI.set_copy(page_counter_label, "%02d / %02d" % [cur_idx, maxi(1, _cat_entries.size())])
+	_refresh_almanac_colophon(ent)
+
+
+func _refresh_almanac_colophon(ent: Dictionary) -> void:
+	if colophon_box == null or colophon_row == null:
+		return
+	for ch in colophon_row.get_children():
+		colophon_row.remove_child(ch)
+		ch.queue_free()
+	var cat := String(ent.get("category", ""))
+	if cat != AlmanacCatalog.CAT_OCCASIONS:
+		colophon_box.hide()
+		return
+	var tid: String = CampNpcTrinkets.festival_item_for(String(ent.get("id", "")))
+	if tid.is_empty():
+		colophon_box.hide()
+		return
+	var tdef: Dictionary = CampNpcTrinkets.item_def(tid)
+	var tname := String(tdef.get("name", tid))
+	colophon_row.add_child(Facts.create_colophon_link(
+		CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.festival_trinket"), tname),
+		"FestivalTrinket_" + tid,
+		_apply_ink_tab_fn,
+		func():
+			sound_requested.emit(CodexContract.SOUND_WOOD)
+			item_codex_requested.emit(tid),
+		UIIcons.item_at(tid, 18)
+	))
+	colophon_box.show()
 
 
 func _draw_blind_corners(canvas: Control, s: Vector2) -> void:

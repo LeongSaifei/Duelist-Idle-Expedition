@@ -67,11 +67,11 @@ static func _cell(fact: Array) -> VBoxContainer:
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.add_theme_constant_override("separation", 4)
 	var key := Label.new()
-	UI.set_copy(key, String(fact[1]))
 	key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(key, &"caption")
 	key.add_theme_constant_override("line_spacing", 4)
 	key.add_theme_color_override("font_color", Color("766956"))
+	UI.set_copy(key, String(fact[1]))
 	cell.add_child(key)
 	var value := String(fact[2])
 	if value.contains("[[icon:") or Typography.has_levels(value):
@@ -81,10 +81,11 @@ static func _cell(fact: Array) -> VBoxContainer:
 	else:
 		var label := Label.new()
 		label.name = "Value"
-		UI.set_copy(label, value)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(label, &"body")
 		label.add_theme_color_override("font_color", FACT_INK)
+		UI.set_copy(label, value)
 		cell.add_child(label)
 	return cell
 
@@ -110,3 +111,68 @@ static func scroll_body(page: Control) -> VBoxContainer:
 	content.add_theme_constant_override("separation", 12)
 	pad.add_child(content)
 	return content
+
+
+## Shared colophon cross-volume ink link (optional 18x18 registered pixel icon).
+static func create_colophon_link(
+	label_text: String,
+	node_name: String,
+	apply_skin_fn: Callable,
+	cb: Callable,
+	icon_tex: Texture2D = null,
+	accent := Color("6f5b46")
+) -> Control:
+	var btn := Button.new()
+	btn.name = node_name
+	UI.set_copy(btn, label_text)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	Typography.apply(btn, &"caption")
+	btn.add_theme_font_size_override("font_size", 11)
+	if apply_skin_fn.is_valid():
+		apply_skin_fn.call(btn, true)
+	btn.add_theme_color_override("font_color", accent)
+	btn.add_theme_color_override("font_hover_color", UI.SEAL)
+	btn.pressed.connect(cb)
+	if icon_tex == null:
+		return btn
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var ic := TextureRect.new()
+	ic.texture = icon_tex
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ic.custom_minimum_size = Vector2(18, 18)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(ic)
+	row.add_child(btn)
+	return row
+
+
+## Shared colophon non-interactive icon + caption badge (e.g. keepsake preview).
+static func create_colophon_badge(
+	label_text: String,
+	icon_tex: Texture2D = null,
+	dimmed := false
+) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	if icon_tex != null:
+		var ic := TextureRect.new()
+		ic.texture = icon_tex
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ic.custom_minimum_size = Vector2(18, 18)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.modulate = Color(0.55, 0.48, 0.38, 0.62) if dimmed else Color.WHITE
+		row.add_child(ic)
+	var lbl := Label.new()
+	UI.set_copy(lbl, label_text)
+	Typography.apply(lbl, &"caption")
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color("988a75") if dimmed else Color("6f5b46"))
+	row.add_child(lbl)
+	return row

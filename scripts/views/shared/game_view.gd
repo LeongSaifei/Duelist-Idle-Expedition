@@ -113,6 +113,7 @@ var ui_sfx_enabled := true
 var _dragging_volume := false
 var _dragging_bgm := false
 var climate_chronicle := {"phenomena": [], "terms": []}
+var codex_favorites := {}
 ## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
 ## 秘银也列在里面——它是货币不是材料线，只在顶栏出现的话玩家不知道去哪攒。
 var forge_materials: Container
@@ -1183,8 +1184,10 @@ func _build_codex_panel() -> Node:
 			if expedition != null and not expedition.battle_running and not stage_id.is_empty():
 				expedition.stage_location_requested.emit(stage_id))
 	if codex_page.has_signal("bag_requested"):
-		codex_page.bag_requested.connect(func(_item_id: String):
-			_navigate("bag"))
+		codex_page.bag_requested.connect(func(item_id: String):
+			_navigate("bag")
+			if pages.has("bag") and pages.bag.has_method("select_item_by_id") and not item_id.is_empty():
+				pages.bag.select_item_by_id(item_id))
 	if codex_page.has_signal("shop_requested"):
 		codex_page.shop_requested.connect(func(tab: String):
 			if pages.has("camp") and pages.camp.has_method("open_shop_station"):
@@ -1196,13 +1199,20 @@ func _build_codex_panel() -> Node:
 	if codex_page.has_signal("expedition_requested"):
 		codex_page.expedition_requested.connect(func():
 			_navigate("expedition"))
+	if codex_page.has_signal("camp_neighbor_requested"):
+		codex_page.camp_neighbor_requested.connect(func(npc_id: String):
+			if not npc_id.is_empty():
+				_open_neighbor_from_dock(npc_id)
+			else:
+				_navigate("camp"))
+	if codex_page.has_signal("favorites_changed"):
+		codex_page.favorites_changed.connect(func(favs: Dictionary):
+			codex_favorites = favs.duplicate(true)
+			_save_settings())
+	if codex_page.has_method("set_favorites") and not codex_favorites.is_empty():
+		codex_page.set_favorites(codex_favorites)
 	if codex_page.has_method("set_item_jumps"):
-		codex_page.set_item_jumps({
-			"bag": true,
-			"shop": true,
-			"forge": true,
-			"expedition": true,
-		})
+		codex_page.set_item_jumps({"bag": true, "shop": true, "forge": true, "expedition": true, "camp": true})
 	return codex_page
 
 func open_codex_entry(volume: String, visual_id: String) -> void:
@@ -1765,6 +1775,11 @@ func apply_preferences(values: Dictionary) -> void:
 		}
 		if codex_page != null and codex_page.has_method("set_climate_chronicle"):
 			codex_page.set_climate_chronicle(climate_chronicle)
+	var stored_favs: Variant = values.get("codex_favorites", {})
+	if stored_favs is Dictionary:
+		codex_favorites = stored_favs.duplicate(true)
+		if codex_page != null and codex_page.has_method("set_favorites"):
+			codex_page.set_favorites(codex_favorites)
 	camp_dock.restore_environment(values)
 	var pinned: Variant = values.get("pinned", false)
 	var dock_pin: Variant = values.get("dock_pinned", true)
@@ -1848,6 +1863,7 @@ func get_preferences() -> Dictionary:
 		"ui_sfx_enabled": ui_sfx_enabled,
 		"camp_clock_offset": camp_dock.clock_offset_seconds,
 		"climate_chronicle": climate_chronicle.duplicate(true),
+		"codex_favorites": codex_favorites.duplicate(true),
 		"camp_environment": {"calendar_version": 2, "origin": camp_dock.calendar.origin, "developer": pages.settings.advanced_open,
 			"season": camp_dock.calendar.season_override, "weather": camp_dock.calendar.weather_override,
 			"overrides": camp_dock.calendar.overrides.duplicate(),

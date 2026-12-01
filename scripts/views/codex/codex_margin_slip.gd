@@ -58,8 +58,8 @@ class HankoSeal extends Control:
 			_:
 				seal_color = Color("9e4232")
 		visible = not seal_text.is_empty()
-		var n := seal_text.length()
-		var w := maxf(32.0, float(n) * 12.5 + 12.0)
+		var tw := Typography.text_width(Typography.CAPTION, seal_text, 11)
+		var w := maxf(32.0, ceilf(tw) + 14.0)
 		custom_minimum_size = Vector2(w, 20.0)
 		pivot_offset = Vector2(w * 0.5, 10.0)
 		queue_redraw()

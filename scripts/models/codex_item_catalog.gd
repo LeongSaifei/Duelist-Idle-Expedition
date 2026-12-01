@@ -10,6 +10,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const CampNpcFestivals = preload("res://scripts/models/camp_npc_festivals.gd")
 
 const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "gear"]
 static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_item_catalog.category_labels"])
@@ -200,16 +201,16 @@ static func resolve_entries(presentation: Dictionary) -> Array[Dictionary]:
 				var meta_parts: Array[String] = []
 				var fest_id := String(spec.get("festival_id", ""))
 				if not fest_id.is_empty():
-					var fn := preload("res://scripts/models/camp_npc_festivals.gd").festival_name(fest_id)
+					var fn := CampNpcFestivals.festival_name(fest_id)
 					if not fn.is_empty():
-						meta_parts.append("节庆限定：%s" % fn)
+						meta_parts.append(CopyFormat.meta(GameText.codex_ui("codex_v10.meta.festival"), fn))
 				var fav_id := String(spec.get("fav_recipient", ""))
 				if not fav_id.is_empty():
 					var fav_name := String(GameplayCatalog.neighbor(fav_id).get("name", ""))
 					if not fav_name.is_empty():
-						meta_parts.append("转赠合拍：%s" % fav_name)
+						meta_parts.append(CopyFormat.meta(GameText.codex_ui("codex_v10.meta.fav_recipient"), fav_name))
 				if bool(spec.get("displayable", false)):
-					meta_parts.append("可陈设床之间")
+					meta_parts.append(GameText.codex_ui("codex_v10.meta.displayable"))
 				extra_meta = CopyFormat.join_meta(meta_parts)
 		elif kind == "inscription":
 			var fkind := String(spec.get("forge_kind", ""))
@@ -252,6 +253,11 @@ static func resolve_entries(presentation: Dictionary) -> Array[Dictionary]:
 			"short": String(spec.short),
 			"desc": live_desc,
 			"extra_meta": extra_meta,
+			"giver_npc": String(spec.get("giver_npc", "")),
+			"fav_recipient": String(spec.get("fav_recipient", "")),
+			"festival_id": String(spec.get("festival_id", "")),
+			"displayable": bool(spec.get("displayable", false)),
+			"osuzu_note": String(spec.get("osuzu_note", "")),
 		})
 	return out
 

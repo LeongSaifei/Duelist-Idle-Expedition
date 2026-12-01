@@ -13,6 +13,8 @@ signal bag_requested(item_id: String)
 signal shop_requested(tab: String)
 signal forge_requested(station: String)
 signal expedition_requested()
+signal camp_neighbor_requested(npc_id: String)
+signal favorites_changed(favs: Dictionary)
 signal sound_requested(kind: String)
 
 const Canvas = preload("res://scripts/views/codex/codex_page_canvas.gd")
@@ -79,8 +81,13 @@ var volume_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
 var _volume_initialized := false
 var active_volume := CodexContract.VOLUME_MONSTERS
 var active_lineage := ""
+var collection_filter := CodexContract.FILTER_ALL
 var rumors_expanded := false
 var active_detail_id := ""
+var _back_entry: Dictionary = {}
+var favorites: Dictionary = {}
+var _season_idx := 0
+var _fav_ribbon_cursor := 0
 var motion_enabled := true
 var paused := false
 var daylight := Vector3.ZERO
@@ -139,6 +146,8 @@ var volume_title_label: Label
 var tally_label: Label
 var lineage_bar: HFlowContainer
 var lineage_buttons: Dictionary = {}
+var collection_filter_btn: Button
+var back_volume_btn: Button
 var gallery_scroll: ScrollContainer
 var gallery_grid: GridContainer
 var upcoming_section: VBoxContainer
@@ -344,7 +353,8 @@ func _all_spreads() -> Array[Control]:
 
 
 func _on_seal_box_pressed() -> void:
-	# Stamp connoisseur cinnabar bloom onto bottom-right '博物' chop + active volume's HankoSeal!
+	# Toggle collector's cinnabar '赏' chop on the current entry + bloom bottom-right '博物' chop & HankoSeal!
+	toggle_current_favorite()
 	if motion_enabled and is_visible_in_tree():
 		_stamp_pulse = 1.0
 		var tw := TweenSlots.restart_tween(self, &"seal_chop_pulse").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -354,11 +364,196 @@ func _on_seal_box_pressed() -> void:
 				book_overlay.queue_redraw(), 1.0, 0.0, 0.48)
 	else:
 		_stamp_pulse = 0.0
+		if book_overlay != null:
+			book_overlay.queue_redraw()
 	var spread := _active_spread()
 	if spread != null:
 		spread.play_hanko_stamp(motion_enabled)
 	elif detail_hanko_seal != null:
 		detail_hanko_seal.play_stamp_in(motion_enabled)
+
+
+func set_favorites(favs: Dictionary) -> void:
+	favorites = {}
+	for k in favs:
+		if bool(favs[k]):
+			favorites[String(k)] = true
+	if book_overlay != null:
+		book_overlay.queue_redraw()
+
+
+func current_favorite_key() -> String:
+	var spread := _active_spread()
+	var eid := String(spread.current_entry_id()) if (spread != null and spread.has_method("current_entry_id")) else active_detail_id
+	if eid.is_empty():
+		return ""
+	return "%s:%s" % [active_volume, eid]
+
+
+func is_current_favorite() -> bool:
+	var k := current_favorite_key()
+	return not k.is_empty() and bool(favorites.get(k, false))
+
+
+func toggle_current_favorite() -> bool:
+	var k := current_favorite_key()
+	if k.is_empty():
+		return false
+	var next_on := not bool(favorites.get(k, false))
+	if next_on:
+		favorites[k] = true
+	else:
+		favorites.erase(k)
+	favorites_changed.emit(favorites.duplicate(true))
+	if book_overlay != null:
+		book_overlay.queue_redraw()
+	return next_on
+
+
+func is_volume_mastered(vid: String) -> bool:
+	match vid:
+		CodexContract.VOLUME_MONSTERS:
+			var t := int(codex_data.get("monsters_total", 0))
+			return t > 0 and int(codex_data.get("monsters_defeated", 0)) >= t
+		CodexContract.VOLUME_HUMANS:
+			var t := int(codex_data.get("humans_total", 0))
+			return t > 0 and int(codex_data.get("humans_recruited", 0)) >= t
+		CodexContract.VOLUME_NEIGHBORS:
+			var t := int(codex_data.get("neighbors_total", 0))
+			return t > 0 and int(codex_data.get("neighbors_met", 0)) >= t
+		CodexContract.VOLUME_ITEMS:
+			if items_spread != null and not items_spread._entries.is_empty():
+				return items_spread.is_full_mastery()
+			var ic := ItemCatalog.summary_counts(ItemCatalog.resolve_entries(presentation))
+			return int(ic.total) > 0 and int(ic.collected) >= int(ic.total)
+		CodexContract.VOLUME_REGIONS:
+			if regions_spread != null and not regions_spread.codex_data.is_empty():
+				return regions_spread.is_full_mastery()
+			var cleared_map := {}
+			for item in codex_data.get("cleared_stages", []):
+				cleared_map[Codex.Data.canonical_stage_id(String(item))] = true
+			var r_n := Codex.Data.REGIONS.size()
+			if r_n <= 0:
+				return false
+			for ri in r_n:
+				var boss_st := ri * Codex.Data.STAGES_PER_REGION + (Codex.Data.STAGES_PER_REGION - 1)
+				if not cleared_map.has(Expedition.stage_id_at(boss_st)):
+					return false
+			return true
+		CodexContract.VOLUME_ALMANAC:
+			if almanac_spread != null and not almanac_spread._entries.is_empty():
+				return almanac_spread.is_full_mastery()
+			var live_ctx: Dictionary = almanac_spread.live_context if almanac_spread != null else {}
+			var ac := AlmanacCatalog.summary_counts(AlmanacCatalog.resolve_entries(climate_chronicle, live_ctx))
+			return int(ac.total) > 0 and int(ac.collected) >= int(ac.total)
+	return false
+
+
+func _cycle_collection_filter() -> void:
+	var order := CodexContract.COLLECTION_FILTERS
+	var idx := order.find(collection_filter)
+	collection_filter = String(order[(idx + 1) % order.size()])
+	sound_requested.emit(CodexContract.SOUND_INK_BRUSH)
+	_sync_collection_filter_btn()
+	_apply_filters(true)
+
+
+func _sync_collection_filter_btn() -> void:
+	if collection_filter_btn == null:
+		return
+	var icon_id := "all" if collection_filter == CodexContract.FILTER_ALL else ("owned" if collection_filter == CodexContract.FILTER_COLLECTED else "unowned")
+	var wkey := "codex_v10.whisper.filter_all" if collection_filter == CodexContract.FILTER_ALL else ("codex_v10.whisper.filter_collected" if collection_filter == CodexContract.FILTER_COLLECTED else "codex_v10.whisper.filter_uncollected")
+	var wtext := GameText.codex_ui(wkey)
+	collection_filter_btn.set_meta("seal_icon_id", icon_id)
+	collection_filter_btn.set_meta("seal_whisper", wtext)
+	collection_filter_btn.accessibility_name = wtext
+	collection_filter_btn.set_pressed_no_signal(collection_filter != CodexContract.FILTER_ALL)
+	collection_filter_btn.queue_redraw()
+
+
+func _push_back_entry() -> void:
+	var spread := _active_spread()
+	var eid := String(spread.current_entry_id()) if (spread != null and spread.has_method("current_entry_id")) else active_detail_id
+	if eid.is_empty():
+		return
+	_back_entry = {"volume": active_volume, "id": eid}
+	_sync_back_button()
+
+
+func _clear_back_entry() -> void:
+	if _back_entry.is_empty():
+		return
+	_back_entry = {}
+	_sync_back_button()
+
+
+func _sync_back_button() -> void:
+	if back_volume_btn != null:
+		back_volume_btn.visible = not _back_entry.is_empty()
+
+
+func _return_to_previous_volume() -> bool:
+	if _back_entry.is_empty():
+		return false
+	var target_vol := String(_back_entry.get("volume", ""))
+	var target_id := String(_back_entry.get("id", ""))
+	_clear_back_entry()
+	sound_requested.emit(CodexContract.SOUND_VOLUME_TURN)
+	match target_vol:
+		CodexContract.VOLUME_ITEMS:
+			_select_volume(CodexContract.VOLUME_ITEMS, true)
+			if items_spread != null and not target_id.is_empty():
+				items_spread.focus_item(target_id, false)
+		CodexContract.VOLUME_REGIONS:
+			_select_volume(CodexContract.VOLUME_REGIONS, true)
+			if regions_spread != null and target_id.is_valid_int():
+				regions_spread.select_region(int(target_id), false)
+		CodexContract.VOLUME_ALMANAC:
+			_select_volume(CodexContract.VOLUME_ALMANAC, true)
+			if almanac_spread != null and not target_id.is_empty():
+				almanac_spread.select_entry(target_id, false)
+		_:
+			open_entry(target_vol, target_id, -1)
+	return true
+
+
+func _cross_jump_to_item(item_id: String) -> void:
+	if item_id.is_empty():
+		return
+	_push_back_entry()
+	_select_volume(CodexContract.VOLUME_ITEMS, true, false)
+	if items_spread != null:
+		items_spread.focus_item(item_id, true)
+
+
+func _cross_jump_to_neighbor(npc_id: String) -> void:
+	if npc_id.is_empty():
+		return
+	_push_back_entry()
+	_open_entry_internal(CodexContract.VOLUME_NEIGHBORS, npc_id, 1, false)
+
+
+func _cross_jump_to_monster(visual_id: String) -> void:
+	if visual_id.is_empty():
+		return
+	_push_back_entry()
+	_open_entry_internal(CodexContract.VOLUME_MONSTERS, visual_id, 1, false)
+
+
+func _cross_jump_to_region(region_idx: int) -> void:
+	_push_back_entry()
+	_select_volume(CodexContract.VOLUME_REGIONS, true, false)
+	if regions_spread != null:
+		regions_spread.select_region(region_idx, true)
+
+
+func _cross_jump_to_occasion(occasion_id: String) -> void:
+	if occasion_id.is_empty():
+		return
+	_push_back_entry()
+	_select_volume(CodexContract.VOLUME_ALMANAC, true, false)
+	if almanac_spread != null:
+		almanac_spread.focus_occasion(occasion_id, true)
 
 
 func _trigger_stage_ripple(accent := Color("6e563c")) -> void:
@@ -430,6 +625,38 @@ func _draw_neighbor_bond_beads() -> void:
 
 
 func _jump_to_featured_entry() -> void:
+	# Prioritize cycling through player's cinnabar '赏' stamped favorites in the active volume!
+	var prefix := active_volume + ":"
+	var vol_favs: Array[String] = []
+	for k in favorites:
+		var sk := String(k)
+		if bool(favorites[k]) and sk.begins_with(prefix):
+			vol_favs.append(sk.trim_prefix(prefix))
+	vol_favs.sort()
+	var cur_key := current_favorite_key().trim_prefix(prefix)
+	if not vol_favs.is_empty():
+		var pick_fav := vol_favs[_fav_ribbon_cursor % vol_favs.size()]
+		if vol_favs.size() > 1 and pick_fav == cur_key:
+			_fav_ribbon_cursor += 1
+			pick_fav = vol_favs[_fav_ribbon_cursor % vol_favs.size()]
+		_fav_ribbon_cursor += 1
+		if pick_fav != cur_key:
+			match active_volume:
+				CodexContract.VOLUME_ITEMS:
+					if items_spread != null:
+						items_spread.focus_item(pick_fav, true)
+						return
+				CodexContract.VOLUME_REGIONS:
+					if regions_spread != null and pick_fav.is_valid_int():
+						regions_spread.select_region(int(pick_fav), true)
+						return
+				CodexContract.VOLUME_ALMANAC:
+					if almanac_spread != null:
+						almanac_spread.select_entry(pick_fav, true)
+						return
+				_:
+					open_entry(active_volume, pick_fav, 1)
+					return
 	var spread := _active_spread()
 	if spread != null:
 		spread.focus_featured()
@@ -748,6 +975,7 @@ func _build_almanac_goshuincho() -> void:
 	almanac_spread.bind_whisper(_show_whisper, _hide_whisper)
 	almanac_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
 	almanac_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
+	almanac_spread.item_codex_requested.connect(_cross_jump_to_item)
 	almanac_spread.page_flipped.connect(_on_spread_page_flipped.bind(almanac_spread))
 	almanac_view = almanac_spread
 	almanac_left_page = almanac_spread.left_page
@@ -762,7 +990,7 @@ func _build_regions_spread() -> void:
 	regions_spread.bind_whisper(_show_whisper, _hide_whisper)
 	regions_spread.build(library, _apply_ink_tab_skin, _focus_ring, _hairline)
 	regions_spread.expedition_stage_requested.connect(func(stage_id: String): expedition_stage_requested.emit(stage_id))
-	regions_spread.monster_inspect_requested.connect(func(vid: String): open_entry(CodexContract.VOLUME_MONSTERS, vid))
+	regions_spread.monster_inspect_requested.connect(_cross_jump_to_monster)
 	regions_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	regions_spread.page_flipped.connect(_on_spread_page_flipped.bind(regions_spread))
 
@@ -777,6 +1005,9 @@ func _build_items_spread() -> void:
 	items_spread.shop_requested.connect(func(tab: String): shop_requested.emit(tab))
 	items_spread.forge_requested.connect(func(station: String): forge_requested.emit(station))
 	items_spread.expedition_requested.connect(func(): expedition_requested.emit())
+	items_spread.camp_neighbor_requested.connect(func(npc_id: String): camp_neighbor_requested.emit(npc_id))
+	items_spread.neighbor_codex_requested.connect(_cross_jump_to_neighbor)
+	items_spread.almanac_occasion_requested.connect(_cross_jump_to_occasion)
 	items_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	items_spread.page_flipped.connect(_on_spread_page_flipped.bind(items_spread))
 
@@ -833,6 +1064,9 @@ func apply_environment_context(env: Dictionary) -> void:
 	set_environment(env.daylight)
 	_page_conditions = env.get("conditions", {})
 	_page_phenomena = env.get("active_phenomena", [])
+	_season_idx = int(_page_conditions.get("season", _season_idx))
+	if interactive_layer != null:
+		interactive_layer.set_season(_season_idx)
 	if env.has("climate_chronicle"):
 		set_climate_chronicle(env.climate_chronicle)
 
@@ -980,6 +1214,8 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 	var focus_owner := viewport.gui_get_focus_owner()
 	if focus_owner is LineEdit or focus_owner is TextEdit:
 		return false
+	if event.keycode == KEY_BACKSPACE and not _back_entry.is_empty():
+		return _return_to_previous_volume()
 	var step := InputActions.tab_step(event)
 	if step != 0:
 		var cur_idx := VOLUME_CYCLE.find(active_volume)
@@ -1018,9 +1254,15 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 
 
 func open_entry(volume: String, visual_id: String, turn_dir := 0) -> void:
+	_open_entry_internal(volume, visual_id, turn_dir, true)
+
+
+func _open_entry_internal(volume: String, visual_id: String, turn_dir := 0, clear_back := true) -> void:
 	var target_vol := volume if volume in ["monsters", "humans", "neighbors"] else ("neighbors" if CampNpcs.is_known(visual_id) else "monsters")
 	if not _volume_initialized or active_volume != target_vol:
-		_select_volume(target_vol, true)
+		_select_volume(target_vol, true, clear_back)
+	elif clear_back:
+		_clear_back_entry()
 	if target_vol == "neighbors":
 		if not CampNpcs.is_known(visual_id):
 			return
@@ -1029,6 +1271,12 @@ func open_entry(volume: String, visual_id: String, turn_dir := 0) -> void:
 	if (upcoming_order.get(target_vol, []) as Array).has(visual_id) and not rumors_expanded:
 		rumors_expanded = true
 		_rebuild_lineage_bar()
+		_apply_filters(false)
+	if cards.has(visual_id) and not (cards[visual_id] as Control).visible:
+		active_lineage = ""
+		collection_filter = CodexContract.FILTER_ALL
+		_sync_lineage_pressed()
+		_sync_collection_filter_btn()
 		_apply_filters(false)
 
 	var prev_id := active_detail_id
@@ -1101,6 +1349,8 @@ func _animate_page_turn(dir := 1) -> void:
 		_turn_progress = v
 		if book_overlay != null:
 			book_overlay.queue_redraw(), 0.0, 1.0, 0.21)
+	if book_overlay != null:
+		book_overlay.queue_redraw()
 	_nudge_ribbon(-0.26 if _turn_dir >= 0 else 0.26)
 
 
@@ -1172,12 +1422,16 @@ func _on_right_page_wheel(event: InputEvent) -> void:
 	accept_event()
 
 
-func _select_volume(volume: String, animated := false) -> void:
+func _select_volume(volume: String, animated := false, clear_back := true) -> void:
 	_volume_initialized = true
+	if clear_back:
+		_clear_back_entry()
 	_tuck_all_margin_slips()
 	_hide_whisper()
 	active_volume = volume
 	active_lineage = ""
+	collection_filter = CodexContract.FILTER_ALL
+	_sync_collection_filter_btn()
 	rumors_expanded = false
 	active_detail_id = ""
 	_demo_one_shot = false
@@ -1310,6 +1564,8 @@ func _apply_filters(reset_scroll: bool) -> void:
 
 func _reset_filters() -> void:
 	active_lineage = ""
+	collection_filter = CodexContract.FILTER_ALL
+	_sync_collection_filter_btn()
 	if active_volume == CodexContract.VOLUME_ALMANAC:
 		_refresh_almanac_view(true)
 	else:
@@ -1544,6 +1800,8 @@ func _on_spread_page_flipped(dir: int, spread: Control) -> void:
 		_turn_progress = v
 		if book_overlay != null:
 			book_overlay.queue_redraw(), 0.0, 1.0, 0.21)
+	if book_overlay != null:
+		book_overlay.queue_redraw()
 	_nudge_ribbon(-0.26 if _turn_dir >= 0 else 0.26)
 
 

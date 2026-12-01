@@ -76,6 +76,25 @@ static func _draw_book_overlay(host: Control) -> void:
 	BookChrome.draw_book_overlay(
 		host.book_overlay, _book_rect(host), _spine_x(host),
 		show_chop, show_curls, host._turn_progress, host._turn_dir, host._curl_prev_t, host._curl_next_t, host._stamp_pulse)
+	var b := _book_rect(host)
+	# Codex 10.0：满卷鎏金「满」小印（左页卷名右侧空旷和纸，≥11px 红线，绝不与计数撞车）
+	if host.is_volume_mastered(host.active_volume):
+		var mr := Rect2(roundf(b.position.x + PAGE_PAD_OUTER + 94.0), roundf(b.position.y + PAGE_PAD_TOP + 2.0), 18.0, 18.0)
+		host.book_overlay.draw_rect(mr, Color("a63a2a", 0.90))
+		host.book_overlay.draw_rect(mr.grow(-1.0), Color("e6c470", 0.78), false, 1.0)
+		var full_glyph := GameText.codex_ui("codex_v10.stamp.full")
+		var fw := Typography.text_width(Typography.SECTION, full_glyph, 11)
+		Typography.draw_text(host.book_overlay, Typography.SECTION, Vector2(roundf(mr.position.x + (mr.size.x - fw) * 0.5), mr.position.y + 13.0), full_glyph, 11, Color("fbf3df"))
+	# Codex 10.0：藏书「赏」朱砂印（与右下「博物」章精确垂直对齐，落于右页右下留白处）
+	if host.is_current_favorite():
+		var fr := Rect2(roundf(b.end.x - 50.0), roundf(b.end.y - 74.0), 22.0, 22.0)
+		var bloom: float = 1.0 + float(host._stamp_pulse) * 0.25
+		host.book_overlay.draw_rect(fr, Color("a83929", 0.14 * bloom))
+		host.book_overlay.draw_rect(fr, Color("a83929", 0.80), false, 1.4)
+		host.book_overlay.draw_rect(fr.grow(-2.0), Color("a83929", 0.34), false, 1.0)
+		var fav_glyph := GameText.codex_ui("codex_v10.stamp.appreciated")
+		var gw := Typography.text_width(Typography.SECTION, fav_glyph, 11)
+		Typography.draw_text(host.book_overlay, Typography.SECTION, Vector2(roundf(fr.position.x + (fr.size.x - gw) * 0.5), fr.position.y + 15.5), fav_glyph, 11, Color("a83929", 0.88))
 
 
 static func _focus_ring(_host: Control, _radius := 2) -> StyleBox:
@@ -330,6 +349,23 @@ static func _build_ui(host: Control) -> void:
 		host._drag_curl_consumed = false)
 	host.add_child(host.curl_next_btn)
 
+	# ── 4b. 全六卷共用单步跨卷回溯微印（跨卷跳转后浮现于左页左上书缘，点击或 Backspace 返原卷原页） ──
+	host.back_volume_btn = Button.new()
+	host.back_volume_btn.name = "BackVolumeStamp"
+	host.back_volume_btn.visible = false
+	CodexIcons.configure_seal_filter_button(
+		host.back_volume_btn,
+		"back",
+		GameText.codex_ui("codex_v10.whisper.back"),
+		host._show_whisper,
+		host._hide_whisper,
+		UI.SEAL
+	)
+	host.back_volume_btn.toggle_mode = false
+	host.back_volume_btn.custom_minimum_size = Vector2(22, 22)
+	host.back_volume_btn.pressed.connect(host._return_to_previous_volume)
+	host.add_child(host.back_volume_btn)
+
 	# ── 5. 案头拟物交互总层（行灯烛火、黄铜放大镜、朱丝书签带拉动与淡墨悬停低语） ──
 	host.interactive_layer = InteractiveLayer.new()
 	host.interactive_layer.set_motion_enabled(host.motion_enabled)
@@ -356,6 +392,10 @@ static func _draw_bookmark_craft(host: Control, btn: Button, vid: String) -> voi
 		# 非激活态：左缘书页切口暗影 + 极轻金线织边
 		btn.draw_rect(Rect2(0.0, 0.0, 5.0, s.y), Color(0.08, 0.05, 0.02, 0.26))
 		btn.draw_rect(Rect2(s.x - 5.0, 8.0, 1.0, s.y - 16.0), Color("e2c996", 0.28))
+	if host.is_volume_mastered(vid):
+		# 满卷鎏金顶丝与角结
+		btn.draw_rect(Rect2(6.0, 2.0, maxf(4.0, s.x - 12.0), 1.5), Color("e2be69", 0.85))
+		btn.draw_rect(Rect2(s.x - 9.0, 5.0, 3.0, 3.0), Color("e2be69", 0.90))
 
 
 static func _build_left_directory(host: Control) -> void:
@@ -397,13 +437,32 @@ static func _build_left_directory(host: Control) -> void:
 	host.tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	top_row.add_child(host.tally_label)
 
-	# 系谱筛行（纯古籍墨字 + 朱笔收锋短横，无网页方框）
+	# 系谱筛行 + 右端统一三态收录快筛印章（全部 / 已录 / 未录，与器物卷 100% 同构）
+	var filter_row := HBoxContainer.new()
+	filter_row.name = "DirectoryFilterRow"
+	filter_row.add_theme_constant_override("separation", 4)
+	root.add_child(filter_row)
+
 	host.lineage_bar = HFlowContainer.new()
 	host.lineage_bar.name = "LineageBar"
 	host.lineage_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.lineage_bar.add_theme_constant_override("h_separation", 6)
 	host.lineage_bar.add_theme_constant_override("v_separation", 2)
-	root.add_child(host.lineage_bar)
+	filter_row.add_child(host.lineage_bar)
+
+	host.collection_filter_btn = Button.new()
+	host.collection_filter_btn.name = "CollectionFilterSeal"
+	host.collection_filter_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	CodexIcons.configure_seal_filter_button(
+		host.collection_filter_btn,
+		"all",
+		GameText.codex_ui("codex_v10.whisper.filter_all"),
+		host._show_whisper,
+		host._hide_whisper,
+		Color("4c6b53")
+	)
+	host.collection_filter_btn.pressed.connect(host._cycle_collection_filter)
+	filter_row.add_child(host.collection_filter_btn)
 
 	root.add_child(_hairline(host))
 
@@ -862,6 +921,9 @@ static func _layout_book(host: Control, animated := false) -> void:
 	if host.curl_next_btn != null:
 		host.curl_next_btn.position = Vector2(b.end.x - 44.0, b.end.y - 44.0)
 		host.curl_next_btn.size = Vector2(44.0, 44.0)
+	if host.back_volume_btn != null:
+		host.back_volume_btn.position = Vector2(roundf(_spine_x(host) - 11.0), roundf(b.position.y + 12.0))
+		host.back_volume_btn.size = Vector2(22.0, 22.0)
 
 	if host.interactive_layer != null:
 		host.interactive_layer.layout_props(b, _spine_x(host))

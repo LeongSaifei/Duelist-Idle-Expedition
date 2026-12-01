@@ -32,6 +32,7 @@ signal forge_requested(station: String)
 signal expedition_requested()
 signal camp_lobby_requested()
 signal neighbor_visit_requested(npc_id: String)
+signal item_codex_requested(item_id: String)
 signal sound_requested(kind: String)
 
 var motion_enabled := true
@@ -77,6 +78,7 @@ var ambient_strip: BagSceneDioramas.DeskStillLifeStage
 var lamp_prop: BagDeskChrome.TravelerLampProp
 var appraisal_mat: BagDeskChrome.AppraisalMatProp
 var lock_item_btn: BagDeskChrome.BrassLockClasp
+var codex_jump_btn: Button
 var batch_bar: HBoxContainer
 var flip_slip: BagDeskChrome.FlipWashiSlip
 var washi_body: VBoxContainer
@@ -301,6 +303,46 @@ func _build_ui() -> void:
 			sound_requested.emit("brass_latch")
 			bag_action_requested.emit("bag_toggle_lock", String(cur_slot.id)))
 	mat_wrap.add_child(lock_item_btn)
+
+	codex_jump_btn = Button.new()
+	codex_jump_btn.name = "BagCodexJump"
+	codex_jump_btn.visible = false
+	codex_jump_btn.flat = true
+	codex_jump_btn.set_meta("ui_custom_feedback", true)
+	codex_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	codex_jump_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	codex_jump_btn.offset_left = -34
+	codex_jump_btn.offset_right = -10
+	codex_jump_btn.offset_top = -1
+	codex_jump_btn.offset_bottom = 21
+	UI.set_copy(codex_jump_btn, "")
+	codex_jump_btn.accessibility_name = GameText.codex_ui("codex_v10.whisper.codex_book")
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		codex_jump_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	codex_jump_btn.add_theme_stylebox_override("focus", UI.focus_ring())
+	codex_jump_btn.set_meta("book_hovered", false)
+	codex_jump_btn.draw.connect(func():
+		var hovered := bool(codex_jump_btn.get_meta("book_hovered", false))
+		var s := codex_jump_btn.size
+		if hovered:
+			codex_jump_btn.draw_rect(Rect2(Vector2.ZERO, s), Color("e6c278", 0.16))
+			codex_jump_btn.draw_rect(Rect2(0.0, s.y - 1.5, s.x, 1.5), Color("e6c278", 0.65))
+		var tex := UIIcons.texture_at("book", 16, &"dark")
+		if tex != null:
+			var pos := Vector2(roundf((s.x - 16.0) * 0.5), roundf((s.y - 16.0) * 0.5))
+			codex_jump_btn.draw_texture_rect(tex, Rect2(pos, Vector2(16.0, 16.0)), false, Color("f6e4be") if hovered else Color("d8c5a3", 0.86)))
+	codex_jump_btn.mouse_entered.connect(func():
+		codex_jump_btn.set_meta("book_hovered", true)
+		codex_jump_btn.queue_redraw())
+	codex_jump_btn.mouse_exited.connect(func():
+		codex_jump_btn.set_meta("book_hovered", false)
+		codex_jump_btn.queue_redraw())
+	codex_jump_btn.pressed.connect(func():
+		var cur_slot := _find_selected()
+		if not cur_slot.is_empty():
+			sound_requested.emit("paper")
+			item_codex_requested.emit(String(cur_slot.get("icon_id", cur_slot.get("id", "")))))
+	mat_wrap.add_child(codex_jump_btn)
 
 	batch_bar = HBoxContainer.new()
 	batch_bar.name = "BambooBatchBar"
@@ -597,13 +639,23 @@ func select_item_by_id(item_id: String, category := "") -> void:
 	if iid.is_empty():
 		return
 	var target_cat := category
+	var resolved_key := "item:" + iid
+	for sl in _bag.get("slots", []):
+		var sd: Dictionary = sl
+		var sid := String(sd.get("id", ""))
+		var icon_id := String(sd.get("icon_id", ""))
+		if sid == iid or icon_id == iid or ("oil_" + sid) == iid or ("ins_" + sid) == iid:
+			resolved_key = String(sd.get("key", resolved_key))
+			if target_cat.is_empty():
+				target_cat = String(sd.get("category", "all"))
+			break
 	if target_cat.is_empty():
 		var idef := BagShop.item_def(iid)
 		target_cat = String(idef.get("category", "all")) if not idef.is_empty() else "all"
 	if not BagShop.CATEGORY_ORDER.has(target_cat):
 		target_cat = "all"
 	active_category = target_cat
-	selected_key = "item:" + iid
+	selected_key = resolved_key
 	_sell_armed_key = ""
 	_use_batch = 1
 	if flip_slip != null:
@@ -1077,6 +1129,8 @@ func _rebuild_detail() -> void:
 	context_pass_btn.visible = false
 	if lock_item_btn != null:
 		lock_item_btn.visible = false
+	if codex_jump_btn != null:
+		codex_jump_btn.visible = false
 
 	var slot := _find_selected()
 	if slot.is_empty():
@@ -1099,6 +1153,8 @@ func _rebuild_detail() -> void:
 	var rar := String(slot.get("rarity", "common"))
 	var qty := int(slot.get("qty", 0))
 	var kind := String(slot.get("kind", ""))
+	if codex_jump_btn != null:
+		codex_jump_btn.visible = kind in ["item", "material", "oil", "inscription"]
 	if lock_item_btn != null and kind == "item" and qty > 0:
 		var is_lk := bool(slot.get("locked", false))
 		lock_item_btn.visible = true

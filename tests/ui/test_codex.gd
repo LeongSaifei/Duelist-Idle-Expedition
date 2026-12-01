@@ -799,11 +799,128 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	var cache_reg := preload("res://scripts/services/cache_registry.gd")
 	var desk_art_cls := preload("res://scripts/views/codex/codex_desk_art.gd")
 	var codex_icons_cls := preload("res://scripts/views/codex/codex_icons.gd")
-	cache_reg.clear_all()
-	var rebuilt_desk: Texture2D = desk_art_cls.get_base_texture()
-	var rebuilt_icon: Texture2D = codex_icons_cls.get_icon_16("all", Color("2c231b"))
-	check.call(rebuilt_desk != null and rebuilt_desk.get_size() == Vector2(560, 350) and rebuilt_icon != null,
-		"codex v9: CacheRegistry.clear_all safely clears and rebuilds desk art & seal icon caches")
+
+	# ── Codex 10.0「活态博物全书」跨卷互链、小物图标、camp/行囊双向直达、伴侣主面、快筛与藏书赏印 ──
+	var trinket_icon_tex: Texture2D = codex_icons_cls.get_icon_16("trinkets", Color("2c231b"))
+	var all_icon_tex: Texture2D = codex_icons_cls.get_icon_16("all", Color("2c231b"))
+	check.call(codex_icons_cls.GLYPHS_16.has("trinkets") and trinket_icon_tex.get_image().get_data() != all_icon_tex.get_image().get_data(),
+		"codex v10: trinkets filter seal renders a dedicated 16x16 glyph distinct from 'all'")
+
+	# 8) Camp jump resolution for trinkets + Osuzu note & cross-volume links from Items -> Neighbors / Almanac + single-step back!
+	game.open_codex_items("trinket_chipped_cat_bowl")
+	await tree.process_frame
+	check.call(page.active_volume == CodexContract.VOLUME_ITEMS
+		and page.items_spread.active_item_id == "trinket_chipped_cat_bowl"
+		and page.items_spread.jump_btn.visible
+		and String(page.items_spread.jump_btn.get_meta("stamp_icon_id", "")) == "neighbors",
+		"codex v10: camp-sourced trinket resolves camp jump stamp with neighbor teacup icon")
+	var giver_btn: Node = page.items_spread.colophon_row.find_child("ItemGiver_innkeeper_osuzu", false, false)
+	check.call(giver_btn is Button,
+		"codex v10: trinket margin slip exposes clickable giver neighbor cross-volume chip")
+	if giver_btn is Button:
+		(giver_btn as Button).pressed.emit()
+		await tree.process_frame
+		check.call(page.active_volume == CodexContract.VOLUME_NEIGHBORS
+			and page.active_detail_id == "innkeeper_osuzu"
+			and page.back_volume_btn.visible,
+			"codex v10: clicking trinket giver jumps to Neighbor volume and shows single-step back stamp")
+		page.back_volume_btn.pressed.emit()
+		await tree.process_frame
+		check.call(page.active_volume == CodexContract.VOLUME_ITEMS
+			and page.items_spread.active_item_id == "trinket_chipped_cat_bowl"
+			and not page.back_volume_btn.visible,
+			"codex v10: clicking back stamp returns cleanly to original volume & item")
+
+	# 9) Almanac festival -> Items festival trinket cross-jump
+	page.open_almanac_chronicle("occasions")
+	await tree.process_frame
+	page.almanac_spread.focus_occasion("hanami", false)
+	await tree.process_frame
+	var fest_trinket_btn: Node = page.almanac_spread.colophon_row.find_child("FestivalTrinket_trinket_fest_hanami", true, false)
+	check.call(fest_trinket_btn is Button,
+		"codex v10: almanac festival margin slip exposes clickable festival trinket chip with pixel icon")
+	if fest_trinket_btn is Button:
+		(fest_trinket_btn as Button).pressed.emit()
+		await tree.process_frame
+		check.call(page.active_volume == CodexContract.VOLUME_ITEMS
+			and page.items_spread.active_item_id == "trinket_fest_hanami",
+			"codex v10: clicking festival trinket chip in Almanac jumps directly to Items volume")
+
+	# 10) Codex -> Bag exact item_id selection & Bag -> Codex reverse jump
+	page.items_spread.focus_item("wood", false)
+	await tree.process_frame
+	page.items_spread.bag_requested.emit("wood")
+	await tree.process_frame
+	check.call(game.active_page == "bag" and game.pages.has("bag") and game.pages.bag.codex_jump_btn != null,
+		"codex v10: Codex -> Bag jump routes to BagPage with reverse codex stamp mounted")
+	if game.pages.has("bag") and game.pages.bag.codex_jump_btn != null:
+		game.pages.bag.item_codex_requested.emit("trinket_crooked_iron_pony")
+		await tree.process_frame
+		check.call(game.active_page == "codex"
+			and page.active_volume == CodexContract.VOLUME_ITEMS
+			and page.items_spread.active_item_id == "trinket_crooked_iron_pony",
+			"codex v10: Bag -> Codex reverse jump opens matching item in Items volume")
+
+	# 11) Unified 3-state collection filter on Monsters/Humans/Neighbors + Seasonal desk token + Collector's '赏' chop
+	page.open_entry("monsters", "Monsters/Swamp/Infiltrator")
+	await tree.process_frame
+	var all_order_n: int = page._current_order().size()
+	page._cycle_collection_filter()
+	var col_order_n: int = page._current_order().size()
+	page._cycle_collection_filter()
+	var uncol_order_n: int = page._current_order().size()
+	page._cycle_collection_filter()
+	check.call(col_order_n > 0 and uncol_order_n > 0 and col_order_n + uncol_order_n == all_order_n,
+		"codex v10: 3-state collection filter cleanly partitions Monsters into collected + uncollected (all=%d col=%d uncol=%d)" % [all_order_n, col_order_n, uncol_order_n])
+
+	var s0_tex: Texture2D = desk_art_cls.get_season_token_texture(0)
+	var s2_tex: Texture2D = desk_art_cls.get_season_token_texture(2)
+	check.call(s0_tex != null and s2_tex != null and s0_tex.get_image().get_data() != s2_tex.get_image().get_data(),
+		"codex v10: seasonal desk still-life tokens render distinct 2x NEAREST textures across seasons")
+
+	var fav_before: bool = page.is_current_favorite()
+	page.interactive_layer.trigger_seal_dip(false)
+	var fav_after: bool = page.is_current_favorite()
+	page.interactive_layer.trigger_seal_dip(false)
+	check.call(fav_after != fav_before and page.is_current_favorite() == fav_before,
+		"codex v10: tapping bottom-right porcelain seal box toggles persistent collector's '赏' bookmark chop")
+
+	# 12) Contract schema, 18px registered icon coverage (trinkets/keepsakes/festivals), & spine/bag layout clearance
+	var item_entries: Array[Dictionary] = ItemCatalog.resolve_entries(model.snapshot())
+	var item_schema_ok := not item_entries.is_empty()
+	for row: Dictionary in item_entries:
+		for req_k: String in CodexContract.ITEM_ROW_KEYS:
+			if not row.has(req_k):
+				item_schema_ok = false
+				break
+		if not item_schema_ok:
+			break
+	check.call(item_schema_ok,
+		"codex v10: all %d CodexItemCatalog rows satisfy CodexContract.ITEM_ROW_KEYS schema" % item_entries.size())
+
+	var CampNpcsCls := preload("res://scripts/models/camp_npcs.gd")
+	var UIIconsCls := preload("res://scripts/views/shared/ui_icons.gd")
+	var all_colophon_icons_ok := true
+	for npc_row: Dictionary in CampNpcsCls.NPCS:
+		var nid := String(npc_row.id)
+		var sid := CampNpcsCls.Trinkets.signature_id_for(nid)
+		if not sid.is_empty() and UIIconsCls.item_at(sid, 18) == null:
+			all_colophon_icons_ok = false
+		var ks_id := String(CampNpcsCls.Keepsakes.keepsake_of_npc(nid).get("id", ""))
+		if not ks_id.is_empty() and UIIconsCls.texture_at(ItemIcons.id_for(ks_id), 18) == null:
+			all_colophon_icons_ok = false
+	for occ_id: String in ["new_year", "hanami", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "winter_eve", "year_end"]:
+		var ftid := CampNpcsCls.Trinkets.festival_item_for(occ_id)
+		if not ftid.is_empty() and UIIconsCls.item_at(ftid, 18) == null:
+			all_colophon_icons_ok = false
+	check.call(all_colophon_icons_ok and UIIconsCls.texture_at("book", 16, &"dark") != null,
+		"codex v10: all neighbor trinket/keepsake/festival 18px icons and BagPage 16px book icon resolve cleanly via UIIcons")
+
+	var lp_rect: Rect2 = page.left_page_host.get_rect()
+	var rp_rect: Rect2 = page.right_page_host.get_rect()
+	var back_rect: Rect2 = page.back_volume_btn.get_rect()
+	check.call(not back_rect.intersects(lp_rect) and not back_rect.intersects(rp_rect),
+		"codex v10: single-step back stamp sits cleanly in top spine gutter without overlapping left or right page content")
 
 	game.refs.motion.set_pressed(true)
 	check.call(not page.motion_enabled and not page.is_processing() and not page.interactive_layer.is_processing()
@@ -813,6 +930,12 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 
 	game.queue_free()
 	await tree.process_frame
+
+	cache_reg.clear_all()
+	var rebuilt_desk: Texture2D = desk_art_cls.get_base_texture()
+	var rebuilt_icon: Texture2D = codex_icons_cls.get_icon_16("all", Color("2c231b"))
+	check.call(rebuilt_desk != null and rebuilt_desk.get_size() == Vector2(560, 350) and rebuilt_icon != null,
+		"codex v9: CacheRegistry.clear_all safely clears and rebuilds desk art & seal icon caches")
 
 
 func _fact(table: Control, id: String) -> String:

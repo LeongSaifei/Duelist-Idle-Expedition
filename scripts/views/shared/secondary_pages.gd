@@ -82,6 +82,8 @@ static func _bind_bag(view: Control, page: Control) -> void:
 				view.pages.camp.open_drawer("visitors"))
 	if page.has_signal("neighbor_visit_requested"):
 		page.neighbor_visit_requested.connect(view._open_neighbor_from_dock)
+	if page.has_signal("item_codex_requested"):
+		page.item_codex_requested.connect(view.open_codex_items)
 
 
 static func _bind_almanac(view: Control, page: Control) -> void:

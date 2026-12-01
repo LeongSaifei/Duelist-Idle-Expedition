@@ -57,6 +57,30 @@ const VALID_STATES := [
 	STATE_OWNED,
 ]
 
+## Unified three-state collection filter modes shared across directory volumes.
+const FILTER_ALL := "all"
+const FILTER_COLLECTED := "collected"
+const FILTER_UNCOLLECTED := "uncollected"
+const COLLECTION_FILTERS := [
+	FILTER_ALL,
+	FILTER_COLLECTED,
+	FILTER_UNCOLLECTED,
+]
+
+## Canonical jump targets exposed by Items spread and cross-system links.
+const JUMP_BAG := "bag"
+const JUMP_SHOP := "shop"
+const JUMP_FORGE := "forge"
+const JUMP_EXPEDITION := "expedition"
+const JUMP_CAMP := "camp"
+const VALID_JUMPS := [
+	JUMP_BAG,
+	JUMP_SHOP,
+	JUMP_FORGE,
+	JUMP_EXPEDITION,
+	JUMP_CAMP,
+]
+
 ## GameModel execute() actions for Codex (reward claims live in 功绩阁; milestone action kept for save compat).
 const ACTION_CLAIM_MILESTONE := "claim_codex_milestone"
 
@@ -156,9 +180,48 @@ const NEIGHBOR_ROW_KEYS := [
 	"talks",
 	"gifts",
 	"stories",
+	"keepsake_id",
+	"keepsake_name",
+	"keepsake_claimed",
+	"signature_trinket_id",
+	"signature_trinket_name",
+	"signature_trinket_owned",
+	"romanceable",
+	"romance",
+	"romance_title",
+	"is_spouse",
+	"spouse_bonus_summary",
 ]
 
-## Canonical Codex 9.0 spread interface implemented uniformly by Items, Regions & Almanac spreads.
+const ITEM_ROW_KEYS := [
+	"serial",
+	"id",
+	"kind",
+	"icon_id",
+	"name",
+	"category",
+	"rarity",
+	"season",
+	"season_tag",
+	"qty",
+	"state",
+	"owned",
+	"collected",
+	"sell_unit",
+	"buy_base",
+	"source",
+	"jump",
+	"short",
+	"desc",
+	"extra_meta",
+	"giver_npc",
+	"fav_recipient",
+	"festival_id",
+	"displayable",
+	"osuzu_note",
+]
+
+## Canonical Codex 10.0 spread interface implemented uniformly by Items, Regions & Almanac spreads.
 const SPREAD_METHODS := [
 	"bind_whisper",
 	"layout_pages",
@@ -171,6 +234,8 @@ const SPREAD_METHODS := [
 	"play_hanko_stamp",
 	"loupe_inspect",
 	"get_right_page",
+	"current_entry_id",
+	"is_full_mastery",
 ]
 
 
