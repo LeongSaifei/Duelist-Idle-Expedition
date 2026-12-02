@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lightweight commit-msg guardrail shared across all worktrees via core.hooksPath=.githooks.
-# Enforces non-empty Conventional Commits (Chinese or English description), rejects WIP/fixup/conflict markers.
+# Shared commit-msg guardrail across all worktrees via core.hooksPath=.githooks.
+# Delegates to tools/check_commit_msg.py so local hooks and GitHub Actions share one single validator.
 set -euo pipefail
 
 MSG_FILE="${1:-}"
@@ -8,35 +8,5 @@ if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
   exit 0
 fi
 
-SUBJECT="$(grep -vE '^[[:space:]]*#' "$MSG_FILE" | head -n 1 | tr -d '\r')"
-
-if [ -z "$SUBJECT" ]; then
-  echo "[commit-msg] ERROR: Empty commit subject." >&2
-  exit 1
-fi
-
-# Always allow git-generated merge/revert commits
-if echo "$SUBJECT" | grep -qE '^(Merge |Revert ")'; then
-  exit 0
-fi
-
-# Block leftover merge conflict markers or accidental WIP/fixup commits
-if grep -qE '^(<<<<<<<|=======|>>>>>>>)' "$MSG_FILE"; then
-  echo "[commit-msg] ERROR: Commit message contains merge conflict markers." >&2
-  exit 1
-fi
-if echo "$SUBJECT" | grep -qiE '^(wip|tmp|temp|fixup!|squash!)\b'; then
-  echo "[commit-msg] ERROR: Rejecting temporary WIP/fixup commit subject: $SUBJECT" >&2
-  exit 1
-fi
-
-# Conventional Commits: type(optional-scope)!: description (supports Chinese or English)
-if ! echo "$SUBJECT" | grep -qE '^(feat|fix|refactor|docs|chore|test|perf|ci|build|style|art)(\([a-zA-Z0-9_./-]+\))?!?: .+'; then
-  echo "[commit-msg] ERROR: Commit subject must follow Conventional Commits:" >&2
-  echo "  <type>(<scope>): <summary>" >&2
-  echo "  Allowed types: feat, fix, refactor, docs, chore, test, perf, ci, build, style, art" >&2
-  echo "  Got: $SUBJECT" >&2
-  exit 1
-fi
-
-exit 0
+ROOT="$(git rev-parse --show-toplevel)"
+exec python3 "$ROOT/tools/check_commit_msg.py" --file "$MSG_FILE"

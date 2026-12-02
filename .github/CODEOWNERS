@@ -3,9 +3,11 @@
 
 /AGENTS.md @LeongSaifei
 /CLAUDE.md @LeongSaifei
+/CONTRIBUTING.md @LeongSaifei
 /scripts/views/AGENTS.md @LeongSaifei
 /scripts/models/AGENTS.md @LeongSaifei
 /tools/AGENTS.md @LeongSaifei
+/.claude/ @LeongSaifei
 /.codex/ @LeongSaifei
 /.cursor/rules/ @LeongSaifei
 /.agents/skills/verify-and-deliver/ @LeongSaifei

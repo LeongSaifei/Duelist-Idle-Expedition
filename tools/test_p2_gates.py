@@ -119,6 +119,19 @@ class GovernanceGateTests(unittest.TestCase):
         self.assertIsNone(codex_guard.check_shell_command("git commit -m 'normal commit'"))
         self.assertIsNone(codex_guard.check_shell_command("python3 tools/run_qa.py"))
 
+    def test_claude_settings_hooks_and_commit_msg_validator(self):
+        import json
+        import check_commit_msg
+        root = Path(__file__).resolve().parents[1]
+        claude_cfg = json.loads((root / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        for event in ("SessionStart", "PreToolUse", "Stop"):
+            self.assertIn(event, claude_cfg["hooks"])
+        self.assertEqual(check_commit_msg.validate_message("feat(qa): 新增提交校验\n"), [])
+        self.assertEqual(check_commit_msg.validate_message("Merge branch 'codex/fix-issues-25-29'\n"), [])
+        self.assertTrue(check_commit_msg.validate_message("WIP temp commit\n"))
+        self.assertTrue(check_commit_msg.validate_message("random unstructured title\n"))
+        self.assertTrue(check_commit_msg.validate_message("feat: oops\n<<<<<<< HEAD\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,10 +27,14 @@ jobs:
           python-version: '3.12'
       - name: Run static QA gates
         run: python3 tools/run_qa.py --static --output-dir .local/artifacts/qa/static
-      - name: Enforce PR monotonic ratchet, new-view zero-debt, and docs impact
+      - name: Enforce PR commit hygiene, monotonic ratchet, new-view zero-debt, and docs impact
         if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           BASE_REF="origin/${{ github.base_ref }}"
+          python3 tools/check_commit_msg.py --title "$PR_TITLE"
+          python3 tools/check_commit_msg.py --range "$BASE_REF..HEAD"
           python3 tools/check_ratchet_monotonic.py --base "$BASE_REF"
           python3 tools/check_engineering_standards.py --base "$BASE_REF"
           python3 tools/check_docs_health.py --base "$BASE_REF"

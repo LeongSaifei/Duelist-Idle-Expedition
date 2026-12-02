@@ -406,6 +406,14 @@ def main() -> int:
     if not args.output_dir:
         output = Path(tempfile.mkdtemp(prefix="run-", dir=output))
     env = dict(os.environ)
+    if env.get("CI") != "true":
+        hp = subprocess.run(["git", "config", "--get", "core.hooksPath"], cwd=ROOT, capture_output=True, text=True)
+        if hp.returncode != 0 or hp.stdout.strip() != ".githooks":
+            print(
+                "[qa-notice] Local git hooks are not active (core.hooksPath != .githooks). "
+                "Run once: python3 tools/install_hooks.py",
+                flush=True,
+            )
     branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
     if args.native:

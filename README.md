@@ -66,4 +66,4 @@ python3 tools/content_editor/server.py
 
 界面改动另须在隔离存档下进行实机目检。日志、截图、QA 回执与构建产物统一输出至 `.local/`，不纳入版本控制。
 
-[文档导航](docs/README.md) · [开发守则](AGENTS.md) · [检查与验收](docs/development/testing.md) · [版本说明](docs/RELEASE_NOTES.md) · [许可证](LICENSE)
+[文档导航](docs/README.md) · [开发守则](AGENTS.md) · [协作指南](CONTRIBUTING.md) · [检查与验收](docs/development/testing.md) · [版本说明](docs/RELEASE_NOTES.md) · [许可证](LICENSE)
