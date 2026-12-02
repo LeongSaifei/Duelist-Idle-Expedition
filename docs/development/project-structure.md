@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 存档格式版本 | `SaveStore.CURRENT_VERSION` = **v16** | `scripts/services/save_format.gd` |
 | 运行时脚本 / 场景 | **406** 份 `.gd` / **31** 份 `.tscn` | `scripts/` · `scenes/` |
-| 着色器 / 全局参数 | **47** 份 `.gdshader` / **20** 个 `[shader_globals]` | `assets/` · `project.godot` |
+| 着色器 / 全局参数 | **46** 份 `.gdshader` / **20** 个 `[shader_globals]` | `assets/` · `project.godot` |
 | 角色 / 邻里 / 节庆 | **100** 角色 / **36** 邻里 / **12** 节庆事件 | `data/characters.json` · `camp_npcs.json` · `occasions.json` |
 | 远征关卡 / 文案表 | **50** 关 / **48** 份 JSON 文案表 | `data/expedition/stages/` · `data/copy/` |
 | 活跃与历史文档 | **53** 份 Markdown 文档 | `docs/` |

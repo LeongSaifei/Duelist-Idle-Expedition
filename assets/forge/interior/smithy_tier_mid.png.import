@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg0plicdmiu3"
-path="res://.godot/imported/room_floor1.png-59e71797f33df0a5847724b88c4a2cd4.ctex"
+uid="uid://bsdfyd6pxyah8"
+path="res://.godot/imported/smithy_tier_mid.png-cb131bdbe4303d13f3e5a2459a1c6a01.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/residence/room_floor1.png"
-dest_files=["res://.godot/imported/room_floor1.png-59e71797f33df0a5847724b88c4a2cd4.ctex"]
+source_file="res://assets/forge/interior/smithy_tier_mid.png"
+dest_files=["res://.godot/imported/smithy_tier_mid.png-cb131bdbe4303d13f3e5a2459a1c6a01.ctex"]
 
 [params]
 

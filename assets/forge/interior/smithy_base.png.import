@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caygsyiq6pcof"
-path="res://.godot/imported/smithy_base.png-5ac42d0961f38277599f1bb7a0a4dbeb.ctex"
+path="res://.godot/imported/smithy_base.png-58d77c73571cdfde4056c0316431e22d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/forge/smithy_base.png"
-dest_files=["res://.godot/imported/smithy_base.png-5ac42d0961f38277599f1bb7a0a4dbeb.ctex"]
+source_file="res://assets/forge/interior/smithy_base.png"
+dest_files=["res://.godot/imported/smithy_base.png-58d77c73571cdfde4056c0316431e22d.ctex"]
 
 [params]
 

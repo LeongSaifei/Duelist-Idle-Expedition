@@ -13,11 +13,11 @@ const W := 560
 const H := 350
 const Calendar := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
-const ROOM_F1_TEX: Texture2D = preload("res://assets/residence/room_floor1.png")
-const ROOM_F2_TEX: Texture2D = preload("res://assets/residence/room_floor2.png")
-const ROOM_F3_TEX: Texture2D = preload("res://assets/residence/room_floor3.png")
-const STAIR_UP_TEX: Texture2D = preload("res://assets/residence/room_stair_up.png")
-const TOP_RIGHT_TEX: Texture2D = preload("res://assets/residence/room_top_right.png")
+const ROOM_F1_TEX: Texture2D = preload("res://assets/residence/interior/room_floor1.png")
+const ROOM_F2_TEX: Texture2D = preload("res://assets/residence/interior/room_floor2.png")
+const ROOM_F3_TEX: Texture2D = preload("res://assets/residence/interior/room_floor3.png")
+const STAIR_UP_TEX: Texture2D = preload("res://assets/residence/interior/room_stair_up.png")
+const TOP_RIGHT_TEX: Texture2D = preload("res://assets/residence/interior/room_top_right.png")
 
 const BEAM_DEEP := Color("261911")
 const BEAM_DARK := Color("422c1d")

@@ -22,7 +22,7 @@ const BagSlotControls = preload("res://scripts/views/shop_bag/bag_slot_controls.
 const BagSceneDioramas = preload("res://scripts/views/shop_bag/bag_scene_dioramas.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
-const DESK_SHADER: Shader = preload("res://assets/bag/shaders/bag_desk.gdshader")
+const DESK_SHADER: Shader = preload("res://assets/shop/shaders/bag_desk.gdshader")
 const DRAG_THRESHOLD_PX := 7.0
 
 signal bag_action_requested(action: String, payload: String)

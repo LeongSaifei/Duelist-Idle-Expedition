@@ -11,7 +11,7 @@ const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrai
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const STOCK = preload("res://assets/ui/materials/floating_card_stock.gdshader")
 const SHADOW = preload("res://assets/ui/materials/floating_card_shadow.gdshader")
-const FIGURE_DEPTH = preload("res://assets/codex/shaders/codex_figure_depth.gdshader")
+const FIGURE_DEPTH = preload("res://assets/ui/materials/codex_figure_depth.gdshader")
 
 const SILHOUETTE_TINT := Color(0.20, 0.16, 0.12, 0.78)
 const UPCOMING_TINT := Color(0.75, 0.75, 0.74, 0.90)

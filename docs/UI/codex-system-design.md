@@ -29,8 +29,8 @@
 
 ### 2. 双模式书斋光影与前景 2.5D 分离
 
-- **案台着色器**（`assets/codex/shaders/codex_book.gdshader`）：所有光池与 8 枚 `1px` 像素暖尘量化至 `560×350` 网格，并直接读取全局 `ui_motion_enabled` 与 `ui_shader_time`。点击左上行灯在 **暖夜烛光**（`lantern_level = 0.72`）与 **窗边日光**（`0.00`）间 `0.28s` 平滑切换；拖拽底角实时驱动 `curl_drag` 折页阴影。
-- **前景三层立体分离**（`codex_habitat.gd` + `assets/codex/shaders/codex_figure_depth.gdshader`）：① 中景空气透视退让与中央暖光地池；② 贴合真实足宽的双层接地影；③ 左上暖光肩线 + 右下冷调收边与 `1-texel` 浮雕影（未录石拓态强制 `strength = 0.0`）。
+- **案台着色器**（`assets/ui/materials/codex_book.gdshader`）：所有光池与 8 枚 `1px` 像素暖尘量化至 `560×350` 网格，并直接读取全局 `ui_motion_enabled` 与 `ui_shader_time`。点击左上行灯在 **暖夜烛光**（`lantern_level = 0.72`）与 **窗边日光**（`0.00`）间 `0.28s` 平滑切换；拖拽底角实时驱动 `curl_drag` 折页阴影。
+- **前景三层立体分离**（`codex_habitat.gd` + `assets/ui/materials/codex_figure_depth.gdshader`）：① 中景空气透视退让与中央暖光地池；② 贴合真实足宽的双层接地影；③ 左上暖光肩线 + 右下冷调收边与 `1-texel` 浮雕影（未录石拓态强制 `strength = 0.0`）。
 
 ### 3. 双轨排版与文案红线
 

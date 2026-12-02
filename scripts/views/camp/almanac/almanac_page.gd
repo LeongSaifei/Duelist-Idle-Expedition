@@ -24,7 +24,7 @@ const AlmanacChrome = preload("res://scripts/views/camp/almanac/almanac_chrome.g
 const AlmanacChronicleOverlay = preload("res://scripts/views/camp/almanac/almanac_chronicle_overlay.gd")
 const AlmanacForecastView = preload("res://scripts/views/camp/almanac/almanac_forecast_view.gd")
 const AlmanacDaySheet = preload("res://scripts/views/camp/almanac/almanac_day_sheet.gd")
-const BOOK_SHADER = preload("res://assets/almanac/shaders/almanac_book.gdshader")
+const BOOK_SHADER = preload("res://assets/camp/shaders/almanac_book.gdshader")
 
 const FORECAST_DAYS := AlmanacContract.FORECAST_DAYS
 const SEASON_INKS := AlmanacChrome.SEASON_INKS

@@ -15,7 +15,7 @@ signal wing_changed(wing_idx: int)
 
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const NeighborsArt = preload("res://scripts/views/camp/neighbors/camp_neighbors_art.gd")
-const TeahouseShader = preload("res://assets/camp/teahouse/recruit_teahouse.gdshader")
+const TeahouseShader = preload("res://assets/camp/shaders/recruit_teahouse.gdshader")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
 const Typography = preload("res://scripts/views/shared/widgets/typography.gd")

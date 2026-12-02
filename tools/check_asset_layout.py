@@ -88,14 +88,47 @@ def validate(root: Path) -> list[str]:
             if path.name.casefold() == 'animation' and path.name != 'animation':
                 error(path, 'art documentation must use the lowercase docs/animation directory')
 
+    allowed_asset_roots = {
+        'audio', 'battle', 'camp', 'characters', 'expedition',
+        'fonts', 'forge', 'icons', 'residence', 'shop', 'ui',
+    }
+    assets_root = root / 'assets'
+    if assets_root.is_dir():
+        for entry in sorted(assets_root.iterdir()):
+            if entry.name.startswith('.'):
+                continue
+            if entry.is_dir() and entry.name not in allowed_asset_roots:
+                error(entry, f'unapproved top-level assets/ directory (allowed: {sorted(allowed_asset_roots)})')
+            elif entry.is_file() and entry.name != 'README.md':
+                error(entry, 'stray file at assets/ root (place under an owning assets/<domain>/ directory)')
+
     for name in ('assets/ui/icons', 'assets/animations', 'assets/animation', 'assets/backgrounds',
-                 'assets/shaders', 'assets/ui/shaders', 'assets/ui/samurai', 'assets/ui/codex'):
+                 'assets/shaders', 'assets/ui/shaders', 'assets/ui/samurai', 'assets/ui/codex',
+                 'assets/almanac', 'assets/bag', 'assets/codex', 'assets/settings'):
         if (root / name).exists():
             error(root/name, 'retired layout; use the owning asset directory')
+
+    # Keep page images cleanly separated from shaders (no loose PNGs at page root, no shaders in image dirs)
+    for page in ('forge', 'residence', 'shop'):
+        pdir = assets_root / page
+        if pdir.is_dir():
+            for loose_png in sorted(pdir.glob('*.png')):
+                error(loose_png, f'loose PNG at assets/{page}/ root (place under interior/ or closeup/)')
+            for img_sub in ('interior', 'closeup'):
+                sdir = pdir / img_sub
+                if sdir.is_dir():
+                    for stray_sh in sorted(sdir.glob('*.gdshader*')):
+                        error(stray_sh, f'shader mixed into image directory (move to assets/{page}/shaders/)')
+    for room in ('main_hall', 'storehouse', 'teahouse'):
+        rdir = assets_root / 'camp' / room
+        if rdir.is_dir():
+            for stray_sh in sorted(rdir.glob('*.gdshader*')):
+                error(stray_sh, 'shader mixed into camp room image directory (move to assets/camp/shaders/)')
+
     for folder in icons.iterdir() if icons.exists() else []:
         if folder.is_dir() and folder.name not in (*PURPOSES, '_generated'):
             error(folder, 'unknown icon purpose')
-    owned = ('camp', 'battle', 'expedition', 'residence', 'forge', 'shop', 'ui', 'codex', 'almanac', 'settings')
+    owned = ('camp', 'battle', 'expedition', 'residence', 'forge', 'shop', 'ui')
     for path in (root / 'assets').rglob('*.import'):
         if path.relative_to(root / 'assets').parts[0] not in (*owned, 'icons'):
             continue
@@ -120,7 +153,7 @@ def validate(root: Path) -> list[str]:
         "scripts/views/shared/shell/window_mode.gd",  # Native application and status indicators.
     }
     unsized_icon = re.compile(r"\b(?:UI\.icon|UI\.resource_icon|UI(?:\.Icons|Icons)\.(?:texture|resolve|get_texture|item)|ItemIcons\.texture|UIResources\.icon)\s*\(")
-    retired_uri = re.compile(r'res://assets/(?:backgrounds|shaders|ui/(?:shaders|samurai|codex))/')
+    retired_uri = re.compile(r'res://assets/(?:backgrounds|shaders|almanac|bag|codex|settings|ui/(?:shaders|samurai|codex))/')
     owned_uri = re.compile(r'["\']res://(assets/(?:' + '|'.join(owned) + r')/[^"\']+\.(?:gdshaderinc|gdshader|tres|tscn|png|svg|json))["\']')
     for area in ['scripts', 'scenes', 'tests', 'assets', 'tools']:
         for path in (root/area).rglob('*'):

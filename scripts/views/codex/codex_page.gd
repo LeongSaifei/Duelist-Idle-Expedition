@@ -42,7 +42,7 @@ const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.g
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
-const FIGURE_DEPTH_SHADER = preload("res://assets/codex/shaders/codex_figure_depth.gdshader")
+const FIGURE_DEPTH_SHADER = preload("res://assets/ui/materials/codex_figure_depth.gdshader")
 
 static var STAT_LABELS := Specs.STAT_LABELS
 static var CLASS_NAMES := Specs.CLASS_NAMES

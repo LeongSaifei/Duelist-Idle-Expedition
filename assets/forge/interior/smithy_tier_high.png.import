@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://88st151tnd46"
-path="res://.godot/imported/yorozuya_tier_high.png-fb7d084c5b98ab8af91d7ea35ff714da.ctex"
+uid="uid://cxxhnmloqt17w"
+path="res://.godot/imported/smithy_tier_high.png-10af2477e509e0be609ba50abf27971d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shop/yorozuya_tier_high.png"
-dest_files=["res://.godot/imported/yorozuya_tier_high.png-fb7d084c5b98ab8af91d7ea35ff714da.ctex"]
+source_file="res://assets/forge/interior/smithy_tier_high.png"
+dest_files=["res://.godot/imported/smithy_tier_high.png-10af2477e509e0be609ba50abf27971d.ctex"]
 
 [params]
 

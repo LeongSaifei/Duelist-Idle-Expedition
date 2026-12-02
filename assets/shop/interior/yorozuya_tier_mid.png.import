@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dow1nttels4ve"
-path="res://.godot/imported/closeup_inscriptions.png-5ca661a6142f971833f3cbe4bbd273da.ctex"
+uid="uid://dp1d4fv61qrr1"
+path="res://.godot/imported/yorozuya_tier_mid.png-9ea507613820ce0c882462d940405f2e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/forge/closeup_inscriptions.png"
-dest_files=["res://.godot/imported/closeup_inscriptions.png-5ca661a6142f971833f3cbe4bbd273da.ctex"]
+source_file="res://assets/shop/interior/yorozuya_tier_mid.png"
+dest_files=["res://.godot/imported/yorozuya_tier_mid.png-9ea507613820ce0c882462d940405f2e.ctex"]
 
 [params]
 

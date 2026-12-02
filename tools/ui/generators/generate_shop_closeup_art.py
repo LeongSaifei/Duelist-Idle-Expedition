@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline handcrafted 2x pixel-art generator for ShopCloseupStage fixtures & props.
 
-Generates crisp 2x integer pixel art matching assets/shop/yorozuya_base.png (560x350 -> 1120x700)
+Generates crisp 2x integer pixel art matching assets/shop/interior/yorozuya_base.png (560x350 -> 1120x700)
 into assets/shop/closeup/*.png using pure Python stdlib (zlib + struct), deterministic seeds.
 """
 from pathlib import Path

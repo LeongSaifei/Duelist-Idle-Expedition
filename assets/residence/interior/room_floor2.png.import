@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5ya15q125h0w"
-path="res://.godot/imported/weapons_atlas.png-1a5e9d2a79eda2364e6d1dd48ee21fc3.ctex"
+uid="uid://c7723stq8c6un"
+path="res://.godot/imported/room_floor2.png-6342251b0a36f238b4bb37b03604f184.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/forge/weapons_atlas.png"
-dest_files=["res://.godot/imported/weapons_atlas.png-1a5e9d2a79eda2364e6d1dd48ee21fc3.ctex"]
+source_file="res://assets/residence/interior/room_floor2.png"
+dest_files=["res://.godot/imported/room_floor2.png-6342251b0a36f238b4bb37b03604f184.ctex"]
 
 [params]
 

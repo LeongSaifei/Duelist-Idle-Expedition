@@ -38,12 +38,12 @@
 | 视图目录 | 职责域 | 脚本数 | 关联着色器 |
 | --- | --- | --- | --- |
 | `scripts/views/camp/` | 营地、本阵、历书、邻里与天气 | **6** 份脚本 | **14** 份 |
-| `scripts/views/codex/` | 图鉴与功绩阁 | **24** 份脚本 | **2** 份 |
-| `scripts/views/expedition/` | 远征地图、双队整备、战场与演武沙盘 | **4** 份脚本 | **7** 份 |
+| `scripts/views/codex/` | 图鉴与功绩阁 | **24** 份脚本 | — |
+| `scripts/views/expedition/` | 远征地图、双队整备、战场与演武沙盘 | **4** 份脚本 | **6** 份 |
 | `scripts/views/forge/` | 锻造坊与近景工位 | **10** 份脚本 | **2** 份 |
 | `scripts/views/residence/` | 居所大厅与角色名册 | **7** 份脚本 | **3** 份 |
-| `scripts/views/settings/` | settings | **5** 份脚本 | **1** 份 |
-| `scripts/views/shared/` | 界面组合根、设置、窗口、主题与音频 | **0** 份脚本 | **7** 份 |
+| `scripts/views/settings/` | settings | **5** 份脚本 | — |
+| `scripts/views/shared/` | 界面组合根、设置、窗口、主题与音频 | **0** 份脚本 | **9** 份 |
 | `scripts/views/shop_bag/` | 行囊案几与商铺特写 | **11** 份脚本 | **3** 份 |
 
 现行页面场景（`scenes/ui/pages/`，共 **10** 份）：`almanac_page.tscn`、`bag_page.tscn`、`camp_page.tscn`、`expedition_page.tscn`、`forge_page.tscn`、`pvp_page.tscn`、`residence_page.tscn`、`roster_page.tscn`、`settings_page.tscn`、`shop_page.tscn`。
@@ -58,10 +58,10 @@
 | 卡片颗粒、光照与柔和投影 | `scripts/views/shared/characters/character_card.gd`、`assets/ui/materials/floating_card_*.gdshader` |
 | 居所多楼层室内大厅、契约与 2.5D 光影 | `scripts/contracts/residence_contract.gd`、`scripts/views/residence/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd`、`assets/residence/shaders/{residence_interior,residence_actor_lit,residence_actor_shadow}.gdshader` |
 | 锻造坊室内舞台、契约与四座近景器物台面 | `scripts/contracts/forge_contract.gd`、`scripts/models/workshop/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons,closeup_base,anvil_table,closeup_tables,scroll_blueprint,roster_wall}.gd`、`assets/forge/shaders/forge_{interior,closeup}.gdshader`、`scenes/ui/pages/forge_page.tscn` |
-| 行囊、商铺与 54 枚像素物品图集 | `scripts/models/workshop/bag_shop.gd`、`scripts/views/shared/icons/item_icons.gd`、`scripts/views/shop_bag/bag_{page,desk_chrome,scene_dioramas}.gd`、`assets/bag/shaders/bag_desk.gdshader`、`scripts/views/shop_bag/shop_{page,stage,interior_art,closeup_stage,closeup_draw}.gd`、`assets/shop/shaders/shop_{interior,closeup}.gdshader`、`assets/shop/closeup/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
-| 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_management_input.gd`、`camp_room_transitions.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_main_hall_stage.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/camp/shaders/{camp_backdrop,camp_overview}.gdshader`、`assets/camp/main_hall/main_hall_interior.gdshader`、`assets/camp/storehouse/storehouse_interior.gdshader`、`assets/camp/teahouse/{recruit_teahouse,teahouse_actor_light}.gdshader` |
+| 行囊、商铺与 54 枚像素物品图集 | `scripts/models/workshop/bag_shop.gd`、`scripts/views/shared/icons/item_icons.gd`、`scripts/views/shop_bag/bag_{page,desk_chrome,scene_dioramas}.gd`、`assets/shop/shaders/bag_desk.gdshader`、`scripts/views/shop_bag/shop_{page,stage,interior_art,closeup_stage,closeup_draw}.gd`、`assets/shop/shaders/shop_{interior,closeup}.gdshader`、`assets/shop/closeup/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
+| 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_management_input.gd`、`camp_room_transitions.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_main_hall_stage.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/camp/shaders/{camp_backdrop,camp_overview}.gdshader`、`assets/camp/shaders/main_hall_interior.gdshader`、`assets/camp/shaders/storehouse_interior.gdshader`、`assets/camp/teahouse/{recruit_teahouse,teahouse_actor_light}.gdshader` |
 | 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/materials/portrait_stage_light.gdshader` |
-| 独立历书、天象告知窗与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`scripts/views/shared/widgets/seasonal_slip_toast.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/almanac/shaders/almanac_book.gdshader`、`assets/settings/shaders/settings_desk.gdshader` |
+| 独立历书、天象告知窗与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`scripts/views/shared/widgets/seasonal_slip_toast.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/camp/shaders/almanac_book.gdshader`、`assets/ui/materials/settings_desk.gdshader` |
 | 功绩阁绘马挂架与五态绘马牌 | `scripts/contracts/achievement_contract.gd`、`scripts/views/codex/achievement_{page,card,badge}.gd`、`assets/icons/achievements/`、`assets/icons/achievements/categories/` |
 | 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/dock/camp_facility.gd`、`scripts/views/camp/dock/camp_dock.gd`、`scripts/views/camp/courtyard/camp_villagers.gd`、`assets/camp/shaders/camp_building.gdshader` |
 | 营地景物、四季天气与动态 | `scripts/models/camp/camp_calendar_model.gd`、`scripts/views/camp/dock/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/camp/shaders/camp_*.gdshader` |

@@ -74,7 +74,7 @@
 
 ### 2. 三层实时光影与省电红线
 
-1. **底层 GPU 案面着色器**（[bag_desk.gdshader](../../assets/bag/shaders/bag_desk.gdshader)）：接收实时 `dusk_weight`、`night_weight`、`rain_weight`、`snow_weight`、`season_idx` 与 `lamp_power`，渲染斜窗格晨光、暮色琥珀、深夜靛青、雨雪窗影及旅灯暖池。
+1. **底层 GPU 案面着色器**（[bag_desk.gdshader](../../assets/shop/shaders/bag_desk.gdshader)）：接收实时 `dusk_weight`、`night_weight`、`rain_weight`、`snow_weight`、`season_idx` 与 `lamp_power`，渲染斜窗格晨光、暮色琥珀、深夜靛青、雨雪窗影及旅灯暖池。
 2. **中层实景舞台受光**：三大微缩舞台通过统一接口 `apply_desk_env(env)` 同步四季挂轴/折枝花、土壁色温与旅灯暖晕。
 3. **顶层非阻断光影薄纱**（`DeskLightVeil`，`mouse_filter = IGNORE`）：由 `MotionGuard.RedrawClock` 限频至 **15 FPS** 重绘，将斜射障子光束、微尘、雨丝与旅灯暖光轻柔洒在箱缘与纸边。
 4. **隐藏即停与减动效红线**：

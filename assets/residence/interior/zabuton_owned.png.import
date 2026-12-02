@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7vocwp4cnl4n"
-path="res://.godot/imported/oil_bottles_atlas.png-5dceccd8ae698b096032a9f655ee2399.ctex"
+uid="uid://cl0vd0hfyjgww"
+path="res://.godot/imported/zabuton_owned.png-6a8a4168eb9771683fbb4fd96803edaf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/forge/oil_bottles_atlas.png"
-dest_files=["res://.godot/imported/oil_bottles_atlas.png-5dceccd8ae698b096032a9f655ee2399.ctex"]
+source_file="res://assets/residence/interior/zabuton_owned.png"
+dest_files=["res://.godot/imported/zabuton_owned.png-6a8a4168eb9771683fbb4fd96803edaf.ctex"]
 
 [params]
 

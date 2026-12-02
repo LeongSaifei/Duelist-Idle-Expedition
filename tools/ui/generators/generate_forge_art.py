@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "assets/forge"
+OUT_DIR = ROOT / "assets/forge/interior"
 
 W, H = 560, 350
 

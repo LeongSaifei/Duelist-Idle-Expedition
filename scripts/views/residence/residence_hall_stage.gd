@@ -28,7 +28,7 @@ const ActorLitShader = preload("res://assets/residence/shaders/residence_actor_l
 const ActorShadowShader = preload("res://assets/residence/shaders/residence_actor_shadow.gdshader")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const PLAQUE_FONT: Font = UI.Typography.PLAQUE
-const ZABUTON_OWNED: Texture2D = preload("res://assets/residence/zabuton_owned.png")
+const ZABUTON_OWNED: Texture2D = preload("res://assets/residence/interior/zabuton_owned.png")
 const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/textures/zabuton_guest.png")
 
 const SLOTS_PER_FLOOR := Contract.SLOTS_PER_FLOOR

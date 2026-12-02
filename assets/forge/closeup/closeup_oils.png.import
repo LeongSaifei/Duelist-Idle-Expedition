@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dp1d4fv61qrr1"
-path="res://.godot/imported/yorozuya_tier_mid.png-ba7e18b68dae422f889a0332926a1266.ctex"
+uid="uid://d0x53c4lxvuxw"
+path="res://.godot/imported/closeup_oils.png-6bdf68b52106db7299984c2c478956e0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shop/yorozuya_tier_mid.png"
-dest_files=["res://.godot/imported/yorozuya_tier_mid.png-ba7e18b68dae422f889a0332926a1266.ctex"]
+source_file="res://assets/forge/closeup/closeup_oils.png"
+dest_files=["res://.godot/imported/closeup_oils.png-6bdf68b52106db7299984c2c478956e0.ctex"]
 
 [params]
 

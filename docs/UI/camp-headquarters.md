@@ -222,7 +222,7 @@ flowchart LR
 
 - **像素素材与着色器**：
   - 室内资产：`assets/camp/main_hall/main_hall_interior.png`、`assets/camp/storehouse/` 与 `assets/camp/teahouse/`（`storehouse_interior.png`、`storehouse_goods_atlas.png`、`storehouse_handcart.png`、`teahouse_interior.png` 等），生成器位于 `tools/ui/generators/generate_camp_main_hall_art.py` 与 `tools/ui/generators/generate_camp_interior_art.py`。
-  - 着色器：`assets/camp/shaders/{camp_backdrop,camp_overview}.gdshader`、`assets/camp/main_hall/main_hall_interior.gdshader`、`assets/camp/storehouse/storehouse_interior.gdshader` 与 `assets/camp/teahouse/{recruit_teahouse,teahouse_actor_light}.gdshader`。
+  - 着色器：`assets/camp/shaders/{camp_backdrop,camp_overview}.gdshader`、`assets/camp/shaders/main_hall_interior.gdshader`、`assets/camp/shaders/storehouse_interior.gdshader` 与 `assets/camp/teahouse/{recruit_teahouse,teahouse_actor_light}.gdshader`。
 - **隔离预览（不读写玩家存档，输出至 `.local/artifacts/camp-management/`）**：
 
 ```sh

@@ -14,7 +14,7 @@ signal cart_interacted
 
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const InteriorArt = preload("res://scripts/views/camp/halls/storehouse_interior_art.gd")
-const InteriorShader = preload("res://assets/camp/storehouse/storehouse_interior.gdshader")
+const InteriorShader = preload("res://assets/camp/shaders/storehouse_interior.gdshader")
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")

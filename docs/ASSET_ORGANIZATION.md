@@ -12,10 +12,11 @@
 | 图标与动画 | `assets/icons/` | 按用途与 ID 存放静态图和可选悬停图集，专题图集保留自己的切片信息 |
 | 角色图片 | `assets/characters/` | 按类别、角色、动作组织的正式 PNG；角色的动画定义与图片放在同一个目录 |
 | 角色 Godot 动画 | `assets/characters/` | SpriteFrames、可复用角色场景、角色图录及动画元数据 |
-| 营地背景与装饰 | `assets/camp/` | 室内图、光照遮罩、营地专用样式与着色器。营地前景的像素动画由 `camp_decoration_art.gd` 在场景加载时生成。库房和茶亭的专用素材分别归入 `storehouse/`、`teahouse/` |
-| 战斗与远征地图 | `assets/battle/map_themes/`、`assets/expedition/map/` | 图集、地图分层与该模块使用的清单 |
-| 页面专用素材 | `assets/residence/`、`assets/forge/`、`assets/shop/` 等 | 专用图片和着色器由对应页面维护。其他页面复用时引用同一文件 |
-| UI 主题与样式 | `assets/ui/` 中相应样式目录 | 默认主题、`controls/` 控件样式、`textures/` 共用纹理、`materials/` 共享材质、`journal/` 共用图册样式 |
+| 营地背景与装饰 | `assets/camp/` | `main_hall/`、`storehouse/`、`teahouse/` 只放室内图，`shaders/` 集中存放营地与历书着色器，`styles/` 放营地样式；严禁把 `.gdshader` 混入图片子目录 |
+| 战斗与远征地图 | `assets/battle/map_themes/`、`assets/expedition/map/` | 图集、地图分层与该模块使用的清单；着色器归对应 `shaders/` |
+| 页面专用素材 | `assets/residence/`、`assets/forge/`、`assets/shop/` | 统一按 `interior/`（室内底图与图集）、`closeup/`（特写台面）、`shaders/`（页面着色器，含 `shop/shaders/bag_desk.gdshader`）分轨，禁止在页面根目录散放 PNG 或单建 1 文件顶层目录 |
+| UI 主题与样式 | `assets/ui/` | `game_theme.tres`、`controls/` 控件样式、`textures/` 共用纹理、`materials/` 共享界面/图鉴/设置着色器、`journal/` 共用图册样式 |
+| 音频资产与总线 | `assets/audio/` | `default_bus_layout.tres` 及按需引入的音乐/音效资产 |
 | 战斗背景 Shader | `assets/battle/shaders/` | `.gdshader`、共享 `.gdshaderinc` 与使用说明；不放入图片或动画资源目录 |
 | 字体 | `assets/fonts/` | 字体原文件、运行封装与角色配置，按各自子目录保存 |
 | 制作与生成工具 | `tools/backgrounds/`、`tools/icons/`、`tools/fonts/`、`tools/ui/`、`tools/sprite_cleanup/` | 绘制、编译、生成与预览脚本；通用启动和目录检查保留在 `tools/` 根目录 |

@@ -10,7 +10,7 @@ signal decree_requested(decree_id: String)
 signal sound_requested(kind: String)
 
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
-const MainHallShader = preload("res://assets/camp/main_hall/main_hall_interior.gdshader")
+const MainHallShader = preload("res://assets/camp/shaders/main_hall_interior.gdshader")
 const MainHallTex: Texture2D = preload("res://assets/camp/main_hall/main_hall_interior.png")
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 const CatalogView = preload("res://scripts/contracts/game_catalog_view.gd")

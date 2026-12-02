@@ -10,15 +10,15 @@ const W := 560
 const H := 350
 const Calendar := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 
-const BASE_TEX: Texture2D = preload("res://assets/forge/smithy_base.png")
-const TIER_MID_TEX: Texture2D = preload("res://assets/forge/smithy_tier_mid.png")
-const TIER_HIGH_TEX: Texture2D = preload("res://assets/forge/smithy_tier_high.png")
-const OIL_BOTTLES_ATLAS: Texture2D = preload("res://assets/forge/oil_bottles_atlas.png")
+const BASE_TEX: Texture2D = preload("res://assets/forge/interior/smithy_base.png")
+const TIER_MID_TEX: Texture2D = preload("res://assets/forge/interior/smithy_tier_mid.png")
+const TIER_HIGH_TEX: Texture2D = preload("res://assets/forge/interior/smithy_tier_high.png")
+const OIL_BOTTLES_ATLAS: Texture2D = preload("res://assets/forge/interior/oil_bottles_atlas.png")
 const CLOSEUP_TEX := {
-	"smelt": preload("res://assets/forge/closeup_smelt.png"),
-	"inscriptions": preload("res://assets/forge/closeup_inscriptions.png"),
-	"doctrines": preload("res://assets/forge/closeup_doctrines.png"),
-	"oils": preload("res://assets/forge/closeup_oils.png"),
+	"smelt": preload("res://assets/forge/closeup/closeup_smelt.png"),
+	"inscriptions": preload("res://assets/forge/closeup/closeup_inscriptions.png"),
+	"doctrines": preload("res://assets/forge/closeup/closeup_doctrines.png"),
+	"oils": preload("res://assets/forge/closeup/closeup_oils.png"),
 }
 
 

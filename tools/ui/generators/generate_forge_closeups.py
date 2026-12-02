@@ -18,7 +18,7 @@ from generate_forge_art import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "assets/forge"
+OUT_DIR = ROOT / "assets/forge/closeup"
 
 # Shared Japanese smithy material palette
 INK = hx("170f0b")

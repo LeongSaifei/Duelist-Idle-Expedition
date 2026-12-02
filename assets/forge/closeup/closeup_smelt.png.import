@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjt0fvmkj3x2r"
-path="res://.godot/imported/yorozuya_base.png-d93d2226d52cfd59c3027c11b00797b5.ctex"
+uid="uid://bkko0fpsete8c"
+path="res://.godot/imported/closeup_smelt.png-1cb41d860a2014b64f750095ee4d356e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shop/yorozuya_base.png"
-dest_files=["res://.godot/imported/yorozuya_base.png-d93d2226d52cfd59c3027c11b00797b5.ctex"]
+source_file="res://assets/forge/closeup/closeup_smelt.png"
+dest_files=["res://.godot/imported/closeup_smelt.png-1cb41d860a2014b64f750095ee4d356e.ctex"]
 
 [params]
 

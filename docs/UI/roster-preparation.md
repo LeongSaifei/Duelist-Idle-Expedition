@@ -138,7 +138,7 @@ flowchart LR
 
 ### 武器锻造立绘（`WeaponForgeArt`）
 
-`scripts/views/forge/weapon_forge_art.gd` 使用 `assets/forge/weapons_atlas.png`（8 系 × 4 阶，`96 × 56` 单帧，2× 近邻缩放）覆盖全部 50 名人类同伴：
+`scripts/views/forge/weapon_forge_art.gd` 使用 `assets/forge/interior/weapons_atlas.png`（8 系 × 4 阶，`96 × 56` 单帧，2× 近邻缩放）覆盖全部 50 名人类同伴：
 
 | 武器系 | 覆盖职业与角色示例 | 阶梯前缀（`forge_ui.json`） |
 | --- | --- | --- |

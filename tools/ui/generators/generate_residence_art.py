@@ -22,7 +22,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 TEX_DIR = ROOT / "assets/ui/textures"
-RES_DIR = ROOT / "assets/residence"
+RES_DIR = ROOT / "assets/residence/interior"
 
 BAYER4 = (
     (0, 8, 2, 10),
@@ -1676,7 +1676,7 @@ def build_weapons_atlas() -> None:
     for tier in range(4):
         for idx, kind in enumerate(ARCHETYPES):
             draw_weapon_cell(atlas, idx * cw, tier * ch, kind, tier)
-    atlas.save(ROOT / "assets/forge/weapons_atlas.png")
+    atlas.save(ROOT / "assets/forge/interior/weapons_atlas.png")
 
 
 def main() -> None:

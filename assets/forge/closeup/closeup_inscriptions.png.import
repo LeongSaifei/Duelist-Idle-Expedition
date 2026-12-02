@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0x53c4lxvuxw"
-path="res://.godot/imported/closeup_oils.png-093b700c618071c90e4af655986bbc80.ctex"
+uid="uid://dow1nttels4ve"
+path="res://.godot/imported/closeup_inscriptions.png-76da485195c0d8233cad7c7a93a28584.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/forge/closeup_oils.png"
-dest_files=["res://.godot/imported/closeup_oils.png-093b700c618071c90e4af655986bbc80.ctex"]
+source_file="res://assets/forge/closeup/closeup_inscriptions.png"
+dest_files=["res://.godot/imported/closeup_inscriptions.png-76da485195c0d8233cad7c7a93a28584.ctex"]
 
 [params]
 

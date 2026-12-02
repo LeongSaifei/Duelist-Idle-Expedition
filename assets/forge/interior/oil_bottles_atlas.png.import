@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxxhnmloqt17w"
-path="res://.godot/imported/smithy_tier_high.png-51964e8622af8a1e18193f307dbb212d.ctex"
+uid="uid://b7vocwp4cnl4n"
+path="res://.godot/imported/oil_bottles_atlas.png-c5ee84fdce2b9a0de55d8545434c38f3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/forge/smithy_tier_high.png"
-dest_files=["res://.godot/imported/smithy_tier_high.png-51964e8622af8a1e18193f307dbb212d.ctex"]
+source_file="res://assets/forge/interior/oil_bottles_atlas.png"
+dest_files=["res://.godot/imported/oil_bottles_atlas.png-c5ee84fdce2b9a0de55d8545434c38f3.ctex"]
 
 [params]
 

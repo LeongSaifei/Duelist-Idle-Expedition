@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbh8l16cdcxdu"
-path="res://.godot/imported/room_floor3.png-fece6d4a4a8a93da5183c07c9c9dc4bd.ctex"
+uid="uid://cjt0fvmkj3x2r"
+path="res://.godot/imported/yorozuya_base.png-cda2e3e9f52b7ad7251317a3f4349235.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/residence/room_floor3.png"
-dest_files=["res://.godot/imported/room_floor3.png-fece6d4a4a8a93da5183c07c9c9dc4bd.ctex"]
+source_file="res://assets/shop/interior/yorozuya_base.png"
+dest_files=["res://.godot/imported/yorozuya_base.png-cda2e3e9f52b7ad7251317a3f4349235.ctex"]
 
 [params]
 

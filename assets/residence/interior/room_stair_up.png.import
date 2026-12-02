@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkko0fpsete8c"
-path="res://.godot/imported/closeup_smelt.png-ca4eab2c2e64b110d7d8f6a467ad3ce0.ctex"
+uid="uid://wk00iq2o1un1"
+path="res://.godot/imported/room_stair_up.png-686fae6ccfb83eefddb56761176dae21.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/forge/closeup_smelt.png"
-dest_files=["res://.godot/imported/closeup_smelt.png-ca4eab2c2e64b110d7d8f6a467ad3ce0.ctex"]
+source_file="res://assets/residence/interior/room_stair_up.png"
+dest_files=["res://.godot/imported/room_stair_up.png-686fae6ccfb83eefddb56761176dae21.ctex"]
 
 [params]
 

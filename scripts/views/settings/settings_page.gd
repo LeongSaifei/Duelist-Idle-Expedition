@@ -10,7 +10,7 @@ const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const DeskArt = preload("res://scripts/views/settings/settings_desk_art.gd")
 const Chrome = preload("res://scripts/views/settings/settings_page_chrome.gd")
 const AlmanacHelper = preload("res://scripts/views/settings/settings_page_almanac.gd")
-const DESK_SHADER = preload("res://assets/settings/shaders/settings_desk.gdshader")
+const DESK_SHADER = preload("res://assets/ui/materials/settings_desk.gdshader")
 
 signal developer_changed(enabled: bool)
 signal atmosphere_chosen(channel: String, amount: Variant)

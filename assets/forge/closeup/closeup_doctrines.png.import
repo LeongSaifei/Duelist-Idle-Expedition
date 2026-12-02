@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://di8jj5l0q33tp"
-path="res://.godot/imported/room_top_right.png-d1c27a90e30d68a37863630eb354ff39.ctex"
+uid="uid://co1btp2nk4tnu"
+path="res://.godot/imported/closeup_doctrines.png-4f2af5ac3a78c7cf33b622ee9267c6d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/residence/room_top_right.png"
-dest_files=["res://.godot/imported/room_top_right.png-d1c27a90e30d68a37863630eb354ff39.ctex"]
+source_file="res://assets/forge/closeup/closeup_doctrines.png"
+dest_files=["res://.godot/imported/closeup_doctrines.png-4f2af5ac3a78c7cf33b622ee9267c6d4.ctex"]
 
 [params]
 
