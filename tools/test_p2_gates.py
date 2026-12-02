@@ -132,6 +132,46 @@ class GovernanceGateTests(unittest.TestCase):
         self.assertIn("StateChanged", joined)
         self.assertIn("DoWork", joined)
 
+    def test_icon_direct_load_guard_enforces_ui_icons_ssot(self):
+        # Ordinary view loading a single icon or generated index directly is blocked
+        self.assertIsNotNone(
+            check_engineering_standards.check_icon_load_line(
+                "scripts/views/shop_bag/bag_page.gd",
+                12,
+                'const GOLD := preload("res://assets/icons/resources/gold.png")',
+            )
+        )
+        self.assertIsNotNone(
+            check_engineering_standards.check_icon_load_line(
+                "scripts/views/shop_bag/bag_page.gd",
+                13,
+                'const IDX := preload("res://assets/icons/_generated/index.gd")',
+            )
+        )
+        # Shared icons subsystem and explicit _generated/ consumers are allowed
+        self.assertIsNone(
+            check_engineering_standards.check_icon_load_line(
+                "scripts/views/shared/icons/ui_icons.gd",
+                10,
+                'const Index = preload("res://assets/icons/_generated/index.gd")',
+            )
+        )
+        self.assertIsNone(
+            check_engineering_standards.check_icon_load_line(
+                "scripts/views/codex/achievement_badge.gd",
+                43,
+                'const ARTWORK := preload("res://assets/icons/_generated/index.gd").BADGES',
+            )
+        )
+        # Even whitelisted consumers cannot load raw non-_generated icon files directly
+        self.assertIsNotNone(
+            check_engineering_standards.check_icon_load_line(
+                "scripts/views/codex/achievement_badge.gd",
+                44,
+                'const RAW := preload("res://assets/icons/badges/foo.png")',
+            )
+        )
+
     def test_codex_hooks_config_and_anti_bypass_guard(self):
         import json
         root = Path(__file__).resolve().parents[1]

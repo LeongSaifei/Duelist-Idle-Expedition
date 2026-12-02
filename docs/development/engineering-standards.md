@@ -65,14 +65,14 @@
 
 ## 3. 单一真相源原语（DRY 约束）
 
-| 能力 | 唯一真相源 | 禁止写法 |
-| --- | --- | --- |
-| 数字千分位与精确缩写 | `CopyFormat.amount_exact()` / `amount_compact()` / `amount_short_exact()` | 在控制器或页面私自手写 `_grouped` / `_number` |
-| 字体与字号体系 | `UI.Typography`（含 `CAPTION / BODY / ACTION / SECTION / HEADING / DISPLAY / PLAQUE / NUMERAL_SERIF`） | 在业务视图直接 `preload("res://assets/fonts/...")` |
-| 玩家文字的排版和测量 | `UI.set_copy()`、`UI.Typography.draw_text()`、`text_width()`。可编辑的搜索和日期保留原始文本 | 在视图直接覆盖显示控件的 `.text`，或用原生 `draw_string()`、`get_string_size()` 绕过共用排版 |
-| 通用图标与双面适配 | `UIIcons` / `UI.icon(id, surface)` / `UI.button_icon()` / `ItemIcons` | 在业务页面散落 `preload("res://assets/icons/...")` |
-| 安全补间重入 | `UIMotion.restart_tween(owner, slot)` / `UIMotion.kill_tween(owner, slot)` | 连续触发交互时直接裸调 `create_tween()` 不清理旧补间 |
-| 轻量圆角/面板样板 | `UI.make_box(bg, border, radius, border_w, pad_x, pad_y)` / `UI.flat_box(properties)` / `UI.floating_slip()` | 重复粘贴 8 行 `StyleBoxFlat.new()` 样板 |
+| 能力 | 唯一真相源 | 禁止写法 | 门禁状态 |
+| --- | --- | --- | --- |
+| 数字千分位与精确缩写 | `CopyFormat.amount_exact()` / `amount_compact()` / `amount_short_exact()` | 在控制器或页面私自手写千分位格式化逻辑 | 评审约定 |
+| 字体与字号体系 | `UI.Typography`（含 `CAPTION / BODY / ACTION / SECTION / HEADING / DISPLAY / PLAQUE / NUMERAL_SERIF`） | 在业务视图直接 `preload("res://assets/fonts/...")` | **红线 #4 强检** |
+| 玩家文字的排版和测量 | `UI.set_copy()`、`UI.Typography.draw_text()`、`text_width()`。可编辑的搜索和日期保留原始文本 | 在视图直接覆盖显示控件的 `.text`，或用原生 `draw_string()`、`get_string_size()` 绕过共用排版 | **红线 #4 强检** |
+| 通用图标与双面适配 | `UIIcons` / `UI.icon(id, surface)` / `UI.button_icon()` / `ItemIcons` | 在业务页面散落 `preload/load("res://assets/icons/...")` | **红线 #4 强检** |
+| 安全补间重入 | `UIMotion.restart_tween(owner, slot)` / `UIMotion.kill_tween(owner, slot)` | 连续触发交互时直接裸调 `create_tween()` 不清理旧补间 | **棘轮 `=0` + 红线 #12** |
+| 轻量圆角/面板样板 | `UI.make_box(bg, border, radius, border_w, pad_x, pad_y)` / `UI.flat_box(properties)` / `UI.floating_slip()` | 重复粘贴 8 行 `StyleBoxFlat.new()` 样板 | **棘轮 `=0` + 红线 #12** |
 
 - `UI.make_box()` 和 `UI.flat_box()` 返回共享样式。同一组属性在缓存中复用同一资源。原地改色、改边距或改阴影时先复制资源。
 - [PixelPainter](../../scripts/views/shared/rendering/pixel_painter.gd) 提供像素覆盖、透明合成、纸面染色与批量扫描线。各画面选择与其素材一致的混合规则。

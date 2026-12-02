@@ -43,6 +43,11 @@ CONTRACTS_MODEL_FACADE_WHITELIST = {
     "scripts/contracts/codex_contract.gd",
     "scripts/contracts/page_contract.gd",
 }
+ICON_GENERATED_INDEX_WHITELIST = {
+    "scripts/views/camp/almanac/almanac_stamp_textures.gd",
+    "scripts/views/codex/achievement_badge.gd",
+}
+ICON_LOAD_RE = re.compile(r'(?:preload|load|ResourceLoader\.load)\(\s*["\'](res://assets/icons/[^"\']*)["\']')
 NEW_VIEW_MAX_LINES = 1200
 CODE_DIR_MAX_FILES_TARGET = 24
 SCRIPTS_MAX_DEPTH = 4
@@ -266,6 +271,9 @@ def check_hard_red_lines() -> list[str]:
                 continue
             if font_re.search(line):
                 errors.append(f"{rel}:{idx}: direct font load forbidden (use Typography.*): {line.strip()}")
+            icon_err = check_icon_load_line(rel, idx, line)
+            if icon_err:
+                errors.append(icon_err)
             if rel.startswith("scripts/views/") and raw_draw_re.search(line):
                 errors.append(f"{rel}:{idx}: measure and draw player text with Typography.*")
             if rel.startswith("scripts/views/") and rel != "scripts/views/shared/widgets/level_copy.gd":
@@ -515,6 +523,19 @@ def check_hard_red_lines() -> list[str]:
     errors.extend(check_coding_style_hygiene())
 
     return errors
+
+
+def check_icon_load_line(rel: str, idx: int, line: str) -> str | None:
+    """Forbid direct res://assets/icons/ loads outside the shared icon subsystem (Red line 4)."""
+    if rel.startswith("scripts/views/shared/icons/"):
+        return None
+    m = ICON_LOAD_RE.search(line)
+    if not m:
+        return None
+    target = m.group(1)
+    if target.startswith("res://assets/icons/_generated/") and rel in ICON_GENERATED_INDEX_WHITELIST:
+        return None
+    return f"{rel}:{idx}: direct icon load forbidden (use UIIcons / UI.icon / ItemIcons): {line.strip()}"
 
 
 def check_coding_style_text(rel: str, text: str) -> list[str]:
