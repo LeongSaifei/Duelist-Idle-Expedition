@@ -14,6 +14,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 const CampNpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
+const TradeQuantity = preload("res://scripts/views/shared/widgets/transaction_quantity.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const ShopCloseupDraw = preload("res://scripts/views/shop_bag/shop_closeup_draw.gd")
@@ -124,6 +125,9 @@ var _note_owned: Label
 var _note_desc: ResourceText
 var _note_reason: ResourceText
 var _note_qty_row: HBoxContainer
+var _trade_quantity: TradeQuantity
+var _quantity_context := ""
+var _daily_qty := 1
 var _note_seal_btn: Button
 var _primary_cb: Callable = Callable()
 var _primary_enabled := false
@@ -203,6 +207,15 @@ func _build_washi_note() -> void:
 	_note_qty_row = HBoxContainer.new()
 	UI.set_spacing(_note_qty_row, 4)
 	hdr.add_child(_note_qty_row)
+	_trade_quantity = TradeQuantity.new()
+	_trade_quantity.name = "TradeQuantity"
+	_note_qty_row.add_child(_trade_quantity)
+	_trade_quantity.quantity_changed.connect(func(quantity: int):
+		match station:
+			"daily": _daily_qty = quantity
+			"staples": staple_qty = quantity
+			"sell": sell_qty = quantity
+		_rebuild_data_and_note())
 
 	# Row 2: Single concise hand-copied description with inline resource icons
 	_note_desc = ResourceText.description_label("", UI.MUTED, 12)
@@ -766,10 +779,25 @@ func _rebuild_data_and_note() -> void:
 	_queue_redraw_all()
 
 
-func _clear_qty_buttons() -> void:
-	for c in _note_qty_row.get_children():
-		_note_qty_row.remove_child(c)
-		c.queue_free()
+func _show_trade_quantity(context: String, requested: int) -> int:
+	_trade_quantity.show()
+	if _quantity_context != context:
+		_quantity_context = context
+		_trade_quantity.set_quantity(1)
+		return 1
+	if requested > 0:
+		_trade_quantity.set_quantity(requested)
+	return requested
+
+
+func _quantity_reason(quantity: int, limit: int, gold: int, price: int) -> String:
+	if quantity <= 0:
+		return GameText.interface("trade.quantity_invalid")
+	if quantity > limit:
+		return GameText.interface("trade.quantity_unavailable")
+	if gold < price:
+		return CopyCatalog.action_reason(&"resource.gold_shortfall", [price - gold])
+	return ""
 
 
 func _set_note_content(title: String, owned_txt: String, desc_rt: String, seal_label: String, enabled: bool, reason: String, cb: Callable, block_kind := "") -> void:
@@ -797,7 +825,6 @@ func _set_note_content(title: String, owned_txt: String, desc_rt: String, seal_l
 
 
 func _populate_daily() -> void:
-	_clear_qty_buttons()
 	var offers: Array = _shop.get("daily", [])
 	if offers.is_empty():
 		_note_panel.visible = false
@@ -828,37 +855,21 @@ func _populate_daily() -> void:
 		})
 
 	var cur: Dictionary = offers[sel_daily_slot]
-	var act: Dictionary = cur.action
 	var desc := CopyCatalog.item_desc_for_rich_text(String(cur.target_id), String(cur.desc))
 	var slot_i := sel_daily_slot
-	var price := int(cur.price)
+	_daily_qty = _show_trade_quantity("daily:%d:%s" % [slot_i, String(cur.target_id)], _daily_qty)
+	var quantity := _daily_qty
+	var price := int(cur.price) * quantity
 	var seal_txt := GameText.shop_bag_ui("shop_page.fill_daily_stall", true) % price
 	var rem_txt := "%d/%d" % [int(cur.remaining), int(cur.stock)]
 	var gold := int(_shop.get("gold", _snapshot.get("gold", 0)))
-	var blk := ""
-	if not bool(act.ok):
-		blk = "sold" if int(cur.remaining) <= 0 else ("shortage" if gold < price else "full")
-	_set_note_content(String(cur.name), rem_txt, desc, seal_txt, bool(act.ok), String(act.reason), func():
-		_execute_daily_buy(slot_i), blk)
-
-
-func _execute_daily_buy(slot_i: int) -> void:
-	var offers: Array = _shop.get("daily", [])
-	if slot_i < 0 or slot_i >= offers.size():
-		return
-	var row: Dictionary = offers[slot_i]
-	var act: Dictionary = row.action
-	if not bool(act.ok):
-		var gold := int(_shop.get("gold", _snapshot.get("gold", 0)))
-		var blk := "sold" if int(row.remaining) <= 0 else ("shortage" if gold < int(row.price) else "full")
-		_trigger_shortage_feedback(blk)
-		return
-	_celebrate_buy(_tray_rect.get_center(), GameText.shop_bag_ui("shop_closeup.buy_stamp"))
-	shop_action_requested.emit("shop_buy_daily", str(slot_i))
+	var reason := _quantity_reason(quantity, mini(int(cur.remaining), int(cur.get("capacity", cur.remaining))), gold, price)
+	_set_note_content(String(cur.name), rem_txt, desc, seal_txt, reason.is_empty(), reason, func():
+		_celebrate_buy(_tray_rect.get_center(), GameText.shop_bag_ui("shop_closeup.buy_stamp"))
+		shop_action_requested.emit("shop_buy_daily", "%d@%d" % [slot_i, quantity]))
 
 
 func _populate_staples() -> void:
-	_clear_qty_buttons()
 	var staples: Array = _shop.get("staples", [])
 	if staples.is_empty():
 		_note_panel.visible = false
@@ -917,54 +928,23 @@ func _populate_staples() -> void:
 				"selected": rid == sel_staple_id,
 			})
 
-	# Bamboo quantity tallies (×1 / ×5) embedded cleanly on the palm washi note
-	for bv in sel_row.quotes:
-		var qv := int(bv)
-		var nb := Button.new()
-		UI.set_copy(nb, "×%d" % qv)
-		nb.set_meta("ui_custom_audio", true)
-		ForgeButtons.style_bamboo_notch(nb, staple_qty == qv)
-		nb.pressed.connect(func():
-			if staple_qty != qv:
-				staple_qty = qv
-				_flick_abacus()
-				_rebuild_data_and_note())
-		_note_qty_row.add_child(nb)
-
-	var quote: Dictionary = sel_row.quotes[staple_qty]
-	var total := int(quote.gold_cost)
 	var sid := String(sel_row.id)
-	var sq := staple_qty
+	staple_qty = _show_trade_quantity("staples:" + sid, staple_qty)
+	var quantity := staple_qty
+	var total := int(sel_row.price) * quantity
 	var desc := CopyCatalog.item_desc_for_rich_text(sid, String(sel_row.desc))
 	var owned_str := GameText.shop_bag_ui("shop_closeup.owned") % int(sel_row.owned)
+	if bool(sel_row.get("day_limited", false)):
+		owned_str = CopyFormat.meta(owned_str, GameText.interface("trade.daily_remaining") % int(sel_row.action.remaining))
 	var seal_txt := GameText.shop_bag_ui("shop_page.fill_staples_shelves", true) % total
 	var gold := int(_shop.get("gold", _snapshot.get("gold", 0)))
-	var blk := ""
-	if not bool(quote.ok):
-		blk = "locked" if not bool(sel_row.unlocked) else ("shortage" if gold < total else "full")
-	_set_note_content(String(sel_row.name), owned_str, desc, seal_txt, bool(quote.ok), String(quote.reason), func():
-		_execute_staple_buy(sid, sq), blk)
-
-
-func _execute_staple_buy(sid: String, sq: int) -> void:
-	for r_raw in _shop.get("staples", []):
-		var r: Dictionary = r_raw
-		if String(r.id) == sid:
-			if not bool(r.unlocked):
-				sound_requested.emit("paper")
-				_osuzu_mood = "shake"
-				_osuzu_mood_timer = 0.85 if motion_enabled else 0.0
-				show_osuzu_speech(GameText.shop_bag_ui("shop_closeup.osuzu_locked"), false)
-				return
-			var q: Dictionary = r.quotes.get(sq, r.quotes.get(1, {}))
-			if not bool(q.get("ok", false)):
-				var gold := int(_shop.get("gold", _snapshot.get("gold", 0)))
-				var blk := "shortage" if gold < int(q.get("gold_cost", 0)) else "full"
-				_trigger_shortage_feedback(blk)
-				return
-			_celebrate_buy(_tray_rect.get_center(), GameText.shop_bag_ui("shop_closeup.buy_stamp"))
-			shop_action_requested.emit("shop_buy_staple", "%s@%d" % [sid, sq])
-			return
+	var quote: Dictionary = sel_row.action
+	var reason := String(quote.reason) if not bool(sel_row.unlocked) else _quantity_reason(quantity, int(quote.remaining), gold, total)
+	if quantity > int(quote.remaining) and bool(sel_row.unlocked):
+		reason = CopyCatalog.action_reason(&"bag_shop.stack_full") if int(quote.remaining) == int(sel_row.stock_room) else GameText.interface("trade.quantity_unavailable")
+	_set_note_content(String(sel_row.name), owned_str, desc, seal_txt, reason.is_empty(), reason, func():
+		_celebrate_buy(_tray_rect.get_center(), GameText.shop_bag_ui("shop_closeup.buy_stamp"))
+		shop_action_requested.emit("shop_buy_staple", "%s@%d" % [sid, quantity]))
 
 
 func _current_sell_row() -> Dictionary:
@@ -977,9 +957,9 @@ func _current_sell_row() -> Dictionary:
 
 
 func _populate_sell() -> void:
-	_clear_qty_buttons()
 	var rows: Array = _shop.get("sell_rows", [])
 	if rows.is_empty():
+		_trade_quantity.hide()
 		sel_sell_key = ""
 		sell_qty = 1
 		sell_page = 0
@@ -1004,7 +984,12 @@ func _populate_sell() -> void:
 	var sel_row := _current_sell_row()
 	sel_sell_key = String(sel_row.key)
 	var max_q := maxi(1, int(sel_row.qty))
-	sell_qty = clampi(sell_qty, 1, max_q)
+	if String(sel_row.kind) == "inscription":
+		_trade_quantity.hide()
+		_quantity_context = ""
+		sell_qty = 1
+	else:
+		sell_qty = _show_trade_quantity("sell:" + sel_sell_key, sell_qty)
 	var payout := int(sel_row.unit_price) * sell_qty
 
 	# Target brass scale tilt angle based on appraisal value (heavier gold leans right pan gently down, or item down)
@@ -1044,28 +1029,6 @@ func _populate_sell() -> void:
 			"selected": rkey == sel_sell_key,
 		})
 
-	# Quantity bamboo tallies on the Daifukucho washi note
-	if max_q > 1:
-		var opts: Array[int] = [1]
-		if max_q >= 5:
-			opts.append(5)
-		if max_q > 1 and not opts.has(max_q):
-			opts.append(max_q)
-		for qv: int in opts:
-			var nb := Button.new()
-			var lbl := (GameText.shop_bag_ui("shop_closeup.sell_all_short") % qv) if (qv == max_q and qv != 1 and qv != 5) else ("×%d" % qv)
-			UI.set_copy(nb, lbl)
-			nb.set_meta("ui_custom_audio", true)
-			ForgeButtons.style_bamboo_notch(nb, sell_qty == qv)
-			var pick := qv
-			nb.pressed.connect(func():
-				if sell_qty != pick:
-					sell_qty = pick
-					_flick_abacus()
-					_impulse_scale(0.16)
-					_rebuild_data_and_note())
-			_note_qty_row.add_child(nb)
-
 	var prop: Dictionary = _shop.get("proprietor", {})
 	var bonus_pct := int(prop.get("sell_bonus_pct", 0))
 	var bonus_txt := (GameText.shop_bag_ui("shop_page.fill_sell_counter_4") % bonus_pct) if bonus_pct > 0 else ""
@@ -1077,7 +1040,8 @@ func _populate_sell() -> void:
 	var osuzu_note := String(sel_row.get("osuzu_note", ""))
 	var sq := sell_qty
 	var seal_txt := GameText.shop_bag_ui("shop_page.fill_sell_counter_5", true) % payout
-	_set_note_content(String(sel_row.name), owned_txt, desc_txt, seal_txt, true, "", func():
+	var reason := _quantity_reason(sq, max_q, 0, 0)
+	_set_note_content(String(sel_row.name), owned_txt, desc_txt, seal_txt, reason.is_empty(), reason, func():
 		_execute_sell(kind, rid, ruid, sq, osuzu_note))
 
 
@@ -1096,7 +1060,7 @@ func _execute_sell(kind: String, rid: String, ruid: int, sq: int, osuzu_note := 
 
 
 func _populate_caravan() -> void:
-	_clear_qty_buttons()
+	_trade_quantity.hide()
 	var offers: Array = _camp_hub.get("caravan_offers", [])
 	if offers.is_empty():
 		_set_note_content(

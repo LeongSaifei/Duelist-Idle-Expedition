@@ -107,6 +107,7 @@ var _salvage_timer := 0.0
 var _smelt_from := "wood"
 var _smelt_to := "iron"
 var _smelt_batch_index := 0
+var _smelt_custom_quantity := -1
 
 var _selected_doctrine_id := "tempering"
 var _selected_oil_id := "whetstone"
@@ -197,7 +198,11 @@ func _build_ui() -> void:
 		_smelt_to = tmp
 		_rebuild_folio())
 	smelt_table.batch_selected.connect(func(idx: int):
+		_smelt_custom_quantity = -1
 		_smelt_batch_index = idx
+		_rebuild_folio())
+	smelt_table.custom_quantity_changed.connect(func(quantity: int):
+		_smelt_custom_quantity = quantity
 		_rebuild_folio())
 	smelt_table.smelt_triggered.connect(_trigger_primary_action)
 	smelt_table.doctrine_jump_requested.connect(func(): open_station("doctrines"))
@@ -843,6 +848,7 @@ func _cycle_station_selection(step: int) -> bool:
 			var option_count := GameCatalogView.FORGE_SMELT_BATCH_OPTIONS.size() + 1
 			var next_index := clampi(_smelt_batch_index - step, 0, option_count - 1)
 			if next_index != _smelt_batch_index:
+				_smelt_custom_quantity = -1
 				_smelt_batch_index = next_index
 				return true
 			return false
@@ -1027,6 +1033,8 @@ func _present_smelt_table() -> void:
 	var options := GameCatalogView.FORGE_SMELT_BATCH_OPTIONS
 	var max_selected := _smelt_batch_index == options.size()
 	var batches := GameCatalogView.forge_max_smelt_batches(ratio, discount, have_from, have_gold, have_to) if max_selected else int(options[_smelt_batch_index])
+	if _smelt_custom_quantity >= 0:
+		batches = _smelt_custom_quantity
 	var quote := GameCatalogView.forge_smelt_batch_quote(ratio, batches, discount)
 	var in_amt := int(quote.input)
 	var out_amt := int(quote.output)
@@ -1035,6 +1043,8 @@ func _present_smelt_table() -> void:
 	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= GameCatalogView.forge_smelt_output_room(have_to)
 	var output_full := int(required.output) > GameCatalogView.forge_smelt_output_room(have_to)
 	var reason := CopyCatalog.action_reason(&"forge.smelt_output_full") if output_full else ""
+	if _smelt_custom_quantity == 0:
+		reason = GameText.interface("trade.quantity_invalid")
 
 	smelt_table.present_state({
 		"from_mat": _smelt_from,
@@ -1047,7 +1057,7 @@ func _present_smelt_table() -> void:
 		"req_in": int(required.input),
 		"req_gold": int(required.gold),
 		"can_smelt": can_smelt,
-		"batch_index": _smelt_batch_index,
+		"batch_index": -1 if _smelt_custom_quantity >= 0 else _smelt_batch_index,
 		"smelt_level": int(_forge.get("smelt_level", 0)),
 		"unit_in": int(ratio.input),
 		"unit_out": int(ratio.output),

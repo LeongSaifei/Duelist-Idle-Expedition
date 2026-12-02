@@ -3,6 +3,7 @@
   "items": [
     {
       "id": "timber_bundle",
+      "daily_purchase_limit": 12,
       "category": "supplies",
       "rarity": "common",
       "camp": 1,
@@ -21,6 +22,7 @@
     },
     {
       "id": "sandglass",
+      "daily_purchase_limit": 2,
       "category": "supplies",
       "rarity": "rare",
       "camp": 1,
@@ -39,11 +41,12 @@
     },
     {
       "id": "fortune_omamori",
+      "daily_purchase_limit": 6,
       "category": "supplies",
       "rarity": "rare",
       "camp": 1,
       "staple": true,
-      "buy_base": 130,
+      "buy_base": 650,
       "sell_base": 54,
       "use_kind": "charm_fortune",
       "use_label": "[[term:VERBS/use]][[term:ITEMS/fortune_omamori]]",
@@ -57,6 +60,7 @@
     },
     {
       "id": "artisan_crate",
+      "daily_purchase_limit": 4,
       "category": "supplies",
       "rarity": "rare",
       "camp": 2,
@@ -132,6 +136,7 @@
       "category": "supplies",
       "rarity": "uncommon",
       "camp": 1,
+      "daily_purchase_limit": 4,
       "staple": true,
       "buy_base": 96,
       "sell_base": 38,

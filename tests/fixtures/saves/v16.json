@@ -194,6 +194,7 @@
 		"day": 0,
 		"offers": [],
 		"restock_count": 0,
+		"purchased_today": {},
 		"stats": {
 			"bought_total": 0,
 			"gold_earned": 0,

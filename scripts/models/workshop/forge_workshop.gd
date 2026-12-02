@@ -248,7 +248,7 @@ static func smelt_batch_quote(ratio: Dictionary, batches: int, discount: float) 
 	return {
 		"input": int(ratio.unit_in) * batches,
 		"output": int(ratio.unit_out) * batches,
-		"gold": _price_with_discount(SMELT_BASE_GOLD * batches, discount),
+		"gold": maxi(3 * batches, _price_with_discount(SMELT_BASE_GOLD * batches, discount)),
 	}
 
 
@@ -263,7 +263,7 @@ static func max_smelt_batches(ratio: Dictionary, discount: float, source: int, g
 	# The total is discounted and rounded once. Searching it preserves the exact executable quote.
 	while lower < upper:
 		var mid := lower + (upper - lower + 1) / 2
-		if _price_with_discount(SMELT_BASE_GOLD * mid, discount) <= gold:
+		if int(smelt_batch_quote(ratio, mid, discount).gold) <= gold:
 			lower = mid
 		else:
 			upper = mid - 1

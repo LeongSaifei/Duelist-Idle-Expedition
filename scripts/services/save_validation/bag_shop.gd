@@ -149,6 +149,15 @@ static func _shop_block(source: Variant) -> Dictionary:
 		return {}
 	if not Format.whole(source.get("restock_count", 0), 0, BagShop.MAX_DAILY_RESTOCKS):
 		return {}
+	var raw_purchases: Variant = source.get("purchased_today", {})
+	if not raw_purchases is Dictionary:
+		return {}
+	var purchased_today := {}
+	for key: Variant in raw_purchases:
+		if not key is String or not Format.whole(raw_purchases[key], 0, BagShop.MAX_STACK):
+			return {}
+		if BagShop.daily_purchase_limit(key) > 0:
+			purchased_today[key] = int(raw_purchases[key])
 	var raw_offers: Variant = source.get("offers", [])
 	if not raw_offers is Array or (raw_offers as Array).size() > BagShop.DAILY_OFFER_COUNT:
 		return {}
@@ -214,6 +223,7 @@ static func _shop_block(source: Variant) -> Dictionary:
 		"day": int(source.get("day", 0)),
 		"restock_count": int(source.get("restock_count", 0)),
 		"offers": offers,
+		"purchased_today": purchased_today,
 		"order": order,
 		"stats": {
 			"bought_total": int(raw_stats.get("bought_total", 0)),

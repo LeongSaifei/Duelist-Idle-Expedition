@@ -363,8 +363,8 @@ func bag_mark_seen(item_id := "") -> Dictionary:
 
 
 
-func shop_buy_daily(slot_idx: int) -> bool:
-	return ShopTransactions.buy_daily(self, slot_idx)
+func shop_buy_daily(slot_idx: int, qty := 1) -> bool:
+	return ShopTransactions.buy_daily(self, slot_idx, qty)
 
 
 func shop_buy_staple(item_id: String, qty := 1) -> bool:

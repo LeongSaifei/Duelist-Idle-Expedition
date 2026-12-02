@@ -9,18 +9,18 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
-static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
+static func buy_daily(model: RefCounted, slot_idx: int, count := 1) -> bool:
 	var state: Dictionary = model.state
 	var day: int = model.journey_day()
 	var cal_ctx := Data.Calendar.context_of(model)
-	var quote := BagShop.purchase_quote(state, day, "shop_buy_daily", str(slot_idx), 1, cal_ctx)
+	var quote := BagShop.purchase_quote(state, day, "shop_buy_daily", str(slot_idx), count, cal_ctx)
 	if not quote.ok:
 		return false
 	var row: Dictionary = BagShop.ensure_daily_offers(state, day, cal_ctx)[slot_idx]
 	var price := int(quote.gold_cost)
 	var kind := String(row.kind)
 	var target_id := String(row.target_id)
-	var qty := int(row.qty)
+	var qty := int(row.qty) * count
 	var label := target_id
 	if kind == "material":
 		Rewards.grant(model, {"materials": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
@@ -32,8 +32,10 @@ static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
 		Rewards.grant(model, {"items": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
 		label = String(BagShop.item_def(target_id).get("name", target_id))
 	state.gold = int(state.gold) - price
-	row["bought"] = int(row.bought) + 1
-	_record_purchase(model, 1, price, GameText.interface("shop_transactions.buy_daily") % label)
+	row["bought"] = int(row.bought) + count
+	if kind == "item":
+		BagShop.record_limited_purchase(state, target_id, qty)
+	_record_purchase(model, count, price, GameText.interface("shop_transactions.buy_daily") % label)
 	model._check_achievements()
 	model.notify_message(GameText.interface("shop_transactions.buy_daily_2") % [label, price])
 	model.notify_changed()
@@ -42,14 +44,16 @@ static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
 
 static func buy_staple(model: RefCounted, item_id: String, qty := 1) -> bool:
 	var state: Dictionary = model.state
-	var quote := BagShop.purchase_quote(state, model.journey_day(), "shop_buy_staple", item_id, qty)
+	var quote := BagShop.purchase_quote(state, model.journey_day(), "shop_buy_staple", item_id, qty, Data.Calendar.context_of(model))
 	if not quote.ok:
 		return false
+	BagShop.ensure_daily_offers(state, model.journey_day(), Data.Calendar.context_of(model))
 	var def := BagShop.item_def(item_id)
 	var total := int(quote.gold_cost)
 	var count := int(quote.qty)
 	state.gold = int(state.gold) - total
 	Rewards.grant(model, {"items": {item_id: count}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
+	BagShop.record_limited_purchase(state, item_id, count)
 	_record_purchase(model, count, total, GameText.interface("shop_transactions.buy_staple") % [String(def.name), count])
 	model.notify_message(GameText.interface("shop_transactions.buy_staple_2") % [String(def.name), count, total])
 	model.notify_changed()
@@ -78,13 +82,13 @@ static func sell_item(model: RefCounted, item_id: String, qty := 1) -> bool:
 	var def := BagShop.item_def(item_id)
 	if def.is_empty():
 		return false
-	var offer := BagShop.can_sell_item_qty(state, item_id, 1)
-	if not bool(offer.ok):
-		return false
-	var count := clampi(qty, 1, int(offer.max_qty))
-	if count <= 0:
+	var offer := BagShop.can_sell_item_qty(state, item_id, qty)
+	var count := qty
+	if not bool(offer.ok) or count <= 0:
 		return false
 	var payout := BagShop.item_sell_price(state, item_id) * count
+	if not BagShop.can_credit_sale(state, payout):
+		return false
 	BagShop.remove_item(state, item_id, count)
 	var osuzu_note := String(def.get("osuzu_note", ""))
 	var fb: String = CopyCatalog.FEEDBACK["sell_item_fmt"] % [String(def.name), count, payout]
@@ -99,11 +103,11 @@ static func sell_material(model: RefCounted, mat_id: String, qty := 1) -> bool:
 	if not BagShop.MATERIAL_SELL_BASE.has(mat_id):
 		return false
 	var have: int = model.material_amount(mat_id)
-	var count := clampi(qty, 1, have)
-	if have <= 0 or count <= 0:
+	var count := qty
+	if count > have or count <= 0:
 		return false
 	var payout := BagShop.material_sell_price(state, mat_id) * count
-	if not model._spend_material(mat_id, count):
+	if not BagShop.can_credit_sale(state, payout) or not model._spend_material(mat_id, count):
 		return false
 	return _settle_sale(model, count, payout,
 		GameText.interface("shop_transactions.sell_material") % [Data.material_name(mat_id), count],

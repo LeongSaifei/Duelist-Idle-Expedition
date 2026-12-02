@@ -56,19 +56,27 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 		"bag_use":
 			return BagItemUse.availability(model, id, option)
 		"shop_buy_daily", "shop_buy_staple", "shop_restock":
-			var qty := int(option) if option.is_valid_int() else 1
-			return BagShop.purchase_quote(state, model.journey_day(), action, id, qty)
+			var qty := 1 if option.is_empty() else (int(option) if option.is_valid_int() else 0)
+			return BagShop.purchase_quote(state, model.journey_day(), action, id, qty, model.camp_calendar_context)
 		"shop_sell_item":
-			var sell_chk := BagShop.can_sell_item_qty(state, id, 1)
+			var qty := 1 if option.is_empty() else (int(option) if option.is_valid_int() else 0)
+			var sell_chk := BagShop.can_sell_item_qty(state, id, qty)
+			if qty <= 0:
+				code = &"bag_shop.stock_shortfall"
 			if not bool(sell_chk.ok):
 				reason = String(sell_chk.reason)
+			elif qty > 0 and not BagShop.can_credit_sale(state, qty * BagShop.item_sell_price(state, id)):
+				reason = GameText.interface("trade.quantity_unavailable")
 		"shop_sell_material":
 			if not BagShop.MATERIAL_SELL_BASE.has(id):
 				reason = CopyCatalog.FEEDBACK["material_unsellable"]
 			else:
 				var have: int = int(state.wood) if id == "wood" else model.material_amount(id)
-				if have <= 0:
+				var qty := 1 if option.is_empty() else (int(option) if option.is_valid_int() else 0)
+				if qty <= 0 or qty > have:
 					code = &"bag_shop.stock_shortfall"
+				elif not BagShop.can_credit_sale(state, qty * BagShop.material_sell_price(state, id)):
+					reason = GameText.interface("trade.quantity_unavailable")
 		"shop_sell_inscription":
 			var uid := int(id) if id.is_valid_int() else -1
 			var ins := ForgeWorkshop.inscription_by_uid(state, uid)
@@ -126,7 +134,7 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 			var bag_out: Dictionary = model.bag_use(id, option)
 			result.merge(bag_out, true)
 		"shop_buy_daily":
-			result.ok = model.shop_buy_daily(int(id))
+			result.ok = model.shop_buy_daily(int(id), 1 if option.is_empty() else int(option))
 		"shop_buy_staple":
 			var qty := int(option) if option.is_valid_int() else 1
 			result.ok = model.shop_buy_staple(id, qty)
