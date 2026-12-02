@@ -375,7 +375,7 @@ func _position_team_tabs() -> void:
 		return
 	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
 	team_tabs.set_battle_style(in_battle)
-	team_tabs.visible = in_battle and not battle_layer.command_menu_available
+	team_tabs.visible = in_battle and (not battle_layer.command_menu_available or is_team_fighting(viewing_team))
 	if in_battle:
 		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		team_tabs.offset_left = 14.0
@@ -428,7 +428,11 @@ func _on_tab_viewed(index: int) -> void:
 			deployment_cancel_requested.emit()
 			return
 	# 点了一个已经没有战场的队（比如刚结算完返回地图）：退回地图，不要显示空战场。
-	viewing_team = index if index < 0 or team_snaps.has(index) else -1
+	if index >= 0 and not team_snaps.has(index):
+		viewing_team = -1
+		_set_selected_team(index, true)
+	else:
+		viewing_team = index
 	if viewing_team >= 0:
 		_set_selected_team(viewing_team, false)
 	_refresh_tabs()
@@ -471,6 +475,10 @@ func _refresh_tabs() -> void:
 	var single_in_battle := in_battle and team_snaps.size() == 1
 	if single_in_battle:
 		team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false)
+		if is_team_fighting(viewing_team):
+			var other := 1 - viewing_team
+			team_tabs.set_tab(other, CopyCatalog.EXPEDITION["prepare_team"] % Glossary.team_name(other), false)
+			keep.append(other)
 		team_tabs.drop_extra(keep)
 		team_tabs.select(viewing_team)
 		team_tabs.visible = true

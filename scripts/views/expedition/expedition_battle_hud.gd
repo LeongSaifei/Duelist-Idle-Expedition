@@ -908,9 +908,9 @@ static func present_team_navigation(host: Control, current_team: int, snapshots:
 		if current:
 			button.text = copy["team_current"]
 		else:
-			button.text = TeamStatus.label(snapshot)
+			button.text = copy["prepare_team"] % Glossary.team_name(index) if idle else TeamStatus.label(snapshot)
 		button.accessibility_name = "%s，%s" % [Glossary.team_name(index), button.text]
-		button.disabled = current or idle
+		button.disabled = current or (idle and host._is_deploying)
 		button.add_theme_color_override("font_disabled_color", _alert_ink(host) if current else host._hud_palette.muted)
 		button.add_theme_color_override("icon_disabled_color", Color.WHITE if current else Color(1, 1, 1, 0.48))
 
