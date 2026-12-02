@@ -2,4 +2,4 @@
 # Configure locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 # Wave G2: normalize data/**/*.json to canonical 2-space LF JSON (.editorconfig)
-5556cd3bd652789d9e401ce305b90320e87646cf
+3046ea82666e7d55a3706f1535224a4065f04b1c
