@@ -10,7 +10,7 @@
 /.claude/ @LeongSaifei
 /.codex/ @LeongSaifei
 /.cursor/rules/ @LeongSaifei
-/.agents/skills/verify-and-deliver/ @LeongSaifei
+/.agents/skills/ @LeongSaifei
 /.githooks/ @LeongSaifei
 /.github/ @LeongSaifei
 /.editorconfig @LeongSaifei
@@ -24,6 +24,7 @@
 /tools/check_*.py @LeongSaifei
 /tools/sync_docs_generated.py @LeongSaifei
 /tools/api_doc_extractor.py @LeongSaifei
+/tools/doc_context.py @LeongSaifei
 /tools/format_data_json.py @LeongSaifei
 /tools/worktree_sync.py @LeongSaifei
 /tools/standards_ratchet.json @LeongSaifei

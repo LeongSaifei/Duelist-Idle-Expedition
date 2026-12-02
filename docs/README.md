@@ -13,7 +13,7 @@
 flowchart TB
     Root["根目录入口\nREADME.md（项目首页） / AGENTS.md（开发与 Agent 守则）"]
     Core["全仓总纲（docs/ 根目录）\nGLOSSARY.md · INTERFACES.md · ASSET_ORGANIZATION.md · doc_map.json"]
-    Auto["代码驱动自动生成层\nsync_docs_generated.py（18 区块，含 docs/api/ 与测试矩阵） + check_glossary.py --write-docs"]
+    Auto["代码驱动自动生成层\nsync_docs_generated.py（19 区块，含 docs/api/、测试矩阵与 llms.txt） + check_glossary.py --write-docs"]
     Dev["development/\n启动导出 · 内容注册 · 工程规范 · 验收 · 文档指南 · 存档修复"]
     UI["UI/\n设计理念 · 各页单正文规范（图鉴/行囊/商铺/本阵/锻造/居所/远征/历书/设置）"]
     GP["gameplay/\n现行养成经济 · 双队远征 · 战利品 · 成就 · 36 邻里 · 四季天气"]

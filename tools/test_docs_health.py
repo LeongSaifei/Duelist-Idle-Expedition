@@ -11,6 +11,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS_DIR))
 import check_docs_health as cdh  # type: ignore
 import api_doc_extractor as api_docs  # type: ignore
+import doc_context  # type: ignore
 import sync_docs_generated as sdg  # type: ignore
 
 
@@ -96,14 +97,29 @@ class DocsHealthTests(unittest.TestCase):
         self.assertIn("/api/catalog", http_md)
         self.assertIn("/api/save", http_md)
 
-        self.assertGreaterEqual(len(sdg.BLOCKS), 18)
+        self.assertGreaterEqual(len(sdg.BLOCKS), 19)
         self.assertIn("api_overview", sdg.BLOCKS)
         self.assertIn("api_services", sdg.BLOCKS)
         self.assertIn("api_content_editor_http", sdg.BLOCKS)
         self.assertIn("test_coverage_matrix", sdg.BLOCKS)
+        self.assertIn("llms_index", sdg.BLOCKS)
         matrix_md = sdg._render_test_coverage_matrix()
         self.assertIn("tests/architecture/", matrix_md)
         self.assertIn("tests/test_registry.json", matrix_md)
+        llms_md = sdg._render_llms_index()
+        self.assertIn("docs/api/README.md", llms_md)
+        self.assertIn(".agents/skills/add-gameplay-action/SKILL.md", llms_md)
+
+    def test_doc_context_router_path_and_search_modes(self) -> None:
+        ctx = doc_context.context_for_paths(["scripts/views/forge/forge_page.gd"])
+        self.assertIn("scripts/views/AGENTS.md", ctx["agents"])
+        self.assertIn("docs/UI/forge-workshop.md", ctx["spec_docs"])
+        self.assertIn(".agents/skills/add-ui-page/SKILL.md", ctx["skills"])
+        self.assertTrue(ctx["qa_gates"])
+
+        res = doc_context.search_docs("forge_smelt")
+        self.assertTrue(res["hits"])
+        self.assertEqual(res["hits"][0]["file"], "docs/api/actions.md")
 
 
 if __name__ == "__main__":

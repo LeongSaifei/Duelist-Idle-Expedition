@@ -5,6 +5,11 @@
 
 下文 `shell` 指主场景 `scripts/main.gd` 实例；在其 `_ready()` 完成后接入。本页维护**手写架构语义与接入边界**；服务、契约、动作域、共享 UI 原语与内容编辑器 HTTP 的精确方法签名与路由表由源码自动抽取至 [docs/api/](api/README.md)。
 
+> **TL;DR（30 秒不变量速览）**
+> 1. **零 Autoload + 严格 6 层 DAG**：跨系统服务一律经 `AppServices.of(self)` 获取；`views` 只消费快照副本并发信号，严禁直接 `preload("res://scripts/models/...")`。
+> 2. **玩法动作与快照边界**：玩家操作统一走 `GameModel.availability/execute(action, id)` → `ActionRegistry`（6 域）；`snapshot()` 必须纯只读零副作用；启动/读档/切页绝不自动开战。
+> 3. **精确签名查 `docs/api/`**：先跑 `python3 tools/doc_context.py <路径或符号>` 定位目标章节与门禁，改接口后必跑 `python3 tools/sync_docs_generated.py`。
+
 ## 核心系统服务骨架（`AppServices / AppEventBus / AudioService / InputRouter / PageRegistry / ActionRegistry`）
 
 跨模块通用基础设施统一收口于非 Autoload 显式容器 `AppServices`（由 `scripts/main.gd` 装配并挂载在场景树根元数据中，保证无头单元测试 100% 隔离）：
