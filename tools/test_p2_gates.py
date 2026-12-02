@@ -104,6 +104,34 @@ class GovernanceGateTests(unittest.TestCase):
             ["硬编码文案"],
         )
 
+    def test_coding_style_red_line_19_accepts_valid_and_rejects_bad_names(self):
+        good = (
+            "## Valid script\n"
+            "class_name GoodService\n"
+            "extends RefCounted\n"
+            "signal state_changed(rev: int)\n"
+            "func do_work() -> void:\n\tpass\n"
+            "func _helper_step() -> void:\n\tpass\n"
+        )
+        self.assertEqual(
+            check_engineering_standards.check_coding_style_text("scripts/services/good_service.gd", good),
+            [],
+        )
+        bad = (
+            "## Bad script\n"
+            "class_name bad_service\n"
+            "extends RefCounted\n"
+            "signal StateChanged()\n"
+            "func DoWork() -> void:\n\tpass\n"
+        )
+        errs = check_engineering_standards.check_coding_style_text("scripts/services/BadFile.gd", bad)
+        joined = "\n".join(errs)
+        self.assertEqual(len(errs), 4)
+        self.assertIn("BadFile", joined)
+        self.assertIn("bad_service", joined)
+        self.assertIn("StateChanged", joined)
+        self.assertIn("DoWork", joined)
+
     def test_codex_hooks_config_and_anti_bypass_guard(self):
         import json
         root = Path(__file__).resolve().parents[1]

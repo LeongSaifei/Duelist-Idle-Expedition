@@ -28,8 +28,8 @@
     },
     {
       "id": "qa_and_gates",
-      "paths": ["tools/run_qa.py", "tools/check_*.py", "tools/standards_ratchet.json", ".githooks/**", ".codex/**"],
-      "docs": ["docs/development/testing.md", "docs/development/engineering-standards.md"]
+      "paths": [".editorconfig", "tools/run_qa.py", "tools/check_*.py", "tools/standards_ratchet.json", ".githooks/**", ".codex/**", ".claude/**"],
+      "docs": ["docs/development/testing.md", "docs/development/engineering-standards.md", "docs/development/coding-style.md"]
     },
     {
       "id": "content_editor",

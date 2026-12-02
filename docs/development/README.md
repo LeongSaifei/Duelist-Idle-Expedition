@@ -9,6 +9,7 @@
 | [打开网页内容编辑器](content-registration.md#使用本地内容编辑器) | 在浏览器编辑人物、魔物、邻里与共用对白、成就、图鉴、远征、美术、物品、文案和术语，预览差异并运行隔离存档验证 |
 | [游戏内容注册指南](content-registration.md) | 用现有条目追踪内容登记、稳定 ID、图鉴来源、共享素材与运行验证 |
 | [工程目录](project-structure.md) | MVC 分层、核心服务、场景、素材与工具目录职责 |
+| [代码编写规范](coding-style.md) | GDScript / Shader / Python 命名、文件结构顺序、静态类型、函数体量、注释与错误处理约定 |
 | [工程性能与统一服务规范](engineering-standards.md) | 零 Autoload 服务骨架、待机省电、静态缓存清理与 DRY 单源原语 |
 | [游戏音频](audio.md) | 分轨与试听、场景曲谱、器物拟音、角色招式与实机验收 |
 | [检查与验收](testing.md) | 词典门禁、目录检查、导入、单元测试、实机预览与专项入口 |

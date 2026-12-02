@@ -1,6 +1,6 @@
 # AGENTS.md / 远征旅团开发与协同守则
 
-本文件是全仓开发与多人 / 多 AI Agent（Codex、Claude Code、Antigravity、Cursor、GitHub Copilot 等）协作的唯一最高宪法，适用于功能、数值、文案、界面、素材、测试与文档改动。快速上手见 [协作指南](CONTRIBUTING.md)，专题规范见 [文档导航](docs/README.md)，文档写法与自动生成流程见 [文档编写指南](docs/development/documentation-guide.md)；修改 `scripts/views/`、`scripts/models/`、`tools/` 时须同时遵守各目录下就近生效的子 `AGENTS.md`。
+本文件是全仓开发与多人 / 多 AI Agent（Codex、Claude Code、Antigravity、Cursor、GitHub Copilot 等）协作的唯一最高宪法，适用于功能、数值、文案、界面、素材、测试与文档改动。快速上手见 [协作指南](CONTRIBUTING.md)，日常编码风格见 [代码编写规范](docs/development/coding-style.md)，专题规范见 [文档导航](docs/README.md)，文档写法与自动生成流程见 [文档编写指南](docs/development/documentation-guide.md)；修改 `scripts/views/`、`scripts/models/`、`tools/` 时须同时遵守各目录下就近生效的子 `AGENTS.md`。
 
 ---
 

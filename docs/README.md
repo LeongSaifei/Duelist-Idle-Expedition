@@ -41,7 +41,7 @@ flowchart TB
 | 想做什么 | 先读入口 | 配套文档 |
 | --- | --- | --- |
 | 了解项目全貌、快捷键与启动方式 | [项目首页](../README.md) | [启动与导出](development/getting-started.md) |
-| 新手 / AI Agent 开工前必读守则 | [AGENTS.md](../AGENTS.md) | [术语词典与文案规范](GLOSSARY.md) |
+| 新手 / AI Agent 开工前必读守则 | [AGENTS.md](../AGENTS.md) | [代码编写规范](development/coding-style.md) · [术语词典与文案规范](GLOSSARY.md) |
 | 新增、改写或自动同步项目文档 | [文档编写与自动化维护指南](development/documentation-guide.md) | [代码→文档映射表](doc_map.json) |
 | 打开网页编辑器，查找、编辑与验证游戏内容 | [网页内容编辑器](development/content-registration.md#使用本地内容编辑器) | [根目录启动入口](../README.md#网页内容编辑器) |
 | 新增成就、物品、邻里、角色、魔物、关卡或美术，核对图鉴收录 | [游戏内容注册指南](development/content-registration.md) | [检查与验收](development/testing.md) |

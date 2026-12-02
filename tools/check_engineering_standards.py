@@ -48,6 +48,12 @@ CODE_DIR_MAX_FILES_TARGET = 24
 SCRIPTS_MAX_DEPTH = 4
 FORBIDDEN_DIR_NAMES = {"utils", "helpers", "misc", "common"}
 CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+SNAKE_CASE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+PASCAL_CASE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
+GD_FUNC_NAME_RE = re.compile(r"^_?[a-z][a-z0-9_]*$")
+GD_CLASS_DECL_RE = re.compile(r"^class_name\s+([A-Za-z0-9_]+)\b")
+GD_FUNC_DECL_RE = re.compile(r"^(?:\t*)(?:static\s+)?func\s+([A-Za-z0-9_]+)\s*\(")
+GD_SIGNAL_DECL_RE = re.compile(r"^(?:\t*)signal\s+([A-Za-z0-9_]+)\b")
 
 
 def _split_top_level(text: str) -> list[str]:
@@ -505,6 +511,46 @@ def check_hard_red_lines() -> list[str]:
                     f"scripts/{'/'.join(rel_parts)}: forbidden generic directory name '{d.name}' (group by feature/domain instead)"
                 )
 
+    # Red line 19: coding style naming hygiene (snake_case files/funcs/signals, PascalCase class_name)
+    errors.extend(check_coding_style_hygiene())
+
+    return errors
+
+
+def check_coding_style_text(rel: str, text: str) -> list[str]:
+    """Validate GDScript naming conventions for a single file (Red line 19)."""
+    errors: list[str] = []
+    stem = Path(rel).stem
+    if not SNAKE_CASE_RE.match(stem):
+        errors.append(f"{rel}: filename stem '{stem}' must be snake_case (see docs/development/coding-style.md)")
+    for idx, line in enumerate(text.splitlines(), 1):
+        mc = GD_CLASS_DECL_RE.match(line)
+        if mc and not PASCAL_CASE_RE.match(mc.group(1)):
+            errors.append(f"{rel}:{idx}: class_name '{mc.group(1)}' must be PascalCase")
+        mf = GD_FUNC_DECL_RE.match(line)
+        if mf and not GD_FUNC_NAME_RE.match(mf.group(1)):
+            errors.append(f"{rel}:{idx}: func '{mf.group(1)}' must be snake_case (optional leading '_')")
+        ms = GD_SIGNAL_DECL_RE.match(line)
+        if ms and not SNAKE_CASE_RE.match(ms.group(1)):
+            errors.append(f"{rel}:{idx}: signal '{ms.group(1)}' must be snake_case")
+    return errors
+
+
+def check_coding_style_hygiene() -> list[str]:
+    """Red line 19: zero-false-positive naming conventions across scripts/ and tools/."""
+    errors: list[str] = []
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        errors.extend(check_coding_style_text(rel, gd.read_text(encoding="utf-8")))
+    tools_root = ROOT / "tools"
+    if tools_root.is_dir():
+        for py in sorted(tools_root.rglob("*.py")):
+            if "__pycache__" in py.parts:
+                continue
+            stem = py.stem
+            if stem != "__init__" and not SNAKE_CASE_RE.match(stem):
+                rel = py.relative_to(ROOT).as_posix()
+                errors.append(f"{rel}: Python module stem '{stem}' must be snake_case (see docs/development/coding-style.md)")
     return errors
 
 
@@ -785,7 +831,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(
-        "ENGINEERING STANDARDS OK: 18 hard red lines passed; ratchet metrics "
+        "ENGINEERING STANDARDS OK: 19 hard red lines passed; ratchet metrics "
         f"(>2000L={current['max_large_script_count']}, "
         f"StyleBoxFlat={current['views_stylebox_flat_new_max']}, "
         f"tween={current['views_bare_create_tween_max']}, "
