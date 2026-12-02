@@ -15,7 +15,7 @@ python3 tools/run_qa.py --changed
 python3 tools/run_qa.py              # 合并前建议加跑 --full
 ```
 
-> **提示**：如果你使用 **Codex** 或 **Claude Code**，仓库内置的 `.codex/hooks.json` 与 `.claude/settings.json` 会在签出后自动挂载运行期拦截钩子，无需额外配置；Cursor 与 Copilot 会自动加载 `.cursor/rules/project-standards.mdc` 与 `.github/copilot-instructions.md`。
+> **提示**：仓库已为 **Codex**（`.codex/hooks.json`）、**Antigravity**（`.agents/hooks.json`）与 **Claude Code**（`.claude/settings.json`）配置三端共用的运行期钩子与 `.agents/skills/` 技能包，签出后自动挂载；Cursor 与 Copilot 会自动加载 `.cursor/rules/project-standards.mdc` 与 `.github/copilot-instructions.md`。
 
 ---
 

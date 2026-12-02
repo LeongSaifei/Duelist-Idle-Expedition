@@ -28,7 +28,7 @@
     },
     {
       "id": "qa_and_gates",
-      "paths": [".editorconfig", "tools/run_qa.py", "tools/check_*.py", "tools/standards_ratchet.json", "tests/test_registry.json", "tests/test_runner.gd", ".githooks/**", ".codex/**", ".claude/**"],
+      "paths": [".editorconfig", "tools/run_qa.py", "tools/check_*.py", "tools/standards_ratchet.json", "tests/test_registry.json", "tests/test_runner.gd", ".githooks/**", ".codex/**", ".claude/**", ".agents/hooks.json"],
       "docs": ["docs/development/testing.md", "docs/development/test-matrix.md", "docs/development/engineering-standards.md", "docs/development/coding-style.md"]
     },
     {

@@ -187,6 +187,23 @@ class GovernanceGateTests(unittest.TestCase):
         self.assertIsNone(codex_guard.check_shell_command("git commit -m 'normal commit'"))
         self.assertIsNone(codex_guard.check_shell_command("python3 tools/run_qa.py"))
 
+        # Verify shared SessionStart guidance advertises llms.txt, doc_context.py, and skills
+        msg = codex_guard.build_session_start_message()
+        self.assertIn("llms.txt", msg)
+        self.assertIn("tools/doc_context.py", msg)
+        self.assertIn("add-gameplay-action", msg)
+
+        # Verify Antigravity workspace hooks (.agents/hooks.json) and JSON protocol compatibility
+        agy_hooks = json.loads((root / ".agents" / "hooks.json").read_text(encoding="utf-8"))
+        self.assertIn("expedition-guild-guardrails", agy_hooks)
+        spec = agy_hooks["expedition-guild-guardrails"]
+        self.assertIn("SessionStart", spec)
+        self.assertIn("Stop", spec)
+        self.assertEqual(
+            codex_guard._extract_command({"toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -n -m x"}}}),
+            "git commit -n -m x",
+        )
+
     def test_claude_settings_hooks_and_commit_msg_validator(self):
         import json
         import check_commit_msg
