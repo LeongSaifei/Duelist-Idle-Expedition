@@ -1,7 +1,7 @@
 <!-- doc-meta: kind=runbook status=active -->
 # 检查与验收
 
-[开发文档](README.md) · [素材整理规范](../ASSET_ORGANIZATION.md) · [统一术语词典与文案规范](../GLOSSARY.md)
+[开发文档](README.md) · [测试覆盖矩阵与编写规范](test-matrix.md) · [素材整理规范](../ASSET_ORGANIZATION.md) · [统一术语词典与文案规范](../GLOSSARY.md)
 
 从仓库根目录执行命令。以下 `Godot` 表示本机 Godot 4.7.2 可执行文件；macOS 通常为 `/Applications/Godot.app/Contents/MacOS/Godot`。
 
@@ -29,7 +29,7 @@ python3 tools/install_hooks.py
 | 阶段 | 命令或 GitHub 检查 | 覆盖范围 |
 | --- | --- | --- |
 | 日常开发 | `python3 tools/run_qa.py` | 静态规则（含防棘轮倒退、导出包体预算、内容管线含采集/掉落跨表校验）和核心运行回归（含数据表与视图脚本字库字形覆盖、无头性能基准门禁），自动生成绑定当前 `HEAD` 的 `receipt.md` 验收回执 |
-| 静态门禁 | `python3 tools/run_qa.py --static`，**QA / Static** | 素材、术语、角色、14 条工程硬红线（含静态 `res://` 与 `.gdshader.uid` 完整性、零重复 `class_name`、运行时禁裸 `print()`）、棘轮单调性（含 `views_hardcoded_cjk_max`）、导出包体预算、内容管线跨表引用、悬停规则、归档哈希及误提交产物；PR 阶段同时核对新增视图脚本零债务与零硬编码中文 |
+| 静态门禁 | `python3 tools/run_qa.py --static`，**QA / Static** | 素材、术语、角色、19 条工程硬红线（含 6 层 DAG、零孤儿测试、命名卫生、图标/字体直载禁令、静态 `res://` 与 `.uid` 完整性、运行时禁裸 `print()`）、棘轮单调性（含 `views_hardcoded_cjk_max`）、导出包体预算、内容管线跨表引用、悬停规则、归档哈希及误提交产物；PR 阶段同时核对新增视图脚本零债务与零硬编码中文 |
 | 合并前 | `python3 tools/run_qa.py --full`，**QA / Headless** | 冷导入、核心与综合回归、编辑器、棋盘、角色图录、背景和战斗专项。CI 已独立执行静态作业，因此运行时作业使用 `--full --runtime-only` |
 | Windows 源码启动 | **QA / Windows launcher** | Windows 本机启动、首次导入、复用与修复缓存 |
 | 原生桌面 | `python3 tools/run_qa.py --full --native` | 原生窗口鼠标和键盘、窗口切换、启动与首次打开计时 |

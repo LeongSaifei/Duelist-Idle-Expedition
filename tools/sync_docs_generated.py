@@ -290,6 +290,110 @@ def _render_expedition_drops_summary() -> str:
     return note + _md_table(["维度", "当前实测配置", "数据来源"], rows)
 
 
+def _render_test_coverage_matrix() -> str:
+    """Render live functional-domain <-> automated test coverage matrix."""
+    import run_qa  # type: ignore
+
+    std_runtime = run_qa._runtime_gates(["Godot", "--path", "."], "Godot", False, Path(".local/artifacts/qa"))
+    full_runtime = run_qa._runtime_gates(["Godot", "--path", "."], "Godot", True, Path(".local/artifacts/qa"))
+    std_names = {g.name for g in std_runtime}
+    default_qa_part = "\n".join(" ".join(str(x) for x in g.command) + " " + g.name for g in std_runtime)
+    full_qa_part = "\n".join(
+        " ".join(str(x) for x in g.command) + " " + g.name for g in full_runtime if g.name not in std_names
+    )
+    runner_text = (ROOT / "tests/test_runner.gd").read_text(encoding="utf-8")
+    battle_text = (
+        (ROOT / "tools/check_battle_integration.py").read_text(encoding="utf-8")
+        if (ROOT / "tools/check_battle_integration.py").is_file()
+        else ""
+    )
+    reg_raw = json.loads((ROOT / "tests/test_registry.json").read_text(encoding="utf-8"))
+    native_set = set(str(x) for x in reg_raw.get("native", []))
+    bench_set = set(str(x) for x in reg_raw.get("manual_bench", []))
+
+    def _gd_channel(rel: str) -> str:
+        sub = rel.removeprefix("tests/")
+        stem = Path(rel).stem
+        if rel in native_set:
+            return "原生桌面（`--native`）"
+        if rel in bench_set:
+            return "手工基准（`manual_bench`）"
+        if sub in default_qa_part or stem in default_qa_part:
+            return "默认回归（`run_qa`）"
+        if sub in full_qa_part or stem in full_qa_part:
+            return "全量运行（`--full`）"
+        if sub in runner_text or stem in runner_text:
+            return "`test_runner`（`--full`）"
+        if sub in battle_text or stem in battle_text:
+            return "`battle_integration`（`--full`）"
+        return "独立入口"
+
+    domain_specs: list[tuple[str, str, str]] = [
+        ("核心服务、编译与性能", "tests/architecture/", "全脚本静态编译、AppServices/SaveStore v5–v16 迁移与损坏档、性能预算"),
+        ("玩法模型与成长经济", "tests/gameplay/,tests/models/", "本阵、招贤、锻造坊、行囊/商铺、采集、战利品掉落与功能补给"),
+        ("综合回归主控与基建（5,404+ 断言）", "tests/test_runner.gd,tests/test_framework.gd", "断言基建与经济、养成、编队、图鉴、功绩阁、邻里、排版与布局端到端串联回归"),
+        ("营地与邻里界面", "tests/ui/camp/", "本阵大厅、桌面营地条、36 邻里互动、历书与天气表现"),
+        ("远征与编队界面", "tests/ui/expedition/", "双队远征、编队拖放、备战成长面板、角色预览与地标"),
+        ("商铺、行囊、锻造与图鉴界面", "tests/ui/shop_codex/", "行囊、商铺、锻造坊、图鉴分卷、功绩阁排版与徽章像素验收"),
+        ("共享 UI 架构、排版、图标与设置", "tests/ui/shared/", "1120 × 700 几何不变量、字库覆盖、混排、图标动效、设置页与主题"),
+        ("战斗核心与 PVE 关卡", "tests/battle_core/,tests/pve/", "点圆碰撞、地形导航、预计算缓冲、技能数值与关卡集成"),
+        ("战斗表现与地图主题", "tests/battle_art/", "镜头追踪、受击特效、抛射物、地图岛屿、桥梁落脚与 30 套主题"),
+        ("角色精灵与背景资产", "tests/sprites/,tests/backgrounds/", "高清角色帧、动作样式、行走周期、背景图层与动态动画"),
+    ]
+
+    gd_tests = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").rglob("test_*.gd"))
+    rows: list[list[str]] = []
+    counted_gd: set[str] = set()
+    for label, prefixes, scope in domain_specs:
+        pref_list = [p.strip() for p in prefixes.split(",")]
+        matched = [
+            rel
+            for rel in gd_tests
+            if any((rel == p if p.endswith(".gd") else rel.startswith(p)) for p in pref_list)
+        ]
+        counted_gd.update(matched)
+        channels = sorted({_gd_channel(rel) for rel in matched})
+        rows.append(
+            [
+                label,
+                f"`{prefixes.replace(',', '` · `')}`",
+                str(len(matched)),
+                " / ".join(channels) if channels else "—",
+                scope,
+            ]
+        )
+
+    py_tests = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tools").rglob("test_*.py"))
+    agents_dir = ROOT / ".agents"
+    if agents_dir.is_dir():
+        py_tests.extend(sorted(p.relative_to(ROOT).as_posix() for p in agents_dir.rglob("test_*.py")))
+    rows.append(
+        [
+            "静态门禁、文档与内容编辑器（Python）",
+            "`tools/**/test_*.py` · `.agents/**/test_*.py`",
+            str(len(py_tests)),
+            "静态门禁（`--static` / CI）",
+            "QA 契约、工程红线、棘轮单调性、文档健康、术语、图标、精灵与编辑器",
+        ]
+    )
+
+    note = (
+        f"> 以下实时覆盖矩阵由 `{REGEN_CMD}` 直接扫描 `tests/`、`tools/`、`tools/run_qa.py` 与 `tests/test_registry.json` 生成"
+        f"（共 **{len(gd_tests)}** 份 GDScript 测试、**{len(py_tests)}** 份 Python 测试，其中 **{len(native_set)}** 份原生桌面测试、**{len(bench_set)}** 份手工基准，`check_test_wiring.py` 强制 0 孤儿）；严禁手工修改生成区。\n\n"
+    )
+    main_table = _md_table(["功能域", "测试路径", "文件数", "自动执行通道", "核心验证范围"], rows)
+
+    reg_rows: list[list[str]] = []
+    for rel in sorted(native_set):
+        reg_rows.append(["原生桌面（`native`）", f"`{rel}`", "需真实窗口 / 音频上下文，由 `run_qa.py --full --native` 或本机桌面运行"])
+    for rel in sorted(bench_set):
+        reg_rows.append(["手工基准（`manual_bench`）", f"`{rel}`", "性能基准或桌面冒烟入口，按需手工执行"])
+    reg_section = "\n\n### 非无头原生与基准测试登记表（`tests/test_registry.json`）\n\n" + _md_table(
+        ["类别", "测试脚本", "运行条件"], reg_rows
+    )
+    return note + main_table + reg_section
+
+
 def _render_agent_guardrails() -> str:
     """Single-source machine-enforced red lines synced across CLAUDE.md, Cursor, and Copilot."""
     return "\n".join(
@@ -321,6 +425,7 @@ BLOCKS: dict[str, tuple[str, object]] = {
     "api_actions": ("docs/api/actions.md", api_docs.render_actions_api),
     "api_ui_primitives": ("docs/api/ui-primitives.md", api_docs.render_ui_primitives_api),
     "api_content_editor_http": ("docs/api/content-editor-http.md", api_docs.render_content_editor_http_api),
+    "test_coverage_matrix": ("docs/development/test-matrix.md", _render_test_coverage_matrix),
 }
 
 

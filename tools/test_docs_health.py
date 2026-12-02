@@ -96,10 +96,14 @@ class DocsHealthTests(unittest.TestCase):
         self.assertIn("/api/catalog", http_md)
         self.assertIn("/api/save", http_md)
 
-        self.assertGreaterEqual(len(sdg.BLOCKS), 17)
+        self.assertGreaterEqual(len(sdg.BLOCKS), 18)
         self.assertIn("api_overview", sdg.BLOCKS)
         self.assertIn("api_services", sdg.BLOCKS)
         self.assertIn("api_content_editor_http", sdg.BLOCKS)
+        self.assertIn("test_coverage_matrix", sdg.BLOCKS)
+        matrix_md = sdg._render_test_coverage_matrix()
+        self.assertIn("tests/architecture/", matrix_md)
+        self.assertIn("tests/test_registry.json", matrix_md)
 
 
 if __name__ == "__main__":
