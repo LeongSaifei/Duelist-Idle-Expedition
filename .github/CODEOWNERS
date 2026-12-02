@@ -23,6 +23,7 @@
 /tools/run_qa.py @LeongSaifei
 /tools/check_*.py @LeongSaifei
 /tools/sync_docs_generated.py @LeongSaifei
+/tools/api_doc_extractor.py @LeongSaifei
 /tools/format_data_json.py @LeongSaifei
 /tools/worktree_sync.py @LeongSaifei
 /tools/standards_ratchet.json @LeongSaifei

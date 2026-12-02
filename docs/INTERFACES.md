@@ -1,9 +1,9 @@
 <!-- doc-meta: kind=reference status=active -->
 # 成员对接接口清单
 
-[文档首页](README.md) · [工程目录](development/project-structure.md) · [战斗接入](battle/integration.md)
+[文档首页](README.md) · [API 参考手册（自动生成）](api/README.md) · [工程目录](development/project-structure.md) · [战斗接入](battle/integration.md)
 
-下文 `shell` 指主场景 `scripts/main.gd` 实例；在其 `_ready()` 完成后接入。只列已有接口和待提供内容。
+下文 `shell` 指主场景 `scripts/main.gd` 实例；在其 `_ready()` 完成后接入。本页维护**手写架构语义与接入边界**；服务、契约、动作域、共享 UI 原语与内容编辑器 HTTP 的精确方法签名与路由表由源码自动抽取至 [docs/api/](api/README.md)。
 
 ## 核心系统服务骨架（`AppServices / AppEventBus / AudioService / InputRouter / PageRegistry / ActionRegistry`）
 

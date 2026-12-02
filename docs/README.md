@@ -13,7 +13,7 @@
 flowchart TB
     Root["根目录入口\nREADME.md（项目首页） / AGENTS.md（开发与 Agent 守则）"]
     Core["全仓总纲（docs/ 根目录）\nGLOSSARY.md · INTERFACES.md · ASSET_ORGANIZATION.md · doc_map.json"]
-    Auto["代码驱动自动生成层\nsync_docs_generated.py（8 区块） + check_glossary.py --write-docs"]
+    Auto["代码驱动自动生成层\nsync_docs_generated.py（17 区块，含 docs/api/） + check_glossary.py --write-docs"]
     Dev["development/\n启动导出 · 内容注册 · 工程规范 · 验收 · 文档指南 · 存档修复"]
     UI["UI/\n设计理念 · 各页单正文规范（图鉴/行囊/商铺/本阵/锻造/居所/远征/历书/设置）"]
     GP["gameplay/\n现行养成经济 · 双队远征 · 战利品 · 成就 · 36 邻里 · 四季天气"]
@@ -48,7 +48,7 @@ flowchart TB
 | 新增或修改术语、文案、角色正式名 | [术语词典与文案规范](GLOSSARY.md) | [图鉴设计规范](UI/codex-system-design.md) |
 | 了解代码分层、实时规模、服务目录与场景 | [工程目录与运行链路](development/project-structure.md) | [场景导航](../scenes/README.md) |
 | 接入跨系统服务、性能优化、着色器全局化与 DRY 约束 | [工程性能与统一服务规范](development/engineering-standards.md) | [接口清单](INTERFACES.md) |
-| 对接玩法模型、动作域、`shader_globals` 与存档 v16 | [接口清单](INTERFACES.md) | [存档损坏修复手册](development/save-repair.md) |
+| 对接玩法模型、动作域、`shader_globals` 与存档 v16 | [接口清单](INTERFACES.md) | [API 参考手册](api/README.md) · [存档损坏修复手册](development/save-repair.md) |
 | 编写场景配乐、器物拟音、角色招式或音频资产 | [游戏音频](development/audio.md) | [动效与音频设置](UI/motion.md) |
 | 修改任意游戏界面、主题、字体或动效 | [界面文档导航](UI/README.md) | [界面设计理念与排版规范](UI/design-principles.md) |
 | 查养成数值、锻造坊、行囊/商铺、成就、36 邻里或天气 | [玩法文档导航](gameplay/README.md) | [现行养成与经济规则](gameplay/GROWTH_RULES.md) |
@@ -65,6 +65,7 @@ flowchart TB
 | --- | --- | --- |
 | `docs/GLOSSARY.md` | `generated` | 自动生成的术语表、正式名引用、文案、排版与情谊保密规则 |
 | `docs/INTERFACES.md` | `reference / active` | 玩法模型、契约层、只读快照、存档 v16、自动生成的 `shader_globals` 与业务动作域 |
+| [api/](api/README.md) | `generated` | 代码驱动自动生成的 API 参考手册（服务、契约、动作域、共享 UI 原语与内容编辑器 HTTP 路由） |
 | `docs/ASSET_ORGANIZATION.md` | `spec / active` | 动画、图标、字体、背景与归档目录边界，及 `.import` / `.uid` / `.gdignore` 规范 |
 | `docs/doc_map.json` | 机器映射表 | 代码/数据路径 glob → 权威文档映射，供 `check_docs_health.py --changed` 使用 |
 | `docs/RELEASE_NOTES.md` | `changelog / historical` | 历史集成交付记录（冻结只读） |

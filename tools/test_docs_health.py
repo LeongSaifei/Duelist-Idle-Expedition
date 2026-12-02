@@ -10,6 +10,8 @@ import unittest
 TOOLS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS_DIR))
 import check_docs_health as cdh  # type: ignore
+import api_doc_extractor as api_docs  # type: ignore
+import sync_docs_generated as sdg  # type: ignore
 
 
 class DocsHealthTests(unittest.TestCase):
@@ -79,6 +81,25 @@ class DocsHealthTests(unittest.TestCase):
         self.assertIn("docs/development/audio.md", impacted)
         self.assertIn("docs/UI/motion.md", impacted)
         self.assertIn("docs/UI/forge-workshop.md", impacted)
+        self.assertIn("docs/api/services.md", impacted)
+
+    def test_api_doc_extractor_parses_services_actions_and_http_routes(self) -> None:
+        services_md = api_docs.render_services_api()
+        self.assertIn("AppServices", services_md)
+        self.assertIn("push_test_scope", services_md)
+
+        actions_md = api_docs.render_actions_api()
+        self.assertIn("`camp`", actions_md)
+        self.assertIn("`forge`", actions_md)
+
+        http_md = api_docs.render_content_editor_http_api()
+        self.assertIn("/api/catalog", http_md)
+        self.assertIn("/api/save", http_md)
+
+        self.assertGreaterEqual(len(sdg.BLOCKS), 17)
+        self.assertIn("api_overview", sdg.BLOCKS)
+        self.assertIn("api_services", sdg.BLOCKS)
+        self.assertIn("api_content_editor_http", sdg.BLOCKS)
 
 
 if __name__ == "__main__":

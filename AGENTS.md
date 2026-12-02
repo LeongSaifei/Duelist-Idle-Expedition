@@ -14,7 +14,7 @@
 | **2. 四层防线与禁改裁判** | 首次 clone 必跑 `python3 tools/install_hooks.py` 激活共享 `.githooks/`（`pre-commit` / `commit-msg` / `pre-push`）与 `.git-blame-ignore-revs`；Codex（`.codex/hooks.json`）与 Claude Code（`.claude/settings.json`）自动加载 `.codex/hooks/codex_guard.py`。**严禁**使用 `--no-verify` / `-n` 绕过钩子，**严禁**削弱 `tools/check_*.py` / `tools/run_qa.py` 或手工抬高 `tools/standards_ratchet.json`（仅减债后经 `--update-ratchet` 收紧）。治理文件、`project.godot`、`export_presets.cfg` 与 `data/terms.json` 受 `.github/CODEOWNERS` 保护。 |
 | **3. 提交与搬迁契约** | 提交与 PR 标题一律遵循 Conventional Commits（`<type>(<scope>): <简述>`，支持中英文，由 `tools/check_commit_msg.py` 在本地与 CI 双重强制，禁空标题/`WIP`/`fixup!`/冲突标记）。批量格式化（登记 `.git-blame-ignore-revs`）与目录重构尽量独立提交，不与业务逻辑混写。移动脚本用 `python3 tools/move_gdscript.py` 原子同移 `.gd` + `.gd.uid`；移动素材同步更新 `.import` 的 `source_file` 与生成脚本输出路径。 |
 | **4. 高冲突文件三路合并** | `data/characters.json`、`data/camp_npcs.json`、`data/bag_shop.json`、`data/terms.json`、`data/copy/*.json` 统一保持 2 空格 UTF-8 LF（`python3 tools/format_data_json.py --check`）。跨分支/双工作区合并前必跑 `python3 tools/worktree_sync.py --audit-merge <目标分支>` 核对共同基线、重叠文件与稳定 ID 字段级差异；棘轮文件冲突一律取**更低（更严格）**上限；严禁整文件覆盖或 `reset` 吞掉对方合法修改；对齐后跑 `--verify-synced <分支A> <分支B>`。 |
-| **5. 代码·数据·文档·测试闭环** | 开工前查 [docs/doc_map.json](docs/doc_map.json) 与 [内容注册指南](docs/development/content-registration.md) 锁定受影响模块与权威文档。接口、数据、目录或门禁变更须同提交更新正文并跑 `python3 tools/sync_docs_generated.py`（刷新 11 处自动生成区块，含 `CLAUDE.md` / Cursor / Copilot 守则同步）；入口变化同步 `README.md`；新建测试必须接入 QA 或 `tests/test_registry.json`（`check_test_wiring.py` 零孤儿）。 |
+| **5. 代码·数据·文档·测试闭环** | 开工前查 [docs/doc_map.json](docs/doc_map.json) 与 [内容注册指南](docs/development/content-registration.md) 锁定受影响模块与权威文档。接口、数据、目录或门禁变更须同提交更新正文并跑 `python3 tools/sync_docs_generated.py`（刷新 17 处自动生成区块，含 [API 参考手册](docs/api/README.md) 与 `CLAUDE.md` / Cursor / Copilot 守则同步）；入口变化同步 `README.md`；新建测试必须接入 QA 或 `tests/test_registry.json`（`check_test_wiring.py` 零孤儿）。 |
 | **6. 可信交付与交接回执** | 严禁口头宣称“已验证”或引用旧提交日志。每次交付 / PR 必须附当前 `HEAD` 跑出的 **Receipt 2.0** 要素：**分支、提交 SHA、工作区洁净度、验收 Profile（`changed` / `default` / `full`）、实际通过门禁、`Integrity SHA-256`、`receipt.md` 路径，以及尚存风险/未覆盖项**。内循环用 `run_qa.py --changed`，交付用 `run_qa.py`，合并前跑 `run_qa.py --full` 并过 `--verify-receipt --require-clean --min-profile full`；最终合入以 GitHub Actions 远端绿灯为准。 |
 
 ---
@@ -77,7 +77,7 @@
 
 | 改动类型 | 必跑检查与同步动作 |
 | --- | --- |
-| 文档与代码→文档同步 | `python3 tools/sync_docs_generated.py`（刷新 11 处自动生成区块）、`python3 tools/check_docs_health.py --check-generated`、`python3 tools/check_docs_health.py --changed`、`python3 tools/check_glossary.py --docs` 与 `git diff --check`。 |
+| 文档与代码→文档同步 | `python3 tools/sync_docs_generated.py`（刷新 17 处自动生成区块，含 `docs/api/`）、`python3 tools/check_docs_health.py --check-generated`、`python3 tools/check_docs_health.py --changed`、`python3 tools/check_glossary.py --docs` 与 `git diff --check`。 |
 | 日常开发 / 合并或重大改动 | 内循环 `python3 tools/run_qa.py --changed`，交付 `python3 tools/run_qa.py`，合并前 `python3 tools/run_qa.py --full` + `python3 tools/run_qa.py --verify-receipt <run_dir> --require-clean --min-profile full`。 |
 | 内容、编辑器、数据或测试 | `python3 tools/format_data_json.py --check`、`python3 tools/check_content_pipeline.py`、`python3 tools/check_test_wiring.py`；角色改动加跑 `python3 tools/check_characters.py`；保存逻辑覆盖写入、重载、读档与并发冲突。 |
 | 界面、文案与字库 | 用隔离存档实机检查受影响页面（1120 × 700 布局、字体、对比度、图标、空态、受阻与不可逆操作）；新增生僻汉字缺字跑 `python3 tools/fonts/subset_runtime_fonts.py --apply-runtime`。 |

@@ -19,6 +19,12 @@ from pathlib import Path
 import re
 import sys
 
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import api_doc_extractor as api_docs  # type: ignore
+
 ROOT = Path(__file__).resolve().parents[1]
 REGEN_CMD = "python3 tools/sync_docs_generated.py"
 
@@ -309,6 +315,12 @@ BLOCKS: dict[str, tuple[str, object]] = {
     "agent_guardrails_claude": ("CLAUDE.md", _render_agent_guardrails),
     "agent_guardrails_cursor": (".cursor/rules/project-standards.mdc", _render_agent_guardrails),
     "agent_guardrails_copilot": (".github/copilot-instructions.md", _render_agent_guardrails),
+    "api_overview": ("docs/api/README.md", api_docs.render_api_overview),
+    "api_services": ("docs/api/services.md", api_docs.render_services_api),
+    "api_contracts": ("docs/api/contracts.md", api_docs.render_contracts_api),
+    "api_actions": ("docs/api/actions.md", api_docs.render_actions_api),
+    "api_ui_primitives": ("docs/api/ui-primitives.md", api_docs.render_ui_primitives_api),
+    "api_content_editor_http": ("docs/api/content-editor-http.md", api_docs.render_content_editor_http_api),
 }
 
 
