@@ -112,6 +112,7 @@ static func _bind_almanac(view: Control, page: Control) -> void:
 
 
 static func _bind_shop(view: Control, page: Control) -> void:
+	page.bag_requested.connect(view._navigate.bind("bag"))
 	if view.pages.has("camp") and view.pages.camp.has_method("bind_shop_panel"):
 		view.pages.camp.bind_shop_panel(page)
 	page.shop_action_requested.connect(func(act: String, payload: String):
@@ -128,10 +129,13 @@ static func _bind_shop(view: Control, page: Control) -> void:
 
 static func bind_codex(view: Control, page: Control) -> void:
 	page.roster_inspect_requested.connect(func(member_id: String):
+		if view.class_member_requested.has_connections() and page.presentation.get("members", {}).get(member_id, {}).get("hero", {}).has("design_role"):
+			view.class_member_requested.emit(member_id)
+			return
 		view.refs.search.clear()
 		view._filter_roster(0)
-		view._select_hero(member_id)
-		view._navigate("roster"))
+		view._navigate("roster")
+		view._select_hero(member_id))
 	if page.has_signal("neighbor_visit_requested"):
 		page.neighbor_visit_requested.connect(view._open_neighbor_from_dock)
 	if page.has_signal("neighbor_divorce_requested"):
@@ -173,3 +177,18 @@ static func bind_codex(view: Control, page: Control) -> void:
 		page.set_favorites(view.codex_favorites)
 	if page.has_method("set_item_jumps"):
 		page.set_item_jumps({"bag": true, "shop": true, "forge": true, "expedition": true, "camp": true})
+
+
+static func _show_residence_detail(host: Control, animate_drawer: bool) -> void:
+	var designed: bool = host.visual_members.get(host.selected_visual) == host.selected_hero and host.class_member_requested.has_connections()
+	host._roster_drawer_pinned = not designed
+	if host.pages.has("roster") and host.pages.roster.hall_stage != null:
+		host.pages.roster.hall_stage.selected_visual = host.selected_visual
+	host._services().pages.invalidate_page("roster")
+	host._refresh()
+	if host.pages.has("roster") and host.pages.roster.hall_stage != null:
+		host.pages.roster.hall_stage.focus_visual(host.selected_visual, animate_drawer)
+	if host.refs.has("roster_browser") and host.refs.roster_browser.has_method("set_drawer_open"):
+		host.refs.roster_browser.set_drawer_open(not designed, animate_drawer)
+	if designed:
+		host.class_member_requested.emit(host.selected_hero)

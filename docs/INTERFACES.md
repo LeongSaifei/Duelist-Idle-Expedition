@@ -376,7 +376,7 @@
 | `SaveStore.write(state: Dictionary) -> Error` | 校验后在写入锁内更新。主档已被其他实例更新时返回 `ERR_BUSY` 并将本会话设为只读。锁暂时被占用时也返回 `ERR_BUSY`，此时允许稍后重试。主档或 `.bak` 版本过高时返回 `ERR_UNAUTHORIZED` |
 | `SaveStore.replace_with_backup(prev, init)` / `restore_latest()` | 新旅团前自动留存 `.before-reset-*` 备份；支持回溯最近一份重置备份 |
 | `SaveStore.export_to_file(state, dest_path)` / `import_from_file(src_path, current)` | 导出当前进度到外部文件；导入外部存档时严格校验/迁移，覆盖前自动留存旧档备份（由 `GameController.export_save_to_path` / `import_save_from_path` 驱动） |
-| `user://expedition_v1.json` | 游戏进度，当前存档格式为 v16（`SaveStore.CURRENT_VERSION = 16`，含双队 `party_b`、12 槽位、待领成就、建营时间戳、营历每日产出账本、图鉴 `codex`、营地邻里情谊 `npc_bonds`、锻造坊 `forge`、战前布阵 `formations`、本阵跨系统中枢 `camp_hub` 与行囊/商铺 `inventory`（含 `displayed_curios / locked_items / unseen / drum_wins / temper_ready`） / `shop`），支持从 v1–v15 自动迁移 |
+| `user://expedition_v1.json` | 游戏进度，当前存档格式为 v17（`SaveStore.CURRENT_VERSION = 17`，含双队 `party_b`、12 槽位、待领成就、建营时间戳、营历每日产出账本、图鉴 `codex`、营地邻里情谊 `npc_bonds`、锻造坊 `forge`、战前布阵 `formations`、本阵跨系统中枢 `camp_hub` 与行囊/商铺 `inventory`（含 `displayed_curios / locked_items / unseen / drum_wins / temper_ready`） / `shop`），支持从 v1–v15 自动迁移 |
 | `user://interface_settings.cfg` | 独立于旅团进度的偏好配置（`PreferencesStore.read()` / `write()` / `defaults()`，严格按 `DISPLAY_KEYS` 白名单校验）：营地尺寸、帧率上限、管理窗口/营地条独立置顶、减少动态、主音量、背景音乐音量、战斗声、界面微音效、雷声闪电、自然白噪音环境音、气候纪事与历书校准状态（完整字段表与 `SettingsPage` 信号/方法/元数据契约见 [设置页面设计规范与接口契约](UI/settings.md)） |
 
 v16 的 `camp_production` 保存未满一轮的产出秒数、专属素材轮次和金币、木材及专属素材的小数加成余量。在线运行、读档和离线结算沿用这份进度。v1–v15 没有记录的余量在迁移时从零开始。
@@ -424,6 +424,7 @@ v16 的 `camp_production` 保存未满一轮的产出秒数、专属素材轮次
 | `scripts/models/actions/archive_actions.gd` | Domain ActionRegistry handlers for achievements & codex archive actions. | 见源码 |
 | `scripts/models/actions/bag_shop_actions.gd` | Domain ActionRegistry handlers for Bag inventory, Yorozuya Shop, and Caravan trading actions. | 见源码 |
 | `scripts/models/actions/camp_actions.gd` | Domain ActionRegistry handlers for camp headquarters expansion and visitor lobby refresh. | 见源码 |
+| `scripts/models/actions/five_class_actions.gd` | 复核报价，执行职业养成、招募、装备与营地操作。 | 见源码 |
 | `scripts/models/actions/forge_actions.gd` | Domain ActionRegistry handlers for Forge Workshop actions (smelting, inscriptions, doctrines, oils). | 见源码 |
 | `scripts/models/actions/npc_actions.gd` | Domain ActionRegistry handlers for camp neighbors & seasonal courtyard ritual actions. | 见源码 |
 | `scripts/models/actions/roster_actions.gd` | Domain ActionRegistry handlers for roster growth, recruitment, specialization, and party formation. | 见源码 |

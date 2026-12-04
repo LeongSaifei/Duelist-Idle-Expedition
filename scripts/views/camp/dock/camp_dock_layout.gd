@@ -650,3 +650,43 @@ static func _arrange_headquarters(host: Control) -> void:
 	if is_instance_valid(host.villagers) and not v_anchors.is_empty():
 		host.villagers.configure(maxi(1, host.headquarters_level), v_anchors)
 		host._sync_villagers_env()
+
+
+static func apply_class_decor(host: Control, flags: Array) -> void:
+	host._class_ornaments=flags.duplicate()
+	if not is_instance_valid(host.streetlamps_layer): return
+	host.streetlamps_layer.modulate=Color("#ffd59f") if flags[0] else Color.WHITE
+	if not host.streetlamps_layer.draw.is_connected(host._draw_class_ornaments):
+		host.streetlamps_layer.draw.connect(host._draw_class_ornaments)
+	host.streetlamps_layer.queue_redraw()
+
+
+static func _draw_class_ornaments(host: Control) -> void:
+	for lamp in host.streetlamps:
+		if not is_instance_valid(lamp): continue
+		var point: Vector2 = lamp.position+Vector2(lamp.size.x*0.5,lamp.size.y*0.22)
+		if host._class_ornaments[2]:
+			host.streetlamps_layer.draw_circle(point,16,Color(1,0.69,0.25,0.18))
+			host.streetlamps_layer.draw_circle(point,9,Color(1,0.76,0.3,0.35))
+		if host._class_ornaments[1]:
+			point+=Vector2(7,0)
+			host.streetlamps_layer.draw_line(point,point+Vector2(0,9),Color("#e3c298"),1.5)
+			host.streetlamps_layer.draw_circle(point+Vector2(0,10),3,Color("#ddaa5d"))
+			host.streetlamps_layer.draw_line(point+Vector2(0,13),point+Vector2(1,18),Color("#dc977b"),2)
+
+
+static func _canopy_rects(host: Control) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not is_instance_valid(host.scenery) or not is_instance_valid(host.tactile_fx):
+		return out
+	var origin: Vector2 = host.tactile_fx.global_position
+	for tree_name in ["CherryTree01", "MapleTree01", "Ginkgo02"]:
+		if not host.scenery.has_node(tree_name):
+			continue
+		var node: Control = host.scenery.get_node(tree_name) as Control
+		if node == null or not node.visible:
+			continue
+		var gr := node.get_global_rect()
+		if gr.size.x > 8.0 and gr.size.y > 8.0:
+			out.append(Rect2(gr.position - origin, Vector2(gr.size.x, gr.size.y * 0.78)))
+	return out

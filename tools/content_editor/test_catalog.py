@@ -506,7 +506,7 @@ class ContentEditing(unittest.TestCase):
         self.store.journal.write_text(
             json.dumps({f: [raw[f].decode(), v] for f, v in changes.items()})
         )
-        (self.root / SHOP).write_text(changes[SHOP])
+        (self.root / SHOP).write_bytes(changes[SHOP].encode("utf-8"))
         Catalog(self.root)
         self.assertEqual(raw, self.store.read(raw))
 

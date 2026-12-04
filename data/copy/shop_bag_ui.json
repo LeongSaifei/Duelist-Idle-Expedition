@@ -1,4 +1,5 @@
 {
+  "shop_page.open_bag": "打开[[term:PAGE_NAMES/bag]]",
   "shop_page.build_ui.back_to_camp_btn_text": "‹ 庭院",
   "shop_page.build_ui.npl_text": "[[term:PAGE_NAMES/shop]]",
   "shop_page.apply_npc_feedback.pop": "相处愉快",

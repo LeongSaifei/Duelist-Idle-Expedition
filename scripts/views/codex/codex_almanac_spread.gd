@@ -559,7 +559,7 @@ func set_current_solar_term(term_name: String) -> void:
 		return
 	current_solar_term = term_name
 	live_context["solar_term_name"] = term_name
-	if left_page != null:
+	if left_page != null and is_visible_in_tree():
 		refresh(false)
 
 
@@ -580,9 +580,18 @@ func set_current_climate(conditions: Dictionary, active_phenomena: Array = []) -
 		return
 	current_solar_term = term_name
 	live_context = next_ctx
-	if left_page != null:
+	if left_page != null and is_visible_in_tree():
 		refresh(false)
 
+
+func select_chronicle_filter(sub_filter: String) -> String:
+	var category := GameCatalogView.ALMANAC_CAT_PHENOMENA
+	match sub_filter:
+		"spells", "seasonal": category = GameCatalogView.ALMANAC_CAT_SPELLS
+		"terms": category = GameCatalogView.ALMANAC_CAT_TERMS
+		"occasions": category = GameCatalogView.ALMANAC_CAT_OCCASIONS
+	select_category(category, false)
+	return category
 
 func select_category(cat_id: String, emit_cue := true) -> void:
 	var target := cat_id if GameCatalogView.ALMANAC_CATEGORY_ORDER.has(cat_id) else GameCatalogView.ALMANAC_CAT_PHENOMENA

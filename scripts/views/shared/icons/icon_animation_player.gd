@@ -4,7 +4,10 @@ const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd"
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const IconSurface = preload("res://scripts/views/shared/icons/icon_surface.gd")
 const Icons = preload("res://scripts/views/shared/icons/ui_icons.gd")
-const BANK: SpriteFrames = preload("res://assets/icons/_generated/icon_animations.tres")
+const CLIPS = Icons.Index.HOVER_CLIPS
+# The full bank is available to the inspector and animation audits.
+static var BANK: SpriteFrames:
+	get: return load("res://assets/icons/_generated/icon_animations.tres")
 static var frame_cache := {}
 var owner_ref: WeakRef
 var property := "icon"
@@ -24,10 +27,10 @@ var watched_window: Window
 
 static func symbol_for(source: Texture2D) -> String:
 	var key := Icons.symbol_of(source)
-	return key if (not key.is_empty() and BANK.has_animation(key)) else ""
+	return key if (not key.is_empty() and CLIPS.has(key)) else ""
 
 static func make_frames(key: String, target_surface: StringName = &"light", extent := 0, match_text := false) -> Array[Texture2D]:
-	if not BANK.has_animation(key):
+	if not CLIPS.has(key):
 		return []
 	var resolved := IconSurface.resolve_surface(key, target_surface)
 	var cache_key := "%s::%s::%d::%s" % [key, resolved, extent, match_text]
@@ -35,23 +38,26 @@ static func make_frames(key: String, target_surface: StringName = &"light", exte
 		if extent > 0:
 			var sized: Array[Texture2D] = []
 			var neutral := Icons.text_texture(key, extent, resolved) if match_text else Icons.texture_at(key, extent, resolved)
-			var count := BANK.get_frame_count(key)
+			var count := int(CLIPS[key].count)
 			for index in count:
 				sized.append(neutral if index == 0 or index == count - 1 else Icons.frame_at(key, extent, index, resolved, match_text))
 			frame_cache[cache_key] = sized
 		elif resolved == &"light":
 			# AnimatedTexture proxies do not preserve AtlasTexture UV regions.
 			# Extract each high-density frame once, then share those tiny textures globally.
-			var first: AtlasTexture = BANK.get_frame_texture(key, 0)
-			var sheet := first.atlas.get_image()
+			var clip: Dictionary = CLIPS[key]
+			var atlas: Texture2D = load(clip.sheet)
+			var sheet := atlas.get_image()
+			var size_px := int(clip.size)
+			var columns := int(clip.columns)
 			var extracted: Array[Texture2D] = []
 			var neutral := UI.icon(key)
-			for index in BANK.get_frame_count(key):
-				if index == 0 or index == BANK.get_frame_count(key) - 1:
+			for index in int(CLIPS[key].count):
+				if index == 0 or index == int(CLIPS[key].count) - 1:
 					extracted.append(neutral)
 					continue
-				var source: AtlasTexture = BANK.get_frame_texture(key, index)
-				var pixels := sheet.get_region(Rect2i(source.region))
+				var region := Rect2i((index % columns) * size_px, floori(float(index) / columns) * size_px, size_px, size_px)
+				var pixels := sheet.get_region(region)
 				pixels.fix_alpha_edges()
 				extracted.append(ImageTexture.create_from_image(pixels))
 			for frame in extracted:
@@ -103,7 +109,7 @@ func set_surface(target_surface: StringName) -> void:
 		owner.set(property, texture)
 
 func set_symbol(key: String, target_surface: StringName = &"", extent := -1, match_text := false) -> void:
-	if not BANK.has_animation(key):
+	if not CLIPS.has(key):
 		stop()
 		# Frames are shared through frame_cache. Release only this player's reference.
 		frames = []
@@ -121,9 +127,7 @@ func set_symbol(key: String, target_surface: StringName = &"", extent := -1, mat
 		frames = []
 		current_frame = 0
 		texture = _neutral()
-		duration = 0.0
-		for index in BANK.get_frame_count(key):
-			duration += BANK.get_frame_duration(key, index) / BANK.get_animation_speed(key)
+		duration = float(CLIPS[key].count) / float(CLIPS[key].fps)
 	var owner: Control = owner_ref.get_ref() if owner_ref != null else null
 	if is_instance_valid(owner) and owner.get(property) != texture:
 		owner.set(property, texture)
@@ -169,7 +173,7 @@ func play() -> bool:
 	for index in frames.size():
 		if index > 0:
 			playback.tween_callback(_show_frame.bind(index))
-		playback.tween_interval(BANK.get_frame_duration(symbol, index) / BANK.get_animation_speed(symbol))
+		playback.tween_interval(1.0 / float(CLIPS[symbol].fps))
 	playback.tween_callback(func(): playing = false)
 	return true
 

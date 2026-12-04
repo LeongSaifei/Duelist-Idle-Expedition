@@ -75,6 +75,11 @@ const RECRUIT_DRAWER_W := 332.0
 @onready var store_scroll: ScrollContainer = store_panel.get_node("Scroll")
 var materials: Container
 
+var growth_member_route: Callable
+var growth_market_button: Button
+var growth_stock_button: Button
+var growth_build_button: Button
+
 signal room_changed
 var active_drawer := "":
 	set(value):
@@ -720,30 +725,11 @@ func _hide_store_bay_slip() -> void:
 
 
 func _hide_post_recruit_bar() -> void:
-	_last_recruited_id = ""
-	if _post_recruit_timer != null:
-		_post_recruit_timer.stop()
-	if post_recruit_bar != null:
-		post_recruit_bar.visible = false
+	LobbyPresenter._hide_post_recruit_bar(self)
 
 
 func _show_post_recruit_bar(hero_id: String, hero_name: String) -> void:
-	if post_recruit_bar == null or post_recruit_label == null or hero_id.is_empty():
-		return
-	_last_recruited_id = hero_id
-	UI.set_copy(post_recruit_label, GameText.camp_ui("camp_management.post_recruit.joined") % (hero_name if not hero_name.is_empty() else hero_id))
-	post_recruit_bar.visible = true
-	post_recruit_bar.reset_size()
-	var sz := post_recruit_bar.get_combined_minimum_size()
-	var vw := teahouse_view.size.x if teahouse_view != null and teahouse_view.size.x > 80.0 else size.x
-	post_recruit_bar.position = Vector2(floorf((vw - sz.x) * 0.5), 58.0)
-	post_recruit_bar.size = sz
-	if _post_recruit_timer == null:
-		_post_recruit_timer = Timer.new()
-		_post_recruit_timer.one_shot = true
-		_post_recruit_timer.timeout.connect(_hide_post_recruit_bar)
-		add_child(_post_recruit_timer)
-	_post_recruit_timer.start(5.5)
+	LobbyPresenter._show_post_recruit_bar(self, hero_id, hero_name)
 
 
 func _on_veranda_dock_input(event: InputEvent) -> void:
@@ -1046,13 +1032,21 @@ func select_candidate(hero_id: String, animate := true) -> void:
 			child.set_meta("selected", String(child.get_meta("candidate_id")) == selected_candidate_id)
 
 
+## Attach the progression actions to the main hall and the recruitment room.
+func install_growth_routes(facility: Callable, member: Callable) -> void:
+	LobbyPresenter.install_growth_routes(self, facility, member)
+
+
+func clear_growth_routes() -> void:
+	LobbyPresenter.clear_growth_routes(self)
+
+
+func _sync_growth_controls() -> void:
+	LobbyPresenter._sync_growth_controls(self)
+
+
 func _on_teahouse_candidate_clicked(hero_id: String) -> void:
-	if recruit_drawer_open and selected_candidate_id == hero_id:
-		sound_requested.emit("paper")
-		set_recruit_drawer_open(false, true)
-		return
-	sound_requested.emit("wood")
-	select_candidate(hero_id, true)
+	LobbyPresenter._on_teahouse_candidate_clicked(self, hero_id)
 
 
 func _on_teahouse_empty_clicked() -> void:
@@ -1141,7 +1135,7 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 	back_to_courtyard_btn.visible = in_room
 	ledger_btn.visible = in_store
 	roster_cap_plaque.visible = in_tea
-	swap.visible = in_tea and _visitor_count > 0
+	swap.visible = not growth_member_route.is_valid() and in_tea and _visitor_count > 0
 	if invite_tea_btn != null:
 		invite_tea_btn.visible = in_tea and _visitor_count > 0 and _recruit_invite_qty > 0
 	if recruit_pref_btn != null:
@@ -1543,7 +1537,7 @@ func present(snapshot: Dictionary) -> void:
 		_visitor_count = teahouse_stage.candidate_count()
 		CampManagementPresenter.refresh_teahouse_filter_bar(self)
 		if swap != null:
-			swap.visible = active_drawer == "visitors" and _visitor_count > 0
+			swap.visible = not growth_member_route.is_valid() and active_drawer == "visitors" and _visitor_count > 0
 		if recruit_pref_btn != null:
 			recruit_pref_btn.visible = active_drawer == "visitors" and _visitor_count > 0
 		if invite_tea_btn != null:
@@ -1847,6 +1841,7 @@ func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:
 	UI.set_copy(expansion.get_node("CampReason") as RichTextLabel, str(action.reason))
 	set_offline_reward(context.get("offline_reward", {}))
 	present(snapshot)
+	_sync_growth_controls()
 	update_progress(context.get("camp_progress", {}))
 
 func apply_environment_context(env: Dictionary) -> void:

@@ -69,6 +69,8 @@ static func layout_id_at(index: int) -> String:
 ## 不然单位全挤在上半屏，下半屏空着像没画完。第 0~1 列必须是红方部署位。
 const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 3)]
 
+const ClassCombat = preload("res://scripts/battle_core/point_circle/five_class_combat.gd")
+var _class_combat: ClassCombat
 var _sim: RefCounted = null
 var _stage := -1
 var _stage_map := {}
@@ -635,7 +637,8 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 	_stage = stage_index
 	_stage_map = stage_map
 	_party = party.duplicate()
-	_roster = roster
+	_roster = roster.duplicate(true)
+	_class_combat = ClassCombat.new() if _member(_roster,String(_party[0])).has("five") else null
 	_unit_mods = unit_mods.duplicate(true) if unit_mods is Dictionary else {}
 	_slots = slots.duplicate(true)
 	_custom_placements = resolve_placements(_stage_map, _party, _roster, _slots, custom_placements) if not custom_placements.is_empty() else {}
@@ -711,7 +714,7 @@ func tick(delta: float) -> void:
 		return
 	# 对外的两个秒表都按真实时间走，只有内核按倍速吃时间。
 	_wave_elapsed += budget
-	_accum += budget * BATTLE_TEMPO
+	_accum += budget * (1.0 if _class_combat != null else BATTLE_TEMPO)
 	while _accum >= STEP and not _finished:
 		_accum -= STEP
 		_sim.step()
@@ -856,11 +859,23 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	sim.impact_bosses = _bosses.duplicate()
 	sim.include_audio_release_ticks = true
 	var options := {"random_seed": random_seed, "max_units": ExpeditionCatalog.MAX_UNITS,
-		"timeout": wave_limit(_stage) * BATTLE_TEMPO}
+		"timeout": wave_limit(_stage) * (1.0 if _class_combat != null else BATTLE_TEMPO)}
 	options.merge(_supply_options, true)
 	var started: Array[String] = sim.start(_stage_map.duplicate(true), placements, definitions, options)
 	if started.is_empty():
 		_sim = sim
+		if _class_combat != null:
+			var profiles := {}
+			for i in _party.size():
+				var p: Dictionary = _member(_roster,_party[i]).five.duplicate(true)
+				p.oil = _unit_mods.get(_party[i],{}).get("five_oil",false)
+				profiles["p%d" % i] = p
+			sim.class_combat = _class_combat
+			_class_combat.terrain=sim._terrain
+			_class_combat.bosses=sim.impact_bosses
+			for body in sim._units_by_id.values():
+				if body.team=="blue": body.armor=3*region_of(_stage)+(4 if _bosses.has(body.id) else 0)
+			_class_combat.bind_wave(sim._units_by_id, profiles)
 	return started
 
 

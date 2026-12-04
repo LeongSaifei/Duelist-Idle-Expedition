@@ -50,7 +50,7 @@
 - **零 Autoload 与统一服务底座。** 禁止在 `project.godot` 新增 Autoload。跨系统经 `AppServices.of(self)` 获取服务，测试用 `push_test_scope()` / `pop_test_scope()` 隔离。页面注册到 `PageRegistry`，快捷键与 `Esc` 注册到 `InputRouter`。运行日志统一走 `GameLogger`（已桥接 `OS.add_logger()` 与 `ScriptBacktrace` 脱敏 JSONL 轮转，运行时禁裸 `print()`）；诊断与监控走 `AppServices.engine_metrics()`（含 `OS.get_memory_info()`）与 `Performance.add_custom_monitor()`。后台任务走 `WorkerService`（`WorkerThreadPool`），角色帧预热走 `CharacterLibrary.prewarm_async()`（`ResourceLoader.load_threaded_request`）。
 - **音频架构与资产政策。** 分轨走 `AudioService.resolve_bus()`（5 轨总线 + Limiter/LowPass/Reverb DSP），UI/SFX 走 `PolyphonicSfxPlayer`（`AudioStreamPolyphonic`），营地循环底噪走 `AudioStreamSynchronized` + `AudioStreamRandomizer`，严格响应隐藏静默与设置节能策略。允许按需引入音乐与音频资产（归入 `assets/audio/` 并受导出体积预算约束），同时保留项目内程序化拟音能力。
 - **隐藏视图真休眠与着色器全局化。** 隐藏或开启「减少动态效果」（首次启动自动遵循 `DisplayServer.accessibility_should_reduce_animation()`）时立即停掉非必要轮询与动效；跨着色器共享状态统一走 `[shader_globals]`（`ui_motion_enabled`、`ui_shader_time`、`camp_*`），禁止多节点重复 `_process()` 推送全局状态。高频绘制优先复用 `BakedLayer2D`（`SubViewport UPDATE_ONCE`）、`ParticleBatch2D`（`MultiMeshInstance2D`）与 `LitSpriteFactory`，静态缓存提供 `clear_cache()` 并接入 `CacheRegistry`，详见 [工程性能规范](docs/development/engineering-standards.md)。
-- **兼容旧存档并隔离验证。** 现用 `SaveStore.CURRENT_VERSION = 16`，进度为 `user://expedition_v1.json`，偏好为 `user://interface_settings.cfg`。持久结构变更同步域校验、兼容迁移、存档样本（`tests/fixtures/saves/v<N>.json` 由门禁强绑）与文档。游戏测试、工具验证、预览及截图一律用 [隔离存档](docs/development/testing.md)，禁止读写玩家真实存档。
+- **兼容旧存档并隔离验证。** 现用 `SaveStore.CURRENT_VERSION = 17`，进度为 `user://expedition_v1.json`，偏好为 `user://interface_settings.cfg`。持久结构变更同步域校验、兼容迁移、存档样本（`tests/fixtures/saves/v<N>.json` 由门禁强绑）与文档。游戏测试、工具验证、预览及截图一律用 [隔离存档](docs/development/testing.md)，禁止读写玩家真实存档。
 
 ---
 

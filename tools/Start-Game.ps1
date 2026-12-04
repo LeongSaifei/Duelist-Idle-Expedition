@@ -167,13 +167,15 @@ try {
         if ($env:LOCALAPPDATA) {
             $candidates += Join-Path $env:LOCALAPPDATA 'DuelistDev\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe'
         }
-        $godotCommand = Get-Command godot -CommandType Application -ErrorAction SilentlyContinue
-        if ($godotCommand) { $candidates += $godotCommand.Source }
         foreach ($candidate in $candidates) {
             if (Test-GodotBinary $candidate) {
                 $GodotPath = $candidate
                 break
             }
+        }
+        if (-not $GodotPath) {
+            $godotCommand = Get-Command godot -CommandType Application -ErrorAction SilentlyContinue
+            if ($godotCommand -and (Test-GodotBinary $godotCommand.Source)) { $GodotPath = $godotCommand.Source }
         }
         if (-not $GodotPath) {
             Write-Stage 'Preparing the portable Godot engine for this project (first launch only)...'

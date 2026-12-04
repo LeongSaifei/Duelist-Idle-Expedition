@@ -1272,20 +1272,7 @@ func cycle_weather_prayer() -> void:
 
 
 func _canopy_rects() -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	if not is_instance_valid(scenery) or not is_instance_valid(tactile_fx):
-		return out
-	var origin := tactile_fx.global_position
-	for tree_name in ["CherryTree01", "MapleTree01", "Ginkgo02"]:
-		if not scenery.has_node(tree_name):
-			continue
-		var node: Control = scenery.get_node(tree_name) as Control
-		if node == null or not node.visible:
-			continue
-		var gr := node.get_global_rect()
-		if gr.size.x > 8.0 and gr.size.y > 8.0:
-			out.append(Rect2(gr.position - origin, Vector2(gr.size.x, gr.size.y * 0.78)))
-	return out
+	return DockLayout._canopy_rects(self)
 
 
 func brush_scenery_at(local_pos: Vector2, force := false) -> bool:
@@ -1433,3 +1420,13 @@ func set_headquarters_level(level: int) -> void:
 
 func _arrange_headquarters() -> void:
 	DockLayout._arrange_headquarters(self)
+
+## Optional class-camp purchases decorate the existing lamp layer.
+var _class_ornaments: Array=[false,false,false]
+
+func apply_class_decor(flags: Array) -> void:
+	DockLayout.apply_class_decor(self, flags)
+
+
+func _draw_class_ornaments() -> void:
+	DockLayout._draw_class_ornaments(self)

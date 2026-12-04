@@ -31,6 +31,8 @@ var library: Library
 var visual_id := ""
 var action: StringName = &"idle"
 var motion_enabled := true
+enum VisualMode { ALL_ACTIONS, IDLE, STILL }
+var _visual_mode := VisualMode.ALL_ACTIONS
 var visible_bounds := Rect2()
 @export var ground_ratio := 0.0
 @export var zoom_ratio := 1.0
@@ -64,12 +66,13 @@ func _ready() -> void:
 	arrange()
 	sync_playback()
 
-func set_visual(source: Library, id: String) -> void:
-	if library == source and visual_id == id:
+func set_visual(source: Library, id: String, mode := VisualMode.ALL_ACTIONS) -> void:
+	if library == source and visual_id == id and _visual_mode <= mode:
 		return
 	library = source
 	visual_id = id
-	actor.sprite_frames = library.frames(id)
+	_visual_mode = mode
+	actor.sprite_frames = library.frames(id) if mode == VisualMode.ALL_ACTIONS else library.idle_frames(id, mode == VisualMode.STILL)
 	actor.visible = actor.sprite_frames != null
 	if actor.visible:
 		play_action(library.default_action(id))

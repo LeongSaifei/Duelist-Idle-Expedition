@@ -26,6 +26,9 @@ const Specs = preload("res://scripts/views/codex/codex_page_specs.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const OverlayScroll = preload("res://scripts/views/shared/widgets/overlay_scroll_container.gd")
+const AlmanacSpread = preload("res://scripts/views/codex/codex_almanac_spread.gd")
+const RegionsSpread = preload("res://scripts/views/codex/codex_regions_spread.gd")
+const ItemsSpread = preload("res://scripts/views/codex/codex_items_spread.gd")
 const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
@@ -33,15 +36,11 @@ const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
 const DeskArt = preload("res://scripts/views/codex/codex_desk_art.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
-const AlmanacSpread = preload("res://scripts/views/codex/codex_almanac_spread.gd")
-const RegionsSpread = preload("res://scripts/views/codex/codex_regions_spread.gd")
-const ItemsSpread = preload("res://scripts/views/codex/codex_items_spread.gd")
 const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const ProjectileDemo = preload("res://scripts/views/codex/codex_projectile_demo.gd")
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
-const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/ui/materials/codex_figure_depth.gdshader")
 
 static var STAT_LABELS := Specs.STAT_LABELS
@@ -76,6 +75,9 @@ var upcoming_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
 var volume_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
 
 var _volume_initialized := false
+var _plate_update_queued := false
+var _item_jumps: Dictionary = {}
+var _solar_term := ""
 var active_volume := CodexContract.VOLUME_MONSTERS
 var active_lineage := ""
 var collection_filter := CodexContract.FILTER_ALL
@@ -968,50 +970,15 @@ func _draw_stage_mount_corners() -> void:
 
 
 func _build_almanac_goshuincho() -> void:
-	# 岁时卷专属：委托独立组件 CodexAlmanacSpread 构建左目右鉴「纯净四目观天岁时图录」（Codex 9.0）
-	almanac_spread = AlmanacSpread.new()
-	spread_host.add_child(almanac_spread)
-	almanac_spread.bind_whisper(_show_whisper, _hide_whisper)
-	almanac_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
-	almanac_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
-	almanac_spread.item_codex_requested.connect(_cross_jump_to_item)
-	almanac_spread.page_flipped.connect(_on_spread_page_flipped.bind(almanac_spread))
-	almanac_spread.showcase_requested.connect(func(entry: Dictionary): almanac_showcase_requested.emit(entry))
-	almanac_view = almanac_spread
-	almanac_left_page = almanac_spread.left_page
-	almanac_right_page = almanac_spread.right_page
-	almanac_phenomena_grid = almanac_spread.phenomena_grid
+	Canvas._build_almanac_goshuincho(self)
 
 
 func _build_regions_spread() -> void:
-	# 地志卷专属：委托独立组件 CodexRegionsSpread 构建十大远征地域名所图会
-	regions_spread = RegionsSpread.new()
-	spread_host.add_child(regions_spread)
-	regions_spread.bind_whisper(_show_whisper, _hide_whisper)
-	regions_spread.build(library, _apply_ink_tab_skin, _focus_ring, _hairline)
-	regions_spread.expedition_stage_requested.connect(func(stage_id: String): expedition_stage_requested.emit(stage_id))
-	regions_spread.monster_inspect_requested.connect(_cross_jump_to_monster)
-	regions_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
-	regions_spread.page_flipped.connect(_on_spread_page_flipped.bind(regions_spread))
+	Canvas._build_regions_spread(self)
 
 
 func _build_items_spread() -> void:
-	# 器物卷专属：委托独立组件 CodexItemsSpread 构建百物器用图录
-	items_spread = ItemsSpread.new()
-	spread_host.add_child(items_spread)
-	items_spread.bind_whisper(_show_whisper, _hide_whisper)
-	items_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
-	items_spread.bag_requested.connect(func(item_id: String): bag_requested.emit(item_id))
-	items_spread.shop_requested.connect(func(tab: String): shop_requested.emit(tab))
-	items_spread.forge_requested.connect(func(station: String): forge_requested.emit(station))
-	items_spread.expedition_requested.connect(func(): expedition_requested.emit())
-	items_spread.camp_neighbor_requested.connect(func(npc_id: String): camp_neighbor_requested.emit(npc_id))
-	items_spread.neighbor_codex_requested.connect(_cross_jump_to_neighbor)
-	items_spread.almanac_occasion_requested.connect(_cross_jump_to_occasion)
-	items_spread.monster_codex_requested.connect(_cross_jump_to_monster)
-	items_spread.region_codex_requested.connect(_cross_jump_to_region)
-	items_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
-	items_spread.page_flipped.connect(_on_spread_page_flipped.bind(items_spread))
+	Canvas._build_items_spread(self)
 
 
 func _layout_book(animated := false) -> void:
@@ -1104,11 +1071,13 @@ func set_environment(value: Vector3) -> void:
 	if habitat_stage != null:
 		habitat_stage.set_daylight(daylight)
 	for spread: Control in _all_spreads():
-		spread.set_daylight(daylight)
+		if spread.is_visible_in_tree():
+			spread.set_daylight(daylight)
 	queue_redraw()
 
 
 func set_item_jumps(jumps: Dictionary) -> void:
+	_item_jumps = jumps.duplicate()
 	if items_spread != null:
 		items_spread.set_available_jumps(jumps)
 
@@ -1128,16 +1097,19 @@ func set_climate_chronicle(chronicle: Dictionary) -> void:
 		if presentation.has("camp_forage") and almanac_spread.has_method("set_forage_snapshot"):
 			almanac_spread.set_forage_snapshot(presentation.get("camp_forage", {}))
 	if active_volume == CodexContract.VOLUME_ALMANAC:
-		_refresh_header()
 		_refresh_almanac_view(false)
+		_refresh_header()
 
 
 func set_current_solar_term(term_name: String) -> void:
+	_solar_term = term_name
 	if almanac_spread != null:
 		almanac_spread.set_current_solar_term(term_name)
 
 
 func set_current_climate(conditions: Dictionary, active_phenomena: Array = []) -> void:
+	_page_conditions = conditions
+	_page_phenomena = active_phenomena
 	if almanac_spread != null:
 		almanac_spread.set_current_climate(conditions, active_phenomena)
 
@@ -1145,19 +1117,8 @@ func set_current_climate(conditions: Dictionary, active_phenomena: Array = []) -
 func open_almanac_chronicle(sub_filter := "") -> void:
 	_select_volume(CodexContract.VOLUME_ALMANAC, false)
 	if almanac_spread != null:
-		var target_cat := GameCatalogView.ALMANAC_CAT_PHENOMENA
-		match sub_filter:
-			"spells", "seasonal":
-				target_cat = GameCatalogView.ALMANAC_CAT_SPELLS
-			"terms":
-				target_cat = GameCatalogView.ALMANAC_CAT_TERMS
-			"occasions":
-				target_cat = GameCatalogView.ALMANAC_CAT_OCCASIONS
-			"phenomena":
-				target_cat = GameCatalogView.ALMANAC_CAT_PHENOMENA
 		if not sub_filter.is_empty():
-			active_lineage = target_cat
-			almanac_spread.select_category(target_cat, false)
+			active_lineage = almanac_spread.select_chronicle_filter(sub_filter)
 		_refresh_almanac_view(true)
 
 
@@ -1178,7 +1139,6 @@ func render(next_presentation: Dictionary) -> void:
 			almanac_spread.climate_chronicle = climate_chronicle
 	if not _volume_initialized:
 		return
-	_refresh_header()
 	if active_volume == CodexContract.VOLUME_ALMANAC:
 		_refresh_almanac_view(false)
 	elif active_volume == CodexContract.VOLUME_REGIONS:
@@ -1192,6 +1152,7 @@ func render(next_presentation: Dictionary) -> void:
 		_ensure_active_selection()
 		if is_detail_open():
 			_refresh_detail(true)
+	_refresh_header()
 
 
 func is_detail_open() -> bool:
@@ -1387,6 +1348,7 @@ func _on_visibility_changed() -> void:
 		card._sync_state()
 	if is_visible_in_tree():
 		call_deferred("_layout_book")
+		_queue_visible_plates()
 
 
 func _sync_stage_motion() -> void:
@@ -1425,6 +1387,10 @@ func _on_right_page_wheel(event: InputEvent) -> void:
 	accept_event()
 
 
+func prepare_initial_volume(volume: String) -> void:
+	if not _volume_initialized and volume in VOLUME_CYCLE:
+		active_volume = volume
+
 func _select_volume(volume: String, animated := false, clear_back := true) -> void:
 	_volume_initialized = true
 	if clear_back:
@@ -1441,6 +1407,13 @@ func _select_volume(volume: String, animated := false, clear_back := true) -> vo
 	var is_alm := active_volume == CodexContract.VOLUME_ALMANAC
 	var is_reg := active_volume == CodexContract.VOLUME_REGIONS
 	var is_itm := active_volume == CodexContract.VOLUME_ITEMS
+	if is_alm and almanac_spread == null:
+		_build_almanac_goshuincho()
+	elif is_reg and regions_spread == null:
+		_build_regions_spread()
+	elif is_itm and items_spread == null:
+		_build_items_spread()
+		items_spread.set_available_jumps(_item_jumps)
 
 	for spec in VOLUME_TABS:
 		var vid := String(spec.id)
@@ -1474,8 +1447,8 @@ func _select_volume(volume: String, animated := false, clear_back := true) -> vo
 			spread.set_motion_enabled(false)
 	if is_alm:
 		_sync_stage_motion()
-		_refresh_header()
 		_refresh_almanac_view(true)
+		_refresh_header()
 	elif is_reg:
 		_sync_stage_motion()
 		_refresh_header()
@@ -1483,9 +1456,9 @@ func _select_volume(volume: String, animated := false, clear_back := true) -> vo
 			regions_spread.render(presentation, codex_data)
 	elif is_itm:
 		_sync_stage_motion()
-		_refresh_header()
 		if items_spread != null:
 			items_spread.render(presentation, true)
+		_refresh_header()
 	else:
 		_rebuild_lineage_bar()
 		_rebuild_cards()
@@ -1718,7 +1691,8 @@ func _play_stage_action(action_name: String, one_shot := false, keep_projectile 
 	paused = false
 	if not keep_projectile:
 		stage_projectile.clear_shot()
-	stage_actor.set_visual(library, active_detail_id)
+	var mode := PixelActor.VisualMode.IDLE if action_name == String(library.default_action(active_detail_id)) else PixelActor.VisualMode.ALL_ACTIONS
+	stage_actor.set_visual(library, active_detail_id, mode)
 	stage_actor.play_action(StringName(action_name))
 	if one_shot:
 		stage_projectile.play(active_detail_id, StringName(action_name), launch_cue)
@@ -1744,6 +1718,25 @@ func _signature_action_name(id: String) -> String:
 func _refresh_detail(preserve_stage := false) -> void:
 	EntryPresenter._refresh_detail(self, preserve_stage)
 
+
+func _on_plate_pressed(card: CodexCard) -> void:
+	if is_detail_open() and active_detail_id == card.entry_id:
+		_trigger_stage_demo()
+	else:
+		open_entry(active_volume, card.entry_id)
+
+func _queue_visible_plates() -> void:
+	if not _plate_update_queued and is_visible_in_tree() and left_page_host.visible:
+		_plate_update_queued = true
+		_update_visible_plates.call_deferred()
+
+func _update_visible_plates() -> void:
+	_plate_update_queued = false
+	if not is_visible_in_tree() or not left_page_host.visible:
+		return
+	var viewport_rect := gallery_scroll.get_global_rect()
+	for card: Button in cards.values():
+		card.show_plate(card.is_visible_in_tree() and viewport_rect.intersects(card.get_global_rect()))
 
 func _update_grid_columns() -> void:
 	if gallery_grid == null:

@@ -1,0 +1,6270 @@
+{
+  "Humans/Alchemist/Bapper": {
+    "action": "idle",
+    "bounds": [
+      67.0,
+      60.0,
+      33.0,
+      42.0
+    ],
+    "extent": [
+      58.0,
+      56.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bapper/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Alchemist/MadChemist": {
+    "action": "idle",
+    "bounds": [
+      64.0,
+      57.0,
+      37.0,
+      45.0
+    ],
+    "extent": [
+      65.0,
+      69.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/MadChemist/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Alchemist/PlagueDoctor": {
+    "action": "idle",
+    "bounds": [
+      54.0,
+      42.0,
+      68.0,
+      60.0
+    ],
+    "extent": [
+      112.0,
+      99.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PlagueDoctor/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Alchemist/Pyromaniac": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      49.0,
+      45.0,
+      53.0
+    ],
+    "extent": [
+      85.0,
+      67.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromaniac/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Alchemist/Toxicologist": {
+    "action": "idle",
+    "bounds": [
+      65.0,
+      58.0,
+      45.0,
+      44.0
+    ],
+    "extent": [
+      78.0,
+      58.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Toxicologist/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/Assassin": {
+    "action": "idle",
+    "bounds": [
+      81.0,
+      72.0,
+      33.0,
+      56.0
+    ],
+    "extent": [
+      112.0,
+      84.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Assassin/Assassin_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Assassin/Assassin_Idle.png",
+        "region": [
+          200.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Assassin/Assassin_Idle.png",
+        "region": [
+          400.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Assassin/Assassin_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/Duelist": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      54.0,
+      53.0,
+      48.0
+    ],
+    "extent": [
+      102.0,
+      51.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Duelist/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/Nightstalker": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      64.0,
+      38.0,
+      38.0
+    ],
+    "extent": [
+      65.0,
+      42.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Nightstalker/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/PhantomThief": {
+    "action": "idle",
+    "bounds": [
+      61.0,
+      64.0,
+      41.0,
+      38.0
+    ],
+    "extent": [
+      61.0,
+      42.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/PhantomThief/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/Poisoner": {
+    "action": "idle",
+    "bounds": [
+      70.0,
+      64.0,
+      30.0,
+      38.0
+    ],
+    "extent": [
+      68.0,
+      41.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Poisoner/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/Rogue": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      70.0,
+      53.0,
+      55.0
+    ],
+    "extent": [
+      108.0,
+      112.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Rogue/Rogue_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          184.0,
+          137.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Rogue/Rogue_Idle.png",
+        "region": [
+          184.0,
+          0.0,
+          184.0,
+          137.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Rogue/Rogue_Idle.png",
+        "region": [
+          368.0,
+          0.0,
+          184.0,
+          137.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Rogue/Rogue_Idle.png",
+        "region": [
+          552.0,
+          0.0,
+          184.0,
+          137.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/ShadowBlade": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      64.0,
+      39.0,
+      38.0
+    ],
+    "extent": [
+      63.0,
+      45.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ShadowBlade/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Assassin/Shinobi": {
+    "action": "idle",
+    "bounds": [
+      65.0,
+      64.0,
+      36.0,
+      38.0
+    ],
+    "extent": [
+      72.0,
+      45.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Shinobi/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Banneret": {
+    "action": "idle",
+    "bounds": [
+      61.0,
+      52.0,
+      44.0,
+      50.0
+    ],
+    "extent": [
+      84.0,
+      67.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Banneret/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Bulwark": {
+    "action": "idle",
+    "bounds": [
+      54.0,
+      48.0,
+      26.0,
+      38.0
+    ],
+    "extent": [
+      112.0,
+      71.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          135.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          270.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          405.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          540.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          675.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          810.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          945.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          1080.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+        "region": [
+          1215.0,
+          0.0,
+          135.0,
+          135.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Cavalry": {
+    "action": "idle",
+    "bounds": [
+      54.0,
+      44.0,
+      32.0,
+      39.0
+    ],
+    "extent": [
+      86.0,
+      61.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          140.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          280.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          420.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          560.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          700.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          840.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          980.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          1120.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          1260.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+        "region": [
+          1400.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Commander": {
+    "action": "idle",
+    "bounds": [
+      48.0,
+      35.0,
+      37.0,
+      81.0
+    ],
+    "extent": [
+      141.0,
+      104.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Commander/Commander_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          155.0,
+          155.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Commander/Commander_Idle.png",
+        "region": [
+          155.0,
+          0.0,
+          155.0,
+          155.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Commander/Commander_Idle.png",
+        "region": [
+          310.0,
+          0.0,
+          155.0,
+          155.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Commander/Commander_Idle.png",
+        "region": [
+          465.0,
+          0.0,
+          155.0,
+          155.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Commander/Commander_Idle.png",
+        "region": [
+          620.0,
+          0.0,
+          155.0,
+          155.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Commander/Commander_Idle.png",
+        "region": [
+          775.0,
+          0.0,
+          155.0,
+          155.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Crusader": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      50.0,
+      49.0,
+      52.0
+    ],
+    "extent": [
+      80.0,
+      58.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Crusader/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Guardian": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      51.0,
+      42.0,
+      51.0
+    ],
+    "extent": [
+      87.0,
+      61.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Guardian/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Inquisitor": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      50.0,
+      38.0,
+      52.0
+    ],
+    "extent": [
+      90.0,
+      54.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Inquisitor/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Knight/Paladin": {
+    "action": "idle",
+    "bounds": [
+      73.0,
+      63.0,
+      47.0,
+      51.0
+    ],
+    "extent": [
+      133.0,
+      80.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          180.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          360.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          540.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          720.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          900.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          1080.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          1260.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          1440.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          1620.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+        "region": [
+          1800.0,
+          0.0,
+          180.0,
+          180.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Monk/DrunkenFist": {
+    "action": "idle",
+    "bounds": [
+      61.0,
+      50.0,
+      39.0,
+      51.0
+    ],
+    "extent": [
+      73.0,
+      73.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/DrunkenFist/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Monk/IronFist": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      51.0,
+      41.0,
+      51.0
+    ],
+    "extent": [
+      81.0,
+      65.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/IronFist/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Monk/TigerClaw": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      50.0,
+      40.0,
+      51.0
+    ],
+    "extent": [
+      79.0,
+      69.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/TigerClaw/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Monk/WindDancer": {
+    "action": "idle",
+    "bounds": [
+      69.0,
+      59.0,
+      33.0,
+      44.0
+    ],
+    "extent": [
+      65.0,
+      58.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/WindDancer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Monk/ZenMaster": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      41.0,
+      33.0,
+      53.0
+    ],
+    "extent": [
+      72.0,
+      69.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/ZenMaster/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Ballista": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      54.0,
+      49.0,
+      48.0
+    ],
+    "extent": [
+      94.0,
+      51.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ballista/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Cannoneer": {
+    "action": "idle",
+    "bounds": [
+      68.0,
+      54.0,
+      35.0,
+      48.0
+    ],
+    "extent": [
+      82.0,
+      51.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Cannoneer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Falconer": {
+    "action": "idle",
+    "bounds": [
+      65.0,
+      60.0,
+      37.0,
+      42.0
+    ],
+    "extent": [
+      73.0,
+      49.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Falconer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Marksman": {
+    "action": "idle",
+    "bounds": [
+      35.0,
+      31.0,
+      32.0,
+      36.0
+    ],
+    "extent": [
+      63.0,
+      45.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          100.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          200.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          400.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          500.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          700.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          800.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+        "region": [
+          900.0,
+          0.0,
+          100.0,
+          100.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Sharpshooter": {
+    "action": "idle",
+    "bounds": [
+      65.0,
+      62.0,
+      31.0,
+      40.0
+    ],
+    "extent": [
+      68.0,
+      43.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sharpshooter/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Skirmisher": {
+    "action": "idle",
+    "bounds": [
+      61.0,
+      55.0,
+      32.0,
+      42.0
+    ],
+    "extent": [
+      88.0,
+      66.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          150.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          900.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+        "region": [
+          1050.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Trapper": {
+    "action": "idle",
+    "bounds": [
+      67.0,
+      62.0,
+      33.0,
+      40.0
+    ],
+    "extent": [
+      76.0,
+      43.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Trapper/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Ranger/Windrunner": {
+    "action": "idle",
+    "bounds": [
+      61.0,
+      63.0,
+      39.0,
+      39.0
+    ],
+    "extent": [
+      65.0,
+      43.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Windrunner/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/Berserker": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      56.0,
+      40.0,
+      45.0
+    ],
+    "extent": [
+      134.0,
+      100.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          162.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          324.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          486.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          648.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          810.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          972.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          1134.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          1296.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+        "region": [
+          1458.0,
+          0.0,
+          162.0,
+          162.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/Blademaster": {
+    "action": "idle",
+    "bounds": [
+      76.0,
+      70.0,
+      37.0,
+      52.0
+    ],
+    "extent": [
+      120.0,
+      69.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          200.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          400.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          800.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          1000.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          1200.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+        "region": [
+          1400.0,
+          0.0,
+          200.0,
+          200.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/Executioner": {
+    "action": "idle",
+    "bounds": [
+      62.0,
+      54.0,
+      26.0,
+      41.0
+    ],
+    "extent": [
+      116.0,
+      74.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          150.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          900.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+        "region": [
+          1050.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/Kensei": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      50.0,
+      46.0,
+      52.0
+    ],
+    "extent": [
+      80.0,
+      65.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Kensei/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/Ronin": {
+    "action": "idle",
+    "bounds": [
+      55.0,
+      52.0,
+      40.0,
+      50.0
+    ],
+    "extent": [
+      93.0,
+      62.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Ronin/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/Spellblade": {
+    "action": "idle",
+    "bounds": [
+      57.0,
+      52.0,
+      61.0,
+      50.0
+    ],
+    "extent": [
+      87.0,
+      58.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Spellblade/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/SwordSaint": {
+    "action": "idle",
+    "bounds": [
+      46.0,
+      41.0,
+      44.0,
+      41.0
+    ],
+    "extent": [
+      125.0,
+      80.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          126.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          252.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          378.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          504.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          630.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          756.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          882.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          1008.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+        "region": [
+          1134.0,
+          0.0,
+          126.0,
+          126.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Samurai/Warlord": {
+    "action": "idle",
+    "bounds": [
+      64.0,
+      51.0,
+      34.0,
+      54.0
+    ],
+    "extent": [
+      143.0,
+      103.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          160.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          320.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          480.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          640.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          800.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          960.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+        "region": [
+          1120.0,
+          0.0,
+          160.0,
+          111.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Archon": {
+    "action": "idle",
+    "bounds": [
+      61.0,
+      40.0,
+      46.0,
+      62.0
+    ],
+    "extent": [
+      94.0,
+      63.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Archon/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Chronomancer": {
+    "action": "idle",
+    "bounds": [
+      62.0,
+      40.0,
+      41.0,
+      62.0
+    ],
+    "extent": [
+      89.0,
+      64.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Chronomancer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Electromancer": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      40.0,
+      42.0,
+      62.0
+    ],
+    "extent": [
+      94.0,
+      64.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Electromancer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Evoker": {
+    "action": "idle",
+    "bounds": [
+      56.0,
+      44.0,
+      37.0,
+      53.0
+    ],
+    "extent": [
+      88.0,
+      66.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          140.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          280.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          420.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          560.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          700.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          840.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          980.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          1120.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+        "region": [
+          1260.0,
+          0.0,
+          140.0,
+          140.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Necromancer": {
+    "action": "idle",
+    "bounds": [
+      108.0,
+      63.0,
+      57.0,
+      104.0
+    ],
+    "extent": [
+      162.0,
+      149.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          250.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          500.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          1000.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          1250.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          1500.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+        "region": [
+          1750.0,
+          0.0,
+          250.0,
+          250.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Pyromancer": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      42.0,
+      41.0,
+      60.0
+    ],
+    "extent": [
+      93.0,
+      63.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Pyromancer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Sorcerer": {
+    "action": "idle",
+    "bounds": [
+      82.0,
+      55.0,
+      57.0,
+      86.0
+    ],
+    "extent": [
+      167.0,
+      136.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sorcerer/Sorcerer_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          231.0,
+          190.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sorcerer/Sorcerer_Idle.png",
+        "region": [
+          231.0,
+          0.0,
+          231.0,
+          190.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sorcerer/Sorcerer_Idle.png",
+        "region": [
+          462.0,
+          0.0,
+          231.0,
+          190.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sorcerer/Sorcerer_Idle.png",
+        "region": [
+          693.0,
+          0.0,
+          231.0,
+          190.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sorcerer/Sorcerer_Idle.png",
+        "region": [
+          924.0,
+          0.0,
+          231.0,
+          190.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Sorcerer/Sorcerer_Idle.png",
+        "region": [
+          1155.0,
+          0.0,
+          231.0,
+          190.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Humans/Warlock/Warlock": {
+    "action": "idle",
+    "bounds": [
+      54.0,
+      44.0,
+      35.0,
+      58.0
+    ],
+    "extent": [
+      81.0,
+      68.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          150.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          900.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+        "region": [
+          1050.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/AnglerCultist": {
+    "action": "idle",
+    "bounds": [
+      67.0,
+      60.0,
+      37.0,
+      42.0
+    ],
+    "extent": [
+      79.0,
+      69.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AnglerCultist/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/BarnacleGolem": {
+    "action": "idle",
+    "bounds": [
+      59.0,
+      50.0,
+      54.0,
+      52.0
+    ],
+    "extent": [
+      92.0,
+      73.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BarnacleGolem/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/CrabBrute": {
+    "action": "idle",
+    "bounds": [
+      54.0,
+      50.0,
+      80.0,
+      52.0
+    ],
+    "extent": [
+      114.0,
+      94.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CrabBrute/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/DeepseaHunter": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      54.0,
+      57.0,
+      48.0
+    ],
+    "extent": [
+      104.0,
+      62.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DeepseaHunter/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/DrownedCaptain": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      52.0,
+      53.0,
+      50.0
+    ],
+    "extent": [
+      84.0,
+      64.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DrownedCaptain/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/Krakenspawn": {
+    "action": "idle",
+    "bounds": [
+      53.0,
+      60.0,
+      62.0,
+      42.0
+    ],
+    "extent": [
+      106.0,
+      71.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Krakenspawn/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/Siren": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      41.0,
+      42.0,
+      62.0
+    ],
+    "extent": [
+      76.0,
+      80.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Siren/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Abyssal/TideCaller": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      41.0,
+      39.0,
+      61.0
+    ],
+    "extent": [
+      81.0,
+      74.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TideCaller/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/ClockworkKing": {
+    "action": "idle",
+    "bounds": [
+      55.0,
+      37.0,
+      50.0,
+      65.0
+    ],
+    "extent": [
+      95.0,
+      84.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkKing/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/ClockworkSniper": {
+    "action": "idle",
+    "bounds": [
+      67.0,
+      52.0,
+      55.0,
+      50.0
+    ],
+    "extent": [
+      98.0,
+      77.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ClockworkSniper/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/FlameAutomaton": {
+    "action": "idle",
+    "bounds": [
+      58.0,
+      48.0,
+      44.0,
+      54.0
+    ],
+    "extent": [
+      84.0,
+      70.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameAutomaton/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/GearProwler": {
+    "action": "idle",
+    "bounds": [
+      16.0,
+      37.0,
+      58.0,
+      28.0
+    ],
+    "extent": [
+      88.0,
+      42.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GearProwler/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/SawbladeScamp": {
+    "action": "idle",
+    "bounds": [
+      33.0,
+      37.0,
+      42.0,
+      28.0
+    ],
+    "extent": [
+      73.0,
+      54.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SawbladeScamp/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/ShieldDrone": {
+    "action": "idle",
+    "bounds": [
+      27.0,
+      36.0,
+      37.0,
+      29.0
+    ],
+    "extent": [
+      66.0,
+      57.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/ShieldDrone/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/SteamGoliath": {
+    "action": "idle",
+    "bounds": [
+      56.0,
+      38.0,
+      66.0,
+      64.0
+    ],
+    "extent": [
+      97.0,
+      79.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/SteamGoliath/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Clockwork/TeslaCore": {
+    "action": "idle",
+    "bounds": [
+      39.0,
+      37.0,
+      26.0,
+      28.0
+    ],
+    "extent": [
+      57.0,
+      49.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/TeslaCore/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Inferno/BrimstoneDemon": {
+    "action": "idle",
+    "bounds": [
+      42.0,
+      42.0,
+      58.0,
+      60.0
+    ],
+    "extent": [
+      108.0,
+      92.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BrimstoneDemon/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Inferno/FireImp": {
+    "action": "idle",
+    "bounds": [
+      39.0,
+      37.0,
+      37.0,
+      28.0
+    ],
+    "extent": [
+      66.0,
+      50.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FireImp/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Inferno/FlameDancer": {
+    "action": "idle",
+    "bounds": [
+      53.0,
+      44.0,
+      62.0,
+      58.0
+    ],
+    "extent": [
+      104.0,
+      72.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FlameDancer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Inferno/Hellhound": {
+    "action": "idle",
+    "bounds": [
+      30.0,
+      37.0,
+      39.0,
+      28.0
+    ],
+    "extent": [
+      75.0,
+      58.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hellhound/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Inferno/MagmaColossus": {
+    "action": "idle",
+    "bounds": [
+      49.0,
+      38.0,
+      69.0,
+      64.0
+    ],
+    "extent": [
+      109.0,
+      92.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MagmaColossus/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Inferno/PitLord": {
+    "action": "idle",
+    "bounds": [
+      59.0,
+      38.0,
+      57.0,
+      64.0
+    ],
+    "extent": [
+      86.0,
+      78.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/PitLord/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/Basilisk": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      56.0,
+      74.0,
+      46.0
+    ],
+    "extent": [
+      104.0,
+      60.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Basilisk/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/BogHag": {
+    "action": "idle",
+    "bounds": [
+      59.0,
+      46.0,
+      54.0,
+      56.0
+    ],
+    "extent": [
+      83.0,
+      70.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BogHag/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/Bomber": {
+    "action": "idle",
+    "bounds": [
+      54.0,
+      64.0,
+      50.0,
+      37.0
+    ],
+    "extent": [
+      54.0,
+      62.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          150.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          900.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          1050.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          1200.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          1350.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          1500.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+        "region": [
+          1650.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/Divider": {
+    "action": "idle",
+    "bounds": [
+      56.0,
+      67.0,
+      44.0,
+      20.0
+    ],
+    "extent": [
+      99.0,
+      35.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          156.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          312.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          468.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          624.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          780.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          936.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          1092.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          1248.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          1404.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          1560.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          1716.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          1872.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+        "region": [
+          2028.0,
+          0.0,
+          156.0,
+          156.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/FungalGiant": {
+    "action": "idle",
+    "bounds": [
+      56.0,
+      48.0,
+      55.0,
+      54.0
+    ],
+    "extent": [
+      97.0,
+      68.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/FungalGiant/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/Hydra": {
+    "action": "idle",
+    "bounds": [
+      64.0,
+      52.0,
+      51.0,
+      50.0
+    ],
+    "extent": [
+      99.0,
+      81.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Hydra/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/Infiltrator": {
+    "action": "idle",
+    "bounds": [
+      15.0,
+      25.0,
+      40.0,
+      20.0
+    ],
+    "extent": [
+      59.0,
+      22.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          70.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          140.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          210.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          280.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          350.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          420.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          490.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          560.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+        "region": [
+          630.0,
+          0.0,
+          70.0,
+          70.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/MireFiend": {
+    "action": "idle",
+    "bounds": [
+      56.0,
+      52.0,
+      55.0,
+      50.0
+    ],
+    "extent": [
+      99.0,
+      71.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/MireFiend/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Swamp/Shaman": {
+    "action": "idle",
+    "bounds": [
+      55.0,
+      49.0,
+      51.0,
+      52.0
+    ],
+    "extent": [
+      51.0,
+      52.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          150.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          900.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          1050.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          1200.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          1350.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+        "region": [
+          1500.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/Abomination": {
+    "action": "idle",
+    "bounds": [
+      53.0,
+      50.0,
+      57.0,
+      52.0
+    ],
+    "extent": [
+      103.0,
+      66.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Abomination/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/Banshee": {
+    "action": "idle",
+    "bounds": [
+      63.0,
+      39.0,
+      64.0,
+      63.0
+    ],
+    "extent": [
+      103.0,
+      76.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Banshee/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/BladeCaller": {
+    "action": "idle",
+    "bounds": [
+      44.0,
+      47.0,
+      62.0,
+      54.0
+    ],
+    "extent": [
+      62.0,
+      54.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BladeCaller/BladeCaller_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BladeCaller/BladeCaller_Idle.png",
+        "region": [
+          150.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BladeCaller/BladeCaller_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BladeCaller/BladeCaller_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BladeCaller/BladeCaller_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BladeCaller/BladeCaller_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/BoneReaper": {
+    "action": "idle",
+    "bounds": [
+      56.0,
+      50.0,
+      53.0,
+      52.0
+    ],
+    "extent": [
+      86.0,
+      54.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/BoneReaper/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/DreadKnight": {
+    "action": "idle",
+    "bounds": [
+      57.0,
+      52.0,
+      55.0,
+      50.0
+    ],
+    "extent": [
+      83.0,
+      64.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/DreadKnight/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/GraveDigger": {
+    "action": "idle",
+    "bounds": [
+      66.0,
+      58.0,
+      48.0,
+      44.0
+    ],
+    "extent": [
+      77.0,
+      58.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/GraveDigger/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/Lich": {
+    "action": "idle",
+    "bounds": [
+      60.0,
+      39.0,
+      51.0,
+      63.0
+    ],
+    "extent": [
+      86.0,
+      76.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Lich/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/Scout": {
+    "action": "idle",
+    "bounds": [
+      14.0,
+      16.0,
+      67.0,
+      55.0
+    ],
+    "extent": [
+      67.0,
+      55.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          87.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          174.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          261.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          348.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          435.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          522.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          609.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          696.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          783.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+        "region": [
+          870.0,
+          0.0,
+          87.0,
+          87.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Undead/Wraith": {
+    "action": "idle",
+    "bounds": [
+      68.0,
+      41.0,
+      62.0,
+      62.0
+    ],
+    "extent": [
+      104.0,
+      88.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Wraith/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/AbyssTentacle": {
+    "action": "idle",
+    "bounds": [
+      55.0,
+      38.0,
+      52.0,
+      64.0
+    ],
+    "extent": [
+      106.0,
+      94.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AbyssTentacle/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/AstralDevourer": {
+    "action": "idle",
+    "bounds": [
+      62.0,
+      52.0,
+      45.0,
+      50.0
+    ],
+    "extent": [
+      85.0,
+      72.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/AstralDevourer/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/Colossus": {
+    "action": "idle",
+    "bounds": [
+      17.0,
+      13.0,
+      52.0,
+      45.0
+    ],
+    "extent": [
+      73.0,
+      54.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          90.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          180.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          270.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          360.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          540.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          630.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+        "region": [
+          720.0,
+          0.0,
+          90.0,
+          90.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/CosmicWeaver": {
+    "action": "idle",
+    "bounds": [
+      50.0,
+      41.0,
+      69.0,
+      61.0
+    ],
+    "extent": [
+      104.0,
+      74.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/CosmicWeaver/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/RiftColossus": {
+    "action": "idle",
+    "bounds": [
+      49.0,
+      38.0,
+      68.0,
+      64.0
+    ],
+    "extent": [
+      100.0,
+      78.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftColossus/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/RiftStalker": {
+    "action": "idle",
+    "bounds": [
+      62.0,
+      60.0,
+      41.0,
+      42.0
+    ],
+    "extent": [
+      71.0,
+      56.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/RiftStalker/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/Trickster": {
+    "action": "idle",
+    "bounds": [
+      46.0,
+      72.0,
+      43.0,
+      11.0
+    ],
+    "extent": [
+      113.0,
+      44.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/Trickster/Trickster_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          146.0,
+          146.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/VoidBehemoth": {
+    "action": "idle",
+    "bounds": [
+      52.0,
+      38.0,
+      64.0,
+      64.0
+    ],
+    "extent": [
+      106.0,
+      90.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidBehemoth/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/VoidLarva": {
+    "action": "idle",
+    "bounds": [
+      31.0,
+      37.0,
+      48.0,
+      28.0
+    ],
+    "extent": [
+      76.0,
+      64.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/000.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/001.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/002.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/003.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/004.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/005.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/006.png"
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidLarva/Idle/007.png"
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  },
+  "Monsters/Void/VoidMage": {
+    "action": "idle",
+    "bounds": [
+      62.0,
+      60.0,
+      35.0,
+      32.0
+    ],
+    "extent": [
+      44.0,
+      44.0
+    ],
+    "frames": [
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidMage/VoidMage_Idle.png",
+        "region": [
+          0.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidMage/VoidMage_Idle.png",
+        "region": [
+          150.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidMage/VoidMage_Idle.png",
+        "region": [
+          300.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidMage/VoidMage_Idle.png",
+        "region": [
+          450.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidMage/VoidMage_Idle.png",
+        "region": [
+          600.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      },
+      {
+        "duration": 1.0,
+        "path": "res://assets/characters/Monsters/VoidMage/VoidMage_Idle.png",
+        "region": [
+          750.0,
+          0.0,
+          150.0,
+          150.0
+        ]
+      }
+    ],
+    "loop": true,
+    "speed": 8.0
+  }
+}

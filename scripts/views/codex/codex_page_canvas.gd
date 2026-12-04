@@ -286,9 +286,10 @@ static func _build_ui(host: Control) -> void:
 
 	_build_left_directory(host)
 	_build_right_monograph(host)
-	host._build_almanac_goshuincho()
-	host._build_regions_spread()
-	host._build_items_spread()
+	host.gallery_scroll.get_v_scroll_bar().value_changed.connect(func(_value: float): host._queue_visible_plates())
+	host.gallery_scroll.resized.connect(host._queue_visible_plates)
+	host.gallery_grid.sort_children.connect(host._queue_visible_plates)
+	host.upcoming_grid.sort_children.connect(host._queue_visible_plates)
 
 	# ── 3. 顶层物理光影叠加层（中缝书脊折影、线装丝痕、博物小印、页角折痕） ──
 	host.book_overlay = Control.new()
@@ -921,7 +922,8 @@ static func _layout_book(host: Control, animated := false) -> void:
 	host.right_page_host.size = rp.size
 
 	for spread: Control in host._all_spreads():
-		spread.layout_pages(lp, rp)
+		if spread.visible:
+			spread.layout_pages(lp, rp)
 
 	# 右缘六枚竖排织锦露耳书签（支持切卷时 0.18s 顺滑弹性伸缩）
 	var tab_y  = b.position.y + 28.0
@@ -1004,3 +1006,53 @@ static func _draw_stage_ground_shadow(host: Control) -> void:
 	CodexCard._draw_pixel_oval(host.stage_shadow_layer, cx + 8.0, foot_y + 2.0, rx * 1.18, ry * 1.12, Color(0.11, 0.08, 0.06, 0.14 * unseen_mul))
 	# 2. 紧贴角色双足的核心接触 AO 影（稳稳锚定在地面，彻底消除漂浮纸片感）
 	CodexCard._draw_pixel_oval(host.stage_shadow_layer, cx, foot_y, rx * 0.88, ry * 0.84, Color(0.08, 0.06, 0.05, 0.34 * unseen_mul))
+
+
+static func _build_regions_spread(host: Control) -> void:
+	# 地志卷专属：委托独立组件 CodexRegionsSpread 构建十大远征地域名所图会
+	host.regions_spread = preload("res://scripts/views/codex/codex_regions_spread.gd").new()
+	host.spread_host.add_child(host.regions_spread)
+	host.regions_spread.bind_whisper(host._show_whisper, host._hide_whisper)
+	host.regions_spread.build(host.library, host._apply_ink_tab_skin, host._focus_ring, host._hairline)
+	host.regions_spread.expedition_stage_requested.connect(func(stage_id: String): host.expedition_stage_requested.emit(stage_id))
+	host.regions_spread.monster_inspect_requested.connect(host._cross_jump_to_monster)
+	host.regions_spread.sound_requested.connect(func(kind: String): host.sound_requested.emit(kind))
+	host.regions_spread.page_flipped.connect(host._on_spread_page_flipped.bind(host.regions_spread))
+
+
+static func _build_items_spread(host: Control) -> void:
+	# 器物卷专属：委托独立组件 CodexItemsSpread 构建百物器用图录
+	host.items_spread = preload("res://scripts/views/codex/codex_items_spread.gd").new()
+	host.spread_host.add_child(host.items_spread)
+	host.items_spread.bind_whisper(host._show_whisper, host._hide_whisper)
+	host.items_spread.build(host._apply_ink_tab_skin, host._focus_ring, host._hairline)
+	host.items_spread.bag_requested.connect(func(item_id: String): host.bag_requested.emit(item_id))
+	host.items_spread.shop_requested.connect(func(tab: String): host.shop_requested.emit(tab))
+	host.items_spread.forge_requested.connect(func(station: String): host.forge_requested.emit(station))
+	host.items_spread.expedition_requested.connect(func(): host.expedition_requested.emit())
+	host.items_spread.camp_neighbor_requested.connect(func(npc_id: String): host.camp_neighbor_requested.emit(npc_id))
+	host.items_spread.neighbor_codex_requested.connect(host._cross_jump_to_neighbor)
+	host.items_spread.almanac_occasion_requested.connect(host._cross_jump_to_occasion)
+	host.items_spread.monster_codex_requested.connect(host._cross_jump_to_monster)
+	host.items_spread.region_codex_requested.connect(host._cross_jump_to_region)
+	host.items_spread.sound_requested.connect(func(kind: String): host.sound_requested.emit(kind))
+	host.items_spread.page_flipped.connect(host._on_spread_page_flipped.bind(host.items_spread))
+
+
+static func _build_almanac_goshuincho(host: Control) -> void:
+	# 岁时卷专属：委托独立组件 CodexAlmanacSpread 构建左目右鉴「纯净四目观天岁时图录」（Codex 9.0）
+	host.almanac_spread = preload("res://scripts/views/codex/codex_almanac_spread.gd").new()
+	host.spread_host.add_child(host.almanac_spread)
+	host.almanac_spread.bind_whisper(host._show_whisper, host._hide_whisper)
+	host.almanac_spread.climate_chronicle = host.climate_chronicle
+	host.almanac_spread.set_current_solar_term(host._solar_term)
+	host.almanac_spread.set_current_climate(host._page_conditions, host._page_phenomena)
+	host.almanac_spread.build(host._apply_ink_tab_skin, host._focus_ring, host._hairline)
+	host.almanac_spread.sound_requested.connect(func(kind: String): host.sound_requested.emit(kind))
+	host.almanac_spread.item_codex_requested.connect(host._cross_jump_to_item)
+	host.almanac_spread.page_flipped.connect(host._on_spread_page_flipped.bind(host.almanac_spread))
+	host.almanac_spread.showcase_requested.connect(func(entry: Dictionary): host.almanac_showcase_requested.emit(entry))
+	host.almanac_view = host.almanac_spread
+	host.almanac_left_page = host.almanac_spread.left_page
+	host.almanac_right_page = host.almanac_spread.right_page
+	host.almanac_phenomena_grid = host.almanac_spread.phenomena_grid

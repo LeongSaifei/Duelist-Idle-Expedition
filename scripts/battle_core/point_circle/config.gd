@@ -1119,3 +1119,79 @@ static func _open_map() -> Dictionary:
 		"height": 10,
 		"deployment": rows
 	}
+
+
+static func parse_runtime_options(options: Dictionary, errors: Array[String]) -> Dictionary:
+	var defaults := default_options()
+	var max_units := int(defaults["max_units"])
+	var timeout := float(defaults["timeout"])
+	var retarget_interval := float(defaults["retarget_interval"])
+	var random_seed := int(defaults["random_seed"])
+	var target_epsilon := float(defaults["target_epsilon"])
+	var rescue_red := false
+	var rescue_fraction := 0.30
+	if options.has("rescue_red"):
+		if typeof(options["rescue_red"]) != TYPE_BOOL:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_9"))
+		else:
+			rescue_red = bool(options["rescue_red"])
+	if options.has("rescue_fraction"):
+		var raw = options["rescue_fraction"]
+		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_10"))
+		elif not is_finite(float(raw)) or float(raw) <= 0.0 or float(raw) > 1.0:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_10"))
+		else:
+			rescue_fraction = float(raw)
+	if options.has("random_seed"):
+		if typeof(options["random_seed"]) != TYPE_INT:
+			errors.append(GameText.battle_ui("battle_sim.parse_options"))
+		else:
+			random_seed = options["random_seed"]
+	if options.has("target_epsilon"):
+		var raw = options["target_epsilon"]
+		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_2"))
+		elif not is_finite(float(raw)) or float(raw) <= 0.0:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_2"))
+		else:
+			target_epsilon = float(raw)
+	if options.has("max_units"):
+		var raw = options["max_units"]
+		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_3"))
+		else:
+			var value := float(raw)
+			if not is_finite(value) or value < 1.0 or absf(value - roundf(value)) > 1e-6:
+				errors.append(GameText.battle_ui("battle_sim.parse_options_4"))
+			else:
+				max_units = int(roundf(value))
+	if options.has("timeout"):
+		var raw = options["timeout"]
+		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_5"))
+		else:
+			var value := float(raw)
+			if not is_finite(value) or value <= 0.0:
+				errors.append(GameText.battle_ui("battle_sim.parse_options_6"))
+			else:
+				timeout = value
+	if options.has("retarget_interval"):
+		var raw = options["retarget_interval"]
+		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_7"))
+		else:
+			var value := float(raw)
+			if not is_finite(value) or value <= 0.0:
+				errors.append(GameText.battle_ui("battle_sim.parse_options_8"))
+			else:
+				retarget_interval = value
+	return {
+		"random_seed": random_seed,
+		"target_epsilon": target_epsilon,
+		"max_units": max_units,
+		"timeout": timeout,
+		"retarget_interval": retarget_interval,
+		"rescue_red": rescue_red,
+		"rescue_fraction": rescue_fraction,
+	}

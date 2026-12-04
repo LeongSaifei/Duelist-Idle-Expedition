@@ -10,7 +10,13 @@ const AchievementContract = preload("res://scripts/contracts/achievement_contrac
 const Index = preload("res://assets/icons/_generated/index.gd")
 const Sizes = preload("res://assets/icons/_generated/sizes.gd")
 const Stamps = preload("res://scripts/views/camp/almanac/almanac_stamp_textures.gd")
-const SYMBOLS := Index.SYMBOLS
+# Introspection can request the whole registry; normal UI resolves one icon at a time.
+static var SYMBOLS: Dictionary:
+	get:
+		var textures := {}
+		for key in Index.SYMBOL_PATHS:
+			textures[key] = load(Index.SYMBOL_PATHS[key])
+		return textures
 
 const RESOURCE_ALIASES := Index.RESOURCE_ALIASES
 static var _sized_textures := {}
@@ -34,7 +40,7 @@ static func resource_symbol(key: String) -> String:
 
 
 static func has_symbol(symbol: String) -> bool:
-	return SYMBOLS.has(symbol)
+	return Index.SYMBOL_PATHS.has(symbol)
 
 
 static func _size_key(size: Vector2i) -> String:
@@ -357,7 +363,7 @@ static func clear_cache() -> void:
 
 
 static func has_any(id: String) -> bool:
-	if Index.QUALIFIED_SYMBOLS.has(id) or Index.PACK_TEXTURES.has(id):
+	if Index.QUALIFIED_SYMBOLS.has(id) or Index.PACK_PATHS.has(id):
 		return true
 	if Index.REGIONS.has(id):
 		return true
@@ -368,7 +374,7 @@ static func has_any(id: String) -> bool:
 		return true
 	if id.contains("/"):
 		return false
-	if SYMBOLS.has(id) or SYMBOLS.has(resource_symbol(id)):
+	if Index.SYMBOL_PATHS.has(id) or Index.SYMBOL_PATHS.has(resource_symbol(id)):
 		return true
 	return ItemIconsRef.has_icon(id)
 
@@ -377,9 +383,9 @@ static func has_any(id: String) -> bool:
 static func get_texture(symbol: String, surface: StringName = &"light") -> Texture2D:
 	if symbol.contains("/"):
 		return texture(symbol, surface)
-	if not SYMBOLS.has(symbol):
+	if not Index.SYMBOL_PATHS.has(symbol):
 		push_warning("Unknown UI icon: " + symbol)
-	var base: Texture2D = SYMBOLS.get(symbol, SYMBOLS.member)
+	var base: Texture2D = load(Index.SYMBOL_PATHS.get(symbol, Index.SYMBOL_PATHS.member))
 	if surface == &"" or surface == &"light":
 		return base
 	return IconSurface.get_icon(symbol, base, surface)
@@ -409,10 +415,10 @@ static func achievement_category(stage_id: int, size: int, surface: StringName =
 static func resolve(id: String, surface: StringName = &"light") -> Texture2D:
 	if id.contains("/"):
 		return texture(id, surface)
-	if SYMBOLS.has(id):
+	if Index.SYMBOL_PATHS.has(id):
 		return get_texture(id, surface)
 	var res_sym := resource_symbol(id)
-	if res_sym != id and SYMBOLS.has(res_sym):
+	if res_sym != id and Index.SYMBOL_PATHS.has(res_sym):
 		return get_texture(res_sym, surface)
 	if ItemIconsRef.has_icon(id):
 		return item(id, surface)
@@ -425,8 +431,8 @@ static func symbol_of(tex: Texture2D) -> String:
 		return ""
 	if tex.has_meta("samurai_symbol"):
 		var tagged := str(tex.get_meta("samurai_symbol"))
-		return tagged if SYMBOLS.has(tagged) else ""
-	var key = SYMBOLS.find_key(tex)
+		return tagged if Index.SYMBOL_PATHS.has(tagged) else ""
+	var key = Index.SYMBOL_PATHS.find_key(tex.resource_path)
 	return str(key) if key != null else ""
 
 
@@ -609,8 +615,8 @@ static func texture(id: String, surface: StringName = &"light", variant: StringN
 		if variant == &"inventory" and id.begins_with("resources/") and ItemIconsRef.has_icon("items/" + symbol):
 			return item("items/" + symbol, surface)
 		return get_texture(symbol, surface)
-	if Index.PACK_TEXTURES.has(id):
-		var base: Texture2D = Index.PACK_TEXTURES[id]
+	if Index.PACK_PATHS.has(id):
+		var base: Texture2D = load(Index.PACK_PATHS[id])
 		return base if surface == &"light" or surface == &"" else IconSurface.get_icon(id, base, surface)
 	var key := id.get_slice("/", 1)
 	if Index.REGIONS.has(id):
@@ -626,7 +632,7 @@ static func texture(id: String, surface: StringName = &"light", variant: StringN
 	if not id.contains("/"):
 		return resolve(id, surface)
 	push_warning("Unknown icon ID: " + id)
-	return SYMBOLS.member
+	return load(Index.SYMBOL_PATHS.member)
 
 
 static func bind_button(button: Button, id: String, width := 20, surface: StringName = &"light") -> void:

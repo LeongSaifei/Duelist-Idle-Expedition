@@ -34,8 +34,8 @@ class RestoreToneTests(unittest.TestCase):
             hd = self.root / toned.replace('_tone/', '_hd/')
             hd.parent.mkdir(parents=True)
             Image.new('RGBA', (8, 8), (50, 100, 180, 127)).save(hd)
-            report = Path(str(hd).split('/sprites/')[0]) / 'report.json'
-            report.write_text(json.dumps({'roles': [{'frames': [{'output': 'res://' + str(hd.relative_to(self.root)),
+            report = Path(hd.as_posix().rsplit('/sprites/')[0]) / 'report.json'
+            report.write_text(json.dumps({'roles': [{'frames': [{'output': 'res://' + hd.relative_to(self.root).as_posix(),
                                                                   'sha256': self.sha(hd)}]}]}))
         self.book = self.root / 'inventory.xlsx'
         book.save(self.book)

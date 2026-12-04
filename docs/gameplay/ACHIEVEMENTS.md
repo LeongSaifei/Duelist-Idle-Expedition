@@ -64,7 +64,7 @@
 ## 经济补贴护栏与存档结构
 
 - **经济护栏**：成就仅发放金币、木材或秘银，不直接赠送战力或等级。`tests/test_runner.gd::_test_economy_balance` 强制校验全部成就金币与木材总补贴不超过完整养成需求的补贴红线；秘银上限 `METAL_CAP = 3`，库存满时保持 `BLOCKED` 态绝不吞没奖励。
-- **存档与迁移（现行 `SaveStore.CURRENT_VERSION = 16`）**：
+- **存档与迁移（现行 `SaveStore.CURRENT_VERSION = 17`）**：
   - `achievements: Array[String]`：永久已解锁列表，旧档缺省按空数组处理，校验拒绝未知与重复 ID。
   - `pending_achievement_rewards: Array[String]`（v6 起引入）：已解锁、尚待领取列表，校验要求每项属于 `achievements` 且不重复；v5 及更早旧档迁移时按空数组初始化，避免老档二次发奖。
 

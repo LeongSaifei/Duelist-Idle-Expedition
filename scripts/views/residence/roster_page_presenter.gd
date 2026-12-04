@@ -74,7 +74,7 @@ static func refresh_roster(view: Control) -> void:
 		var haystack: String = title + group + str(visual_id)
 		if not member_id.is_empty():
 			var hero_search: Dictionary = data.get("hero", {})
-			haystack += String(hero_search.get("name", "")) + String(hero_search.get("job", ""))
+			haystack += String(hero_search.get("name", "")) + String(hero_search.get("job", "")) + String(hero_search.get("design_role", "")) + String(hero_search.get("duty", ""))
 		var matches: bool = query.is_empty() or haystack.to_lower().contains(query)
 		button.visible = matches and (view.roster_filter == 0 or (owned and (
 			view.roster_filter == 1 or view._member_team(member_id) < 0)))
@@ -117,7 +117,7 @@ static func refresh_roster(view: Control) -> void:
 		var haystack: String = title + group + str(visual_id)
 		if not member_id.is_empty():
 			var hs: Dictionary = data.get("hero", {})
-			haystack += String(hs.get("name", "")) + String(hs.get("job", ""))
+			haystack += String(hs.get("name", "")) + String(hs.get("job", "")) + String(hs.get("design_role", "")) + String(hs.get("duty", ""))
 		if not query.is_empty() and not haystack.to_lower().contains(query):
 			continue
 		var entry := {

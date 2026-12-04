@@ -71,7 +71,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 		# 魔物与人物右页舞台严格统一为 2.0x 真实世界像素比例（仅超巨型传闻武者回退 1.5x 防裁顶）
 		host.stage_actor.zoom_ratio = 1.0 if is_monster else (1.15 if idle_norm_h <= 90.0 else 1.0)
 		host.stage_actor.actor.flip_h = false
-		host.stage_actor.set_visual(host.library, id)
+		host.stage_actor.set_visual(host.library, id, host.PixelActor.VisualMode.IDLE)
 		host.stage_actor.arrange()
 		host._sync_stage_depth_visual(tier)
 		host.stage_actor.modulate = CodexCard.SILHOUETTE_TINT if masked else (CodexCard.SEEN_TINT if state == "seen" else (CodexCard.UPCOMING_TINT if state == "upcoming" else (CodexCard.UNRECRUITED_TINT if state in ["unrecruited", "locked"] else Color.WHITE)))
@@ -88,6 +88,11 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	host.detail_roster_btn.visible = (not is_monster) and not member_id.is_empty()
 
 	var member: Dictionary = host.presentation.get("members", {}).get(member_id, {})
+	var has_growth: bool = member.get("hero", {}).has("design_role")
+	if has_growth:
+		UI.set_copy(host.detail_roster_btn, GameText.five_class("nav.character" if member.get("owned", false) else "nav.acquire"))
+	else:
+		UI.set_copy(host.detail_roster_btn, GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_roster_btn_text"))
 	var facts: Array = []
 	var notes: Array = []
 	var profile_open: bool = state in (["defeated", "upcoming"] if is_monster else ["recruited", "upcoming"])
@@ -113,7 +118,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 		var progress: Dictionary = member.get("member", {})
 		if state == "recruited" and not progress.is_empty():
 			facts.append(["level", GameText.codex_ui("fact.level"), CopyFormat.level(int(progress.get("level", 1)))])
-			facts.append(["gear", GameText.codex_ui("fact.gear"), CopyFormat.gear_level(int(progress.get("gear", 0)))])
+			if not has_growth: facts.append(["gear", GameText.codex_ui("fact.gear"), CopyFormat.gear_level(int(progress.get("gear", 0)))])
 			var team := GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry.team_label")
 			for squad: Dictionary in host.presentation.get("teams", []):
 				if member_id in squad.get("ids", []):
@@ -130,7 +135,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			notes.append(["recruitment", GameText.codex_ui("fact.conditions"), String(member.unlock_text)])
 
 	var stats  := {}
-	if not masked:
+	if not masked and not has_growth:
 		if is_monster:
 			if not enc_meta.is_empty():
 				stats = GameCatalogView.expedition_encounter_stats(int(enc_meta.first_stage), int(enc_meta.first_wave), enc_meta.first_enemy, 1.0)
@@ -161,7 +166,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			facts.append([key, String(STAT_LABELS[key]), String.num(snappedf(float(stats[key]), 0.01)).trim_suffix(".0") + suffix])
 	if profile_open:
 		var move := String(profile.get("skill_name", "")).strip_edges()
-		if not move.is_empty():
+		if not has_growth and not move.is_empty():
 			facts.append(["move", GameText.codex_ui("fact.move"), move])
 	else:
 		var clue_key := "codex_entry_presenter.refresh_detail.host_detail_sealed_label_text"

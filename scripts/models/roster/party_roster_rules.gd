@@ -140,7 +140,7 @@ static func formation_for_map(state: Dictionary, map_id: String) -> Dictionary:
 	var out := {}
 	for hero_id in raw:
 		var pair: Variant = raw[hero_id]
-		if hero_id is String and Data.SLOTS.has(String(hero_id)) and pair is Array and (pair as Array).size() == 2:
+		if hero_id is String and (Data.SLOTS.has(String(hero_id)) or state.get("five_class",{}).get("members",{}).has(hero_id)) and pair is Array and (pair as Array).size() == 2:
 			out[String(hero_id)] = Vector2i(int(pair[0]), int(pair[1]))
 	return out
 
@@ -155,7 +155,7 @@ static func set_formation_for_map(model: RefCounted, map_id: String, cells: Dict
 	var cleaned := {}
 	for hero_id in cells:
 		var hid := String(hero_id)
-		if not Data.SLOTS.has(hid):
+		if not Data.SLOTS.has(hid) and not state.get("five_class",{}).get("members",{}).has(hid):
 			continue
 		var val: Variant = cells[hero_id]
 		var col := -1

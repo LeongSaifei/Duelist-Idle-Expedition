@@ -36,6 +36,7 @@ const Terrain := preload("res://scripts/battle_core/point_circle/terrain.gd")
 ## Nothing here may inflate movement clearance with a hurt shape.
 const Hurt := preload("res://scripts/battle_core/point_circle/hurt_geometry.gd")
 
+var class_combat: RefCounted
 const STEP := 1.0 / 60.0
 
 const TEAM_RED := "red"
@@ -346,6 +347,11 @@ func snapshot() -> Dictionary:
 			"target_id": String(unit["target_id"]),
 			"phase": String(unit["phase"])
 		})
+		if class_combat != null and class_combat.profiles.has(unit.id):
+			units_out.back().energy = class_combat.actors[unit.id].energy
+			var total_shield := 0.0
+			for row in class_combat.shields.get(unit.id,[]): total_shield += float(row.amount)
+			units_out.back().shield = total_shield
 		if unit.has("release_index"):
 			units_out.back()["release_index"] = unit.release_index
 		if sync_attack_poses and unit.phase == "windup":
@@ -411,9 +417,22 @@ func _simulate_tick(tick: int) -> void:
 	_update_targets_and_movement(tick)
 	_begin_windups(tick)
 	var pending_damage: Array = []
+	if class_combat != null:
+		class_combat.before_skills()
+		_advance_projectiles(tick, pending_damage)
+		_apply_damage(pending_damage,tick)
+		pending_damage.clear()
+		_flush_skills(tick)
+		class_combat.tick_skills()
+		_flush_skills(tick)
 	_resolve_releases(tick, pending_damage)
-	_advance_projectiles(tick, pending_damage)
+	if class_combat == null:
+		_advance_projectiles(tick, pending_damage)
 	_apply_damage(pending_damage, tick)
+	if class_combat != null:
+		_flush_skills(tick)
+		class_combat.tick_ults()
+		_flush_skills(tick)
 	# Deadline is the hard match limit, including lethal effects in its last step.
 	if tick + 1 >= _deadline_tick:
 		_finish(tick, "draw", "timeout")
@@ -422,6 +441,13 @@ func _simulate_tick(tick: int) -> void:
 
 
 ## 后摇结束转冷却；前摇期间目标死亡/失效则取消（不进入后摇，不重置冷却）。
+func _flush_skills(tick: int) -> void:
+	while not class_combat.hits.is_empty():
+		var batch: Array = class_combat.hits
+		class_combat.hits = []
+		_apply_damage(batch,tick)
+
+
 func _advance_phases(tick: int) -> void:
 	for unit in _units:
 		if float(unit["hp"]) <= 0.0:
@@ -458,6 +484,12 @@ func _update_targets_and_movement(tick: int) -> void:
 		# are not in windup/backswing. The phase gate above preserves attacks.
 		# Keep _retarget_ticks unchanged: movement route cache TTL is independent.
 		unit["target_id"] = _select_enemy_id(unit, unit_index)
+		if class_combat != null:
+			if class_combat.constrained(unit): continue
+			var preferred: String=class_combat.preferred(unit,unit.target_id)
+			if preferred!=unit.target_id:
+				unit.target_id=preferred
+				_stage_selected_attackable=_unit_can_attack(unit,_units_by_id[preferred])
 		unit["retarget_tick"] = tick + 1
 		var target = _live_target(unit)
 		if target == null:
@@ -574,7 +606,7 @@ func _stage_or_edge_distance(unit: Dictionary, unit_index: int, other: Dictionar
 ## 释放窗口到达则起前摇；release_tick 保证不早于 next_release_tick 且完整走完前摇。
 func _begin_windups(tick: int) -> void:
 	for unit in _units:
-		if float(unit["hp"]) <= 0.0:
+		if float(unit["hp"]) <= 0.0 or (class_combat!=null and class_combat.constrained(unit)):
 			continue
 		var phase := String(unit["phase"])
 		if phase == "windup" or phase == "backswing":
@@ -597,7 +629,7 @@ func _begin_windups(tick: int) -> void:
 ## 到期释放：近战立即收集伤害，远程生成弹体（生成当 tick 不移动）。
 func _resolve_releases(tick: int, pending_damage: Array) -> void:
 	for unit in _units:
-		if float(unit["hp"]) <= 0.0:
+		if float(unit["hp"]) <= 0.0 or (class_combat!=null and class_combat.constrained(unit)):
 			continue
 		if String(unit["phase"]) != "windup":
 			continue
@@ -632,6 +664,7 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 	var origin: Vector2 = unit["position"]
 	var target_position: Vector2 = target["position"]
 	var kind := _attack_kind(unit)
+	if class_combat != null and class_combat.profiles.has(source_id) and kind=="fireball": kind = "arrow"
 	if sync_attack_poses or (include_impact_directions and kind != "melee"):
 		unit["release_index"] = int(unit.get("release_index", 0)) + 1
 	_emit(tick, "attack", {
@@ -640,6 +673,11 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 		"kind": kind,
 		"position": origin
 	})
+	if class_combat != null and class_combat.basic_release(unit):
+		unit.next_release_tick = tick + int(unit.interval_ticks)
+		unit.backswing_end_tick = tick + int(unit.backswing_ticks)
+		unit.phase = "backswing" if int(unit.backswing_ticks)>0 else "cooldown"
+		return
 	if kind == "melee":
 		pending_damage.append({
 			"source_id": source_id,
@@ -819,8 +857,9 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 		var target: Dictionary = _units_by_id[String(entry["target_id"])]
 		if float(target["hp"]) <= 0.0:
 			continue
-		var amount := float(entry["amount"])
+		var amount := float(entry["amount"]) if class_combat == null else float(class_combat.mitigate(entry,target))
 		target["hp"] = maxf(0.0, float(target["hp"]) - amount)
+		if class_combat != null: class_combat.after_damage(entry,target,amount)
 		if entry.has("impact") and amount > 0.0:
 			var impact: Dictionary = entry.impact
 			var threshold := 0.055 if impact_bosses.has(entry.target_id) else 0.24
@@ -1329,81 +1368,10 @@ func _attack_kind(unit: Dictionary) -> String:
 
 
 func _parse_options(options: Dictionary, errors: Array[String]) -> Dictionary:
-	var defaults := BATTLE_CONFIG.default_options()
-	var max_units := int(defaults["max_units"])
-	var timeout := float(defaults["timeout"])
-	var retarget_interval := float(defaults["retarget_interval"])
-	var random_seed := int(defaults["random_seed"])
-	var target_epsilon := float(defaults["target_epsilon"])
-	var rescue_red := false
-	var rescue_fraction := 0.30
-	if options.has("rescue_red"):
-		if typeof(options["rescue_red"]) != TYPE_BOOL:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_9"))
-		else:
-			rescue_red = bool(options["rescue_red"])
-	if options.has("rescue_fraction"):
-		var raw = options["rescue_fraction"]
-		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_10"))
-		elif not is_finite(float(raw)) or float(raw) <= 0.0 or float(raw) > 1.0:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_10"))
-		else:
-			rescue_fraction = float(raw)
-	if options.has("random_seed"):
-		if typeof(options["random_seed"]) != TYPE_INT:
-			errors.append(GameText.battle_ui("battle_sim.parse_options"))
-		else:
-			random_seed = options["random_seed"]
-	if options.has("target_epsilon"):
-		var raw = options["target_epsilon"]
-		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_2"))
-		elif not is_finite(float(raw)) or float(raw) <= 0.0:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_2"))
-		else:
-			target_epsilon = float(raw)
-	if options.has("max_units"):
-		var raw = options["max_units"]
-		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_3"))
-		else:
-			var value := float(raw)
-			if not is_finite(value) or value < 1.0 or absf(value - roundf(value)) > 1e-6:
-				errors.append(GameText.battle_ui("battle_sim.parse_options_4"))
-			else:
-				max_units = int(roundf(value))
-	if options.has("timeout"):
-		var raw = options["timeout"]
-		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_5"))
-		else:
-			var value := float(raw)
-			if not is_finite(value) or value <= 0.0:
-				errors.append(GameText.battle_ui("battle_sim.parse_options_6"))
-			else:
-				timeout = value
-	if options.has("retarget_interval"):
-		var raw = options["retarget_interval"]
-		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append(GameText.battle_ui("battle_sim.parse_options_7"))
-		else:
-			var value := float(raw)
-			if not is_finite(value) or value <= 0.0:
-				errors.append(GameText.battle_ui("battle_sim.parse_options_8"))
-			else:
-				retarget_interval = value
-	return {
-		"random_seed": random_seed,
-		"target_epsilon": target_epsilon,
-		"max_units": max_units,
-		"timeout": timeout,
-		"retarget_interval": retarget_interval,
-		"rescue_red": rescue_red,
-		"rescue_fraction": rescue_fraction,
-		"deadline_tick": maxi(1, int(roundf(timeout / STEP))),
-		"retarget_ticks": maxi(1, _ticks_for_seconds(retarget_interval))
-	}
+	var parsed := BATTLE_CONFIG.parse_runtime_options(options, errors)
+	parsed.deadline_tick = maxi(1, roundi(float(parsed.timeout) / STEP))
+	parsed.retarget_ticks = maxi(1, _ticks_for_seconds(float(parsed.retarget_interval)))
+	return parsed
 
 
 ## 校验职业存在性、显示 body_size、中心点边界/障碍与固定平台限制。

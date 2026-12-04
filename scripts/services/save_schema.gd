@@ -4,6 +4,7 @@ const Format = preload("res://scripts/services/save_format.gd")
 const Migrations = preload("res://scripts/services/save_migrations/chain.gd")
 ## Explicit script roots keep the domains available in exported projects.
 const DOMAINS := [
+	preload("res://scripts/services/save_validation/five_class.gd"),
 	preload("res://scripts/services/save_validation/camp_economy.gd"),
 	preload("res://scripts/services/save_validation/roster.gd"),
 	preload("res://scripts/services/save_validation/achievements.gd"),

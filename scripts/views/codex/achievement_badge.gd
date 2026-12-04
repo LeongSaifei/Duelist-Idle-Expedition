@@ -40,7 +40,7 @@ const DESIGNS := {
 	"synoptic_spells_all": ["camp", 3, "799695"], "seasonal_items_4": ["home", 2, "d4ad61"],
 	"seasonal_items_all": ["book", 3, "a94c3d"], "spell_battle": ["weapon", 3, "d26947"],
 }
-const ARTWORK := preload("res://assets/icons/_generated/index.gd").BADGES
+const ARTWORK := preload("res://assets/icons/_generated/index.gd").BADGE_PATHS
 var achievement_id := "first_party"
 var plaque_state: int = Contract.PlaqueState.IN_PROGRESS
 ## 秘闻：MASKED 状态仅画暗环「?」盲印防剧透，解锁后展示专属像素徽章。

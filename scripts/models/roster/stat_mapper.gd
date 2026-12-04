@@ -51,6 +51,13 @@ static func definition(hero_id: String, member: Dictionary, combat_mods := {}) -
 	var result := baseline(battle_class(hero_id))
 	if base_hero.is_empty():
 		return result
+	if member.has("five"):
+		var p: Dictionary = member.five
+		result.hp = p.hp
+		result.damage = p.atk
+		result.attack_interval = p.interval
+		result.range = float(p.range) + HURT_RADIUS
+		return result
 	var mult: Dictionary = Data.growth_multipliers(member, combat_mods)
 	var spec: Dictionary = Data.spec_of(hero_id, String(member.get("spec", "")))
 	var armor_total: float = Data.armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0)) + float(combat_mods.get("armor", 0.0))
@@ -83,7 +90,7 @@ static func definition(hero_id: String, member: Dictionary, combat_mods := {}) -
 static func expedition_definition(hero_id: String, member: Dictionary, visual: String, combat_mods := {}) -> Dictionary:
 	var result := definition(hero_id, member, combat_mods) if not member.is_empty() else baseline(battle_class(hero_id))
 	var override := expedition_class_override(visual)
-	if not override.is_empty():
+	if not override.is_empty() and not member.has("five"):
 		apply_attack_shape(result, override)
 		if override in ["archer", "mage"]:
 			result.range = snappedf(float(result.range) + float(combat_mods.get("range_add", 0.0)), 0.01)

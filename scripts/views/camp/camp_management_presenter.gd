@@ -242,6 +242,7 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 	var entries: Array = []
 	for spec in GameCatalogView.materials():
 		var mid := String(spec.id)
+		if snapshot.has("class_materials") and mid not in snapshot.class_materials and not by_id.has(mid): continue
 		if by_id.has(mid):
 			entries.append(by_id[mid].duplicate(true))
 		else:
@@ -253,7 +254,8 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 				"period": GameCatalogView.CAMP_PERIOD * float(GameCatalogView.MATERIAL_EVERY_N_CAMP_TICKS),
 				"note": String(spec.get("note", CopyCatalog.CAMP["material_locked_short"])),
 			})
-	entries.append({"id": "metal", "name": UI.Resources.display_name("metals"), "amount": snapshot.get("metals", 0), "income": 0, "period": GameCatalogView.METAL_PERIOD, "remaining": ceili(float(snapshot.get("metal_remaining", 0)) / 60.0), "cap": snapshot.get("metal_cap", 3)})
+	if not snapshot.has("class_materials") or int(snapshot.get("metals", 0)) > 0:
+		entries.append({"id": "metal", "name": UI.Resources.display_name("metals"), "amount": snapshot.get("metals", 0), "income": 0, "period": GameCatalogView.METAL_PERIOD, "remaining": ceili(float(snapshot.get("metal_remaining", 0)) / 60.0), "cap": snapshot.get("metal_cap", 3)})
 	var signature := JSON.stringify(entries)
 	if signature == host.material_signature:
 		return
@@ -492,7 +494,7 @@ static func present_courtyard_visitors(host: Control, rows: Array) -> void:
 	host._visitor_count = rows.size()
 	host.visitors_tab.visible = true
 	if host.swap != null:
-		host.swap.visible = host.active_drawer == "visitors" and host._visitor_count > 0
+		host.swap.visible = not host.growth_member_route.is_valid() and host.active_drawer == "visitors" and host._visitor_count > 0
 	if host.invite_tea_btn != null:
 		host.invite_tea_btn.visible = host.active_drawer == "visitors" and host._visitor_count > 0 and host._recruit_invite_qty > 0
 	host._sync_dock_buttons()

@@ -83,6 +83,9 @@ static func handle_shortcut(host: Control, event: InputEventKey, viewport: Viewp
 		host.set_ledger_open(not host.ledger_open)
 		return true
 	if host.active_drawer == "expansion":
+		if confirm and is_instance_valid(host.growth_build_button) and host.growth_build_button.is_visible_in_tree():
+			host.growth_build_button.pressed.emit()
+			return true
 		if kc == KEY_TAB and host._has_next_hall_tier():
 			host._set_hall_preview(not bool(host.art.blueprint_active))
 			return true
@@ -91,6 +94,9 @@ static func handle_shortcut(host: Control, event: InputEventKey, viewport: Viewp
 			upgrade_btn.pressed.emit()
 			return true
 	if host.active_drawer == "visitors":
+		if kc == KEY_R and is_instance_valid(host.growth_market_button) and host.growth_market_button.is_visible_in_tree():
+			host.growth_market_button.pressed.emit()
+			return true
 		if kc == KEY_R and host.swap != null and host.swap.visible and not host.swap.disabled:
 			host.swap.pressed.emit()
 			return true

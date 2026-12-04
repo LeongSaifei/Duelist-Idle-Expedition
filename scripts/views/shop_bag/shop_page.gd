@@ -15,6 +15,7 @@ const QuickMenu = preload("res://scripts/views/camp/neighbors/camp_npc_quick_men
 
 signal shop_action_requested(action: String, payload: String)
 signal camp_requested()
+signal bag_requested()
 signal npc_interact_requested(npc_id: String, verb: String)
 signal npc_codex_requested(npc_id: String)
 signal sound_requested(kind: String)
@@ -95,6 +96,12 @@ func _build_ui() -> void:
 		sound_requested.emit("wood")
 		camp_requested.emit())
 	top_left_row.add_child(back_to_camp_btn)
+	var bag_button := Button.new()
+	bag_button.name = "OpenBag"
+	top_left_row.add_child(bag_button)
+	UI.set_copy(bag_button, GameText.shop_bag_ui("shop_page.open_bag"))
+	UI.style_cedar_slip_button(bag_button, 9, 4)
+	bag_button.pressed.connect(bag_requested.emit)
 
 	nameplate = PanelContainer.new()
 	nameplate.name = "ShopNameplate"

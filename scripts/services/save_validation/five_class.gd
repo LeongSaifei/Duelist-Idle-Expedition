@@ -1,0 +1,127 @@
+extends RefCounted
+## 校验职业存档的装备归属、名册及经济状态。
+const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
+const Format = preload("res://scripts/services/save_format.gd")
+
+static func register(domains: Dictionary) -> void:
+	domains[&"five_class"] = {"validate":validate_slice, "after":[&"roster",&"camp_economy",&"expedition"]}
+
+static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
+	if not source.has("five_class"): return true
+	var f: Variant = source.five_class
+	if not f is Dictionary or not Format.whole(f.get("version"),1,Rules.VERSION): return false
+	var old: bool = f.version==1
+	for field in ["members",("gear" if old else "inventory"),"buildings","training"]:
+		if not f.get(field) is Dictionary: return false
+	for field in ["shop","uses","assignments","fraction"]:
+		if not f.get(field) is Array: return false
+	for field in ["uses","assignments","fraction"]:
+		if f[field].size() != 2: return false
+	if not f.get("direct" if old else "first_used") is bool or not Format.whole(f.get("refresh_at"),0,4102444800) or not Format.whole(f.get("oil"),0,1000000000): return false
+	for key in Rules.book.buildings:
+		var minimum := 0 if key in ["tent","training"] else 1
+		if not Format.whole(f.buildings.get(key),minimum,3): return false
+		if key != "fire" and f.buildings[key] > f.buildings.fire: return false
+	if result.camp != f.buildings.fire or f.members.size() != result.roster.size(): return false
+	for key in Rules.book.roles:
+		if not old: break
+		var gear: Variant = f.gear.get(key)
+		if not gear is Dictionary or not gear.get("alternate") is bool: return false
+		if not Format.whole(gear.get("weapon"),0,6) or not Format.whole(gear.get("armor"),0,4): return false
+	for member in result.roster:
+		var d: Variant = f.members.get(member.id)
+		if not d is Dictionary or Rules.job(member.id) != member.archetype or member.level > 30: return false
+		if not old and not _valid_member(d,f,int(member.level),member.id): return false
+		for key in (["copies","xp","tech","ult","weapon","armor","trinket"] if old else ["copies","xp","tech","ult"]):
+			var limits: Array = {"copies":[1,9],"xp":[0,639 if old else 7000],"tech":[0,3 if old else 5],"ult":[0,3 if old else 5],"weapon":[0,1],"armor":[0,2],"trinket":[0,4]}[key]
+			if not Format.whole(d.get(key), limits[0], limits[1]): return false
+		if not d.get("paths") is Array or d.paths.size()!=2: return false
+		for n in d.paths:
+			if not Format.whole(n,0,4 if old else 2): return false
+		if not old and ((member.level<12 and d.paths[0]!=0) or (member.level<21 and d.paths[1]!=0)): return false
+	if f.shop.size() > int(f.buildings.tavern)+2: return false
+	var seen := {}
+	for id in f.shop:
+		if not id is String: return false
+		if id == "": continue
+		if Rules.job(id) == "" or seen.has(id): return false
+		seen[id] = true
+	for id in f.training:
+		if not f.members.has(id) or not Format.whole(f.training[id],0,1): return false
+	for i in 2:
+		if not Format.whole(f.uses[i],0,3) or not Format.whole(f.assignments[i],-1,49): return false
+		if not (f.fraction[i] is float or f.fraction[i] is int) or not is_finite(f.fraction[i]) or f.fraction[i]<0 or f.fraction[i]>=1: return false
+	if not old and not _valid_items(f): return false
+	result.five_class = f.duplicate(true)
+	if f.version >= 3:
+		if f.get("gather") not in Rules.RAW or not f.get("gather_fraction") is Dictionary: return false
+		for key: String in Rules.RAW:
+			var part: Variant = f.gather_fraction.get(key)
+			if not (part is int or part is float) or not is_finite(part) or part < 0 or part >= 1: return false
+	if f.version < Rules.VERSION: Rules.migrate(result)
+	_integer_fields(result.five_class)
+	return true
+
+static func _valid_member(d: Dictionary,f: Dictionary,level: int,id: String) -> bool:
+	if not Format.whole(d.get("breaks"),0,2) or level>10+10*d.breaks: return false
+	if not d.get("spent") is Dictionary or not d.get("items") is Dictionary or not d.get("enhance") is Dictionary: return false
+	if not d.get("guard","") is String or (d.get("guard","")!="" and (not f.members.has(d.guard) or d.guard==id)): return false
+	for skill in ["tech","ult"]:
+		# Historical v2-v4 saves accepted up to 500 old gold in each refund ledger.
+		var paid_limit := 500
+		if f.version >= 5:
+			paid_limit = 25_000
+			for amount: Variant in Rules.book.skill[skill].gold: paid_limit += int(amount)
+		if not Format.whole(d.spent.get(skill),0,paid_limit): return false
+		if f.version >= 3:
+			if not d.get("spent_dust") is Dictionary: return false
+			var max_paid := 0
+			for i in range(int(d.get(skill, 0)) if Format.whole(d.get(skill),0,5) else 0):
+				max_paid += int(Rules.book.skill[skill].dust[i])
+			if not Format.whole(d.spent_dust.get(skill),0,max_paid): return false
+	for slot in Rules.SLOTS:
+		if not Format.whole(d.enhance.get(slot),0,6): return false
+		var uid: Variant=d.items.get(slot)
+		if not uid is String: return false
+		if uid=="": continue
+		var item: Variant=f.inventory.get(uid)
+		if not item is Dictionary or item.get("slot")!=slot or (slot=="weapon" and item.get("job")!=Rules.job(id)): return false
+	return true
+
+static func _valid_items(f: Dictionary) -> bool:
+	if not f.get("decor",{}) is Dictionary or not Format.whole(f.get("festival_until",0),0,4102444800): return false
+	for key in f.get("decor",{}):
+		if key not in ["color","chime"] or not f.decor[key] is bool: return false
+	if not Format.whole(f.get("serial"),0,2000000000) or not Format.whole(f.get("repeats"),0,5) or not f.get("claimed") is Array: return false
+	var used: Dictionary={}
+	for d in f.members.values():
+		for uid in d.items.values():
+			if uid=="": continue
+			if used.has(uid): return false
+			used[uid]=true
+	if f.inventory.size()-used.size()>60: return false
+	for uid in f.inventory:
+		if not uid is String or not uid.is_valid_int() or int(uid)<1 or int(uid)>f.serial: return false
+		var item: Variant=f.inventory[uid]
+		if not item is Dictionary or item.get("slot") not in Rules.SLOTS or not Format.whole(item.get("q"),0,2): return false
+		if not item.get("locked",false) is bool: return false
+		if not Format.whole(item.get("style"),0,1 if item.slot=="weapon" else 2): return false
+		if item.slot=="weapon" and not Rules.book.roles.has(item.get("job")): return false
+	for n in f.claimed:
+		if not Format.whole(n,5,45) or int(n) not in [5,15,25,35,45] or f.claimed.count(n)!=1: return false
+	return true
+
+## JSON numbers decode as floats. Keep identifiers and rank counters integral after loading.
+static func _integer_fields(f: Dictionary) -> void:
+	for key in ["version","serial","repeats","oil","refresh_at"]: f[key]=int(f[key])
+	for key in ["uses","assignments","claimed"]:
+		for i in f[key].size(): f[key][i]=int(f[key][i])
+	for key in f.buildings: f.buildings[key]=int(f.buildings[key])
+	for item in f.inventory.values():
+		item.q=int(item.q)
+		item.style=int(item.style)
+	for d in f.members.values():
+		for key in ["tech","ult","xp","breaks","copies"]: d[key]=int(d[key])
+		for key in ["spent","spent_dust","enhance"]:
+			for field in d[key]: d[key][field]=int(d[key][field])
+		d.paths=[int(d.paths[0]),int(d.paths[1])]

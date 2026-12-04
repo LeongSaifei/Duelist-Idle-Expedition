@@ -2795,7 +2795,35 @@ func _test_expedition_deployment() -> void:
 		"deploy: out-of-bounds cell coordinate in formations is rejected")
 
 
+func _test_progression_saves() -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	var model := ClassModel.new()
+	var fresh := model.export_state()
+	check(fresh.party == ["rogue", "cleric"] and fresh.roster.size() == 2 and fresh.roster.all(
+		func(member: Dictionary) -> bool: return member.level == 1), "production starts two level-one members")
+	check(fresh.gold == 0 and fresh.wood == 0 and fresh.materials.values().all(
+		func(count: Variant) -> bool: return count == 0) and fresh.cleared.is_empty() and fresh.unlocked == 0,
+		"production starter balances and expedition progress")
+	check(model.class_roster_ids().size() == 25 and not model.execute("five_direct", "mage").ok, "catalog and recruitment gate")
+	model.five_victory(0, 1, 0, false)
+	var first_gold := int(model.state.gold)
+	model.five_victory(0, 1, 0, false)
+	check(first_gold == 300 and model.state.gold == first_gold and model.state.wins == 2 and model.state.materials.iron == 36, "first-clear reward settles once")
+	var saved := SaveStore.validate(model.export_state())
+	check(saved.has("five_class"), "class progression round-trips through the production save schema")
+	if saved.has("five_class"):
+		model.restore_state(saved)
+		check(model.state.five_class.members.rogue.xp == saved.five_class.members.rogue.xp and model.state.gold == first_gold,
+			"reloading preserves earned experience and currency")
+	var legacy := SaveStore.validate(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves/v16.json")))
+	model.restore_state(legacy)
+	check(model.state.party == legacy.party and model.state.roster == legacy.roster and model.state.gold == legacy.gold
+		and not model.state.has("five_class"), "legacy save keeps its party, growth and balance")
+	check(not model.execute("five_first", "mage").ok and not model.snapshot().is_empty(), "legacy session remains playable")
+
+
 func _test_saves() -> void:
+	_test_progression_saves()
 	var state := Data.starting_state()
 	check(not SaveStore.validate(state).is_empty(), "valid initial state accepted")
 	check(SaveStore.validate({}).is_empty() and SaveStore.validate(null).is_empty(), "missing and invalid JSON rejected")

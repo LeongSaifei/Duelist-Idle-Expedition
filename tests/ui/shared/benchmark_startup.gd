@@ -20,6 +20,10 @@ func _measure() -> void:
 			push_error("The camp startup mounted a lazy page: " + key)
 			quit(1)
 			return
+	if ResourceLoader.has_cached("res://assets/icons/_generated/icon_animations.tres"):
+		push_error("The first camp frame loaded the complete hover animation bank.")
+		quit(1)
+		return
 	var timings := {"camp_first_frame": Time.get_ticks_msec()}
 	for key in deferred_pages:
 		var started := Time.get_ticks_msec()

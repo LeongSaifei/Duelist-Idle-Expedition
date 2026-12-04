@@ -2,6 +2,8 @@ extends Control
 ## Composition root: choose implementations and connect the MVC objects.
 const MacOSMenu = preload("res://scripts/views/shared/shell/macos_menu.gd")
 const Model = preload("res://scripts/models/game_model.gd")
+const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+const ClassPanel = preload("res://scripts/views/residence/five_class_panel.gd")
 const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const Preferences = preload("res://scripts/services/preferences_store.gd")
@@ -73,7 +75,7 @@ func _ready() -> void:
 	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else SaveStore.DEFAULT_PATH
 	var storage := SaveStore.new(save_path, services.logger)
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
-	var model := Model.new(services.actions)
+	var model: Model = Model.new(services.actions) if smoke else ClassModel.new(services.actions)
 	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
@@ -81,6 +83,11 @@ func _ready() -> void:
 	view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.refresh_model_projection()
 	controller.attach_view(view, not smoke)
+	if not smoke:
+		var progression := ClassPanel.new()
+		progression.name = "FiveClassPanel"
+		view.management_window.add_child(progression)
+		progression.setup(controller, view)
 	if not smoke and view.start_compact_enabled:
 		view._set_compact(true)
 	controller.exit_requested.connect(func(): get_tree().quit())

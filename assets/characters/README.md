@@ -8,3 +8,5 @@
 - 旧原图与 V1/V2/V3 历史版本：`archive/character_assets_20261026/`，不会导入或打包。
 
 素材精度由图录与 SpriteFrames 元数据记录。高精度角色的像素密度为 2，显示时自动归一化，体型与脚底位置不会翻倍。
+
+图鉴缩略图引用原待机帧。更新角色动画后，运行 `Godot --headless --path . --script tools/sprite_cleanup/build_idle_previews.gd` 刷新预览索引。追加 `-- --check` 可核对帧引用与显示尺寸。

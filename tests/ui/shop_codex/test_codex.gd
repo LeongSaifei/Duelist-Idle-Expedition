@@ -178,6 +178,21 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(page.lineage_buttons.has("Abyssal") and page.lineage_buttons.has("Clockwork") and page.lineage_buttons.has("Inferno"),
 		"codex ui: all 6 monster lineages including Abyssal and Clockwork are active in playable gallery")
 
+	check.call(page.almanac_spread == null and page.regions_spread == null and page.items_spread == null,
+		"codex opens the selected volume without constructing unopened spreads")
+	var loaded_plates: int = page.cards.values().filter(func(card: Button): return card.habitat_rect != null and card.habitat_rect.texture != null).size()
+	check.call(loaded_plates > 0 and loaded_plates < page.cards.size() and page.library._frames.is_empty(),
+		"first viewport binds visible plates without loading full combat animations")
+	var last_plate: Button = page.gallery_grid.get_child(-1)
+	page.gallery_scroll.ensure_control_visible(last_plate)
+	await tree.process_frame
+	await tree.process_frame
+	check.call(last_plate.habitat_rect.texture != null and last_plate.actor.visual_id == last_plate.entry_id,
+		"scrolling to the last row binds the matching original portrait")
+	page.gallery_scroll.scroll_vertical = 0
+	await tree.process_frame
+	await tree.process_frame
+
 	var unseen_card = page.cards["Monsters/Swamp/FungalGiant"]
 	var defeated_card = page.cards["Monsters/Swamp/Infiltrator"]
 	check.call(unseen_card.habitat_rect.texture != null and unseen_card.actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST

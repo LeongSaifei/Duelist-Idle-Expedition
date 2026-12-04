@@ -641,6 +641,11 @@ static func _draw_health_bar(host: Control, canvas: CanvasItem, unit: Dictionary
 	if echo>filled:
 		canvas.draw_rect(Rect2(ink.position+Vector2(filled,0),Vector2(echo-filled,height)),Color("c9b791"))
 	canvas.draw_rect(Rect2(ink.position,Vector2(filled,height)),Color(color,1.0 if stressed else .88))
+	if unit.has("energy"):
+		var energy := clampf(float(unit.energy)/100.0,0.0,1.0)
+		canvas.draw_rect(Rect2(ink.position+Vector2(0,height+1),Vector2(ink.size.x*energy,1)), Color("c69e58"))
+		var guard := clampf(float(unit.get("shield",0))/maxf(1,float(unit.max_hp)),0.0,1.0)
+		if guard>0: canvas.draw_rect(Rect2(ink.position-Vector2(0,1),Vector2(ink.size.x*guard,1)),Color("9cdae4"))
 	if ratio<=.25:
 		# A warm leading pixel keeps even the last sliver legible on dark ground.
 		canvas.draw_rect(Rect2(ink.position+Vector2(filled-1,0),Vector2.ONE),Color("e19a7e"))

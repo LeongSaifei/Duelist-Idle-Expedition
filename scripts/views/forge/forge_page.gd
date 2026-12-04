@@ -606,6 +606,22 @@ func present(snapshot: Dictionary) -> void:
 		quick_menu.refresh_if_open(_snapshot, _env, _daylight, _genzo_perk_badge())
 
 
+## Open the same equipment controls offered from a character's dossier.
+func install_equipment_route(callback: Callable) -> void:
+	var rail := veranda_bar.get_node("MaterialTrough")
+	if rail.has_node("OpenCharacterEquipment"):
+		rail.get_node("OpenCharacterEquipment").visible = callback.is_valid()
+		return
+	if not callback.is_valid(): return
+	var button := Button.new()
+	button.name = "OpenCharacterEquipment"
+	rail.add_child(button)
+	rail.move_child(button, 0)
+	UI.set_copy(button, GameText.five_class("nav.gear"))
+	UI.style_seal_button(button)
+	button.pressed.connect(callback)
+
+
 func open_station(key: String, focus_member := "", target_mat := "") -> void:
 	if not STATION_META.has(key):
 		return

@@ -27,28 +27,30 @@ var is_boss_entry := false
 var selected_card := false
 var _craft_tier := "unseen"
 
-var shadow := ColorRect.new()
-var surface := Control.new()
-var paper := Panel.new()
-var habitat_rect := TextureRect.new()
-var card_shadow_layer := Control.new()
-var actor := PixelActor.new()
-var npc_portrait := NpcPortrait.new()
-var plate_craft := Control.new()
-var state_tag := PanelContainer.new()
-var state_label := Label.new()
-var caption := Label.new()
-var selected_bar := ColorRect.new()
-var focus_frame := Panel.new()
-
-var stock_material := ShaderMaterial.new()
-var shadow_material := ShaderMaterial.new()
-var figure_depth_material := ShaderMaterial.new()
+var shadow: ColorRect
+var surface: Control
+var paper: Panel
+var habitat_rect: TextureRect
+var card_shadow_layer: Control
+var actor: PixelActor
+var npc_portrait: NpcPortrait
+var plate_craft: Control
+var state_tag: PanelContainer
+var state_label: Label
+var caption: Label
+var selected_bar: ColorRect
+var focus_frame: Panel
+var stock_material: ShaderMaterial
+var shadow_material: ShaderMaterial
+var figure_depth_material: ShaderMaterial
 
 var motion_enabled := true
 var state_tween: Tween
 var last_active := -1
-var _visual_loaded_id := ""
+var _preview_library: RefCounted
+var _caption_title := ""
+var _tag_override := ""
+var _art_ready := false
 var _body_rect := Rect2()
 var _stage_rect := Rect2()
 
@@ -78,8 +80,30 @@ func _init() -> void:
 	custom_minimum_size = Vector2(124, 142)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	set_meta("ui_custom_feedback", true)
+	var empty := StyleBoxEmpty.new()
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		add_theme_stylebox_override(state, empty)
+	resized.connect(_arrange)
+	set_process(false)
+
+func _build_plate() -> void:
+	shadow = ColorRect.new()
+	surface = Control.new()
+	paper = Panel.new()
+	habitat_rect = TextureRect.new()
+	card_shadow_layer = Control.new()
+	actor = PixelActor.new()
+	npc_portrait = NpcPortrait.new()
+	plate_craft = Control.new()
+	state_tag = PanelContainer.new()
+	state_label = Label.new()
+	caption = Label.new()
+	selected_bar = ColorRect.new()
+	focus_frame = Panel.new()
+	stock_material = ShaderMaterial.new()
+	shadow_material = ShaderMaterial.new()
+	figure_depth_material = ShaderMaterial.new()
+
 
 	stock_material.shader = STOCK
 	shadow_material.shader = SHADOW
@@ -163,9 +187,6 @@ func _init() -> void:
 	focus_frame.hide()
 	surface.add_child(focus_frame)
 
-	resized.connect(_arrange)
-	set_process(false)
-
 
 func _ready() -> void:
 	for event in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
@@ -176,56 +197,55 @@ func _ready() -> void:
 
 
 func configure(library: RefCounted, id: String, volume: String, title_text: String, state: String, is_boss: bool, serial_num := 1, tag_override := "") -> void:
+	if _preview_library == library and entry_id == id and volume_id == volume and entry_state == state and is_boss_entry == is_boss and plate_index == serial_num and _tag_override == tag_override and _caption_title == title_text:
+		return
+	if entry_id != id and surface != null:
+		surface.hide()
+		shadow.hide()
+	_preview_library = library
+	_caption_title = title_text
+	_tag_override = tag_override
+	_art_ready = false
 	entry_id = id
 	volume_id = volume
 	entry_state = state
 	is_boss_entry = is_boss
 	plate_index = maxi(1, serial_num)
-	var is_neighbor := volume == "neighbors"
-	var group := GameCatalogView.character_group_id(id) if not is_neighbor else Habitat.neighbor_habitat_key(String(CampNpcs.npc_of(id).get("group", "resident")))
-	var is_upcoming := state == "upcoming"
-	var masked := state == "unseen" or (is_neighbor and is_upcoming)
-	var is_human := volume == "humans" or is_neighbor
+	var masked := state == "unseen" or (volume == "neighbors" and state == "upcoming")
+	accessibility_name = format_cn_serial(plate_index) if masked else title_text
+
+func _paint_entry() -> void:
+	var is_neighbor := volume_id == "neighbors"
+	var is_upcoming := entry_state == "upcoming"
+	var masked := entry_state == "unseen" or (is_neighbor and is_upcoming)
 
 	# 确定三阶纸本工艺层级
 	if masked:
 		_craft_tier = "unseen"
-	elif state in ["seen", "unrecruited", "locked"]:
+	elif entry_state in ["seen", "unrecruited", "locked"]:
 		_craft_tier = "sketch"
 	elif is_upcoming:
 		_craft_tier = "upcoming"
-	elif is_boss:
+	elif is_boss_entry:
 		_craft_tier = "boss"
 	else:
 		_craft_tier = "collected"
 
-	var seed_val := maxi(0, plate_index - 1)
-	habitat_rect.texture = Habitat.card_texture(group, is_human, masked, is_upcoming, _craft_tier, seed_val)
-	if is_neighbor:
-		actor.hide()
-		npc_portrait.show()
-		npc_portrait.configure(id, masked)
-		npc_portrait.modulate = Color(1.0, 0.94, 0.84, 0.66) if masked else Color.WHITE
-		_visual_loaded_id = ""
-	else:
-		npc_portrait.hide()
-		actor.show()
-		if _visual_loaded_id != id and library != null:
-			actor.set_visual(library, id)
-			_visual_loaded_id = id
+	actor.visible = not is_neighbor
+	npc_portrait.visible = is_neighbor
 
 	# 未识只落极轻的汉字拓号（〇柒），彻底杜绝 8 张卡反复写「未识」的啰嗦
-	UI.set_copy(caption, format_cn_serial(plate_index) if masked else title_text)
+	UI.set_copy(caption, format_cn_serial(plate_index) if masked else _caption_title)
 	var cap_col := Color("a59882") if masked else (UI.MUTED if is_upcoming else UI.INK)
 	UI.set_ink(caption, cap_col)
 
-	match state:
+	match entry_state:
 		"unseen":
 			actor.modulate = SILHOUETTE_TINT
 			_clear_tag()
 		"seen":
 			actor.modulate = SEEN_TINT
-			if is_boss:
+			if is_boss_entry:
 				_clear_tag()
 			else:
 				_set_tag(GameText.codex_ui("codex_card.configure"), "efe6d2", "7d6b52")
@@ -234,8 +254,8 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 			_clear_tag()
 		"recruited":
 			actor.modulate = Color.WHITE
-			if not tag_override.is_empty():
-				_set_tag(tag_override, "efe0b8", "7e4f1d")
+			if not _tag_override.is_empty():
+				_set_tag(_tag_override, "efe0b8", "7e4f1d")
 			else:
 				_clear_tag()
 		"unrecruited":
@@ -246,8 +266,8 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 			_set_tag(GameText.codex_ui("codex_card.configure_3"), "eae2cf", "7d705e")
 		_:
 			actor.modulate = UPCOMING_TINT
-			if not tag_override.is_empty():
-				_set_tag(tag_override, "e8dfc9", "6a5c49")
+			if not _tag_override.is_empty():
+				_set_tag(_tag_override, "e8dfc9", "6a5c49")
 			else:
 				_clear_tag()
 
@@ -259,6 +279,34 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 	card_shadow_layer.queue_redraw()
 	_arrange()
 
+
+## The button stays in the grid for focus and scrolling. Only plates on screen draw and load art.
+func show_plate(in_view: bool) -> void:
+	if surface == null:
+		if not in_view or _preview_library == null:
+			return
+		_build_plate()
+	if surface.visible != in_view:
+		surface.visible = in_view
+		shadow.visible = in_view
+		_sync_actor_motion()
+	if not in_view or _art_ready or _preview_library == null:
+		return
+	_paint_entry()
+	selected_bar.visible = selected_card
+	var neighbor := volume_id == "neighbors"
+	var group := Habitat.neighbor_habitat_key(String(CampNpcs.npc_of(entry_id).get("group", "resident"))) if neighbor else GameCatalogView.character_group_id(entry_id)
+	var masked := _craft_tier == "unseen"
+	habitat_rect.texture = Habitat.card_texture(group, volume_id != "monsters", masked, entry_state == "upcoming", _craft_tier, plate_index - 1)
+	if neighbor:
+		npc_portrait.configure(entry_id, masked)
+		npc_portrait.modulate = Color(1.0, 0.94, 0.84, 0.66) if masked else Color.WHITE
+	else:
+		actor.set_visual(_preview_library, entry_id, PixelActor.VisualMode.STILL)
+	_art_ready = true
+	last_active = -1
+	_sync_state()
+	card_shadow_layer.queue_redraw()
 
 func _draw_card_ground_shadow() -> void:
 	var s := _stage_rect
@@ -309,6 +357,8 @@ func set_selected(value: bool) -> void:
 	if selected_card == value:
 		return
 	selected_card = value
+	if surface == null:
+		return
 	selected_bar.visible = value
 	_apply_paper_tone()
 	last_active = -1
@@ -385,12 +435,18 @@ func _set_tag(text: String, bg: String, fg: String) -> void:
 
 
 func _sync_actor_motion() -> void:
-	var live := motion_enabled and entry_state != "unseen" and not (volume_id == "neighbors" and entry_state == "upcoming") and is_visible_in_tree() and (is_hovered() or has_focus() or selected_card)
+	if surface == null:
+		return
+	var live := motion_enabled and surface.visible and entry_state != "unseen" and not (volume_id == "neighbors" and entry_state == "upcoming") and is_visible_in_tree() and (is_hovered() or has_focus() or selected_card)
+	if live and _art_ready and volume_id != "neighbors":
+		actor.set_visual(_preview_library, entry_id, PixelActor.VisualMode.IDLE)
 	actor.set_motion_enabled(live and volume_id != "neighbors")
 	npc_portrait.set_motion_enabled(live and volume_id == "neighbors")
 
 
 func _arrange() -> void:
+	if surface == null:
+		return
 	if size.x <= 1.0 or size.y <= 1.0:
 		return
 	surface.size = size
@@ -446,6 +502,8 @@ func _arrange() -> void:
 
 
 func _sync_state() -> void:
+	if surface == null:
+		return
 	var hover := is_hovered() and is_visible_in_tree()
 	var focused := has_focus() and is_visible_in_tree() and UI.is_keyboard_focus_visible()
 	focus_frame.visible = focused
@@ -482,6 +540,8 @@ func _process(delta: float) -> void:
 
 
 func _apply_surface() -> void:
+	if surface == null:
+		return
 	var press := 1.0 if button_pressed and not disabled else 0.0
 	var lift := maxf(0.0, elevation - press * 0.45)
 	surface.position = Vector2(0.0, -lift * 2.2 + press * 1.1)

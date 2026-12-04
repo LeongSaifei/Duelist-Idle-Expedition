@@ -1,5 +1,6 @@
 """Restore pre-filter C exports selected by stable sprite-list IDs, without resampling."""
 import argparse
+from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
@@ -22,10 +23,11 @@ def unfiltered_path(value):
 
 def restore(project, source_root, workbook, minimum, maximum, output, apply=False):
     project, source_root, output = map(lambda p: Path(p).resolve(), (project, source_root, output))
-    sheet = openpyxl.load_workbook(workbook, read_only=True, data_only=True)['sprite list']
-    units = {row[5]: {'number': row[0], 'name': row[3]}
-             for row in sheet.iter_rows(min_row=2, values_only=True)
-             if isinstance(row[0], int) and minimum <= row[0] <= maximum}
+    with closing(openpyxl.load_workbook(workbook, read_only=True, data_only=True)) as book:
+        sheet = book['sprite list']
+        units = {row[5]: {'number': row[0], 'name': row[3]}
+                 for row in sheet.iter_rows(min_row=2, values_only=True)
+                 if isinstance(row[0], int) and minimum <= row[0] <= maximum}
     if not units:
         raise ValueError('No character IDs selected')
     by_folder = {character_path(unit): unit for unit in units}
@@ -60,7 +62,7 @@ def restore(project, source_root, workbook, minimum, maximum, output, apply=Fals
         source = next((p for p in candidates if p.is_file()), None)
         if source is None:
             raise FileNotFoundError('Pre-filter export missing: ' + path)
-        version = Path(str(source).split('/sprites/', 1)[0])
+        version = Path(source.as_posix().rsplit('/sprites/', 1)[0])
         report = version / 'report.json'
         if report not in reports:
             data = json.loads(report.read_text())

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Roster identity, talents and team membership.
 const Data = preload("res://scripts/models/game_data.gd")
+const Classes = preload("res://scripts/models/roster/five_class_rules.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 
@@ -11,10 +12,16 @@ static func register(registry: Dictionary) -> void:
 static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	# 上限必须是**旅团名额**（12），不是职业数（6）。写死 HEROES.size() 的时候，
 	# 玩家招到第 7 个人就会连写盘都过不了校验，整份档又被判成损坏。
-	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > Data.ROSTER_LIMIT:
+	var custom := source.get("five_class") is Dictionary
+	var expanded: bool = custom and Format.whole(source.five_class.get("version"),2,Classes.VERSION)
+	var allowed: Array = Data.SLOTS.duplicate()
+	if expanded:
+		for id in Classes.book.heroes:
+			if id not in allowed: allowed.append(id)
+	if not source.get("roster") is Array or source.roster.is_empty() or source.roster.size() > (25 if expanded else Data.ROSTER_LIMIT):
 		return false
 	# 身份映射（槽位 → 职业 + 名字）先落位：成员里的 spec 校验要靠它才知道这人是哪一行。
-	var slots := _slots_block(source.get("slots", null))
+	var slots := _slots_block(source.get("slots", null),allowed)
 	if slots.is_empty():
 		return false
 	result.slots = slots
@@ -30,7 +37,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		if not member is Dictionary or not member.get("id") is String:
 			return false
 		# id 现在是**槽位号**，不是职业；职业在 archetype 上，且必须是存在的模板。
-		if not Data.SLOTS.has(member.id) or ids.has(member.id):
+		if not allowed.has(member.id) or ids.has(member.id):
 			return false
 		var archetype := String(member.get("archetype", member.id))
 		if Data.hero(archetype).is_empty():
@@ -92,7 +99,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 			block["attempt"] = maxi(0, int(entry.get("attempt", 0)))
 			talents[key] = block
 	result.talents = talents
-	Data.restore_character_jobs(result)
+	if not custom: Data.restore_character_jobs(result)
 	return true
 
 
@@ -100,11 +107,11 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 ## 任何一处不对就返回空字典 —— 调用方据此判"整份存档坏了"。
 ## 这里不做"缺的就补恒等映射"的兜底：补出来的名字和职业是假的，
 ## 玩家会看到"莱恩变成了圣骑士"这种没发生过的事，不如老实报损坏走备份。
-static func _slots_block(source: Variant) -> Dictionary:
+static func _slots_block(source: Variant, allowed: Array) -> Dictionary:
 	if not source is Dictionary:
 		return {}
 	var block := {}
-	for slot_id in Data.SLOTS:
+	for slot_id in allowed:
 		var key := String(slot_id)
 		var entry: Variant = source.get(key, null)
 		if not entry is Dictionary:

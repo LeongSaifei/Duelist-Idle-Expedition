@@ -11,7 +11,7 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `expedition_v1.json` | 主存档，当前格式为 v16。 |
+| `expedition_v1.json` | 主存档，当前格式为 v17。 |
 | `expedition_v1.json.bak` | 写新主档前保留的上一份经校验主档。主档缺失或校验失败时可读取此副本。 |
 | `expedition_v1.json.write-lock` | 保存、重置、导入和恢复共用的短时写入锁。写入完成后清理，上次写入进程已退出时可由下一次写入回收。 |
 | `expedition_v1.json.damaged` | 主档存在且主档、备份均无法读取时，游戏尝试复制的原档。文件是否成功保留取决于实际复制结果。 |
@@ -56,3 +56,5 @@ Copy-Item -LiteralPath $dir -Destination "$dir.rescue-$stamp" -Recurse
 | 日期 | 现象 | 根因 | 修复 |
 | --- | --- | --- | --- |
 | 2026-11-25 | 玩家打开游戏变成新旅团（营火 Lv 9 / 51115 金币 / 14 关全没），目录里多出 `expedition_v1.json.damaged` | `Data.SLOTS` 从 6 扩到 12，`_slots_block()` 要求十二个槽位一个不少，而 v6 档只有六个 → 整份判坏 → `read()` 留下 `.damaged` 副本 并起新旅团 → 自动保存覆盖主存档。`_migrate_v6()` 当时只补了 `party_b`，没补槽位 | `_migrate_v6()` 用 `identity_slots()` 补齐 s7–s12 再走 `normalize_slots`；顺带把校验里的 `Data.HEROES.size()` 换成 `Data.ROSTER_LIMIT`（否则招到第 7 个人写盘也会失败） |
+
+五职业新旅团在 v17 存档中保存技能、天赋、招募和装备。早期旅团沿用原有角色、队伍和成长规则；创建新旅团前会自动备份当前进度。

@@ -6,6 +6,7 @@ const CATEGORIES := GameCatalogView.CHARACTER_CATEGORIES
 
 static var ACTIONS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["character_library.actions"])
 static var _catalogs: Dictionary = {}
+const IDLE_PREVIEWS := preload("res://data/character_idle_previews.json")
 var entries: Dictionary = {}
 var _frames: Dictionary = {}
 var _pending_loads: Dictionary[String, String] = {}
@@ -119,6 +120,10 @@ func frames(id: String) -> SpriteFrames:
 func bounds(id: String, action: StringName) -> Rect2:
 	var key := id + ":" + str(action)
 	if not _bounds.has(key):
+		var preview: Dictionary = IDLE_PREVIEWS.data.get(id, {})
+		if entries.has(id) and not preview.is_empty() and action == StringName(preview.action):
+			_bounds[key] = _rect(preview.bounds)
+			return _bounds[key]
 		var resource := frames(id)
 		var area := Rect2()
 		if resource != null and resource.has_animation(action):
@@ -140,7 +145,38 @@ func preview_extent(category: String) -> Vector2:
 		_preview_extents[category] = extent
 	return _preview_extents[category]
 
+## Thumbnails reference only the original idle textures and keep their timing and atlas margins.
+func idle_frames(id: String, first_only := false) -> SpriteFrames:
+	if _frames.has(id) or not IDLE_PREVIEWS.data.has(id) or not entries.has(id):
+		return frames(id)
+	var row: Dictionary = IDLE_PREVIEWS.data[id]
+	var action := StringName(row.action)
+	var preview := SpriteFrames.new()
+	preview.remove_animation(&"default")
+	preview.add_animation(action)
+	preview.set_animation_loop(action, row.loop)
+	preview.set_animation_speed(action, row.speed)
+	for frame: Dictionary in row.frames:
+		var texture := load(frame.path) as Texture2D
+		if frame.has("region"):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = _rect(frame.region)
+			if frame.has("margin"):
+				atlas.margin = _rect(frame.margin)
+			atlas.filter_clip = frame.get("filter_clip", false)
+			texture = atlas
+		preview.add_frame(action, texture, frame.duration)
+		if first_only:
+			break
+	return preview
+
+static func _rect(values: Array) -> Rect2:
+	return Rect2(values[0], values[1], values[2], values[3])
+
 func default_action(id: String) -> StringName:
+	if entries.has(id) and IDLE_PREVIEWS.data.has(id):
+		return StringName(IDLE_PREVIEWS.data[id].action)
 	var resource := frames(id)
 	if resource == null:
 		return &""
@@ -166,6 +202,10 @@ func animation_extent(category: String) -> Vector2:
 		var extent := Vector2.ONE
 		for role in roles(category):
 			var id := str(role.id)
+			if IDLE_PREVIEWS.data.has(id):
+				var extent_xy: Array = IDLE_PREVIEWS.data[id].extent
+				extent = extent.max(Vector2(extent_xy[0], extent_xy[1]) / pixel_density(id))
+				continue
 			for animation in role.animations:
 				extent = extent.max(bounds(id,str(animation.name)).size/pixel_density(id))
 		_animation_extents[category] = extent

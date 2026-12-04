@@ -25,7 +25,7 @@ static func has_icon(icon_id: String) -> bool:
 	var id := id_for(icon_id)
 	if id.begins_with("items/fish_") and FishIcons.has_fish(id.trim_prefix("items/fish_")):
 		return true
-	return Index.REGIONS.has(id) or Index.QUALIFIED_SYMBOLS.has(id) or Index.PROVIDER_IDS.has(id) or Index.PACK_TEXTURES.has(id)
+	return Index.REGIONS.has(id) or Index.QUALIFIED_SYMBOLS.has(id) or Index.PROVIDER_IDS.has(id) or Index.PACK_PATHS.has(id)
 
 static func texture(icon_id: String) -> Texture2D:
 	var id := id_for(icon_id)
@@ -40,8 +40,9 @@ static func texture(icon_id: String) -> Texture2D:
 		if ptex != null:
 			return ptex
 	if Index.QUALIFIED_SYMBOLS.has(id):
-		return Index.SYMBOLS[Index.QUALIFIED_SYMBOLS[id]]
-	return Index.PACK_TEXTURES.get(id, Index.REGIONS.get(id, Index.REGIONS["items/coin"]))
+		return load(Index.SYMBOL_PATHS[Index.QUALIFIED_SYMBOLS[id]])
+	if Index.PACK_PATHS.has(id): return load(Index.PACK_PATHS[id])
+	return Index.REGIONS.get(id, Index.REGIONS["items/coin"])
 
 static func rarity_color(rarity: String) -> Color:
 	match rarity:

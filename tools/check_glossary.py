@@ -163,7 +163,7 @@ def check_copy_bindings() -> list[str]:
             if line.startswith("[node "):
                 name = re.search(r' name="([^"]+)"', line)[1]
                 parent = re.search(r' parent="([^"]+)"', line)
-                node = str(Path(parent[1]) / name) if parent else "."
+                node = (Path(parent[1]) / name).as_posix() if parent else "."
             elif line.endswith(' = "@copy"'):
                 markers.add((node, line.split(" = ", 1)[0]))
         entries = {(node, prop) for node, props in catalogs.get(table, {}).items() for prop in props}

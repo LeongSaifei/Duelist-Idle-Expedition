@@ -91,10 +91,10 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 	if bonus_mat_n > 0 or (pet_chance > 0.001 and posmod(int(state.wins) * 17 + region * 7 + stage * 3, 100) < int(round(pet_chance * 100.0))):
 		var mat_pool := ["iron", "hide", "dust", "ash", "amber"]
 		scavenged_mat = String(mat_pool[posmod(int(state.wins) + region * 3 + stage, mat_pool.size())])
-	var materials := {}
+	var materials: Dictionary = base.get("materials", {}).duplicate()
 	var extra_daily := {"battles": 1}
 	if not bonus_mat.is_empty():
-		materials[bonus_mat] = BagShop.EDICT_EXTRA_MATS
+		materials[bonus_mat] = int(materials.get(bonus_mat, 0)) + BagShop.EDICT_EXTRA_MATS
 		extra_daily[bonus_mat] = BagShop.EDICT_EXTRA_MATS
 	if not scavenged_mat.is_empty():
 		materials[scavenged_mat] = int(materials.get(scavenged_mat, 0)) + maxi(1, bonus_mat_n)

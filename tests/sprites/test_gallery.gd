@@ -23,6 +23,7 @@ func _run() -> void:
 	root.content_scale_size = Vector2i(760, 440)
 	root.size = Vector2i(760, 440)
 	await process_frame
+	var previews := Library.new(true)
 	var total := 0
 	for category in Library.CATEGORIES:
 		gallery.set_category(category)
@@ -31,6 +32,7 @@ func _run() -> void:
 		total += roles.size()
 		check(gallery.count.text == "%d / %d" % [roles.size(), roles.size()], category + " count")
 		for role in roles:
+			_check_idle_art(previews, role.id, gallery.library.frames(role.id))
 			gallery.select(role.id)
 			check(gallery.detail_facts.visible and not gallery.story.text.is_empty(), "complete almanac entry " + str(role.id))
 			check(gallery.preview.visual_id == role.id and gallery.preview.actor.sprite_frames != null, "select " + str(role.id))
@@ -50,6 +52,7 @@ func _run() -> void:
 			var area: Rect2 = gallery.preview.visible_bounds
 			var drawn := Rect2(actor.position + (actor.offset + area.position) * actor.scale, area.size * actor.scale)
 			check(Rect2(Vector2.ZERO, gallery.preview.size).grow(1).encloses(drawn), "preview fits " + str(role.id))
+	check(previews._frames.is_empty(), "idle previews and shared rulers never load complete animation sets")
 	check(total == gallery.cards.size(), "all characters included, effects excluded from cards")
 	check(Library.CATEGORIES.keys() == ["Humans", "Monsters"], "retired familiar category is absent")
 	check(gallery.library.roles("Familiars").is_empty() and gallery.library.frames("Familiars/Wilderness/WarBear") == null, "retired familiars cannot load frames or enter the codex")
@@ -123,3 +126,24 @@ func _run() -> void:
 	await process_frame
 	print("GALLERY: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+func _check_idle_art(previews: Library, id: String, source: SpriteFrames) -> void:
+	var action := &"idle" if source.has_animation(&"idle") else StringName(source.get_animation_names()[0])
+	var preview := previews.idle_frames(id)
+	var still := previews.idle_frames(id, true)
+	var count := source.get_frame_count(action)
+	var matches := preview.has_animation(action) and preview.get_frame_count(action) == count
+	check(matches and still.get_frame_count(action) == 1, "idle and still frame counts " + id)
+	if not matches:
+		return
+	check(preview.get_animation_loop(action) == source.get_animation_loop(action) and is_equal_approx(preview.get_animation_speed(action), source.get_animation_speed(action)), "idle playback timing " + id)
+	var bounds := Rect2()
+	for i in count:
+		var original := source.get_frame_texture(action, i)
+		var image := original.get_image()
+		var visible: Rect2 = original.get_meta("pose_bounds") if original.has_meta("pose_bounds") else Rect2(image.get_used_rect())
+		if visible.has_area():
+			bounds = bounds.merge(visible) if bounds.has_area() else visible
+		var texture := preview.get_frame_texture(action, i)
+		check(texture.get_size() == original.get_size() and texture.get_image().get_data() == image.get_data() and is_equal_approx(preview.get_frame_duration(action, i), source.get_frame_duration(action, i)), "original idle pixels and frame duration %s/%d" % [id, i])
+	check(bounds == previews.bounds(id, action), "idle framing matches the source " + id)

@@ -147,6 +147,11 @@ func is_available() -> bool:
 	return true
 
 
+func _payout(first: bool) -> Dictionary:
+	if model.state.has("five_class"): return model.five_reward(Expedition.region_of(stage_index),Expedition.stage_of(stage_index),first)
+	return Expedition.reward_for(stage_index,first)
+
+
 func preparation() -> Dictionary:
 	var team_text := _team_text()
 	var current_stage_id := Expedition.stage_id_at(stage_index) if stage_index >= 0 else ""
@@ -155,7 +160,7 @@ func preparation() -> Dictionary:
 		return {"stage": GameText.battle_ui("expedition_module.preparation.stage"), "team": team_text, "valid": false,
 			"reason": GameText.battle_ui("expedition_provider.preparation.reason"), "supplies": supplies}
 	var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(stage_index))
-	var payout: Dictionary = Expedition.reward_for(stage_index, not cleared)
+	var payout: Dictionary = _payout(not cleared)
 	var region := Expedition.region_of(stage_index)
 	var reward_text := GameText.battle_ui("expedition_provider.preparation.reward_text") % [int(payout.gold), int(payout.wood)]
 	if int(payout.metals) > 0:
@@ -163,6 +168,7 @@ func preparation() -> Dictionary:
 	if cleared:
 		# 已经通关过：首通那一档已经领走了，这里只说"再打能给多少"，免得和结算面板打架。
 		reward_text = GameText.battle_ui("expedition_provider.preparation.reward_text_2") % [int(payout.gold), int(payout.wood)]
+	if payout.has("xp"): reward_text = model.five_reward_text(payout)
 	var stage_text := GameText.battle_ui("expedition_provider.preparation.stage_text") % [
 		Expedition.stage_name_at(stage_index), String(Data.REGIONS[region].name),
 		Expedition.wave_count(stage_index), reward_text]
@@ -250,6 +256,7 @@ func map_presentation() -> Dictionary:
 	for i in Expedition.total_stages():
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
 		var entry := Expedition.map_location(i, cleared)
+		if model.state.has("five_class"): entry.reward = model.five_reward(Expedition.region_of(i),Expedition.stage_of(i),not cleared)
 		var stage_gate := _stage_gate(i)
 		var gate := stage_gate if selection.ok else selection
 		var assignment: Dictionary = assignments.get(i, {})
@@ -651,6 +658,7 @@ func _start_with_placements(placements: Dictionary) -> void:
 	_sync_codex_events()
 	_combat_roster = roster_line()
 	model.set_expedition_party_locked(team, true)
+	if model.state.has("five_class"): model.dispatch(team,stage_index)
 	var opening := _decorate_snapshot(run.snapshot())
 	battle_changed.emit(opening)
 	# 开战之后必须重推一次地图：这一关（以及"这一队的其他关"）从此不可点。
@@ -792,6 +800,7 @@ func abort_run() -> bool:
 
 ## 只重置运行态，不发信号（abort / 换关两条路共用）。
 func _stop() -> void:
+	if model.state.has("five_class"): model.dispatch(team,-1)
 	run = Expedition.new()
 	_deploying = false
 	_deploy_cells.clear()
@@ -883,7 +892,7 @@ func _settle(snap: Dictionary) -> void:
 	var stage_id := Expedition.stage_id_at(stage_index)
 	# 首通判定放在发奖之前：拿到 payout 之后 grant 会把这一关写进「已通关」。
 	var first: bool = won and not model.expedition_cleared(stage_id)
-	var payout: Dictionary = Expedition.reward_for(stage_index, first)
+	var payout: Dictionary = _payout(first)
 	# 同归于尽也算赢（对面清空了），但要把代价带到结算文案里。
 	var mutual := won and bool(snap.get("mutual", false))
 	var unlocked_before := int(model.state.unlocked)
@@ -892,10 +901,13 @@ func _settle(snap: Dictionary) -> void:
 	var oil_used := {}
 	var feast_used := {}
 	if won:
-		var credited: Dictionary = model.grant_expedition_reward(int(payout.gold), int(payout.wood),
-			int(payout.metals), region, stage, mutual)
+		var credited: Dictionary
+		if model.state.has("five_class"):
+			credited = model.five_victory(region,stage,team,mutual)
+		else:
+			credited = model.grant_expedition_reward(int(payout.gold), int(payout.wood), int(payout.metals),region,stage,mutual)
 		payout.merge(credited, true)
-		if model.has_method("consume_team_oil"):
+		if model.state.has("five_class"):
 			oil_used = model.consume_team_oil(team)
 		feast_used = Feast.settle(model, team, stage_id)
 		if int(model.state.unlocked) > unlocked_before and int(model.state.unlocked) < Data.REGIONS.size():
@@ -909,6 +921,9 @@ func _settle(snap: Dictionary) -> void:
 			loot += GameText.battle_ui("expedition_provider.settle") % int(payout.metals)
 		if int(payout.get("metals_overflow", 0)) > 0:
 			loot += GameText.battle_ui("expedition_provider.settle_2")
+		if payout.has("xp"):
+			loot = model.five_reward_text(payout)
+			if payout.get("oil_drop",false): loot += GameText.five_class("battle.oil")
 		if mutual:
 			_result_text = GameText.battle_ui("expedition_provider.settle.result_text") % [
 				loot, int(round(seconds)),
@@ -963,7 +978,7 @@ func _settle(snap: Dictionary) -> void:
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "metals_overflow": int(payout.get("metals_overflow", 0)),
-		"materials": payout.get("materials", {}), "items": payout.get("items", {}),
+		"materials": payout.get("materials", {}) if won else {}, "items": payout.get("items", {}),
 		"first_clear": first, "auto": repeat_delay > 0.0,
 		"unlock_notice": unlock_notice, "unit_stats": unit_stats,
 		# 面板标题要写清是哪一队打下来的；两队并行时"胜利"两个字不够。
@@ -993,6 +1008,7 @@ func _settle(snap: Dictionary) -> void:
 	_settle_advance = won and first and has_next
 	_countdown_shown = int(ceilf(repeat_delay))
 	_repeat_clock = repeat_delay
+	if _repeat_clock<=0 and model.state.has("five_class"): model.dispatch(team,-1)
 	model.set_expedition_party_locked(team, _repeat_clock > 0.0)
 	_last_snap = _decorate_snapshot(snap)
 	model.notify_changed()

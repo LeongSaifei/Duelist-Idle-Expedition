@@ -22,6 +22,8 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 static var PAGE_NAMES: Dictionary = Glossary.PAGE_NAMES
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
+signal class_member_requested(id: String)
+var character_sheet_open := false
 signal save_requested
 signal new_game_requested
 signal restore_requested
@@ -102,6 +104,7 @@ var economy_open_button: Button
 var economy_repair_button: Button
 var economy_summary: Label
 var achievement_page: VBoxContainer
+const CodexPage = preload("res://scripts/views/codex/codex_page.gd")
 var codex_page: Control
 var codex_entry: Button
 var restore_available := false
@@ -612,11 +615,14 @@ func _build_extras() -> void:
 
 
 func _inspect_lobby_candidate(id: String) -> void:
+	if class_member_requested.has_connections() and active_page == "camp":
+		class_member_requested.emit(id)
+		return
 	# Inspect the exact slot offered here, including its current talents.
 	refs.search.text = ""
 	_filter_roster(0)
-	_select_hero(id)
 	_navigate("roster")
+	_select_hero(id)
 	refs.roster_browser.journal_tabs.current_tab = 0
 
 
@@ -1199,7 +1205,7 @@ func _build_achievement_panel() -> Node:
 	return achievement_page
 
 func _build_codex_panel() -> Node:
-	codex_page = load("res://scripts/views/codex/codex_page.gd").new()
+	codex_page = CodexPage.new()
 	codex_page.name = "CodexPage"
 	codex_page.theme = refs.management.theme
 	codex_page.visible = false
@@ -1211,14 +1217,14 @@ func _build_codex_panel() -> Node:
 func open_codex_entry(volume: String, visual_id: String) -> void:
 	if modal != null and modal.visible:
 		return
-	_navigate("codex")
+	_navigate("codex", volume)
 	if codex_page != null:
 		codex_page.open_entry(volume, visual_id)
 
 func open_codex_almanac(sub_filter := "") -> void:
 	if modal != null and modal.visible:
 		return
-	_navigate("codex")
+	_navigate("codex", "almanac")
 	if codex_page != null:
 		if codex_page.has_method("set_climate_chronicle"):
 			codex_page.set_climate_chronicle(climate_chronicle)
@@ -1229,7 +1235,7 @@ func open_codex_almanac(sub_filter := "") -> void:
 func open_codex_items(item_id := "") -> void:
 	if modal != null and modal.visible:
 		return
-	_navigate("codex")
+	_navigate("codex", "items")
 	if codex_page != null and codex_page.has_method("open_item_codex"):
 		codex_page.open_item_codex(item_id)
 
@@ -1532,7 +1538,7 @@ func show_npc_interaction_result(result: Dictionary) -> void:
 		var line := CampNpcs.feedback_line(result, env)
 		camp_dock.villagers.show_speech_bubble(npc_id, line, verb in ["gift", "wish_gift", "favor", "moment"] or bool(result.get("leveled_up", false)) or bool(result.get("play_great", false)))
 
-func _navigate(key: String) -> void:
+func _navigate(key: String, initial_volume := "") -> void:
 	if key == "shop" and pages.has("camp") and pages.camp.has_method("open_drawer"):
 		if modal.visible:
 			return
@@ -1541,6 +1547,8 @@ func _navigate(key: String) -> void:
 		return
 	if modal.visible or _services().pages.mount_page(key) == null:
 		return
+	if key == "codex" and not initial_volume.is_empty():
+		codex_page.prepare_initial_volume(initial_volume)
 	if window_mode.concealed:
 		_set_concealed(false)
 	var prev_page := active_page
@@ -1604,34 +1612,24 @@ func _on_hall_empty_clicked() -> void:
 
 
 func _select_hero(id: String, animate_drawer := false) -> void:
-	selected_hero = id
 	for visual_id in visual_members:
 		if visual_members[visual_id] == id:
-			selected_visual = visual_id
-	_roster_drawer_pinned = true
-	if pages.has("roster") and pages.roster.hall_stage != null:
-		pages.roster.hall_stage.selected_visual = selected_visual
-	_services().pages.invalidate_page("roster")
-	_refresh()
-	if pages.has("roster") and pages.roster.hall_stage != null:
-		pages.roster.hall_stage.focus_visual(selected_visual, animate_drawer)
-	if refs.has("roster_browser") and refs.roster_browser.has_method("set_drawer_open"):
-		refs.roster_browser.set_drawer_open(true, animate_drawer)
+			_select_visual(visual_id, animate_drawer)
+			return
+	selected_hero = id
+	_show_residence_detail(animate_drawer)
 
 
 func _select_visual(id: String, animate_drawer := false) -> void:
 	selected_visual = id
 	if visual_members.has(id):
 		selected_hero = str(visual_members[id])
-	_roster_drawer_pinned = true
-	if pages.has("roster") and pages.roster.hall_stage != null:
-		pages.roster.hall_stage.selected_visual = selected_visual
-	_services().pages.invalidate_page("roster")
-	_refresh()
-	if pages.has("roster") and pages.roster.hall_stage != null:
-		pages.roster.hall_stage.focus_visual(selected_visual, animate_drawer)
-	if refs.has("roster_browser") and refs.roster_browser.has_method("set_drawer_open"):
-		refs.roster_browser.set_drawer_open(true, animate_drawer)
+	_show_residence_detail(animate_drawer)
+
+
+func _show_residence_detail(animate_drawer: bool) -> void:
+	SecondaryPages._show_residence_detail(self, animate_drawer)
+
 
 func _refresh() -> void:
 	if presentation.is_empty() or not refs.has("gold"):
@@ -1827,7 +1825,7 @@ func _handle_back_action(allow_close_window := true, from_keyboard := false) -> 
 
 
 func _handle_page_shortcuts(event: InputEventKey, viewport: Viewport) -> bool:
-	return management_window.visible and _services().pages.dispatch_shortcut(active_page, event, viewport)
+	return management_window.visible and not character_sheet_open and _services().pages.dispatch_shortcut(active_page, event, viewport)
 
 
 func _handle_input(event: InputEvent, viewport: Viewport) -> void:

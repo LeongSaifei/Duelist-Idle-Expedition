@@ -1,0 +1,222 @@
+extends "res://scripts/models/game_model.gd"
+## 管理职业养成存档、远征奖励与小队经验。
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
+const Operations = preload("res://scripts/models/actions/five_class_actions.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
+
+func _init(registry: ActionRegistry = null) -> void:
+	super(registry)
+	action_registry.register_actions(Operations.ACTIONS, Operations.offer, Operations.perform, &"roster")
+	state = initial_state()
+	sync_profiles()
+
+func initial_state() -> Dictionary:
+	return Rules.fresh()
+
+func restore_state(value: Dictionary) -> void:
+	if not value.has("five_class"):
+		super(value)
+		return
+	begin_change_batch()
+	var restored:=value.duplicate(true)
+	Rules.migrate(restored)
+	Rules.fill_slots(restored)
+	super(restored)
+	sync_profiles()
+	end_change_batch()
+
+func sync_profiles() -> void:
+	for m in state.roster:
+		m.five = Rules.profile(m, state.five_class)
+		if m.id in state.party or m.id in state.party_b:
+			state.five_class.training.erase(m.id)
+
+func party_cap() -> int:
+	return 2 + int(state.camp) if state.has("five_class") else super()
+
+func party_budget() -> int:
+	return 99 if state.has("five_class") else super()
+
+func availability(action: String, id := "") -> Dictionary:
+	if _allowed(action):
+		return super(action, id)
+	var offer := Operations.fail(GameText.five_class("model.availability.1"))
+	if not action.begins_with("five_"):
+		var original := super(action, id)
+		for key: Variant in original:
+			if not offer.has(key): offer[key] = original[key]
+	return offer
+
+func execute(action: String, id := "") -> Dictionary:
+	if not _allowed(action): return Operations.fail(GameText.five_class("model.availability.1"))
+	var result := super(action, id)
+	if state.has("five_class") and result.get("ok", false) and action.begins_with("party"):
+		sync_profiles()
+	return result
+
+func _allowed(action: String) -> bool:
+	if not state.has("five_class"):
+		return not action.begins_with("five_")
+	return action not in ["upgrade", "forge", "breakthrough", "awaken", "spec", "recruit", "talent", "camp", "lobby"]
+
+func five_reward(region: int, stage: int, first: bool) -> Dictionary:
+	var band := Rules.band(region)
+	return {"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood":0, "metals":0, "xp":int(Rules.book.income.xp[band]), "materials":Rules.stage_materials(region,stage,first)}
+
+func five_victory(region: int, stage: int, team: int, mutual: bool) -> Dictionary:
+	var first := not expedition_cleared(Data.stage_id(region,stage))
+	var payout := five_reward(region, stage, first)
+	# Use the shared settlement once so news, supplies, loot and achievement progress still apply.
+	var credited := grant_expedition_reward(int(payout.gold), 0, 0, region, stage, mutual, payout.materials)
+	payout.merge(credited, true)
+	if not first and Rules.band(region) == Rules.band(state.unlocked):
+		state.five_class.repeats=(int(state.five_class.repeats)+1)%6
+		if state.five_class.repeats==0:
+			state.five_class.oil+=1
+			payout["oil_drop"]=true
+	grant_team_xp(team, payout.xp)
+	sync_profiles()
+	recent_loot = five_reward_text(payout)
+	notify_message(recent_loot)
+	_check_achievements()
+	notify_changed()
+	return payout
+
+func five_reward_text(payout: Dictionary) -> String:
+	var bundle: Dictionary = payout.materials.duplicate()
+	bundle.gold = int(payout.gold)
+	return CopyFormat.meta(GameText.five_class("reward.xp") % int(payout.xp), CopyFormat.resource_bundle(bundle))
+
+func grant_team_xp(team: int, amount: int) -> void:
+	var f: Dictionary = state.five_class
+	for id in party_of(team):
+		Rules.add_xp(member_by_id(id), f.members[id], amount)
+	for id in f.training:
+		if int(f.training[id]) == team and id not in state.party and id not in state.party_b:
+			var rate := 0.75 if int(f.buildings.training) == 3 else 0.5
+			Rules.add_xp(member_by_id(id), f.members[id], floori(amount * rate))
+
+func combat_mods_for(member_id: String, team := -1) -> Dictionary:
+	var mods := super(member_id, team)
+	if state.has("five_class"):
+		mods["five_oil"] = team in [0, 1] and int(state.five_class.uses[team]) > 0
+	return mods
+
+func consume_team_oil(team: int) -> Dictionary:
+	if int(state.five_class.uses[team]) <= 0: return {}
+	state.five_class.uses[team] -= 1
+	return {"remaining":state.five_class.uses[team]}
+
+func dispatch(team: int, index: int) -> void:
+	if int(state.five_class.assignments[team]) != index:
+		state.five_class.assignments[team] = index
+		notify_changed()
+
+func tick(delta: float) -> void:
+	if not state.has("five_class"):
+		super(delta)
+		return
+	if delta <= 0: return
+	var f:Dictionary=state.five_class
+	if f.get("festival_until",0)>0 and Time.get_unix_time_from_system()>=f.festival_until:
+		f.festival_until=0
+		notify_changed()
+	var totals := _produce(delta)
+	if int(totals.gold) + int(totals.wood) + int(totals.gathered) > 0: notify_changed()
+
+func _produce(seconds: float) -> Dictionary:
+	var f: Dictionary = state.five_class
+	var band := Rules.band(state.unlocked)
+	var totals := {"gold":0,"wood":0}
+	var rates := [int(Rules.book.income.gold[band]),int(Rules.book.income.wood[band])]
+	state.game_seconds += seconds
+	for i in 2:
+		var key := "gold" if i == 0 else "wood"
+		var batch := int(Rules.book.income.payout[key])
+		var balance := float(f.fraction[i]) + seconds * int(rates[i]) / (3600.0 * batch)
+		var produced := floori(balance + 1e-10)
+		totals[key] = mini(produced * batch, Rules.BALANCE_CAP - int(state[key]))
+		f.fraction[i] = maxf(0.0, balance - produced)
+	var focus: String = f.gather
+	var balance := float(f.gather_fraction[focus]) + seconds * int(Rules.book.materials.gather[band]) * int(Rules.book.materials.yield_factor[focus]) / 3600.0
+	# Keep sub-unit progress per material; switching targets never transfers or discards it.
+	var gathered := floori(balance + 1e-10)
+	f.gather_fraction[focus] = maxf(0.0, balance - gathered)
+	if int(totals.gold) + int(totals.wood) + gathered > 0:
+		var receipt := Rewards.grant(self, {"gold": totals.gold, "wood": totals.wood, "materials": {focus: gathered}}, "camp")
+		totals.gold = receipt.gold
+		totals.wood = receipt.wood
+		gathered = int(receipt.materials.get(focus, 0))
+	totals.gathered = gathered
+	return totals
+
+func apply_offline(now: int) -> Dictionary:
+	if not state.has("five_class"):
+		return super(now)
+	var seconds := clampi(now-int(state.last_seen),0,28800)
+	var result := _produce(seconds)
+	var lines: Array = []
+	if result.gathered > 0:
+		lines.append(CopyFormat.resource_item(state.five_class.gather, result.gathered, true))
+	result.merge({"seconds":seconds,"materials":lines,"metals":0})
+	for team in 2:
+		var index := int(state.five_class.assignments[team])
+		if index >= 0 and expedition_cleared(Expedition.stage_id_at(index)):
+			grant_team_xp(team, floori(seconds/900.0)*int(Rules.book.income.xp[Rules.band(Expedition.region_of(index))]))
+		state.five_class.assignments[team] = -1
+	state.last_seen = maxi(int(state.last_seen),now)
+	sync_profiles()
+	return result
+
+func class_hourly_income() -> Dictionary:
+	var bracket := Rules.band(state.unlocked)
+	var rates := {"gold":int(Rules.book.income.gold[bracket]), "wood":int(Rules.book.income.wood[bracket])}
+	for raw: String in Rules.RAW:
+		rates[raw] = int(Rules.book.materials.gather[bracket]) * int(Rules.book.materials.yield_factor[raw]) if raw == state.five_class.gather else 0
+	return rates
+
+func class_catalog() -> Dictionary:
+	return Rules.book.duplicate(true)
+
+func class_snapshot() -> Dictionary:
+	var rows:Dictionary={}
+	for m in state.roster: rows[m.id]=m.duplicate(true)
+	return {"gold":state.gold,"wood":state.wood,"materials":state.materials.duplicate(),"unlocked":state.unlocked,"band":Rules.band(state.unlocked),"roster":rows,
+		"party":state.party.duplicate(),"party_b":state.party_b.duplicate(),"cleared":state.cleared.duplicate(),
+		"five_class":state.five_class.duplicate(true),"candidates":Rules.candidates(state)}
+
+func class_roster_ids() -> Array:
+	return Rules.book.heroes.keys()
+
+func class_hall_entry(id: String) -> Dictionary:
+	var hero: Dictionary = Rules.book.heroes[id]
+	var unlocked := Rules.unlocked(state, id)
+	var hint := "" if unlocked else GameText.five_class("action.resolve.2") % Rules.gate(id)
+	return {"job":Data.Names.group_title(class_visual(id)), "role":hero.role, "duty":hero.duty, "gate":{"ok":unlocked, "text":hint, "hint":hint}}
+
+
+func class_recruit_profile(id: String, next_level := false) -> Dictionary:
+	var member := member_by_id(id)
+	if member.is_empty():
+		member = Rules.member(id, Rules.recruit_level(state.roster))
+	if next_level:
+		if int(member.level) >= 30: return {}
+		member = member.duplicate()
+		member.level = int(member.level) + 1
+	return Rules.profile(member, state.five_class)
+
+
+func class_visual(id: String) -> String:
+	return Data.visual_of_slot(state.slots, id)
+
+func class_label(id: String) -> String:
+	return Data.visual_name(class_visual(id))
+
+func milestone_ready(n: int) -> bool:
+	return Data.stage_id(floori((n-1)/5.0),(n-1)%5+1) in state.cleared and not n in state.five_class.claimed
+
+func camp_decor() -> Array:
+	var f:Dictionary=state.five_class
+	var decor:Dictionary=f.get("decor",{})
+	return [decor.get("color",false),decor.get("chime",false),Time.get_unix_time_from_system()<f.get("festival_until",0)]

@@ -132,3 +132,9 @@ static func shop_bag_ui(key: String, keep_icons := false) -> String:
 static func almanac_ui(key: String) -> String:
 	const TEXT = preload("res://data/copy/almanac_ui.json")
 	return _lookup("almanac_ui", TEXT.data, key)
+
+
+
+static func five_class(key: String) -> String:
+	const TEXT = preload("res://data/copy/five_class.json")
+	return _lookup("five_class", TEXT.data, key)

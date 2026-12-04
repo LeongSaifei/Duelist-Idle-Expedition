@@ -195,3 +195,91 @@ static func _update_lobby_action(presentation: Dictionary, action: Button, entry
 		var shared_gold := int(presentation.get("gold",0))<int(presentation.get("recruit_cost",0))
 		UI.set_copy(explanation, str(offer.get("reason", entry.get("unlock_text", GameText.camp_ui("camp_lobby_presenter.update_lobby_action.fallback_reason")))))
 		explanation.visible = action.disabled and (not unlocked or (not shared_capacity and not shared_gold))
+
+
+static func install_growth_routes(host: Control, facility: Callable, member: Callable) -> void:
+	host.growth_member_route = member
+	if is_instance_valid(host.growth_market_button):
+		host.growth_build_button.show()
+		host._sync_growth_controls()
+		return
+	host.growth_market_button = Button.new()
+	host.growth_market_button.name = "OpenRecruitMarket"
+	host.swap.get_parent().add_child(host.growth_market_button)
+	UI.set_copy(host.growth_market_button, GameText.five_class("sheet.market"))
+	UI.style_seal_button(host.growth_market_button)
+	host.growth_market_button.pressed.connect(facility.bind("market"))
+	host.growth_stock_button = Button.new()
+	host.growth_stock_button.name = "OpenProduction"
+	host.swap.get_parent().add_child(host.growth_stock_button)
+	UI.set_copy(host.growth_stock_button, GameText.five_class("nav.stock"))
+	UI.style_cedar_slip_button(host.growth_stock_button)
+	host.growth_stock_button.pressed.connect(facility.bind("stock"))
+	host.growth_build_button = Button.new()
+	host.growth_build_button.name = "ManageCampBuildings"
+	host.expansion.add_child(host.growth_build_button)
+	host.expansion.move_child(host.growth_build_button, 0)
+	UI.set_copy(host.growth_build_button, GameText.five_class("nav.camp"))
+	UI.style_seal_button(host.growth_build_button)
+	host.growth_build_button.pressed.connect(facility.bind("camp"))
+	host.room_changed.connect(host._sync_growth_controls)
+	host._sync_growth_controls()
+
+
+static func clear_growth_routes(host: Control) -> void:
+	host.growth_member_route = Callable()
+	if not is_instance_valid(host.growth_market_button): return
+	for button: Button in [host.growth_build_button, host.growth_market_button, host.growth_stock_button]:
+		button.hide()
+	for key: String in ["CampUpgrade", "CampReason", "Costs", "CostHeading"]:
+		var control := host.expansion.get_node_or_null(key) as Control
+		if control != null: control.show()
+
+
+static func _sync_growth_controls(host: Control) -> void:
+	if not host.growth_member_route.is_valid(): return
+	host.growth_market_button.visible = host.active_drawer == "visitors"
+	host.growth_stock_button.visible = host.active_drawer == "store"
+	host.swap.hide()
+	for key: String in ["CampUpgrade", "CampReason", "Costs", "CostHeading"]:
+		var control := host.expansion.get_node_or_null(key) as Control
+		if control != null: control.hide()
+
+
+static func _on_teahouse_candidate_clicked(host: Control, hero_id: String) -> void:
+	if host.growth_member_route.is_valid():
+		host.growth_member_route.call(hero_id)
+		return
+	if host.recruit_drawer_open and host.selected_candidate_id == hero_id:
+		host.sound_requested.emit("paper")
+		host.set_recruit_drawer_open(false, true)
+		return
+	host.sound_requested.emit("wood")
+	host.select_candidate(hero_id, true)
+
+
+static func _show_post_recruit_bar(host: Control, hero_id: String, hero_name: String) -> void:
+	if host.post_recruit_bar == null or host.post_recruit_label == null or hero_id.is_empty():
+		return
+	host._last_recruited_id = hero_id
+	UI.set_copy(host.post_recruit_label, GameText.camp_ui("camp_management.post_recruit.joined") % (hero_name if not hero_name.is_empty() else hero_id))
+	host.post_recruit_bar.visible = true
+	host.post_recruit_bar.reset_size()
+	var sz: Vector2 = host.post_recruit_bar.get_combined_minimum_size()
+	var vw: float = host.teahouse_view.size.x if host.teahouse_view != null and host.teahouse_view.size.x > 80.0 else host.size.x
+	host.post_recruit_bar.position = Vector2(floorf((vw - sz.x) * 0.5), 58.0)
+	host.post_recruit_bar.size = sz
+	if host._post_recruit_timer == null:
+		host._post_recruit_timer = Timer.new()
+		host._post_recruit_timer.one_shot = true
+		host._post_recruit_timer.timeout.connect(host._hide_post_recruit_bar)
+		host.add_child(host._post_recruit_timer)
+	host._post_recruit_timer.start(5.5)
+
+
+static func _hide_post_recruit_bar(host: Control) -> void:
+	host._last_recruited_id = ""
+	if host._post_recruit_timer != null:
+		host._post_recruit_timer.stop()
+	if host.post_recruit_bar != null:
+		host.post_recruit_bar.visible = false

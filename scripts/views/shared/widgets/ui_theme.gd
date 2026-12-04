@@ -82,7 +82,8 @@ static func pixel_box(background: String, border := "78685e", padding := 8) -> S
 	style.content_margin_bottom = padding
 	return style
 
-const ICONS := Icons.SYMBOLS
+static var ICONS: Dictionary:
+	get: return Icons.SYMBOLS
 
 static func resource_symbol(key: String) -> String:
 	return Icons.resource_symbol(key)

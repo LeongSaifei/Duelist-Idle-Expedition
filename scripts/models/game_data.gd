@@ -301,6 +301,7 @@ static func normalize_slots(slots: Dictionary, _member_ids: Array = []) -> Dicti
 
 ## 旧档里偶有角色与职业不一致。保留角色、等级、装备与所选专精分支。
 static func restore_character_jobs(state: Dictionary) -> void:
+	if state.has("five_class"): return
 	state.slots = normalize_slots(state.get("slots", {}))
 	for member: Dictionary in state.get("roster", []):
 		var previous := archetype_of_member(member)
@@ -882,6 +883,7 @@ static func rounded_stats(precise: Dictionary) -> Dictionary:
 ## 未取整的属性，供成长预览使用：低攻击力的角色每级增量不足 1 点时，
 ## 直接显示整数会变成"+0"，看起来像没成长。
 static func stats_precise(member: Dictionary, forge_mods := {}) -> Dictionary:
+	if member.has("five"): return member.five.duplicate()
 	var archetype := archetype_of_member(member)
 	var base: Dictionary = hero(archetype)
 	if base.is_empty():

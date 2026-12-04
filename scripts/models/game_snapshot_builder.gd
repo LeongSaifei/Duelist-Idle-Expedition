@@ -64,10 +64,10 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> 
 		var remaining := 0.0 if int(state.metals) >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
 		snapshot.merge(cache.record("metal_clock", {"metal_remaining": remaining}))
 	if "roster" in domains:
-		snapshot.merge(cache.read("roster", _inputs(state, ROSTER, [actions, locks, model.talent_free_ready(), model.climate_blessing]),
+		snapshot.merge(cache.read("roster", _inputs(state, ROSTER, [actions, locks, model.talent_free_ready(), model.climate_blessing, state.get("cleared", []), state.get("five_class", {}).get("shop", [])]),
 			_build_roster.bind(model, cache)))
 	if "materials" in domains:
-		snapshot.merge(cache.read("materials", _inputs(state, ["roster", "camp", "materials", "wood"]),
+		snapshot.merge(cache.read("materials", _inputs(state, ["roster", "camp", "materials", "wood","unlocked"], [state.get("five_class",{}).get("gather","")]),
 			func() -> Dictionary: return {"material_rows": _material_rows(model, camp)}))
 	if "forge" in domains:
 		snapshot.merge(forge)
@@ -119,7 +119,9 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 	var camp := int(state.camp)
 	var cap := Data.level_cap(camp)
 
-	for slot_id in Data.SLOTS:
+	var market_rows := {}
+	var slot_ids: Array = model.class_roster_ids() if model.state.has("five_class") else Data.SLOTS
+	for slot_id in slot_ids:
 		var id := String(slot_id)
 		var hero: Dictionary = Data.slot_hero(state.get("slots", {}), id)
 		if hero.is_empty():
@@ -128,8 +130,16 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 		var member: Dictionary = model.member_by_id(id)
 		var talent: Dictionary = model.talent_of(id)
 		var gate := Data.unlock_state(archetype, state.roster, camp)
+		if model.state.has("five_class"):
+			var design: Dictionary = model.class_hall_entry(id)
+			hero.job = design.job
+			hero.design_role = design.role
+			hero.duty = design.duty
+			gate = design.gate
 		var profile := Recruitment.slot_profile(hero, talent, gate, recruit_cost)
-		if member.is_empty():
+		if state.has("five_class"):
+			market_rows[id] = profile
+		elif member.is_empty():
 			lobby.append(profile)
 		var display: Dictionary = member if not member.is_empty() else {
 			"id": id, "archetype": archetype, "level": 1, "gear": 0,
@@ -189,6 +199,9 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 			"gear_interval_growth": stats.gear_interval_growth,
 		}
 
+	if state.has("five_class"):
+		for id: String in state.five_class.shop:
+			if market_rows.has(id): lobby.append(market_rows[id])
 	return {
 		"talent_free": free_refresh, "lobby": lobby, "lobby_cost": Data.LOBBY_REFRESH_COST,
 		"lobby_free": free_refresh, "lobby_refresh": model.availability("lobby"),
@@ -213,7 +226,8 @@ static func _build_stats(archetype: String, display: Dictionary, mods: Dictionar
 
 static func _material_rows(model: RefCounted, camp: int) -> Array:
 	var state: Dictionary = model.state
-	var lines: Dictionary = Data.material_lines(state.roster, camp)
+	var custom: bool = model.state.has("five_class")
+	var lines: Dictionary = model.class_hourly_income() if custom else Data.material_lines(state.roster, camp)
 	var material_rows: Array = []
 	for entry in Data.MATERIALS:
 		var mat_id := String(entry.id)
@@ -223,8 +237,8 @@ static func _material_rows(model: RefCounted, camp: int) -> Array:
 		material_rows.append({
 			"id": mat_id, "name": String(entry.name), "note": String(entry.note),
 			"amount": amount, "income": int(lines.get(mat_id, 0)),
-			"cycles": Data.MATERIAL_EVERY_N_CAMP_TICKS,
-			"period": Data.CAMP_PERIOD * float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
+			"cycles": 1 if custom else Data.MATERIAL_EVERY_N_CAMP_TICKS,
+			"period": 3600.0 if custom else Data.CAMP_PERIOD * float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
 		})
 
 	return material_rows
@@ -232,7 +246,7 @@ static func _material_rows(model: RefCounted, camp: int) -> Array:
 
 static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 	var state: Dictionary = model.state
-	return {
+	var common := {
 		"gold": int(state.gold), "wood": int(state.wood), "metals": int(state.metals),
 		"pvp_wins": int(state.get("wins", 0)),
 		"camp_forage": CampForage.snapshot(state, model.journey_day()),
@@ -277,6 +291,12 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 			"action": model.availability("camp"),
 		},
 	}
+	if model.state.has("five_class"):
+		var rates: Dictionary = model.class_hourly_income()
+		common["class_materials"] = rates.keys()
+		common.camp.merge({"period":3600,"gold_per_tick":rates.gold,"wood_per_tick":rates.wood,
+			"next_gold_per_tick":rates.gold,"next_wood_per_tick":rates.wood},true)
+	return common
 
 
 static func _next_stats(member: Dictionary, field: String, mods: Dictionary) -> Dictionary:

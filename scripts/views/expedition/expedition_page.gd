@@ -689,6 +689,7 @@ func _show_stage() -> void:
 	if not reward.is_empty():
 		var amounts := {"gold": int(reward.get("gold", 0)), "wood": int(reward.get("wood", 0))}
 		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
+		amounts.merge(reward.get("materials", {}))
 		reward_label.set_amounts(amounts, "")
 	var assignment: Dictionary = entry.get("assignment", {})
 	if is_team_fighting(selected_team):

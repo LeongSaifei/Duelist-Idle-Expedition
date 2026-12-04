@@ -119,41 +119,37 @@ static func _sync_lineage_pressed(host: Control) -> void:
 
 
 static func _rebuild_cards(host: Control) -> void:
-	for grid in [host.gallery_grid, host.upcoming_grid]:
-		for child in grid.get_children():
-			grid.remove_child(child)
-			child.queue_free()
 	host.cards.clear()
-	for id in host.playable_order.get(host.active_volume, []):
-		_spawn_card(host, String(id), host.gallery_grid)
-	for id in host.upcoming_order.get(host.active_volume, []):
-		_spawn_card(host, String(id), host.upcoming_grid)
+	_bind_grid(host, host.gallery_grid, host.playable_order.get(host.active_volume, []))
+	_bind_grid(host, host.upcoming_grid, host.upcoming_order.get(host.active_volume, []))
 	host._update_grid_columns()
 
 
-static func _spawn_card(host: Control, id: String, parent_grid: GridContainer) -> void:
-	var card  := CodexCard.new()
-	card.name = "CodexCard_" + id.replace("/", "_")
-	card.set_motion_enabled(host.motion_enabled)
-	card.pressed.connect(func():
-		if host.is_detail_open() and host.active_detail_id == id:
-			host._trigger_stage_demo()
+static func _bind_grid(host: Control, grid: GridContainer, ids: Array) -> void:
+	while grid.get_child_count() > ids.size():
+		var extra := grid.get_child(-1)
+		grid.remove_child(extra)
+		extra.queue_free()
+	for i in ids.size():
+		var card: CodexCard
+		if i < grid.get_child_count():
+			card = grid.get_child(i)
 		else:
-			host.open_entry(host.active_volume, id))
-	parent_grid.add_child(card)
-	host.cards[id] = card
+			card = CodexCard.new()
+			card.set_motion_enabled(host.motion_enabled)
+			card.pressed.connect(host._on_plate_pressed.bind(card))
+			grid.add_child(card)
+		var id := String(ids[i])
+		card.name = "CodexCard_" + id.replace("/", "_")
+		host.cards[id] = card
 
 
 static func _refresh_header(host: Control) -> void:
 	var cur  := 0
 	var total  := 1
 	if host.active_volume == CodexContract.VOLUME_ALMANAC:
-		var live_ctx: Dictionary = host.almanac_spread.live_context if host.almanac_spread != null else {}
-		var alm_counts  := GameCatalogView.codex_almanac_summary_counts(GameCatalogView.codex_almanac_entries(host.climate_chronicle, live_ctx))
-		cur = int(alm_counts.collected)
-		total = maxi(1, int(alm_counts.total))
-		if host.tally_label != null:
-			UI.set_copy(host.tally_label, "%d / %d" % [cur, total])
+		if host.almanac_spread != null and host.tally_label != null:
+			UI.set_copy(host.tally_label, host.almanac_spread.tally_label.text)
 	elif host.active_volume == CodexContract.VOLUME_REGIONS:
 		var r_done  := 0
 		var cleared_map  := {}
@@ -166,9 +162,8 @@ static func _refresh_header(host: Control) -> void:
 		if host.tally_label != null:
 			UI.set_copy(host.tally_label, "%d / %d" % [r_done, GameCatalogView.regions().size()])
 	elif host.active_volume == CodexContract.VOLUME_ITEMS:
-		var item_counts  := GameCatalogView.codex_item_summary_counts(GameCatalogView.codex_item_entries(host.presentation))
-		if host.tally_label != null:
-			UI.set_copy(host.tally_label, "%d / %d" % [int(item_counts.collected), int(item_counts.total)])
+		if host.items_spread != null and host.tally_label != null:
+			UI.set_copy(host.tally_label, host.items_spread.tally_label.text)
 	else:
 		var m_done  := int(host.codex_data.get("monsters_defeated", 0))
 		var m_total  := int(host.codex_data.get("monsters_total", GameCatalogView.codex_playable_monster_ids().size()))
@@ -312,6 +307,7 @@ static func _apply_filters(host: Control, reset_scroll: bool) -> void:
 	host.empty_box.visible = total_visible == 0
 	if reset_scroll and host.gallery_scroll != null:
 		host.gallery_scroll.scroll_vertical = 0
+	host._queue_visible_plates()
 	_refresh_page_counter(host)
 
 
