@@ -104,9 +104,14 @@ func combat_mods_for(member_id: String, team := -1) -> Dictionary:
 	return mods
 
 func consume_team_oil(team: int) -> Dictionary:
-	if int(state.five_class.uses[team]) <= 0: return {}
+	var receipt := super(team)
+	if not state.has("five_class") or int(state.five_class.uses[team]) <= 0:
+		return receipt
 	state.five_class.uses[team] -= 1
-	return {"remaining":state.five_class.uses[team]}
+	if receipt.is_empty():
+		return {"remaining": state.five_class.uses[team]}
+	receipt["class_remaining"] = state.five_class.uses[team]
+	return receipt
 
 func dispatch(team: int, index: int) -> void:
 	if int(state.five_class.assignments[team]) != index:

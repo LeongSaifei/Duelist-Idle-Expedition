@@ -907,7 +907,7 @@ func _settle(snap: Dictionary) -> void:
 		else:
 			credited = model.grant_expedition_reward(int(payout.gold), int(payout.wood), int(payout.metals),region,stage,mutual)
 		payout.merge(credited, true)
-		if model.state.has("five_class"):
+		if model.has_method("consume_team_oil"):
 			oil_used = model.consume_team_oil(team)
 		feast_used = Feast.settle(model, team, stage_id)
 		if int(model.state.unlocked) > unlocked_before and int(model.state.unlocked) < Data.REGIONS.size():
