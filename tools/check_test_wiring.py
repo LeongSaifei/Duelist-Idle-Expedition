@@ -5,7 +5,6 @@ Prevents "orphan tests" (written once and never executed by CI or local QA).
 Checks:
   - tests/**/test_*.gd
   - tools/**/test_*.py
-  - .agents/**/test_*.py
 """
 from __future__ import annotations
 
@@ -52,13 +51,9 @@ def check_test_wiring(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
         )
 
     py_tests = sorted(p.relative_to(root).as_posix() for p in (root / "tools").rglob("test_*.py"))
-    agents_dir = root / ".agents"
-    if agents_dir.is_dir():
-        py_tests.extend(sorted(p.relative_to(root).as_posix() for p in agents_dir.rglob("test_*.py")))
-
     # Directories discovered wholesale via `unittest discover -s <dir>` in run_qa.py
     discovered_dirs: list[str] = []
-    for folder in ("tools/content_editor", "tools/sprite_cleanup/tests", "tools/sprite_cleanup", ".agents/skills/sprite-forge/scripts"):
+    for folder in ("tools/content_editor", "tools/sprite_cleanup/tests", "tools/sprite_cleanup", "tools/sprite_cleanup/forge/scripts"):
         if f'"{folder}"' in wired_sources:
             discovered_dirs.append(folder + "/")
 

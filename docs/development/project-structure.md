@@ -37,7 +37,7 @@
 | `scripts/dev/` | 保留的开发调参脚本，当前主场景没有调参服务启动入口 |
 | `scripts/battle_core/` | 战斗模拟核心（`point_circle/` v28 及旧 `battle_sim.gd`），调用链见战斗文档 |
 | `scripts/battle_art/` | 战斗棋盘美术配置、布局规划、水系、岛体、像素轮廓受击（`impact_silhouette.gd`）、着色与实战预览 |
-| `tools/content_editor/` | 本地网页内容维护、差异预览、发布校验、隔离的 Godot 验证与 AI 任务书。启动入口位于工程根目录。 |
+| `tools/content_editor/` | 本地网页内容维护、差异预览、发布校验、隔离的 Godot 验证与 AI 任务书。启动入口与编辑器放在同一目录。 |
 | `tools/battle_lab/`、`tools/pve/` | 独立战斗实验室与旧 PvE 工具，发行预设排除 `tools/*` |
 | `scripts/backgrounds/`、`scripts/sprites/` | 背景与角色素材路径及辅助脚本 |
 | `addons/trimmed_pose/` | Godot 编辑器导入插件：裁切角色独立帧透明留白并保留原画布信息 |
@@ -84,7 +84,7 @@
 | `tests/` | 测试入口与界面、战斗核心、战斗美术、角色、背景专项检查 |
 | `docs/` | 当前维护指南、设计资料和历史记录 |
 | `archive/` | 历史素材、停用灵宠与参考工程，不参与当前游戏运行 |
-| `.local/artifacts/` | 本地截图、日志和验证输出 |
+| `.local/artifacts/` | 本地截图、日志、数值工作簿和验证输出 |
 | `.local/build/` | 应用导出结果 |
 | `.local/archive/` | 本地旧安装包与检查记录 |
 

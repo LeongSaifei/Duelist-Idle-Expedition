@@ -67,7 +67,7 @@
 python3 tools/doc_context.py scripts/views/forge/forge_page.gd
 python3 tools/doc_context.py forge_smelt
 
-# 1. 改了代码/数据/门禁后，一键同步所有代码驱动的自动生成文档区块（含 docs/api/ 与 llms.txt）
+# 1. 改了代码/数据/门禁后，一键同步所有代码驱动的自动生成文档区块（含 docs/api/ 与测试覆盖矩阵）
 python3 tools/sync_docs_generated.py
 
 # 2. 改了术语或实体名后，同步术语词典
@@ -80,4 +80,4 @@ python3 tools/check_docs_health.py --changed
 python3 tools/check_docs_health.py --check-generated
 ```
 
-`docs_health` 与 `docs_health_tests` 已纳入 `python3 tools/run_qa.py`、`.githooks/pre-commit` 与 `.codex/hooks/codex_guard.py`；新增系统或页面文档时，同步登记一条映射规则到 [doc_map.json](../doc_map.json)。
+`docs_health` 与 `docs_health_tests` 已纳入 `python3 tools/run_qa.py` 与 `.githooks/pre-commit`；新增系统或页面文档时，同步登记一条映射规则到 [doc_map.json](../doc_map.json)。

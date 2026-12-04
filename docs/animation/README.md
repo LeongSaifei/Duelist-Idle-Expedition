@@ -11,7 +11,7 @@
 | 人类简约像素重绘与旧版归档 | [31位人类交付索引](sprite/HUMAN_PIXEL_REVISION.md) |
 | 魔物简约像素重绘与旧版归档 | [41只魔物交付索引](sprite/MONSTER_PIXEL_REVISION.md) |
 | 背景设计资料 | [背景预览与验证](#背景预览与验证) |
-| 素材制作与导出 | [sprite-forge](../../.agents/skills/sprite-forge/SKILL.md)、[处理工具](../../tools/sprite_cleanup/README.md) |
+| 素材制作与导出 | [sprite-forge](../../tools/sprite_cleanup/forge/README.md)、[处理工具](../../tools/sprite_cleanup/README.md) |
 
 ## 当前资源范围
 

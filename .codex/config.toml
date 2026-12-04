@@ -1,8 +1,0 @@
-# Project-scoped OpenAI Codex configuration for Duelist-Idle-Expedition.
-# Loaded automatically by Codex CLI / Codex App once this repository is trusted.
-
-# Prevent truncation when root AGENTS.md + nested directory AGENTS.md are merged (default is 32 KiB).
-project_doc_max_bytes = 65536
-
-[features]
-codex_hooks = true

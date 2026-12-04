@@ -9,7 +9,7 @@
 
 用法：
     python tools/build_economy_workbook.py [输出路径]
-默认写到 artifacts/经济系统数值总表.xlsx。
+默认写到工程的 .local/artifacts/经济系统数值总表.xlsx。
 """
 import sys
 from pathlib import Path
@@ -484,5 +484,5 @@ def build(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("artifacts/经济系统数值总表.xlsx")
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / ".local/artifacts/经济系统数值总表.xlsx"
     build(target)

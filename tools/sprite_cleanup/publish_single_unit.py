@@ -39,7 +39,7 @@ def publish(unit, manifest, stamp, apply_tone=False):
     if len(set(id for id, _ in jobs)) != len(jobs):
         raise ValueError('Duplicate resource IDs')
     work = ROOT / '.tools/sprite_cleanup/work'
-    spec = importlib.util.spec_from_file_location('anchored_export', ROOT / '.agents/skills/sprite-forge/scripts/export_animation.py')
+    spec = importlib.util.spec_from_file_location('anchored_export', ROOT / 'tools/sprite_cleanup/forge/scripts/export_animation.py')
     exporter = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(exporter)
     baseline = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()

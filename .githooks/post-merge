@@ -1,0 +1,7 @@
+#!/bin/sh
+# Keep pre-existing local output folders out of Godot after upgrading a checkout.
+for dir in artifacts outputs; do
+    if [ -d "$dir" ] && [ ! -L "$dir" ] && [ ! -e "$dir/.gdignore" ]; then
+        touch "$dir/.gdignore" || exit 1
+    fi
+done

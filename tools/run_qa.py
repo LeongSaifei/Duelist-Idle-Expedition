@@ -31,7 +31,7 @@ ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 CHECKS = r"[1-9]\d* checks, 0 failures"
 ARTIFACT_PATHS = (
     ".local", ".tools", ".godot", "build", "artifacts", "outputs",
-    ":(top,exclude).local/.gdignore", ":(top,exclude)artifacts/.gdignore", ":(top,exclude)outputs/.gdignore",
+    ".agents", ".claude", ".codex", ".cursor", "CLAUDE.md", "llms.txt", ".github/copilot-instructions.md",
     *(f":(icase,glob)**/ExpeditionGuild*.{suffix}" for suffix in ("exe", "msi", "zip", "dmg", "pck")),
 )
 
@@ -137,7 +137,7 @@ def _static_gates() -> list[Gate]:
         Gate("icon_registration_tests", _unittest("tools", "test_asset_layout.py")),
         Gate("glossary_tests", _unittest("tools", "test_glossary_markdown.py")),
         Gate("sprite_cleanup_tests", _unittest("tools/sprite_cleanup/tests", "test_*.py")),
-        Gate("sprite_forge_tests", _unittest(".agents/skills/sprite-forge/scripts", "test_*.py")),
+        Gate("sprite_forge_tests", _unittest("tools/sprite_cleanup/forge/scripts", "test_*.py")),
         Gate("sprite_archive", [py, "tools/sprite_cleanup/verify_current.py", "--archive"]),
     ]
 

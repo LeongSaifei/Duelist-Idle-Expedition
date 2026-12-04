@@ -125,7 +125,7 @@ def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
     for id in selected:
         resource = ROOT/'assets/characters'/character_path(id)/'sprite_frames.tres'
         old_textures.update(publish_current.texture_map(resource.read_text()).values())
-    spec = importlib.util.spec_from_file_location('anchored_export',ROOT/'.agents/skills/sprite-forge/scripts/export_animation.py')
+    spec = importlib.util.spec_from_file_location('anchored_export',ROOT/'tools/sprite_cleanup/forge/scripts/export_animation.py')
     exporter = importlib.util.module_from_spec(spec);spec.loader.exec_module(exporter)
     work = ROOT/'.tools/sprite_cleanup/work'
     # Sources are staged in fresh directories. Existing authoring is never discarded.

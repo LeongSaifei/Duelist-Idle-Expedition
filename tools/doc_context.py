@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""1-second AI context router for Duelist-Idle-Expedition.
+"""Documentation lookup for Duelist-Idle-Expedition.
 
 Given a repository file path or a keyword/symbol, instantly resolves:
   - Nearest governing AGENTS.md rules
   - Authoritative specs and auto-generated docs/api/ references (via docs/doc_map.json)
-  - Recommended project skills (.agents/skills/)
   - Targeted QA gates and commands (via tests/test_map.json)
   - Exact file:line + section heading matches across docs/ for keyword queries
 
@@ -34,14 +33,6 @@ TEST_MAP_PATH = ROOT / "tests" / "test_map.json"
 META_RE = re.compile(r"<!--\s*doc-meta:\s*([^>]+?)-->")
 HEADING_RE = re.compile(r"^(#{1,4})\s+(.+?)\s*$")
 PATH_EXTS = (".gd", ".py", ".json", ".tscn", ".tres", ".md", ".gdshader", ".cfg", ".yml", ".yaml")
-
-SKILL_HINTS: list[tuple[tuple[str, ...], str]] = [
-    (("scripts/models/actions/", "scripts/services/action_registry.gd"), ".agents/skills/add-gameplay-action/SKILL.md"),
-    (("data/",), ".agents/skills/add-content-entity/SKILL.md"),
-    (("scripts/views/", "scenes/ui/"), ".agents/skills/add-ui-page/SKILL.md"),
-    (("assets/characters/",), ".agents/skills/sprite-forge/SKILL.md"),
-]
-
 
 def _normalize_rel(raw: str) -> str:
     clean = raw.strip().replace("\\", "/")
@@ -88,22 +79,10 @@ def _matched_qa_gates(rel: str, root: Path = ROOT) -> list[str]:
     return gates
 
 
-def _matched_skills(rel: str, root: Path = ROOT) -> list[str]:
-    out: list[str] = []
-    for prefixes, skill_rel in SKILL_HINTS:
-        if any(rel.startswith(p) or rel == p for p in prefixes):
-            if (root / skill_rel).is_file() and skill_rel not in out:
-                out.append(skill_rel)
-    if (root / ".agents/skills/verify-and-deliver/SKILL.md").is_file():
-        out.append(".agents/skills/verify-and-deliver/SKILL.md")
-    return out
-
-
 def context_for_paths(raw_paths: list[str], root: Path = ROOT) -> dict:
     rels = [_normalize_rel(p) for p in raw_paths if p.strip()]
     agents: list[str] = []
     gates: list[str] = []
-    skills: list[str] = []
     for rel in rels:
         for a in _nearest_agents_files(rel, root):
             if a not in agents:
@@ -111,9 +90,6 @@ def context_for_paths(raw_paths: list[str], root: Path = ROOT) -> dict:
         for g in _matched_qa_gates(rel, root):
             if g not in gates:
                 gates.append(g)
-        for s in _matched_skills(rel, root):
-            if s not in skills:
-                skills.append(s)
 
     impacted = cdh.compute_impacted_docs(rels, root)
     api_docs = [d for d in sorted(impacted) if d.startswith("docs/api/")]
@@ -143,7 +119,6 @@ def context_for_paths(raw_paths: list[str], root: Path = ROOT) -> dict:
         "agents": agents,
         "spec_docs": spec_docs,
         "api_docs": sorted(api_docs),
-        "skills": skills,
         "qa_gates": gates,
         "commands": commands,
     }
@@ -245,14 +220,12 @@ def _format_text(payload: dict) -> str:
             lines.append("  Specs     : " + ", ".join(payload["spec_docs"]))
         if payload["api_docs"]:
             lines.append("  API Refs  : " + ", ".join(payload["api_docs"]))
-        if payload["skills"]:
-            lines.append("  Skills    : " + ", ".join(payload["skills"]))
         if payload["qa_gates"]:
             lines.append("  QA Gates  : " + ", ".join(payload["qa_gates"]))
         if payload["commands"]:
             lines.append("  Verify    : " + " ; ".join(payload["commands"]))
         if not (payload["spec_docs"] or payload["api_docs"]):
-            lines.append("  (No mapped doc_map.json entry; consult llms.txt or docs/README.md)")
+            lines.append("  (No mapped doc_map.json entry; consult docs/README.md)")
         return "\n".join(lines)
 
     hits = payload.get("hits", [])
@@ -260,12 +233,12 @@ def _format_text(payload: dict) -> str:
     for h in hits:
         lines.append(f"  - {h['file']}:{h['line']}  [{h['heading']}]  {h['snippet']}")
     if not hits:
-        lines.append("  (No matches in active docs; retry with --include-historical or inspect llms.txt)")
+        lines.append("  (No matches in active docs; retry with --include-historical or inspect docs/README.md)")
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="1-second AI context router for repo docs, APIs, skills, and QA gates.")
+    parser = argparse.ArgumentParser(description="Documentation lookup for repo docs, APIs and QA gates.")
     parser.add_argument("queries", nargs="*", help="File path(s) or a keyword/symbol to search across docs/.")
     parser.add_argument("--changed", action="store_true", help="Resolve context for all currently modified/untracked files.")
     parser.add_argument("--path", action="store_true", help="Force path-lookup mode.")

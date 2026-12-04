@@ -31,7 +31,7 @@ Current Roster: `BladeCaller` (唤刃), `Scout` (斥候).
   - `Death.png` (8 帧, 9 FPS, 定格): 巨刃脱手，跪倒向前伏地，躯体化作绿脓脓液。
 - **CLI Pipeline Commands**:
   ```bash
-  python3 .agents/skills/sprite-forge/scripts/generate_prompt.py --faction Monsters --subclass Undead --name-en Abomination --name-cn 憎恶巨怪 --height-tier 3.5head --traits "stitched decaying undead flesh, iron staples, bloated diseased belly" --weapon-traits "rusted butcher cleaver and barbed meat hook" --action Attack1
+  python3 tools/sprite_cleanup/forge/scripts/generate_prompt.py --faction Monsters --subclass Undead --name-en Abomination --name-cn 憎恶巨怪 --height-tier 3.5head --traits "stitched decaying undead flesh, iron staples, bloated diseased belly" --weapon-traits "rusted butcher cleaver and barbed meat hook" --action Attack1
   python3 tools/check_characters.py
   ```
 

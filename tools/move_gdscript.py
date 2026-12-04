@@ -31,11 +31,8 @@ SCAN_ROOTS = (
     "addons",
     ".github",
     ".githooks",
-    ".codex",
-    ".agents",
-    ".cursor",
 )
-ROOT_TEXT_FILES = ("AGENTS.md", "README.md", "CLAUDE.md", "project.godot", "export_presets.cfg")
+ROOT_TEXT_FILES = ("AGENTS.md", "README.md", "project.godot", "export_presets.cfg")
 TEXT_SUFFIXES = {
     ".gd", ".tscn", ".tres", ".gdshader", ".py", ".json", ".md", ".yml", ".yaml",
     ".toml", ".cfg", ".godot", ".mdc", ".txt", ".sh", ".ps1", ".js", ".css", ".html",

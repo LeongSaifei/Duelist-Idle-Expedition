@@ -44,7 +44,7 @@ python3 tools/check_characters.py
 python3 tools/check_export_budget.py
 
 # 4. Run glossary, docs health, JSON format & content pipeline checks when data/ or docs/ or copy scripts are staged
-if git diff --cached --name-only | grep -qE '^(data/|docs/|scripts/|scenes/|tools/|project\.godot|CLAUDE\.md|\.cursor/|\.github/)'; then
+if git diff --cached --name-only | grep -qE '^(data/|docs/|scripts/|scenes/|tools/|project\.godot|AGENTS\.md|CONTRIBUTING\.md|\.github/)'; then
   python3 tools/format_data_json.py --check
   python3 tools/check_content_pipeline.py
   python3 tools/check_glossary.py --docs

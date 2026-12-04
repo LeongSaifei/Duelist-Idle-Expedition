@@ -55,7 +55,7 @@ for id,unit,canvas,pivot,target in [('Humans/Assassin/SkillProbe','SkillProbe',[
   image=Image.new('RGBA',(32,32));draw=ImageDraw.Draw(image);draw.rectangle((8+i,8,23,23),fill=(150,80+i*20,60,255));image.save(concept/f'{i}.png')
  manifest={'schema_version':1,'unit_name':unit,'canvas':canvas,'pivot':pivot,'scale_reference':{'source':'0.png','body_height_px':16,'target_height_px':target},'animations':{'Idle':{'fps':4,'loop':True,'frames':[{'source':'0.png','anchor':[16,24],'duration':2}]},'Attack1':{'fps':8,'loop':False,'frames':[{'source':'1.png','anchor':[16,24],'duration':1}]}}}
  path=concept/'animation.json';path.write_text(json.dumps(manifest))
- call([py,str(real/'.agents/skills/sprite-forge/scripts/export_animation.py'),'--project-root',str(root),'--manifest',str(path),'--sprite-dir',str(stage/'sprites'/id),'--animation-dir',str(stage/'animations/characters'/id)])
+ call([py,str(real/'tools/sprite_cleanup/forge/scripts/export_animation.py'),'--project-root',str(root),'--manifest',str(path),'--sprite-dir',str(stage/'sprites'/id),'--animation-dir',str(stage/'animations/characters'/id)])
 call([py,'tools/sprite_cleanup/build_hd.py'])
 call([py,'tools/sprite_cleanup/publish_current.py'])
 call([py,'tools/sprite_cleanup/verify_current.py'])
@@ -70,9 +70,9 @@ assert not (root/'.tools/sprite_cleanup/work/versions/samurai_tone_v3').exists()
 assert hashlib.sha256((root/'assets/characters'/'Humans'/legacy_id.split('/')[-1]/'Idle.png').read_bytes()).digest()==hashlib.sha256(sprite.read_bytes()).digest()
 for relative,expected in archive_sha.items():assert hashlib.sha256((archive/relative).read_bytes()).hexdigest()==expected
 # Also exercise the per-character publisher: both it and global publication must default to HD bytes.
-exporter=root/'.agents/skills/sprite-forge/scripts/export_animation.py'
+exporter=root/'tools/sprite_cleanup/forge/scripts/export_animation.py'
 exporter.parent.mkdir(parents=True,exist_ok=True)
-shutil.copy2(real/'.agents/skills/sprite-forge/scripts/export_animation.py',exporter)
+shutil.copy2(real/'tools/sprite_cleanup/forge/scripts/export_animation.py',exporter)
 concept=root/'docs/animation/sprite/concepts/PublishedProbe'
 shutil.copytree(root/'docs/animation/sprite/concepts/SkillProbe',concept)
 manifest=json.loads((concept/'animation.json').read_text())

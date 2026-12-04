@@ -2,16 +2,11 @@
 # Any PR modifying these files requires maintainer review so gates cannot be silently weakened.
 
 /AGENTS.md @LeongSaifei
-/CLAUDE.md @LeongSaifei
 /CONTRIBUTING.md @LeongSaifei
 /scripts/views/AGENTS.md @LeongSaifei
 /scripts/models/AGENTS.md @LeongSaifei
 /tools/AGENTS.md @LeongSaifei
-/.claude/ @LeongSaifei
-/.codex/ @LeongSaifei
-/.cursor/rules/ @LeongSaifei
-/.agents/skills/ @LeongSaifei
-/.agents/hooks.json @LeongSaifei
+/tools/sprite_cleanup/forge/ @LeongSaifei
 /.githooks/ @LeongSaifei
 /.github/ @LeongSaifei
 /.editorconfig @LeongSaifei

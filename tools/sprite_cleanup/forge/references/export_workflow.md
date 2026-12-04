@@ -19,7 +19,7 @@
 ## 暂存路径与命令
 
 ```sh
-python3 .agents/skills/sprite-forge/scripts/export_animation.py \
+python3 tools/sprite_cleanup/forge/scripts/export_animation.py \
   --manifest docs/animation/sprite/concepts/Duelist/animation.json \
   --sprite-dir .tools/sprite_cleanup/work/source/sprites/Humans/Assassin/Duelist \
   --animation-dir .tools/sprite_cleanup/work/source/animations/characters/Humans/Assassin/Duelist \

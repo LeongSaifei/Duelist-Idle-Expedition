@@ -24,7 +24,7 @@
 | 战斗核心与 PVE 关卡 | `tests/battle_core/` · `tests/pve/` | 15 | `battle_integration`（`--full`） | 点圆碰撞、地形导航、预计算缓冲、技能数值与关卡集成 |
 | 战斗表现与地图主题 | `tests/battle_art/` | 18 | 全量运行（`--full`） / 原生桌面（`--native`） | 镜头追踪、受击特效、抛射物、地图岛屿、桥梁落脚与 30 套主题 |
 | 角色精灵与背景资产 | `tests/sprites/` · `tests/backgrounds/` | 8 | `test_runner`（`--full`） / 全量运行（`--full`） | 高清角色帧、动作样式、行走周期、背景图层与动态动画 |
-| 静态门禁、文档与内容编辑器（Python） | `tools/**/test_*.py` · `.agents/**/test_*.py` | 21 | 静态门禁（`--static` / CI） | QA 契约、工程红线、棘轮单调性、文档健康、术语、图标、精灵与编辑器 |
+| 静态门禁、文档与内容编辑器（Python） | `tools/**/test_*.py` | 21 | 静态门禁（`--static` / CI） | QA 契约、工程红线、棘轮单调性、文档健康、术语、图标、精灵与编辑器 |
 
 ### 非无头原生与基准测试登记表（`tests/test_registry.json`）
 

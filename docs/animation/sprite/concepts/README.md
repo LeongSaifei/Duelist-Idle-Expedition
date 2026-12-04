@@ -15,7 +15,7 @@
 | pending_generation_*.json / quota_failure_*.json | 当时未完成或失败的请求；可能已续作完成，不能据此认定当前缺帧 |
 | prompts*.md、generation_job_*.json 等日期文件 | 生成历史与提示词快照；旧风格或流程不作为当前规范 |
 
-当前生成规范见 [sprite-forge](../../../../.agents/skills/sprite-forge/SKILL.md)，正式资源以 [gallery_catalog.json](../../../../assets/characters/gallery_catalog.json) 为准。
+当前生成规范见 [sprite-forge](../../../../tools/sprite_cleanup/forge/README.md)，正式资源以 [gallery_catalog.json](../../../../assets/characters/gallery_catalog.json) 为准。
 
 ## 按角色查找
 

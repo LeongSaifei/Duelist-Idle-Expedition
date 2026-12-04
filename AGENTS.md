@@ -11,10 +11,10 @@
 | 协同维度 | 强制标准与操作命令 |
 | --- | --- |
 | **1. 工作树与任务隔离** | 开工先跑 `git status --short --branch` 与 `python3 tools/worktree_sync.py --status` 核对位置、分支与基线。独立任务使用独立分支/工作树，已有任务延续原工作树；多 Agent 并行时明确各自文件/模块边界，避免并发改同一大文件或同一实体 ID。网页编辑器以顶栏路径标明实际写入工作树。 |
-| **2. 四层防线与禁改裁判** | 首次 clone 必跑 `python3 tools/install_hooks.py` 激活共享 `.githooks/`（`pre-commit` / `commit-msg` / `pre-push`）与 `.git-blame-ignore-revs`；Codex（`.codex/hooks.json`）、Antigravity（`.agents/hooks.json`）与 Claude Code（`.claude/settings.json`）三端共用 `.codex/hooks/codex_guard.py` 自动加载开局上下文与收尾门禁。**严禁**使用 `--no-verify` / `-n` 绕过钩子，**严禁**削弱 `tools/check_*.py` / `tools/run_qa.py` 或手工抬高 `tools/standards_ratchet.json`（仅减债后经 `--update-ratchet` 收紧）。治理文件、`project.godot`、`export_presets.cfg` 与 `data/terms.json` 受 `.github/CODEOWNERS` 保护。 |
+| **2. 提交检查与禁改裁判** | 首次 clone 必跑 `python3 tools/install_hooks.py` 激活共享 `.githooks/`（`pre-commit` / `commit-msg` / `pre-push`）与 `.git-blame-ignore-revs`。**严禁**使用 `--no-verify` / `-n` 绕过钩子，**严禁**削弱 `tools/check_*.py` / `tools/run_qa.py` 或手工抬高 `tools/standards_ratchet.json`（仅减债后经 `--update-ratchet` 收紧）。治理文件、`project.godot`、`export_presets.cfg` 与 `data/terms.json` 受 `.github/CODEOWNERS` 保护。 |
 | **3. 提交与搬迁契约** | 提交与 PR 标题一律遵循 Conventional Commits（`<type>(<scope>): <简述>`，支持中英文，由 `tools/check_commit_msg.py` 在本地与 CI 双重强制，禁空标题/`WIP`/`fixup!`/冲突标记）。批量格式化（登记 `.git-blame-ignore-revs`）与目录重构尽量独立提交，不与业务逻辑混写。移动脚本用 `python3 tools/move_gdscript.py` 原子同移 `.gd` + `.gd.uid`；移动素材同步更新 `.import` 的 `source_file` 与生成脚本输出路径。 |
 | **4. 高冲突文件三路合并** | `data/characters.json`、`data/camp_npcs.json`、`data/bag_shop.json`、`data/terms.json`、`data/copy/*.json` 统一保持 2 空格 UTF-8 LF（`python3 tools/format_data_json.py --check`）。跨分支/双工作区合并前必跑 `python3 tools/worktree_sync.py --audit-merge <目标分支>` 核对共同基线、重叠文件与稳定 ID 字段级差异；棘轮文件冲突一律取**更低（更严格）**上限；严禁整文件覆盖或 `reset` 吞掉对方合法修改；对齐后跑 `--verify-synced <分支A> <分支B>`。 |
-| **5. 代码·数据·文档·测试闭环** | 开工前先看 [llms.txt](llms.txt) 或跑 `python3 tools/doc_context.py <路径或符号>` 一步锁定就近守则、权威文档、Skill 与门禁。接口、数据、目录或门禁变更须同提交更新正文并跑 `python3 tools/sync_docs_generated.py`（刷新 19 处自动生成区块，含 [API 参考手册](docs/api/README.md)、[测试覆盖矩阵](docs/development/test-matrix.md)、`llms.txt` 与 `CLAUDE.md` / Cursor / Copilot 守则同步）；入口变化同步 `README.md`；新建测试必须接入 QA 或 `tests/test_registry.json`（`check_test_wiring.py` 零孤儿）。 |
+| **5. 代码·数据·文档·测试闭环** | 开工前先看 [文档导航](docs/README.md) 或跑 `python3 tools/doc_context.py <路径或符号>` 一步锁定就近守则、权威文档与门禁。接口、数据、目录或门禁变更须同提交更新正文并跑 `python3 tools/sync_docs_generated.py`（刷新自动生成区块，含 [API 参考手册](docs/api/README.md)与[测试覆盖矩阵](docs/development/test-matrix.md)）；入口变化同步 `README.md`；新建测试必须接入 QA 或 `tests/test_registry.json`（`check_test_wiring.py` 零孤儿）。 |
 | **6. 可信交付与交接回执** | 严禁口头宣称“已验证”或引用旧提交日志。每次交付 / PR 必须附当前 `HEAD` 跑出的 **Receipt 2.0** 要素：**分支、提交 SHA、工作区洁净度、验收 Profile（`changed` / `default` / `full`）、实际通过门禁、`Integrity SHA-256`、`receipt.md` 路径，以及尚存风险/未覆盖项**。内循环用 `run_qa.py --changed`，交付用 `run_qa.py`，合并前跑 `run_qa.py --full` 并过 `--verify-receipt --require-clean --min-profile full`；最终合入以 GitHub Actions 远端绿灯为准。 |
 
 ---
@@ -69,7 +69,7 @@
 - **`assets/` 顶层白名单与图/着色器分轨。** `assets/` 仅允许 11 个登记顶层目录（`audio`/`battle`/`camp`/`characters`/`expedition`/`fonts`/`forge`/`icons`/`residence`/`shop`/`ui`，见 [assets/README.md](assets/README.md) 与 [素材规范](docs/ASSET_ORGANIZATION.md)），禁止新增未登记顶层目录或散放文件；页面图片归 `interior/` / `closeup/`，着色器归 `shaders/` 或 `ui/materials/`，严禁 `.gdshader` 混入图片目录。角色动画归 `assets/characters/{Humans,Monsters}/<角色>/`，通用图标交付 12–24 px 七档并跑 `python3 tools/icons/build_icon_index.py --rebuild-sizes`；像素精灵与图标保持 `Lossless + Nearest`。
 - **代码目录组织规范与原子搬迁。** `scripts/` 单目录逻辑源码不超过 **24 份**（舒适区 ≤ 15，不含配对 `.uid`）、目录深度不超过 **4 层**，按业务子域/功能切片分组，禁建 `utils/`、`helpers/`、`misc/`、`common/` 等垃圾桶目录，域入口保留在顶层；同构批量数据/资产目录（`data/expedition/stages/`、`data/copy/**`、`assets/**`、`tests/fixtures/**`）豁免。移动脚本统一使用 `python3 tools/move_gdscript.py` 原子同移 `.gd` + `.gd.uid` 并重写全仓静态引用，再跑 `Godot --headless --path . --import` 与 `test_compile_all`。
 - **元数据与归档完整性。** 新增或移动 `.gd` / 素材必须保留或经 Godot 无头导入生成配对 `.uid` / `.import`，保持 100% 顶部 `##` 契约注释覆盖。归档前确认零引用，连同导入元数据按原路径归档并更新 [归档索引](archive/README.md)；受 SHA-256 保护的历史归档严禁改动。
-- **忽略与清洁边界。** 保持 `docs/`、`archive/`、`outputs/`、`artifacts/` 的 `.gdignore`。严禁提交缓存、临时配置、截图或构建产物（统一归 `.godot/`、`.tools/`、`.local/`）。
+- **忽略与清洁边界。** 保留 `docs/` 与 `archive/` 的 `.gdignore`；旧工作区已有的 `outputs/` 和 `artifacts/` 同样保留该文件。严禁提交缓存、临时配置、截图或构建产物（统一归 `.godot/`、`.tools/`、`.local/`）。
 
 ---
 
@@ -77,7 +77,7 @@
 
 | 改动类型 | 必跑检查与同步动作 |
 | --- | --- |
-| 文档与代码→文档同步 | `python3 tools/sync_docs_generated.py`（刷新 19 处自动生成区块，含 `docs/api/`、测试覆盖矩阵与 `llms.txt`）、`python3 tools/check_docs_health.py --check-generated`、`python3 tools/check_docs_health.py --changed`、`python3 tools/check_glossary.py --docs` 与 `git diff --check`。 |
+| 文档与代码→文档同步 | `python3 tools/sync_docs_generated.py`（刷新 API 文档与测试覆盖矩阵）、`python3 tools/check_docs_health.py --check-generated`、`python3 tools/check_docs_health.py --changed`、`python3 tools/check_glossary.py --docs` 与 `git diff --check`。 |
 | 日常开发 / 合并或重大改动 | 内循环 `python3 tools/run_qa.py --changed`，交付 `python3 tools/run_qa.py`，合并前 `python3 tools/run_qa.py --full` + `python3 tools/run_qa.py --verify-receipt <run_dir> --require-clean --min-profile full`。 |
 | 内容、编辑器、数据或测试 | `python3 tools/format_data_json.py --check`、`python3 tools/check_content_pipeline.py`、`python3 tools/check_test_wiring.py`；角色改动加跑 `python3 tools/check_characters.py`；保存逻辑覆盖写入、重载、读档与并发冲突。 |
 | 界面、文案与字库 | 用隔离存档实机检查受影响页面（1120 × 700 布局、字体、对比度、图标、空态、受阻与不可逆操作）；新增生僻汉字缺字跑 `python3 tools/fonts/subset_runtime_fonts.py --apply-runtime`。 |

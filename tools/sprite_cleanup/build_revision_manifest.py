@@ -92,7 +92,7 @@ def compile_unit(unit,plan_dir,annotations):
     for path,config in prepared:dump(path,config)
     dump(concept/'animation.json',main)
     dump(concept/'prompts.json',{'generator':'built-in image_gen','unit':unit,
-        'style_reference':'res://.agents/skills/sprite-forge/references/simple_pixel_reference.png',
+        'style_reference':'res://tools/sprite_cleanup/forge/references/simple_pixel_reference.png',
         'canonical_reference':notes['main']['reference_source'],'entries':records})
     return {'unit':unit,'sources':len(records),'roles':1+len(effects),'manifest':str(concept/'animation.json')}
 

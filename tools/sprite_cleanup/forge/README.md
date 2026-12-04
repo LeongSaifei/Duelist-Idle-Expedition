@@ -1,8 +1,3 @@
----
-name: sprite-forge
-description: Create simple low-resolution pixel-art character poses matching the project's visual reference for Duelist-Idle-Expedition, then export anchored Godot animations and register the character in the JSON catalog.
----
-
 # Sprite Forge
 
 为《Duelist-Idle-Expedition》制作角色与附属特效（**方案 C v2：单张原生 `1×` 无线稿暗黑基准图 → 14 色标杆校色 → 2D 层次骨骼 + `#1–#26` 骨白月牙刀光烘焙 → 原生 `1×` 发布与严格防抖验收**）。
