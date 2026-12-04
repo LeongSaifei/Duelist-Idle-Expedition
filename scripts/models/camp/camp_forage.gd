@@ -397,15 +397,15 @@ static func execute_fish(model: RefCounted, raw_id: String) -> Dictionary:
 static func sell_fish(model: RefCounted, raw_id: String, sell_bonus_rate := 0.0) -> Dictionary:
 	var parts := raw_id.split("@")
 	var fid := parts[0] if parts.size() >= 1 else ""
-	var req_qty := maxi(1, int(parts[1])) if parts.size() >= 2 else 1
+	var req_qty := 1 if parts.size() < 2 else (int(parts[1]) if parts[1].is_valid_int() else 0)
 	var state: Dictionary = model.state
 	var day: int = model.journey_day()
 	var block := ensure_state(state, day)
 	var bag: Dictionary = block.fish_bag
 	var have := int(bag.get(fid, 0))
-	if have <= 0 or (block.locked_fish as Array).has(fid):
+	if req_qty <= 0 or req_qty > have or (block.locked_fish as Array).has(fid):
 		return {"ok": false, "code": &"camp.fish_unavailable"}
-	var qty := mini(have, req_qty)
+	var qty := req_qty
 	var unit := fish_sell_price(state, fid, sell_bonus_rate)
 	var total := unit * qty
 	if have <= qty:

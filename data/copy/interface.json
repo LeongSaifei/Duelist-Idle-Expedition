@@ -326,5 +326,10 @@
   "game_view.notice.idle_prefixes": "点击[[term:SETTLEMENT_NAME]]设施进行管理|新[[term:GUILD_NAME]]已建立",
   "game_view.notice.save_fail_keyword": "保存失败",
   "typography.regex.inscription_suffix": "(铭) (I{1,3})(?![A-Za-z0-9])",
-  "typography.regex.duration_unit": "([0-9]) (秒钟|分钟|小时|秒|分|时|(?:min|[sh])\\b)"
+  "typography.regex.duration_unit": "([0-9]) (秒钟|分钟|小时|秒|分|时|(?:min|[sh])\\b)",
+  "trade.quantity": "交易数量",
+  "trade.quantity_unit": "交易数量单位",
+  "trade.daily_remaining": "今日可购 %d",
+  "trade.quantity_invalid": "请输入大于零的整数数量。",
+  "trade.quantity_unavailable": "数量超出可交易额度或库存空间。"
 }

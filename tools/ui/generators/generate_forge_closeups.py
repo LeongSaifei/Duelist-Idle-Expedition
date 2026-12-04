@@ -17,7 +17,7 @@ from generate_forge_art import (
     W, H, hx, lerp_c, shade, h2, bayer, blend_px, fill_rect,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 OUT_DIR = ROOT / "assets/forge/closeup"
 
 # Shared Japanese smithy material palette
@@ -280,21 +280,25 @@ def build_closeup_smelt() -> Image.Image:
     fill_rect(px, 328, 160, 64, 12, hx("29140e"))
     fill_rect(px, 328, 163, 64, 6, hx("6e2614"))
 
-    # Lower-Center Wooden Box Bellows ("ふいご", x=204..346, y=214..286)
-    soft_ao(px, 204, 214, 142, 72, 130)
-    wood_plank_rect(px, 204, 214, 142, 72, CEDAR, CEDAR_DK, CEDAR_HI, seed=55, horiz=True)
+    # Lower-Center Wooden Box Bellows ("ふいご", x=204..346, y=214..270)
+    soft_ao(px, 204, 214, 142, 56, 130)
+    wood_plank_rect(px, 204, 214, 142, 56, CEDAR, CEDAR_DK, CEDAR_HI, seed=55, horiz=True)
     # Iron corner straps & brass air pipe feeding into furnace base
     fill_rect(px, 210, 204, 16, 12, IRON_DK)
     fill_rect(px, 212, 204, 12, 12, IRON)
     fill_rect(px, 214, 204, 4, 12, IRON_HI)
     for sx in (204, 336):
-        fill_rect(px, sx, 214, 10, 72, IRON_DK)
-        fill_rect(px, sx + 2, 216, 6, 68, IRON)
+        fill_rect(px, sx, 214, 10, 56, IRON_DK)
+        fill_rect(px, sx + 2, 216, 6, 52, IRON)
         draw_rivet(px, sx + 5, 224, brass=True)
-        draw_rivet(px, sx + 5, 276, brass=True)
+        draw_rivet(px, sx + 5, 260, brass=True)
     # Recessed piston slot on right face of bellows box (dynamic handle slides out from here!)
-    fill_rect(px, 338, 240, 12, 20, INK)
-    fill_rect(px, 340, 242, 8, 16, hx("24170f"))
+    fill_rect(px, 338, 232, 12, 20, INK)
+    fill_rect(px, 340, 234, 8, 16, hx("24170f"))
+
+    # Recessed cabinet for the custom batch controls.
+    wood_plank_rect(px, 210, 274, 130, 22, WALNUT_DK, DARK_WOOD, WALNUT, seed=63, horiz=True)
+    fill_rect(px, 214, 277, 122, 16, DARK_WOOD)
 
     # Brass Batch Slide Ruler recessed into stone bench below bellows (x=194..366, y=300..332)
     fill_rect(px, 194, 300, 172, 32, DARK_WOOD)

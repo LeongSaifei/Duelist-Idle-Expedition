@@ -881,6 +881,9 @@ static func _sync_playback_speed(host: Control, snapshot: Dictionary) -> void:
 
 static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionary) -> void:
 	_apply_battle_palette(host, snapshot.get("map", {}))
+	var expedition_team := int(snapshot.get("team", 0))
+	host.team_flag.texture = UIIcons.team_banner(expedition_team, TEAM_FLAG_SIZE)
+	host.team_flag.accessibility_name = Glossary.team_name(expedition_team)
 	var deploying  := String(snapshot.get("phase", "")) == "deploy"
 	var phase_changed: bool = deploying != host._is_deploying
 	_set_deploy_commands(host, deploying)
@@ -1103,10 +1106,6 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 
 static func _update_status_caption(host: Control, snapshot: Dictionary, wave: int, waves: int,
 		resting: bool, timeout_warn: bool) -> void:
-	var team := int(snapshot.get("team", 0))
-	var _surface := &"dark" if host._hud_palette.dark else &"light"
-	host.team_flag.texture = UIIcons.team_banner(team, TEAM_FLAG_SIZE)
-	host.team_flag.accessibility_name = Glossary.team_name(team)
 	var ink: Color = Color(host._hud_palette.ink).lerp(Color(host._hud_palette.muted), 0.25)
 	if resting:
 		var remaining := maxf(0.0, float(snapshot.get("wave_pause_remaining", 0.0)))

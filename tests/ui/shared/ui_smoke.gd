@@ -127,25 +127,17 @@ func _test_recruit_surface() -> void:
 	ui._navigate("camp")
 	ui.pages.camp.open_drawer("visitors", true)
 	await frame()
-	var cards: Array = ui.lobby_rows.get_children()
-	var candidate_ids: Array = []
-	var availability_matches := true
-	for index in cards.size():
-		var card = cards[index]
-		# Portrait inspection and recruitment are separate actions on the same row.
-		var action: Button = card.get_node_or_null("Recruit")
-		if action == null:
-			availability_matches = false
-			continue
-		candidate_ids.append(card.get_meta("candidate_id"))
-		var id: String = ui.presentation.lobby[index].id
+	var camp = ui.pages.camp
+	var candidates: Array = camp.teahouse_stage.filtered_candidates()
+	var candidate_ids: Array = candidates.map(func(row: Dictionary) -> String: return String(row.id))
+	var offered_ids: Array = ui.presentation.lobby.map(func(row: Dictionary) -> String: return String(row.id))
+	check(candidate_ids == offered_ids, "teahouse candidates match the model offers in order")
+	check(not candidate_ids.is_empty(), "the teahouse has candidates to recruit")
+	for id: String in candidate_ids:
+		camp.select_candidate(id, false)
 		var offer: Dictionary = ui.presentation.members[id].actions.recruit
-		availability_matches = availability_matches and action.disabled == (not bool(offer.ok))
-	check(availability_matches, "lobby recruit buttons follow actual funds and capacity availability")
-	check(cards.size() == ui.presentation.get("lobby", []).size(),
-		"the lobby lists exactly the candidates the model offers")
-	check(candidate_ids == ui.presentation.lobby.map(func(row): return row.id), "candidate identities and order match their recruit offers")
-	check(cards.size() > 0, "the lobby still has candidates to recruit")
+		check(camp.recruit_dossier._recruit_btn.disabled == (not bool(offer.ok)),
+			"recruit dossier follows funds and capacity availability: " + id)
 
 	# 3) 结算面板：三个出口，且「下一关」只在胜利时出现。
 	var layer = ui.expedition.battle_layer
@@ -908,6 +900,7 @@ func _test_floating() -> void:
 	reminders_snapshot.camp_npcs.has_attention = false
 	reminders_snapshot.achievements.pending_count = 0
 	reminders_snapshot.metals = 0
+	reminders_snapshot.camp_hub.ritual_active = false
 	reminders_snapshot.camp_hub.caravan_active = true
 	reminders_snapshot.camp_hub.caravan_offers = [{"bought": true}]
 	reminders_snapshot.bag.unseen_count = 0
@@ -1347,6 +1340,8 @@ func check_layout(context: String) -> void:
 			# horizontal viewport. Validate the visible part, not the world rect.
 			if parent.get_script() == preload("res://scripts/views/expedition/world/expedition_map.gd") and parent.scrolling_route:
 				visible_rect=visible_rect.intersection(parent.get_global_rect())
+			if parent is Control and parent.clip_contents and not parent is ScrollContainer:
+				visible_rect = visible_rect.intersection(parent.get_global_rect())
 			if parent is ScrollContainer and not parent.get_global_rect().encloses(visible_rect):
 				clipped = true
 				var clip_rect: Rect2 = parent.get_global_rect()

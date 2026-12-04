@@ -15,12 +15,15 @@ const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.
 
 
 ## ── 1. 材料熔炉特写台（竹料篓拖拽/点选 + 拉动箱式木风箱 + 熔液导流 + 铸铁锭模 + 铜尺刻度）──
+const TradeQuantity = preload("res://scripts/views/shared/widgets/transaction_quantity.gd")
+
 class SmeltTable extends ForgeCloseupBase:
 	signal source_selected(mat_id: String)
 	signal target_selected(mat_id: String)
 	signal pair_selected(from_id: String, to_id: String)
 	signal swap_requested
 	signal batch_selected(index: int)
+	signal custom_quantity_changed(quantity: int)
 	signal smelt_triggered
 	signal doctrine_jump_requested
 
@@ -175,11 +178,11 @@ class SmeltTable extends ForgeCloseupBase:
 		_doc_link.pressed.connect(func(): doctrine_jump_requested.emit())
 		add_child(_doc_link)
 
-		# Interactive Wooden Box Bellows + Pullable Handle (x=408..750, y=428..572)
+		# Interactive Wooden Box Bellows + Pullable Handle (x=408..750, y=428..540)
 		_bellows_btn = Button.new()
 		_bellows_btn.name = "BellowsHandle"
 		_bellows_btn.position = Vector2(408, 428)
-		_bellows_btn.size = Vector2(342, 144)
+		_bellows_btn.size = Vector2(342, 112)
 		prep_hit_button(_bellows_btn)
 		_bellows_btn.draw.connect(_draw_bellows_overlay)
 		_bellows_btn.button_down.connect(_on_bellows_down)
@@ -202,6 +205,14 @@ class SmeltTable extends ForgeCloseupBase:
 		ruler_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		UI.set_spacing(ruler_row, 6)
 		add_child(ruler_row)
+
+		var entry := TradeQuantity.new()
+		entry.name = "SmeltQuantity"
+		entry.recessed = true
+		entry.position = Vector2(426, 550)
+		entry.size = Vector2(248, 36)
+		add_child(entry)
+		entry.quantity_changed.connect(func(quantity: int): custom_quantity_changed.emit(quantity))
 
 		var options := GameCatalogView.forge_smelt_batch_options()
 		for index in range(options.size() + 1):
@@ -302,7 +313,7 @@ class SmeltTable extends ForgeCloseupBase:
 			spawn_ring(mc, 58.0, Color("9de899", 0.90), 0.48)
 			if _to_amt > 0:
 				spawn_callout(mc + Vector2(0, -18), "+%s" % CopyFormat.amount_compact(_to_amt), Color("b8f5ad"))
-			spawn_seal_bloom(Vector2(560, 498), GameText.forge_ui("forge_page.fill_smelt_bench_5"), Color("c44428"))
+			spawn_seal_bloom(Vector2(560, 482), GameText.forge_ui("forge_page.fill_smelt_bench_5"), Color("c44428"))
 		spawn_burst(Vector2(560, 290), 22, [Color("fff4c2"), Color("ffbe4f"), Color("eb6a24")], 140.0, 70.0, 220.0)
 		spawn_burst(Vector2(920, 600), 12, [Color("e6f0f5", 0.72), Color("bfd4e0", 0.52)], -65.0, 24.0, 72.0, -PI * 0.85, -PI * 0.15, 7.0)
 		sound_requested.emit("furnace_bellows")
@@ -460,7 +471,7 @@ class SmeltTable extends ForgeCloseupBase:
 	func _draw_bellows_overlay() -> void:
 		var pull_px := roundf(_bellows_pull * 34.0)
 		var rod_x := 272.0
-		var rod_y := 64.0
+		var rod_y := 48.0
 		var rod_w := 28.0 + pull_px
 		_bellows_btn.draw_rect(Rect2(rod_x, rod_y + 16.0, rod_w + 14.0, 6.0), Color(0.05, 0.02, 0.01, 0.42))
 		_bellows_btn.draw_rect(Rect2(rod_x, rod_y, rod_w, 12.0), Color("36353d"))
@@ -478,7 +489,7 @@ class SmeltTable extends ForgeCloseupBase:
 			var label := Glossary.verb("smelt")
 			var lsz := Typography.text_size(fh, label, 15)
 			var col := Color("fff0cc") if (_can_smelt and (_bellows_btn.is_hovered() or _bellows_holding)) else (Color("e8d2a8", 0.88) if _can_smelt else Color("9e8970", 0.56))
-			Typography.draw_text(_bellows_btn, fh, Vector2(roundf(138.0 - lsz.x * 0.5), 78.0), label, 15, col)
+			Typography.draw_text(_bellows_btn, fh, Vector2(roundf(138.0 - lsz.x * 0.5), 62.0), label, 15, col)
 
 	func _draw_brass_peg(btn: Button, active: bool) -> void:
 		var w := btn.size.x

@@ -11,6 +11,7 @@ const SaveStore = preload("res://scripts/services/save_store.gd")
 
 func run(check: Callable) -> void:
 	_test_purchase_quotes(check)
+	_test_trade_value_bounds(check)
 	_test_use_feedback(check)
 	_test_sale_settlement(check)
 	_test_material_sale(check)
@@ -388,9 +389,12 @@ func _test_material_sale(check: Callable) -> void:
 		var partial := model.execute("shop_sell_material", mat_id + "@2")
 		check.call(partial.ok and model.material_amount(mat_id) == 3 and model.state.gold == initial_gold + 2 * unit_price,
 			"partial sale debits and pays for exactly two units of " + mat_id)
-		var rest := model.execute("shop_sell_material", mat_id + "@99")
-		check.call(rest.ok and model.material_amount(mat_id) == 0 and model.state.gold == initial_gold + 5 * unit_price,
-			"oversized sale debits and pays for only the remaining stock of " + mat_id)
+		var rejected := model.execute("shop_sell_material", mat_id + "@99")
+		check.call(not rejected.ok and model.material_amount(mat_id) == 3 and model.state.gold == initial_gold + 2 * unit_price,
+			"oversized sale leaves stock and balance intact for " + mat_id)
+		check.call(model.execute("shop_sell_material", mat_id + "@3").ok
+			and model.material_amount(mat_id) == 0 and model.state.gold == initial_gold + 5 * unit_price,
+			"exact sale pays the remaining stock of " + mat_id)
 		var retry := model.execute("shop_sell_material", mat_id + "@1")
 		check.call(not retry.ok and model.state.gold == initial_gold + 5 * unit_price
 			and stats.sold_total == 5 and stats.gold_earned == 5 * unit_price,
@@ -582,3 +586,69 @@ func _test_weather_items_and_linkages(check: Callable) -> void:
 		and Data.Calendar.weather_resonance_matched(frost_ctx, "snow_frost")
 		and Data.Calendar.is_quench_weather(frost_ctx),
 		"weather_sync: intraday afternoon shower and overnight frost trigger weather resonance and forge quenching")
+
+
+func _test_trade_value_bounds(check: Callable) -> void:
+	var workshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+	var model := Model.new()
+	model.state.camp = 13
+	model.state.gold = 100000
+	for id: String in ["timber_bundle", "artisan_crate", "sandglass", "weather_incense", "osmanthus_sake", "yuzu_brazier_pack", "ginger_broth", "wind_chime_talisman"]:
+		var def := BagShop.item_def(id)
+		check.call(BagShop.item_buy_price(model.state, id, 30) > BagShop.immediate_item_value(model.state, def),
+			"discounted price exceeds liquidation ceiling: " + id)
+	for id: String in ["timber_bundle", "artisan_crate", "sandglass"]:
+		var start_gold := int(model.state.gold)
+		var start_stock := {}
+		for material: String in BagShop.MATERIAL_SELL_BASE:
+			start_stock[material] = model.material_amount(material)
+		var paid: Dictionary = model.execute("shop_buy_staple", id + "@1")
+		var opened: Dictionary = model.execute("bag_use", id)
+		var sold_all := true
+		for material: String in start_stock:
+			var gained := model.material_amount(material) - int(start_stock[material])
+			if gained > 0:
+				sold_all = bool(model.execute("shop_sell_material", "%s@%d" % [material, gained]).ok) and sold_all
+		check.call(paid.ok and opened.ok and sold_all and int(model.state.gold) < start_gold,
+			"purchase, use and sell cannot return a cash profit: " + id)
+	model.state.game_seconds += Data.Calendar.CYCLE
+	var safe := true
+	for level: int in range(workshop.MAX_DOCTRINE_LEVEL + 1):
+		for from_id: String in BagShop.MATERIAL_SELL_BASE:
+			for to_id: String in BagShop.MATERIAL_SELL_BASE:
+				if from_id == to_id:
+					continue
+				var kind := "wood_to_spec" if from_id == "wood" else ("spec_to_wood" if to_id == "wood" else "spec_to_spec")
+				var ratio: Dictionary = workshop.smelt_ratio(kind, level)
+				var source := BagShop.highest_material_sale(from_id)
+				var target := BagShop.highest_material_sale(to_id)
+				for quantity: int in [1, 2, 5, 10, 1000, 1000000]:
+					var quote: Dictionary = workshop.smelt_batch_quote(ratio, quantity, 1.0)
+					safe = safe and int(quote.output) * target <= int(quote.input) * source + int(quote.gold)
+	check.call(safe, "no smelting edge can increase liquidation potential even at maximum discount")
+	var quote := model.availability("shop_buy_daily", "0@2")
+	var old_gold := int(model.state.gold)
+	check.call(quote.ok and model.execute("shop_buy_daily", "0@2").ok
+		and model.state.shop.offers[0].bought == 2 and old_gold - model.state.gold == quote.gold_cost,
+		"daily offers settle an exact quantity of packs")
+	var state_before := model.export_state()
+	check.call(not model.execute("shop_buy_daily", "0@2").ok and model.export_state() == state_before,
+		"daily offers refuse quantities above the remaining stock")
+	check.call(model.execute("shop_buy_staple", "sandglass@2").ok
+		and not model.execute("shop_buy_staple", "sandglass@1").ok,
+		"sandglass cap is enforced at the shared checkout")
+	var save_store = preload("res://scripts/services/save_store.gd")
+	var restored := Model.new()
+	restored.restore_state(save_store.validate(model.export_state()))
+	check.call(not restored.availability("shop_buy_staple", "sandglass@1").ok,
+		"purchase quota survives save validation and model restore")
+	state_before = model.export_state()
+	check.call(model.execute("shop_restock").ok and not model.execute("shop_buy_staple", "sandglass@1").ok
+		and model.state.shop.purchased_today == state_before.shop.purchased_today,
+		"restocking does not refresh purchase quotas")
+	model.state.game_seconds += Data.Calendar.CYCLE
+	check.call(model.availability("shop_buy_staple", "sandglass@1").ok, "journey day resets the purchase quota")
+	model.state.gold = 0
+	state_before = model.export_state()
+	check.call(not model.execute("shop_buy_staple", "timber_bundle@3").ok and model.export_state() == state_before,
+		"insufficient funds rejects an exact order without settling any unit")

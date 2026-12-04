@@ -3,6 +3,7 @@ extends RefCounted
 ## Detail-folio, contextual controls, keepsake silk rack & quick-sell presenter for BagPage.
 ## Receives host BagPage by method parameter (zero reverse references, zero scripts/models/ preloads).
 
+const TradeQuantity = preload("res://scripts/views/shared/widgets/transaction_quantity.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
@@ -610,7 +611,36 @@ static func build_oil_controls(host: Control, slot: Dictionary) -> void:
 		host.forge_requested.emit("oils"), "cedar")
 
 
+static func quick_sell_quantity(host: Control, slot: Dictionary) -> int:
+	if not bool(slot.get("sellable", false)) or int(slot.get("sell_unit", 0)) <= 0:
+		return 0
+	var kind := String(slot.get("kind", ""))
+	var limit := int(slot.get("sell_max_qty", slot.get("qty", 0)))
+	var editor := host.get_meta(&"sale_quantity") as TradeQuantity if host.has_meta(&"sale_quantity") else null
+	var requested := mini(limit, 5) if kind == "material" else 1
+	if editor != null and String(editor.get_meta(&"item_key", "")) == String(slot.get("key", "")):
+		requested = editor.quantity()
+	return requested if requested > 0 and requested <= limit else 0
+
+
+static func _sale_editor(host: Control, slot: Dictionary) -> void:
+	var editor := host.get_meta(&"sale_quantity") as TradeQuantity if host.has_meta(&"sale_quantity") else null
+	if editor == null:
+		editor = TradeQuantity.new()
+		editor.name = "BagSaleQuantity"
+		host.quick_sell_btn.get_parent().get_parent().add_child(editor)
+		host.set_meta(&"sale_quantity", editor)
+		editor.quantity_changed.connect(func(_quantity: int): update_quick_sell(host, host._find_selected()))
+	var kind := String(slot.get("kind", ""))
+	var key := String(slot.get("key", ""))
+	if String(editor.get_meta(&"item_key", "")) != key:
+		editor.set_meta(&"item_key", key)
+		editor.set_quantity(mini(int(slot.get("qty", 1)), 5) if kind == "material" else 1)
+	editor.visible = bool(slot.get("sellable", false)) and kind in ["item", "material", "fish"]
+
+
 static func update_quick_sell(host: Control, slot: Dictionary) -> void:
+	_sale_editor(host, slot)
 	var qty: int = host._quick_sell_quantity(slot)
 	var unit := int(slot.get("sell_unit", 0))
 	if host._sell_armed_key == String(slot.key) and (host._sell_armed_qty != qty or host._sell_armed_unit != unit):
@@ -656,13 +686,13 @@ static func on_quick_sell_pressed(host: Control) -> void:
 		host.stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		var kind := String(slot.kind)
 		if kind == "item":
-			host.bag_action_requested.emit("shop_sell_item", "%s@1" % String(slot.id))
+			host.bag_action_requested.emit("shop_sell_item", "%s@%d" % [String(slot.id), qty])
 		elif kind == "material":
 			host.bag_action_requested.emit("shop_sell_material", "%s@%d" % [String(slot.id), qty])
 		elif kind == "inscription":
 			host.bag_action_requested.emit("shop_sell_inscription", str(int(slot.uid)))
 		elif kind == "fish":
-			host.bag_action_requested.emit("forage_sell_fish", "%s@1" % String(slot.id))
+			host.bag_action_requested.emit("forage_sell_fish", "%s@%d" % [String(slot.id), qty])
 	else:
 		host._sell_armed_key = skey
 		host._sell_armed_qty = qty

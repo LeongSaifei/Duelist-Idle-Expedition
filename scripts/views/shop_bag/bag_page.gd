@@ -1261,7 +1261,7 @@ func _build_fish_controls(slot: Dictionary) -> void:
 
 
 func _quick_sell_quantity(slot: Dictionary) -> int:
-	return 0 if (not bool(slot.get("sellable", false)) or int(slot.get("sell_unit", 0)) <= 0) else mini(int(slot.qty), 5 if String(slot.kind) == "material" else 1)
+	return BagDetailPresenter.quick_sell_quantity(self, slot)
 
 
 func _update_quick_sell(slot: Dictionary) -> void:

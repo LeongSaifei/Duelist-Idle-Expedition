@@ -106,7 +106,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(ui.pages.bag.find_child("GoItemCodexButton", true, false) == null
 		and ui.pages.bag.find_child("GoShopButton", true, false) != null,
 		"bag_shop ui: header links to the shop")
-	check.call(_count_option_buttons(ui.pages.bag) == 0, "bag_shop ui: zero OptionButton controls in BagPage")
+	check.call(_count_option_buttons(ui.pages.bag) == 1, "bag_shop ui: only the shared unit selector is an OptionButton in BagPage")
 	check.call(ui.pages.bag.grid_container.get_child_count() > 6, "bag_shop ui: BagPage renders cubby grid with items")
 	ui.pages.bag.step_category(1)
 	await tree.process_frame
@@ -161,8 +161,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 			"bag_shop ui: opens physical close-up tabletop for " + st_key)
 		check.call(shop_page.get_node_or_null("StationEaveBar") == null and _count_scroll_containers(shop_page) == 0,
 			"bag_shop ui: zero top text tabs and zero ScrollContainer in ShopPage " + st_key)
-		check.call(_count_option_buttons(shop_page) == 0,
-			"bag_shop ui: zero OptionButton controls in ShopPage " + st_key)
+		check.call(_count_option_buttons(shop_page) == 1,
+			"bag_shop ui: one shared quantity unit selector in ShopPage " + st_key)
 
 	# 4a. 常备百货三层满墙陈列（零滚动条）+ 容积上限说明 + 份数调整
 	BagShop.add_item(model.state, "timber_bundle", BagShop.MAX_STACK - 1)
@@ -190,6 +190,21 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not closeup.primary_seal_button().disabled and not closeup.note_reason_label().visible
 		and closeup.primary_seal_source_text().ends_with("[[icon:gold]] %d" % int(model.availability("shop_buy_staple", "timber_bundle@1").gold_cost)),
 		"bag_shop ui: reducing the order to fit the remaining space enables checkout")
+
+	var quantity_entry: LineEdit = closeup.find_child("QuantityValue", true, false)
+	var unit_selector: OptionButton = closeup.find_child("QuantityUnit", true, false)
+	unit_selector.select(1)
+	quantity_entry.text = "1.5"
+	quantity_entry.text_changed.emit(quantity_entry.text)
+	check.call(closeup.staple_qty == 1500 and closeup.primary_seal_button().disabled,
+		"custom 1.5k parses as 1500 and refuses an order over available stock")
+	unit_selector.select(0)
+	quantity_entry.text = "0.5"
+	quantity_entry.text_changed.emit(quantity_entry.text)
+	check.call(closeup.staple_qty == 0 and closeup.primary_seal_button().disabled,
+		"fractional single units are refused")
+	quantity_entry.text = "1"
+	quantity_entry.text_changed.emit(quantity_entry.text)
 	BagShop.remove_item(model.state, "timber_bundle", BagShop.MAX_STACK - 1)
 
 	# 4b. 日替特惠摊：暖帘五字字形统一校验 + 实物拖入黑漆托盘成交 + 挂 5 铜钱招财福铃换货 + 边缘相邻器物直切

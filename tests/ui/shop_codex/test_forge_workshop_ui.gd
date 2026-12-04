@@ -90,8 +90,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 			"forge ui: opens workshop drawer for " + station)
 		check.call(ui.pages.forge.eave_bar.visible and not ui.pages.forge.veranda_bar.visible,
 			"forge ui: active station toggles top eave rail and hides veranda for " + station)
-		check.call(_count_option_buttons(ui.pages.forge) == 0,
-			"forge ui: zero office-style OptionButton controls in " + station)
+		check.call(_count_option_buttons(ui.pages.forge) == 1,
+			"forge ui: only the shared unit selector is an OptionButton in " + station)
 		check.call(ui.pages.forge.primary_seal_btn.visible,
 			"forge ui: single primary hanko seal visible in " + station)
 

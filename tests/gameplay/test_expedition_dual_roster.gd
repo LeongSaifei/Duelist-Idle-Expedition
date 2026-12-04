@@ -369,6 +369,9 @@ func _run() -> void:
 	prov_a.return_to_map()
 	check(prov_a.preparation().valid and prov_b.preparation().valid and prov_b.occupied_by(0) < 0, "returning to the map releases both teams")
 	await _check_deployment_bench(model, page, prov_a)
+	page.battle_layer.set_snapshot({"phase": "deploy", "team": 1, "stage_name": Expedition.stage_name_at(0)})
+	check(page.battle_layer.team_flag.texture == UIIcons.team_banner(1, 24),
+		"ui: Team B deployment shows the Team B flag before combat")
 	prov_b.peers.clear()
 	prov_a.map_changed.connect(_on_map_observer)
 	controller.bind_providers([prov_a, prov_b])
