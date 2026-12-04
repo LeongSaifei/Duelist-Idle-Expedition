@@ -48,13 +48,13 @@
 
 前景节点通过 `decoration` 元数据指定类型。`camp_scenery.gd` 在场景加载时调用 `camp_decoration_art.gd` 生成像素动画，位置仍由场景节点决定。`camp_texture_motion.gd` 控制动画暂停和恢复。所有装饰节点的 Mouse Filter 都是 Ignore，不遮挡建筑入口。移动、重命名时保留 `camp_artwork`、`facility_ref`、`dock_nav` 等 Metadata，动画与交互就能继续定位。
 
-字体角色与字重说明见 [字体规范](typography.md)。公共主题是 `assets/ui/game_theme.tres`，公共边框与纸面样式在 `assets/ui/controls/`，图标图片在 `assets/icons/`；场景中的 Theme Overrides 可以覆盖公共主题。
+字体角色与字重说明见 [字体规范](design-principles.md#字体)。公共主题是 `assets/ui/game_theme.tres`，公共边框与纸面样式在 `assets/ui/controls/`，图标图片在 `assets/icons/`；场景中的 Theme Overrides 可以覆盖公共主题。
 
 ## 脚本与动态内容
 
 `scripts/main.gd` 组合控制器并更新已有 GameView。`game_view.gd` 绑定场景节点和跨页导航，各页通过 `present_snapshot()` 更新控件，居所负责成员卡片和天赋面板；`monster_page.gd` 动态填充怪物卡片和属性；`expedition_map.gd` 动态填充模块提供的关卡标记。
 
-`scene_bindings.gd` 通过节点 Metadata 的 `game_ref`、`game_page`、`dock_ref`、`dock_nav`、`floating_ref`、`expedition_ref`、`gallery_ref` 建立语义引用。移动或重命名这些控件时保留对应 Metadata。`game_action` 保存少量固定按钮的回调方法和参数。当前主题见 [统一主题](samurai-theme.md)，整备页的布局和卡片说明见 [旅团整备](roster-preparation.md)。GameView 的组合根、原生窗口和 ExpeditionPreparation 等直接引用的组件节点名称应保留。
+`scene_bindings.gd` 通过节点 Metadata 的 `game_ref`、`game_page`、`dock_ref`、`dock_nav`、`floating_ref`、`expedition_ref`、`gallery_ref` 建立语义引用。移动或重命名这些控件时保留对应 Metadata。`game_action` 保存少量固定按钮的回调方法和参数。当前主题见 [统一主题](design-principles.md#主题与控件)，整备页的布局和卡片说明见 [旅团整备](README.md#居所)。GameView 的组合根、原生窗口和 ExpeditionPreparation 等直接引用的组件节点名称应保留。
 
 编辑组件本身时优先打开它的源场景；在父场景中修改实例需要启用 Editable Children，并注意这是该实例的覆盖。
 
@@ -85,4 +85,4 @@
 
 整备页当前为：左侧插画名录，中间上半区信息栏与动画、下半区横排上阵卡片，右侧属性、战技和培养操作。上下阵通过拖放即时执行，没有右侧上下阵按钮和二次确认。窗口大小变化时保持上阵栏位于展示区下方。
 
-完整行为、运行时节点重排、动画比例与文件职责统一维护在 [旅团整备](roster-preparation.md)。旅团与图鉴通过 `roles("Humans")` 读取正式图录的全部人类本体，排除附属效果；只有 `hero.visual_id` 已绑定的玩法成员开放招募和培养，不另建素材白名单。
+完整行为、运行时节点重排、动画比例与文件职责统一维护在 [旅团整备](README.md#居所)。旅团与图鉴通过 `roles("Humans")` 读取正式图录的全部人类本体，排除附属效果；只有 `hero.visual_id` 已绑定的玩法成员开放招募和培养，不另建素材白名单。

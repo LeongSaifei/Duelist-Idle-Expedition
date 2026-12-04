@@ -37,7 +37,7 @@ export function buildHandoff(entries, selected, notes) {
     "",
     "## 项目参考",
     "",
-    "- 阅读 `AGENTS.md`、`docs/development/content-registration.md` 和 `docs/GLOSSARY.md`，按现有 ID 和术语登记。",
+    "- 阅读 `AGENTS.md`、`docs/development/content-registration.md` 和 `docs/development/glossary.md`，按现有 ID 和术语登记。",
     "- 更新玩家可见文字时保留模板参数、玩法条件、费用和后果。情谊点数、增减量和倍率留给玩家探索。",
   );
 
@@ -46,7 +46,7 @@ export function buildHandoff(entries, selected, notes) {
       "",
       "## 图标",
       "",
-      "- 用条目的名称、用途、说明和现用图标 ID 确定图案。存在明确图标任务时按任务中的 ID、路径、尺寸及绑定关系制作。需要新图时，用可用的图像生成工具做候选，保留原图并检查透明背景、和风像素风格及实际使用尺寸。以 `docs/ASSET_ORGANIZATION.md`、`assets/icons/README.md` 和对应素材包为准。",
+      "- 用条目的名称、用途、说明和现用图标 ID 确定图案。存在明确图标任务时按任务中的 ID、路径、尺寸及绑定关系制作。需要新图时，用可用的图像生成工具做候选，保留原图并检查透明背景、和风像素风格及实际使用尺寸。以 `docs/animation/assets.md`、`assets/icons/README.md` 和对应素材包为准。",
       "- 物品图标按 32×32 预览，按稳定的 `icon_id` 绑定。新增后运行 `python3 tools/icons/build_icon_index.py`。物品选择器可预览普通图片和图集切片。",
       "- 通用 SVG 及帧图可复用 `tools/icons/generate_samurai_icons.py` 和 `tools/icons/build_samurai_icon_animations.py`。功绩徽章、历书印章与远征地标先核对各自清单和生成器。",
     );

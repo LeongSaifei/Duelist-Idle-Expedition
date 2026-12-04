@@ -3,12 +3,12 @@ extends RefCounted
 ## 全游戏统一术语读取契约。公共配置与业务记录各维护一次正式名。
 ##
 ## 命名原则：和风雅称、易懂、字数少（资材/职业/双队/情谊统一 2 字为主，场所全称 ≤ 5 字、短称 2 字）。
-## 权威规范文档：docs/GLOSSARY.md；防漂移静态检查：python3 tools/check_glossary.py --docs。
+## 权威规范文档：docs/development/glossary.md；防漂移静态检查：python3 tools/check_glossary.py --docs。
 ##
 ## 【维护铁律（所有开发者与 AI Agent 必读）】
 ## 凡新增或修改任意游戏正式术语，必须同步完成三处更新：
 ##   1. 在公共术语数据或对应条目登记正式名，并将被替换的旧称谓加入 RETIRED_TERMS（同步维护 validate_self()）；
-##   2. 同步更新权威文档 docs/GLOSSARY.md 及对应业务文档（通俗说明文案同步收口至 copy_catalog.gd）；
+##   2. 同步更新权威文档 docs/development/glossary.md 及对应业务文档（通俗说明文案同步收口至 copy_catalog.gd）；
 ##   3. 提交或同步前必须通过 `python3 tools/check_glossary.py --docs` 与 `tests/test_runner.gd`。
 ## 禁止在业务模型或视图脚本中硬编码重复词表或私自改名。
 

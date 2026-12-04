@@ -36,4 +36,4 @@ python3 tools/run_qa.py              # 合并前建议加跑 --full
 - **提交标题与 PR 标题**：遵循轻量 Conventional Commits（`<type>(<scope>): <简述>`，支持中英文，允许类型：`feat`、`fix`、`refactor`、`docs`、`chore`、`test`、`perf`、`ci`、`build`、`style`、`art`，禁止空标题、`WIP` 与冲突标记）。
 - **多人协作开启分支保护**：仓库维护者在引入外部协作者时，应在 GitHub `Settings → Rules → Rulesets` 导入 [.github/main-ruleset.json](.github/main-ruleset.json)，并将 `require_code_owner_review` 设为 `true`、`required_approving_review_count` 设为 `1`，同时覆盖所有集成分支，防止门禁与裁判脚本被静默削弱。
 
-完整开发规范见 [AGENTS.md](AGENTS.md)、[代码编写规范](docs/development/coding-style.md) 与 [文档导航](docs/README.md)；开工前可用 `python3 tools/doc_context.py <路径或符号>` 一步定位规范、API 与门禁。
+完整开发规范见 [AGENTS.md](AGENTS.md)、[代码编写规范](docs/development/engineering-standards.md#编码规范) 与 [文档导航](docs/README.md)；开工前可用 `python3 tools/doc_context.py <路径或符号>` 一步定位规范、API 与门禁。

@@ -1,7 +1,7 @@
 <!-- doc-meta: kind=spec status=active -->
 # 营地邻里、活态小人与挚友信物规范文档
 
-[玩法导航](README.md) · [接口清单](../INTERFACES.md) · [本阵设计与接口](../UI/camp-headquarters.md) · [营地天气与四季](CAMP_WEATHER.md) · [成就系统](ACHIEVEMENTS.md) · [设计理念与视觉规范](../UI/design-principles.md)
+[玩法导航](README.md) · [接口清单](../development/api/integration.md) · [本阵设计与接口](../UI/README.md#本阵) · [营地天气与四季](CAMP_WEATHER.md) · [成就系统](ACHIEVEMENTS.md) · [设计理念与视觉规范](../UI/design-principles.md)
 
 营地 NPC 系统采用 **「桌面活态生态 × 全建筑漫游 × 36 位具名邻里情谊与信物」** 一体化架构，所有跨层常量、动作协议与快照校验统一收口于契约真相源 [`scripts/contracts/camp_npc_contract.gd`](../../scripts/contracts/camp_npc_contract.gd)：
 

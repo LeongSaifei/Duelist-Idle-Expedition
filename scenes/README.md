@@ -44,16 +44,16 @@ scenes/
 | 远征准备地图与操作区 | [ui/components/expedition_preparation.tscn](ui/components/expedition_preparation.tscn) |
 | 共用角色索引、播放器、资料区 | [ui/components/character_browser.tscn](ui/components/character_browser.tscn) 及同目录 `character_*` |
 | 角色动画预览 | [dev/previews/sprite_animation_preview.tscn](dev/previews/sprite_animation_preview.tscn) |
-| 魔物动画重绘（已接入） | [制作索引](../docs/animation/sprite/MONSTER_PIXEL_REVISION.md)；打开[动画预览](dev/previews/sprite_animation_preview.tscn)按F6，可查看41只魔物的整套动作与所属特效；旧待机基准仅保留制作历史 |
+| 魔物动画重绘（已接入） | [制作索引](../docs/animation/README.md#魔物角色重绘)；打开[动画预览](dev/previews/sprite_animation_preview.tscn)按F6，可查看41只魔物的整套动作与所属特效；旧待机基准仅保留制作历史 |
 | 背景动画预览 | [dev/previews/background_animation_preview.tscn](dev/previews/background_animation_preview.tscn) |
 | 旧横版背景预览 | 历史场景，保留作制作参考 |
 | 远征50地标与10组场景美术预览 | [dev/previews/expedition_art_gallery.tscn](dev/previews/expedition_art_gallery.tscn)，仅美术、无存档或战斗 |
 | 正式远征战斗表现预览 | [dev/battle/combat_preview.tscn](dev/battle/combat_preview.tscn)（滚轮缩放、中键拖动、F 复位；空格暂停、R 重播） |
 
-旅团信息栏、上阵卡片和部分装饰在运行时由脚本创建或重排，Local 场景树不完全代表最终布局。当前整备结构见 [旅团整备说明](../docs/UI/roster-preparation.md)。
+旅团信息栏、上阵卡片和部分装饰在运行时由脚本创建或重排，Local 场景树不完全代表最终布局。当前整备结构见 [旅团整备说明](../docs/UI/README.md#居所)。
 
 
-远征准备界面以行军图、关卡简报和真实出战角色卡组合，场景及数据说明见 [远征整备](../docs/UI/expedition-preparation.md)。
+远征准备界面以行军图、关卡简报和真实出战角色卡组合，场景及数据说明见 [远征整备](../docs/UI/README.md#远征整备)。
 
 具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。功绩阁由 `scripts/views/codex/achievement_page.gd` 动态构建（入口建筑在 `camp/camp_dock.tscn`）；图鉴由 `scripts/views/codex/codex_page.gd` 动态挂载（入口在营地顶栏「图鉴」标签 / 快捷键 `8`）。
 
@@ -64,7 +64,7 @@ scenes/
 - 根目录只放游戏入口 `main.tscn`。
 - 营地的建筑与景物场景放 `camp/`；业务整页放 `ui/pages/`；复用界面组合放 `ui/components/`；独立窗口放 `ui/windows/`。
 - 项目内的美术预览放 `dev/`。仅供开发的独立工具入口和脚本放在对应的 `tools/` 子目录。
-- 角色动画放在 `assets/characters/`。营地前景在 `camp/camp_foreground.tscn` 布置，由营地代码生成动画，遵循 [素材整理规范](../docs/ASSET_ORGANIZATION.md)。
+- 角色动画放在 `assets/characters/`。营地前景在 `camp/camp_foreground.tscn` 布置，由营地代码生成动画，遵循 [素材整理规范](../docs/animation/assets.md)。
 - 移动场景时保留场景 UID、节点、资源 ID、布局及 `.uid` 等关联文件，并同步更新引用、测试、工具和文档。
 
 文档总入口见 [文档导航](../docs/README.md)，完整代码和素材分工见 [工程目录](../docs/development/project-structure.md)。

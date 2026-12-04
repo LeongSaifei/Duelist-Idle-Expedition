@@ -6,7 +6,7 @@ extends RefCounted
 ## The main thread owns only this controller object. No scene tree, assets,
 ## graphics or signals are touched here.
 ##
-## Guarantees (see docs/battle/BATTLE_CORE_BUFFERING.md):
+## Guarantees (see docs/gameplay/battle/BATTLE_CORE_BUFFERING.md):
 ##   * Packets tick 1..N are published exactly once, in order, as detached sim
 ##     snapshots plus drained events. There is no tick-0 packet; snapshot0 is
 ##     exposed separately through initial_snapshot().

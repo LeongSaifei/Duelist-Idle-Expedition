@@ -543,7 +543,7 @@ def check_coding_style_text(rel: str, text: str) -> list[str]:
     errors: list[str] = []
     stem = Path(rel).stem
     if not SNAKE_CASE_RE.match(stem):
-        errors.append(f"{rel}: filename stem '{stem}' must be snake_case (see docs/development/coding-style.md)")
+        errors.append(f"{rel}: filename stem '{stem}' must be snake_case (see docs/development/engineering-standards.md)")
     for idx, line in enumerate(text.splitlines(), 1):
         mc = GD_CLASS_DECL_RE.match(line)
         if mc and not PASCAL_CASE_RE.match(mc.group(1)):
@@ -571,7 +571,7 @@ def check_coding_style_hygiene() -> list[str]:
             stem = py.stem
             if stem != "__init__" and not SNAKE_CASE_RE.match(stem):
                 rel = py.relative_to(ROOT).as_posix()
-                errors.append(f"{rel}: Python module stem '{stem}' must be snake_case (see docs/development/coding-style.md)")
+                errors.append(f"{rel}: Python module stem '{stem}' must be snake_case (see docs/development/engineering-standards.md)")
     return errors
 
 

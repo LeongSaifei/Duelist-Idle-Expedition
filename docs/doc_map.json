@@ -3,58 +3,58 @@
   "rules": [
     {
       "id": "five_class_progression",
-      "paths": ["data/five_class.json", "data/copy/five_class.json", "scripts/**/five_class*.gd", "tools/plot_five_class_curves.py"],
+      "paths": ["data/five_class.json", "data/copy/five_class.json", "scripts/**/five_class*.gd", "tools/balance/plot_five_class_curves.py"],
       "docs": ["docs/gameplay/progression/design.md", "docs/gameplay/progression/balance.md"]
     },
     {
       "id": "core_services_and_logging",
       "paths": ["scripts/services/*.gd"],
-      "docs": ["docs/development/engineering-standards.md", "docs/INTERFACES.md", "docs/api/services.md", "docs/development/project-structure.md"]
+      "docs": ["docs/development/engineering-standards.md", "docs/development/api/integration.md", "docs/development/api/services.md", "docs/development/project-structure.md"]
     },
     {
       "id": "contracts_and_actions_api",
       "paths": ["scripts/contracts/*.gd", "scripts/models/actions/*_actions.gd"],
-      "docs": ["docs/INTERFACES.md", "docs/api/contracts.md", "docs/api/actions.md"]
+      "docs": ["docs/development/api/integration.md", "docs/development/api/contracts.md", "docs/development/api/actions.md"]
     },
     {
       "id": "save_and_preferences",
       "paths": ["scripts/services/save_*.gd", "scripts/services/save_validation/**", "scripts/services/save_migrations/**", "scripts/services/preferences_store.gd"],
-      "docs": ["docs/INTERFACES.md", "docs/development/save-repair.md", "docs/UI/settings.md"]
+      "docs": ["docs/development/api/integration.md", "docs/development/README.md", "docs/UI/README.md"]
     },
     {
       "id": "audio_system",
       "paths": ["scripts/services/audio_service.gd", "scripts/views/shared/audio/**", "scripts/views/camp/atmosphere/camp_ambient_audio.gd", "assets/audio/**"],
-      "docs": ["docs/development/audio.md", "docs/UI/motion.md"]
+      "docs": ["docs/development/audio.md", "docs/UI/design-principles.md"]
     },
     {
       "id": "terms_and_copy",
       "paths": ["data/terms.json", "data/copy/**", "scripts/contracts/glossary.gd", "scripts/contracts/copy_*.gd", "scripts/contracts/game_text.gd"],
-      "docs": ["docs/GLOSSARY.md", "docs/UI/typography.md"]
+      "docs": ["docs/development/glossary.md", "docs/UI/design-principles.md"]
     },
     {
       "id": "qa_and_gates",
       "paths": [".editorconfig", "tools/run_qa.py", "tools/check_*.py", "tools/standards_ratchet.json", "tests/test_registry.json", "tests/test_runner.gd", ".githooks/**"],
-      "docs": ["docs/development/testing.md", "docs/development/test-matrix.md", "docs/development/engineering-standards.md", "docs/development/coding-style.md"]
+      "docs": ["docs/development/testing.md", "docs/development/engineering-standards.md"]
     },
     {
       "id": "content_editor",
       "paths": ["tools/content_editor/**"],
-      "docs": ["docs/development/content-registration.md", "docs/api/content-editor-http.md", "docs/development/testing.md"]
+      "docs": ["docs/development/content-registration.md", "docs/development/api/content-editor-http.md", "docs/development/testing.md"]
     },
     {
       "id": "shader_globals_and_theme",
       "paths": ["project.godot", "assets/ui/game_theme.tres", "assets/ui/materials/**", "scripts/views/shared/widgets/ui_theme.gd", "scripts/views/shared/icons/ui_icons.gd", "scripts/views/shared/rendering/ui_motion.gd", "scripts/views/shared/rendering/tween_slots.gd", "scripts/views/shared/widgets/typography.gd"],
-      "docs": ["docs/INTERFACES.md", "docs/api/ui-primitives.md", "docs/UI/design-principles.md", "docs/UI/samurai-theme.md", "docs/UI/motion.md"]
+      "docs": ["docs/development/api/integration.md", "docs/development/api/ui-primitives.md", "docs/UI/design-principles.md"]
     },
     {
       "id": "camp_management_and_dock",
       "paths": ["scripts/views/camp/camp_management*.gd", "scripts/views/camp/dock/**", "scripts/views/camp/halls/**", "scripts/models/camp/camp_hub.gd", "assets/camp/**", "scenes/ui/pages/camp_page.tscn", "scenes/camp/**"],
-      "docs": ["docs/UI/camp-headquarters.md"]
+      "docs": ["docs/UI/README.md"]
     },
     {
       "id": "camp_weather_and_almanac",
       "paths": ["scripts/models/camp/camp_calendar*.gd", "scripts/views/camp/almanac/**", "scripts/views/camp/atmosphere/**", "scripts/views/shared/widgets/seasonal_slip_toast.gd", "assets/camp/shaders/almanac_book.gdshader", "scenes/ui/pages/almanac_page.tscn"],
-      "docs": ["docs/gameplay/CAMP_WEATHER.md", "docs/UI/almanac.md", "docs/UI/weather-showcase.md"]
+      "docs": ["docs/gameplay/CAMP_WEATHER.md", "docs/UI/README.md"]
     },
     {
       "id": "camp_npcs",
@@ -64,52 +64,52 @@
     {
       "id": "forge_workshop",
       "paths": ["data/forge_workshop.json", "scripts/models/workshop/forge_*.gd", "scripts/contracts/forge_contract.gd", "scripts/views/forge/**", "assets/forge/**", "scenes/ui/pages/forge_page.tscn"],
-      "docs": ["docs/UI/forge-workshop.md", "docs/gameplay/GROWTH_RULES.md"]
+      "docs": ["docs/UI/README.md", "docs/gameplay/GROWTH_RULES.md"]
     },
     {
       "id": "bag_and_items",
       "paths": ["data/bag_shop.json", "data/item_effects.json", "scripts/models/workshop/bag_*.gd", "scripts/views/shop_bag/bag_*.gd", "assets/shop/shaders/bag_desk.gdshader", "scenes/ui/pages/bag_page.tscn"],
-      "docs": ["docs/UI/bag-immersion.md", "docs/gameplay/GROWTH_RULES.md"]
+      "docs": ["docs/UI/README.md", "docs/gameplay/GROWTH_RULES.md"]
     },
     {
       "id": "shop",
       "paths": ["scripts/models/workshop/shop_*.gd", "scripts/views/shop_bag/shop_*.gd", "assets/shop/**", "scenes/ui/pages/shop_page.tscn"],
-      "docs": ["docs/UI/shop-immersion-spec.md", "docs/gameplay/GROWTH_RULES.md"]
+      "docs": ["docs/UI/README.md", "docs/gameplay/GROWTH_RULES.md"]
     },
     {
       "id": "residence_and_roster",
       "paths": ["scripts/views/residence/**", "scripts/contracts/residence_contract.gd", "scripts/models/roster/**", "assets/residence/**", "scenes/ui/pages/residence_page.tscn", "scenes/ui/pages/roster_page.tscn"],
-      "docs": ["docs/UI/roster-preparation.md", "docs/gameplay/GROWTH_RULES.md"]
+      "docs": ["docs/UI/README.md", "docs/gameplay/GROWTH_RULES.md"]
     },
     {
       "id": "codex",
       "paths": ["scripts/models/codex/**", "scripts/contracts/codex_contract.gd", "scripts/views/codex/codex_*.gd", "assets/ui/materials/codex_*.gdshader"],
-      "docs": ["docs/UI/codex-system-design.md"]
+      "docs": ["docs/UI/README.md"]
     },
     {
       "id": "achievements",
       "paths": ["data/game_balance.json", "scripts/models/achievements.gd", "scripts/contracts/achievement_contract.gd", "scripts/views/codex/achievement_*.gd"],
-      "docs": ["docs/gameplay/ACHIEVEMENTS.md", "docs/UI/achievements.md"]
+      "docs": ["docs/gameplay/ACHIEVEMENTS.md", "docs/UI/README.md"]
     },
     {
       "id": "expedition_and_drops",
       "paths": ["data/expedition/**", "scripts/models/expedition/**", "scripts/views/expedition/**", "assets/expedition/**", "scenes/ui/pages/expedition_page.tscn"],
-      "docs": ["docs/UI/expedition-preparation.md", "docs/UI/expedition-battle-ui.md", "docs/gameplay/EXPEDITION_DROPS.md", "docs/gameplay/parallel-teams.md"]
+      "docs": ["docs/UI/README.md", "docs/gameplay/EXPEDITION_DROPS.md", "docs/gameplay/battle/integration.md"]
     },
     {
       "id": "battle_core_and_art",
       "paths": ["scripts/battle_core/**", "scripts/battle_art/**", "assets/battle/**"],
-      "docs": ["docs/battle/integration.md", "docs/battle/BATTLE_CORE_BUFFERING.md", "docs/battle/COMBAT_PRESENTATION.md", "docs/battle/MAP_THEMES.md"]
+      "docs": ["docs/gameplay/battle/integration.md", "docs/gameplay/battle/BATTLE_CORE_BUFFERING.md", "docs/gameplay/battle/MAP_THEMES.md"]
     },
     {
       "id": "settings_and_floating",
       "paths": ["scripts/views/settings/**", "scripts/views/shared/shell/floating_*.gd", "scripts/contracts/floating_reminders.gd", "assets/ui/materials/settings_desk.gdshader", "scenes/ui/pages/settings_page.tscn", "scenes/ui/windows/floating_status.tscn"],
-      "docs": ["docs/UI/settings.md"]
+      "docs": ["docs/UI/README.md"]
     },
     {
       "id": "characters_and_assets",
       "paths": ["data/characters.json", "assets/README.md", "assets/characters/**", "assets/icons/**", "tools/icons/**"],
-      "docs": ["docs/ASSET_ORGANIZATION.md", "docs/UI/resource-icons.md", "docs/animation/README.md"]
+      "docs": ["docs/animation/assets.md", "docs/UI/design-principles.md", "docs/animation/README.md"]
     }
   ]
 }

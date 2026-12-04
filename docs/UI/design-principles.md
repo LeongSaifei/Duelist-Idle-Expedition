@@ -1,9 +1,9 @@
 <!-- doc-meta: kind=spec status=active -->
 # 界面设计理念与排版规范
 
-[界面文档](README.md) · [字体规范](typography.md) · [动效规范](motion.md) · [接口总表](../INTERFACES.md) · [文档首页](../README.md)
+[界面文档](README.md) · [字体规范](#字体) · [动效规范](#动效与音效) · [接口总表](../development/api/integration.md) · [文档首页](../README.md)
 
-本规范是《远征旅团》全站 UI 设计、排版对齐、交互体验与视觉验收的唯一全局准则。全局规则适用于全部页面；各子界面的专属材质、配色与业务组件见 [界面文档导航](README.md) 对应专题，正式术语与数字格式见 [术语词典](../GLOSSARY.md)。
+本规范是《远征旅团》全站 UI 设计、排版对齐、交互体验与视觉验收的唯一全局准则。全局规则适用于全部页面；各子界面的专属材质、配色与业务组件见 [界面文档导航](README.md) 对应专题，正式术语与数字格式见 [术语词典](../development/glossary.md)。
 
 ---
 
@@ -15,14 +15,14 @@
 
 | 页面 | 空间隐喻与核心形态 | 专题 |
 | --- | --- | --- |
-| **本阵** | 全屏活态和风庭院 + 底部檐廊控制条 + 五间拟物室内厅与按需悬浮抽屉 | [本阵设计与接口](camp-headquarters.md) |
-| **居所** | `560×350×2×` 多楼层町家大厅（2.5D 受光地影与木廊巡游邻人）+ 右侧 `396 px` 单层胡桃木卷宗 | [居所设计与接口](roster-preparation.md) |
-| **锻造坊** | 全景铁匠铺 ⇄ 镜头推近 4 座 `1120×700` 近景器物台面（熔炉 / 铁砧与 50 人兵阁悬札名牌墙 / 双折百炼秘传器谱 / 药油铜釜） | [锻造坊](forge-workshop.md) |
-| **行囊 / 商铺** | 俯视旅人案几与桐木百宝箱（三大微缩实景舞台 + 流苏袱纱） / `560×350×2×` 商铺室内与实景特写案台 | [行囊与商铺](bag-immersion.md) · [行囊规范](bag-immersion.md) · [商铺规范](shop-immersion-spec.md) |
-| **远征与战斗** | 全幅通铺浮世绘军略卷轴 + 独立案台器物 + 无边框柔雾战报顶栏与双器物收拢抽屉 | [远征整备](expedition-preparation.md) · [远征与战斗界面规范](expedition-battle-ui.md) |
-| **历书 / 图鉴 / 设置** | 胡桃木书案上的 `1120×700` 线装双开和纸书册（月历⇄七日预报 / 书斋博物志六卷 / 像素书斋手记） | [历书](almanac.md) · [图鉴](codex-system-design.md) · [图鉴规范](codex-system-design.md) · [设置](settings.md) |
-| **功绩阁** | 暖杉木神社绘马挂架 + 五态悬绳桧木绘马牌与满额鎏金印 | [功绩阁](achievements.md) |
-| **弹窗 / 离线结算** | 无框手抄和纸信笺（`confirmation_dialog.gd`） / 全幅活态庭院「归营围炉」夜话 | [本阵设计与接口](camp-headquarters.md) |
+| **本阵** | 全屏活态和风庭院 + 底部檐廊控制条 + 五间拟物室内厅与按需悬浮抽屉 | [本阵设计与接口](README.md#本阵) |
+| **居所** | `560×350×2×` 多楼层町家大厅（2.5D 受光地影与木廊巡游邻人）+ 右侧 `396 px` 单层胡桃木卷宗 | [居所设计与接口](README.md#居所) |
+| **锻造坊** | 全景铁匠铺 ⇄ 镜头推近 4 座 `1120×700` 近景器物台面（熔炉 / 铁砧与 50 人兵阁悬札名牌墙 / 双折百炼秘传器谱 / 药油铜釜） | [锻造坊](README.md#锻造坊) |
+| **行囊 / 商铺** | 俯视旅人案几与桐木百宝箱（三大微缩实景舞台 + 流苏袱纱） / `560×350×2×` 商铺室内与实景特写案台 | [行囊与商铺](README.md#行囊) · [行囊规范](README.md#行囊) · [商铺规范](README.md#商铺) |
+| **远征与战斗** | 全幅通铺浮世绘军略卷轴 + 独立案台器物 + 无边框柔雾战报顶栏与双器物收拢抽屉 | [远征整备](README.md#远征整备) · [远征与战斗界面规范](README.md#战斗) |
+| **历书 / 图鉴 / 设置** | 胡桃木书案上的 `1120×700` 线装双开和纸书册（月历⇄七日预报 / 书斋博物志六卷 / 像素书斋手记） | [历书](README.md#历书) · [图鉴](README.md#图鉴) · [图鉴规范](README.md#图鉴) · [设置](README.md#设置) |
+| **功绩阁** | 暖杉木神社绘马挂架 + 五态悬绳桧木绘马牌与满额鎏金印 | [功绩阁](README.md#功绩阁) |
+| **弹窗 / 离线结算** | 无框手抄和纸信笺（`confirmation_dialog.gd`） / 全幅活态庭院「归营围炉」夜话 | [本阵设计与接口](README.md#本阵) |
 
 ### 2. 零外描边铁律，靠材质与光影立层次
 
@@ -124,7 +124,7 @@
 | --- | --- |
 | 庭院节庆祈福器物 | 悬停以邻里姓名签显示动作名，移开即收起。 |
 | 实际资材不足 | 仅在需求数量所在的资材项上悬停显示确切差额（如「还差 90」+ 图标），统一走 `ResourceTooltip.set_shortages()`，只传实际缺口，充足时清空。 |
-| 邻里互动 | 保留场景邻里手绘姓名与状态浮签；互动菜单复用 `Artifacts.draw_action_slip()` 说明效果、消耗与余次，遵守 [情谊文案规则](../GLOSSARY.md)。 |
+| 邻里互动 | 保留场景邻里手绘姓名与状态浮签；互动菜单复用 `Artifacts.draw_action_slip()` 说明效果、消耗与余次，遵守 [情谊文案规则](../development/glossary.md)。 |
 | 商铺和锻造坊舞台 | 仅限 `ShopStage` 与 `ForgeWorkshopStage` 现有手绘舞台浮签，用于识别摊位、工位或交互人物。 |
 
 普通按钮、图标、建筑、卡片、导航、库存、快捷键、状态与一般禁用原因一律禁止浮注；必要信息写在界面正文、操作反馈或点击详情中。白名单浮签沿用 `HoverPlacement` 定位；新增例外须经维护者批准并同步修改本节、`AGENTS.md` 与 `tools/check_tooltip_policy.py`。
@@ -169,7 +169,7 @@
 ## 六、接口封装与验收门禁
 
 - **封装与规模纪律**：严禁跨类访问 `_private` 字段（近景台面统一继承 `ForgeCloseupBase` 公开契约：`present_state / get_primary_control / get_cost_row / get_output_label / get_salvage_control / set_daylight / set_motion_enabled / has_blocking_overlay / handle_escape / reset_transient_state`）；单脚本严格控制在 `<= 2000` 行；切工位或关闭面板时调用 `reset_transient_state()` 清理拖拽与临时态。
-- **素材纪律**：新增或移动图片素材先遵循 [素材整理规范](../ASSET_ORGANIZATION.md)；重绘通用像素图标运行 `generate_samurai_icons.py` → `build_samurai_icon_animations.py` → `compile_pixel_icons.gd` → `--import`。
+- **素材纪律**：新增或移动图片素材先遵循 [素材整理规范](../animation/assets.md)；重绘通用像素图标运行 `generate_samurai_icons.py` → `build_samurai_icon_animations.py` → `compile_pixel_icons.gd` → `--import`。
 - **提交前必过门禁与实机核验**：
 
 ```sh
@@ -182,3 +182,19 @@ Godot --headless --path . --script tests/test_runner.gd
 ```
 
 所有视觉改动完成后，必须截取实际 Retina 运行画面（如 `tools/ui/previews/preview_forge_workshop.gd -- --smoke-test`），逐帧核对零边缘漏光、顶沿三区共轴、文字清晰无截断、深浅底对比达标以及空态/50 项满态边界。
+
+## 主题与控件
+
+共享主题使用 `assets/ui/game_theme.tres`。面板、木牌和按钮通过明度、材质、投影和方向高光区分层次；键盘焦点环保持可见。
+
+## 字体
+
+标题使用 Crimson Pro 与方正筑紫明朝，正文使用 IBM Plex Sans 与霞鹜文楷，实体木匾使用字酷堂匡山楷书。公共主题正文为 14 px。普通控件用 `UI.set_copy()`，自绘与测宽走 `UI.Typography`。字体来源和许可见[字体资产](../../assets/fonts/README.md)。
+
+## 资源图标
+
+通用图标提供 12、14、16、18、20、22、24 px 七档，按逻辑像素选档并使用近邻采样。费用、奖励和缺料提示分别使用同一资源 ID。登记与重建见[图标素材](../../assets/icons/README.md)。
+
+## 动效与音效
+
+按钮按下约 120–150 ms，页面与抽屉切换约 110–220 ms，浮卡约 120–140 ms。动效走 `UIMotion` 或 `TweenSlots`。隐藏页面、隐藏窗口和减少动态效果时停止非必要更新；声音按[音频规范](../development/audio.md)分轨。

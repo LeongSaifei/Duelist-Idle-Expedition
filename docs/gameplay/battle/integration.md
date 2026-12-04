@@ -1,0 +1,188 @@
+<!-- doc-meta: kind=spec status=active -->
+# 当前战斗接入
+
+[战斗导航](README.md) · [模块接口](../../development/api/integration.md)
+
+核对依据：当前源码。正式远征、独立实验室与旧 PvE 工具是不同调用链，不能仅因方法同名而互换配置或模块。
+
+| 用途 | 调用链 | 说明 |
+| --- | --- | --- |
+| 正式养成远征 | `scripts/models/expedition/expedition_provider.gd` → `expedition.gd` → `scripts/battle_core/point_circle/sim.gd` | Provider 连接准备、地图与结算；Expedition 生成单位、组织波次并交给 v28 同步核心 |
+| v28 独立地图实验室 | `tools/battle_lab/` → `scripts/battle_core/point_circle/` | 独立布阵、地图 JSON 与缓冲播放验证；不替代玩家存档和正式养成模型 |
+| 旧 PvE 编辑器/测试器 | `tools/pve/` → `scripts/battle_core/battle_sim.gd` | 保留旧波次、复活与圆形核心验证流程；配置与正式远征分开 |
+
+## 模块边界
+
+正式模块契约为 `scripts/contracts/expedition_module.gd`。正式入口将两队 provider 交给 `ExpeditionController.bind_providers(list)`，独立接入可调用 `bind_provider(provider)`，界面发出选择与出发请求，模型负责合法性、战斗和奖励。准备状态、活动进度与战斗显示通过契约信号传递。具体方法与信号见 [接口清单](../../development/api/integration.md)。
+
+启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。单单位数值映射保留 `placement.definition` 覆盖，相关适配见 `scripts/models/roster/stat_mapper.gd` 与 `expedition.gd`。关卡引用维护在[逐关配置](../../../data/expedition/stages/)，部署与兼容棋盘维护在[波次库](../../../data/expedition/waves.json)，地形维护在[棋盘库](../../../data/expedition/layouts.json)。地域、魔物席位和奖励曲线维护在[战役配置](../../../data/expedition/campaign.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
+
+## 查看核心 API
+
+- 独立后台队列与播放接口见 [缓冲 API](BATTLE_CORE_BUFFERING.md)，其验收范围不能直接当成正式远征的运行模式。
+- 2026-10-24 同步核心检查点（`BATTLE_CORE_V28.md`）与早期旧实验/PvE 接口（`BATTLE_CORE_API.md`）已归档至 [历史文档归档](../../../archive/docs/legacy_docs_20261128/README.md)，仅供追溯，非当前主游戏入口。
+- 工具操作、夹具与回归入口见 [实验室说明](../../../tools/battle_lab/README.md) 和 [检查与验收](../../development/testing.md)。
+
+## 双队编队与派遣
+
+本页定义现行 **甲队 / 乙队双队并行远征**、**12 槽位旅团编制**与**跨队编队调度**的数据边界与运行规则（核心源码见 `scripts/models/game_data.gd`、`game_model.gd`、`expedition_provider.gd`、`scripts/controllers/expedition_controller.gd` 与 `scripts/views/expedition/expedition_page.gd`）。
+
+---
+
+## 一、核心规则与容量上限
+
+| 规则项 | 现行口径 | 说明 |
+| --- | --- | --- |
+| **双队编制** | **甲队**（`party`，下标 `0`）/ **乙队**（`party_b`，下标 `1`） | 两队收益完全平等（零折扣）；同一成员不可同时在两队，且两队不可同时攻打同一关 |
+| **12 身份槽位** | `Data.SLOTS`（`knight`～`warden` + `s7`～`s12`） | 前 6 槽覆盖全部 6 种可玩职业（确保六条专属材料线）；后 6 槽允许职业重复，但 12 槽均绑定 `Data.VISUAL_POOLS` 中**全局不重复立绘与唯一正式名** |
+| **旅团名额上限** | `roster_cap = min(12, 4 + floor(camp / 5))` | 硬上限 `ROSTER_LIMIT = 12`；开局 4 名额（赠 3 人，甲队上阵 2 人），乙队随时可编入闲置成员 |
+| **单队席位与预算** | `party_cap = min(5, 2 + floor(camp / 4))`<br>`party_budget = 9 + (camp - 1)` | 甲队、乙队各自独立享有同额席位上限与费用预算 |
+| **追随者与推进护栏** | `followers = cleared.size()` | 追随者只计首通关卡，双队重复刷关不抬高区域决斗解锁进度 |
+
+---
+
+## 二、存档结构与校验（现行 `SaveStore v17`）
+
+- **持久化字段**：保留 `state.party` 为甲队（至少 1 名成员，不可为空），`state.party_b` 为乙队（默认 `[]`，允许为空）；战前排兵位置按地图 ID 存于 `state.formations`。
+- **白名单与互斥校验**（[名册域](../../../scripts/services/save_validation/roster.gd)与[阵型域](../../../scripts/services/save_validation/formations.gd)）：
+  - `party` 与 `party_b` 长度均 ≤ `Data.PARTY_LIMIT`（5），成员必须已招募、队内无重复且**两队交集必须为空**；
+  - 历史进度经 [分段迁移链](../../../scripts/services/save_migrations/chain.gd) 转至 v16，适用的旧档会补齐 `party_b` 和缺少的槽位，按规则恢复立绘与双方编队。
+- **战备药油独立计数**：锻造坊战备药油按队独立存于 `state.forge.team_oils[0..1]`，仅该队远征胜利结算时扣 1 次（败退、撤退或「护油战鼓」护油生效时不扣次）。
+
+---
+
+## 三、编队动作契约（`GameModel.execute()`）
+
+| 动作 | 载荷格式 | 语义与锁定约束 |
+| --- | --- | --- |
+| `party` | `slot_id@team` | 将成员加入或移出指定队伍（`team` 默认 `0`）；跨队重复由 `can_join()` 拦截 |
+| `party_slot` | `slot_id@slot_idx@team` | 将成员放入指定队伍的指定顺位 |
+| `party_assign` | `slot_id@target_team@target_slot` | 跨营直调、原位互换或下阵（`target_team = -1` 退回备战席），同时校验双方费用预算与出征锁 |
+| `party_swap_teams` | `""` | 甲队与乙队整队互换（乙队非空且两队均未出征时可用） |
+
+> **出征中锁定**：某队处于 `run.active()` 或结算倒计时期间，禁止修改该队阵容（撤退或结束本轮后解锁），绝不中断正在进行的战斗；启动、读档、切页与调整成员绝不自动触发战斗。
+
+---
+
+## 四、运行期多 Provider 架构与视图交互
+
+- **每队独立 `ExpeditionProvider` 实例**：`scripts/main.gd::_setup_expedition_teams()` 按 `Data.EXPEDITION_TEAMS` 创建 2 个独立 Provider 实例并互挂 `peers`，各自维护独立 `Expedition` 运行态、波次与胜利后的 5 秒自动续战倒计时（`_repeat_clock`）；控制器通过 `.bind(team)` 路由信号，无需改写原有单队信号签名。
+- **队伍状态**：`expedition_team_status.gd` 从各队战斗快照统一生成「闲置」「第 N 关」「战败」。战斗和胜利续战倒计时显示关名，战败停在战报时显示「战败」，布阵和其余待命情况显示「闲置」。
+- **同关互斥门禁**：`_stage_gate(stage_index)` 检查 `occupied_by(stage_index)`；若另一队正在该关作战或处于结算倒计时，则阻止出发并在地图地标与状态栏标示占用队名（`甲队` / `乙队`）。
+- **页面视图状态（`1120 × 700` 固定画布）**：
+  - `viewing_team = -1` 显示远征舆图，`0 / 1` 显示对应队伍战场；
+  - 舆图通过地标上方的队旗和同色关名展示作战队伍。点击底部队旗可查看该队正在进行的布阵、作战或结算；战场提供返回地图的入口。
+  - 手动点击「出征」后自动切入该队战场；5 秒倒计时自动续战绝不抢夺玩家当前视图。战败立即解锁编队并保留战报，由玩家手动重试、重新布阵或返回舆图；
+  - 底部 `PreparationRow` 提供 `[甲队]` / `[乙队]` 选队切签、编队拖拽与战备药油 / 符令快捷托盘。
+
+---
+
+## 五、相关测试
+
+- 双队编队、同关互斥、跨队直调与存档迁移：`tests/test_runner.gd`、`tests/gameplay/test_lobby.gd`、`tests/ui/expedition/test_party_editing.gd`
+- 远征界面与双队标签切换：`Godot --headless --path . --script tests/ui/expedition/test_expedition_redesign.gd`
+## 战斗表现
+
+在 Godot 打开 `scenes/dev/battle/combat_preview.tscn` 按 **F6** 可直接预览（空格暂停、R 重播）；预览使用正式 `expedition_battle.gd` 与固定种子远征模型，独立初始化队伍，不读写玩家存档。
+
+## 战场 HUD、镜头与五拍捷报结算
+
+- **纯净战势 HUD（`scripts/views/expedition/battle/expedition_battle_layer.gd`）**：开战后隐藏准备区并占满 `1120 × 700` 无顶栏视口；移除四角黑框与重复血条，仅顶部中央悬一条 6px 朱砂 vs 靛青/鎏金战势拉锯条。战势条上方依次显示当前队旗、关名和波次，波间以实时秒数替换波次（见 [双队并行远征](#双队编队与派遣)）；波次切换采用无缝干刷水墨波次带；关卡牌始终居中显示，鼠标移到其附近的顶部区域时展开 49 px 高的和纸菜单。菜单依次显示舆图、甲队、乙队、复位、倍速、暂停和撤退，七个按钮共用底板，均为 `60 × 42`、上图下文。当前队旗下用朱砂写「当前」，闲置队旗下显示「未出征」且不可点击，另一支已出征队伍显示关卡名并可直接切换。鼠标移出关卡牌与菜单区域即收起菜单。撤退仍需二次确认，确认时按钮宽度保持固定。布阵、暂停和结算保留独立的舆图及队签入口。
+- 左下角角色卡在阵亡时淡化立绘，底部显示「已阵亡」。
+- 实战、布阵和战报不弹出悬停浮注。点选单位可在右下角固定查看信息卡。实战鼠标静止 1.35 秒后，两侧命牌与信息卡淡至 46% 不透明度。移动鼠标、点击或使用键盘立即恢复。操作侧卡、暂停、布阵、结算或减少动态效果时保持完整不透明度。
+
+- **镜头操作**：
+  - 滚轮：围绕光标缩放（65%～300%）；初始以 225% 为目标并按交战单位包围盒与北侧最高物件自动适配留白。
+  - 中键拖动：平移战场；松开、失焦或进入结算时停止。
+  - 自动构图跟随存活单位的分布，按角色轮廓留出血条和动作空间。交锋收紧时缓慢推近，战线拉开时及时拉远。点选任一单位或命牌后平滑跟随，仍为其他单位留出可见空间。再次点选、解除选中或目标倒地后回到全队构图。手动拖镜或缩放后，交战中松开鼠标并停止操作 4 秒会恢复自动构图。按 `F` 可立即恢复。
+  - `F` 键：按当前存活单位重新取景；手动构图在暂时接管期间跨快照与波次保留。
+  - 地面、岛体、桥、建筑、角色、投影、近景、飘叶与水面共享同一棋盘变换与打击位移；远景富士与前景云海保持弱视差，HUD 独立于世界缩放。
+  - 平移镜头时，角色脚底随棋盘在同一帧移动。角色自身的移动继续在战斗快照之间平滑插值。中键拖镜期间暂停画面震动，保留受击反馈。
+- **五拍电影感双轴凯旋捷报结算**：
+  1. 战场升起金色凯旋光柱与暖金光屑；
+  2. 左右胡桃木卷轴由中央向两侧真实展卷（`clip_contents`，不拉伸文字）；
+  3. 实体朱泥/墨泥大印（「胜」「惨」「败」）1.85× 砸落盖印，伴随卷轴微震、飞墨微粒与木印音效；
+  4. 活体像素队员列阵木台依次挥刃致意，最高输出冠以金穗「殊勋」签并滚数展示输出；
+  5. 战报随内容调整尺寸并在战斗窗口居中。战利品同排显示资材和物品图标，下一排对齐显示实际入账数量。点击图标或用键盘聚焦可查看名称。新遭遇或新击败的魔物可从战报直达 [图鉴](../../UI/README.md#图鉴)。
+
+## 角色尺度、受击反馈与地表衔接
+
+- 地面人形横向或斜向追击时朝移动方向播放原跑姿。接近纵向时保留朝向，第一格用待机姿势戒备移位，随后按行进距离播放步行或该造型已有的短步帧。缺少合适短步的造型继续保持戒备。转向和折返重新计程，同一路段跨格延续步相。飞行保留原有循环，地面魔物的跑、爬和滑行动作随行进距离推进。
+- 出招时按目标位置确定左右并锁到动作结束。目标位于正上或正下附近时保持原朝向，收起侧向突进。短程戒备移位不扬尘，纵向迈步仅在落脚时触发已有脚尘。
+- 交战区域的地面收敛细密纹理的反差，画面沿参战范围保留宽而柔和的明区。角色主光侧提亮暗部轮廓，脚下短影支撑地面角色，漂浮单位保留离地间隙。苇沼湿地的近侧桥栏、矮柱和芦苇位于角色与战斗读数之间。近景挡到上身、出招或受击时降低不透明度。
+- 重击在接触点下方留下瞬时反光，角色、脚影、场景和命中点一起应用镜头位移。减少动态效果时保留静态明暗层次与遮挡关系。
+- **统一体型标尺**：依据实际非透明 `idle` 轮廓计算（不受原画留白或分辨率影响，不改核心碰撞体）；人物基准为 0.95 格，魔物读取图录标定的逻辑身体高度，保留小型单位（如鼠类 0.26×、蝙蝠 0.40×）、悬浮单位与巨兽体型差异，同一造型不因阵营或首领标记改变缩放。
+- **遮挡、材质与血条**：地面单位的脚底在岸边保留间距，渲染插值跨过水格时回落到快照的目标位置。倒地动作播完并停留片刻后淡出。单位按统一 Y 排序遮挡；`assets/battle/shaders/actor.gdshader` 为每名角色独立采样棋盘主光/环境色与向光边提亮。血条采用玉绿 / 灰蓝与暗墨槽，前端以方印（友方）/ 尖印（敌方）在低血变红时仍保持阵营辨识；扣血保留砂金残影，拥挤时自动上移并附细引线，小型敌军配有脚底阵营提示。
+- 普通命中沿角色轮廓固定一次接触点。轻击在约 0.15 秒内收起亮点和三粒火星。单次伤害达到目标最大生命的 24%、对首领达到 5.5%、或打出致死伤害时，使用六粒碎屑和较明显的局部反馈。范围攻击取实际受击者中最强的一档，同一次落点触发一次。镜头按同帧最强事件反馈，普通重击之间留 0.18 秒间隔；首领倒地和最后一敌倒地在半秒内散开贴地尘屑。
+- 脚尘从显示中的脚底向行进反方向飘散。苇沼湿地用水滴，霜地用雪屑，其余地表用尘粒。每个战场同时最多保留 24 组装饰短效和 96 粒碎屑，优先保留重击与倒地。开启「减少动态效果」即清理装饰碎屑、震屏和顿帧，仍能辨认飞行物、命中点和淡色的地表范围。暂停冻结特效，换波清理，战场隐藏时停止更新。
+- **地面过渡与河道**：木地与砂地通过每格 12 采样的静态有符号距离场做窄幅曲线过渡，溪流沿纵向柔和摆动并配稀疏卵石簇与独立石桥；30 套美术方案与 13 张正式布局的详细规则见 [远征布局与美术手册](MAP_THEMES.md)。
+
+## 普攻动作与接触帧
+
+[普攻动作表](../../../data/expedition/basic_attacks.json)按稳定造型 ID 覆盖正式远征的每名角色和每种魔物。条目按轮换顺序列出实战动作，帧号从零开始，指向近战接触或远程出手的第一帧。图鉴可播放的位移、格挡、施法特效和其他招式由原资源维护。远征在前摇期间按帧时长推进到接触帧，伤害或飞行物生成时衔接这帧并播放余势。
+
+角色和魔物可以通过 `expedition_class` 让射程和攻击形态匹配造型。祈师、旗枪和持杖突刺先接敌再命中。吹箭、巫妪药瓶和机巧法球从远处出手。养成职业和关卡波次继续提供成长与基础数值，正式战斗、图鉴射程和布阵读取同一造型配置。
+
+## 远程攻击的飞行物与落点
+
+[投掷物配置](../../../data/expedition/projectile_art.json)按角色和魔物的稳定造型 ID 登记。每项的 `style` 决定轮廓、色彩和命中音色。可选的 `flight` 和 `impact` 引用该造型图录中的附属特效，多个动画用 `子资源:动画名` 指定。缺少适用原画的造型使用程序绘制。添加一种造型时，同时核对普通攻击、实战轮换的其他攻击动作和附属特效的朝向。
+
+`actions` 按出手动作覆盖整套表现。例如训鹰猎侠可以放鹰或拉弓射箭，荒原陷捕抛出收拢的捕兽夹并在落地时触发夹合。远征快照的 `release_index` 是该单位本波的出手序号，飞行物和命中沿用发射时的序号与造型。伤害、寻敌和范围判定由战斗核心的 `arrow` 与 `fireball` 规则执行。仅火焰及爆炸类配方留下焦痕，其他范围攻击使用自身的地表色、受击轮廓和音色。
+
+## 动态光与接触反馈
+
+飞行物配方的 `contact` 决定箭矢、刃击、冲击和各元素的接触造型。可选 `emission` 用于火焰、电、法球和爆炸。炸药的飞行段保留实体弹身，落点释放短亮核、扩散和衰减余光。范围命中用从落点向外扩散的地表色块表示波及范围。火焰扬起火屑，水弹喷出水花，冰霜留下碎晶，毒雾贴地聚散。原有附属特效集中在落点附近。角色焦点以脚边短角标记，首领身份由血条和标识呈现。
+
+投掷物的 `trail` 选择尾迹和落点碎散形态，`accent` 控制尺度，`pigment` 提供局部色。弩矢反弹木屑，狙击弹留下细线，炮弹拖灰烟，火球卷起余烬。毒瓶落点迸碎片，孢子落点散雾，水弹抛起水滴。程序尾迹和造型的飞行帧共用弹头位置。
+
+[近战配置](../../../data/expedition/melee_art.json)按稳定造型 ID 为所有近战单位登记 `effect` 和 `pigment`，可按实际攻击动画覆盖。挥砍沿刃口带过，突刺沿来势收拢，拳和盾以短冲击带起尘屑，爪和钳的痕迹沿接触点分开。命中事件保留出手序号，同一快照的连续命中可分别匹配各自的动作。
+
+近战配方可用 `anchor` 标注接触帧上的武器位置，坐标以完整帧画布归一化，并随角色镜像。祈师、禁卫、铁拳与蟹钳用该点引导命中采样，再贴合目标剪影。箭、弩矢和高速弹的末帧把弹尖对准同一个接触点。命中声和血条随命中快照反馈，飘字延后约 22 至 36 毫秒。
+
+重拳先压低上身，再回弹；刃击的上身倾斜兼顾来势和刃口方向。回弹随体型减弱，由脚底向上渐强。重击落点从棋盘材质取样，湿岸和水面溅起水滴后回落，木桥碎屑顺桥板飞散，干地上的火焰落点留下短暂余烬和焦痕。普通重击、首领重击和终结分别使用三档镜头脉冲。同一快照按档位与伤害强度选一次，独立于镜头跟随，双倍速下缩短局部顿帧。
+
+[持光帧配置](../../../data/expedition/held_lights.json)从零登记 `[起始帧, 结束帧, 向前偏移, 向上偏移]`，可再加一对结束偏移。坐标相对脚底，以单位体型标尺为单位，左右翻转时镜像。前摇结束后，飞行物和光源使用同一个插值位置，命中流水号接管爆点照明。
+
+同一战场最多使用六个局部光源，按爆点、飞行与手持优先。地表、流水、道具和角色共享棋盘坐标，角色采样最强的两盏，界面维持原有图层。爆炸光按距离作用，受击回弹按实际受击名单作用。轻击只偏转上身，重击追加压缩与回弹；脚底、选中和碰撞仍用原坐标。减少动态效果时保留衰减幅度受限的光和命中标记，停用受击变形、震动、顿帧与附加颗粒。
+
+## 角色动画 V2、打击视觉 2.0 与呈现深度 3.0
+
+在保留纯表现层零仿真介入原则的前提下，战场动画与打击反馈拆分为三组正交的 `RefCounted` 子系统，与 `expedition_battle.gd` 共享同一套 `world_draw_transform()`（统一合成震屏与微缩放变换，不改写 `view_zoom`/`view_pan`）：
+
+- **角色动画系统 V2（[expedition_actor_motion.gd](../../../scripts/views/expedition/battle/expedition_actor_motion.gd) + [character_motion_contract.gd](../../../scripts/contracts/character_motion_contract.gd) + [character_motion.json](../../../data/expedition/character_motion.json)）**：
+  - 全 100 名现役角色通过唯一契约映射受击硬直（95 角色）、休眠格挡/招架/甲壳护盾（5 角色）、接敌突进（16 角色）与武器挂点；待机呼吸相位按单位 ID 确定性去同步，彻底消除同阵营齐步呼吸。
+  - 全部 74 名 `[NEW]` 角色攻击动作已升级为 Option C v6（8–10 帧含刀光拖影 smear + 至少 2 套交替连招），配合前摇俯身微颤、急停挤压、转向挤压（`motion_pose` / `turn_squeeze`）、残影轨迹（上限 `18`）、锻造强化武器流光（`gear_level >= 4/7/10` 分档）与首领专属足底旋转金印气场。
+- **打击视觉 2.0（[expedition_impact_polish.gd](../../../scripts/views/expedition/battle/expedition_impact_polish.gd)）**：
+  - **三拍像素星芒爆发**（上限 `18`）：Beat-1 沿斩击轴倾斜的 4 尖白热棱形星芒 + 逸散像素点 → Beat-2 三段断弧和风能量环 / 格挡新月光弧 → Beat-3 贴体斩痕。
+  - **重力弹跳碎屑与波次战场痕迹**：弹跳碎屑（`g = 14.5`，上限 `36`）在空中同步投射贴地小影，落地一次弹跳后沉降；波次内留存低对比战场痕迹（焦痕余烬、雾白地霜晶棱、重击地裂、毒暗渍迹、钉地箭矢，水面自动跳过，上限 `28`，切波与重置时清空）。
+  - **双阶段受击闪光、顿帧局部抖动与强对比剑戟杀帧**：`actor.gdshader` 的 `hit_flash_color` 在 0–38ms 呈白热象牙，随后过渡至火/冰/电/毒/奥术/格挡材质色；顿帧窗口内仅受击者沿击打轴高频微震（`±1.65–2.3px`），施放者稳固锁帧；终结与首领击破触发 `38%` 墨木版背景压暗 + 1 帧斜向象牙白杀闪 + 扩散冲击波 + 弹簧微缩放 `zoom_punch`，首领重击触发 `26%` 聚焦压暗。
+- **呈现深度与光学 3.0（[expedition_vfx_depth.gd](../../../scripts/views/expedition/battle/expedition_vfx_depth.gd) + [actor.gdshader](../../../assets/battle/shaders/actor.gdshader)）**：
+  - **克制浮世绘变宽新月斩波**（上限 `14`）：近战连招按 `release_index` 奇偶交替旋向，头宽尾细配暗墨衬底与飞墨微点，`130–165ms` 利落收束不遮挡轮廓。
+  - **投射物 6 点历史曲线拖尾与 2.5D 地面投影**：[expedition_combat_light.gd](../../../scripts/views/expedition/battle/expedition_combat_light.gd) 为飞行投射物采样最多 6 点历史轨迹渲染真实抛物线尾迹，并在正下方地面按飞行高度 `lift` 缩放淡化投地影；水面/湿地命中激起扩散像素涟漪，陆地重击吹起局部气浪微粒。
+  - **独立高斯加法辉光层（`CombatBloom`）**：作为 `CombatOverlay` 子节点挂载（`CanvasItemMaterial.BLEND_MODE_ADD` + 64×64 径向高斯柔光贴图，上限 `24` 斑），为一闪杀帧、爆发核、高能投射物与危险闪星提供自然光学溢光，零额外 `_combat_light` 光槽占用。
+  - **战斗状态叙事与和风墨烬溶解**：首领蓄力 `windup_progress >= 0.58` 绽放赤金四芒危险闪星与地面朱墨预警环；属性命中后保留 `0.85s` 身体元素残留粒子与 `status_tint` 轻染；存活单位血量 `<= 22%` 触发外缘暗朱呼吸脉动（`low_hp_pulse`）；阵亡退场通过 `dissolve` 按角色原生像素密度由外向内蚀刻，配暖金/朱砂灼边与飘散墨灰余烬（同时保持 `modulate.a` 退场兼容）。
+  - **属性色伤害字与印章闭环**：非友军属性伤害数字按火/冰/雷/毒/奥术着色；格挡、招架、硬壳偏折分别弹出 `13×13px` 像素小印（由 `data/copy/battle_ui.json` 的 `expedition_vfx_depth.seal_*` 提供「挡」「反」「御」），与终结「破」印统一体系。
+
+## 战斗辨声
+
+出手时按造型 ID 和实际攻击动画选音，命中时再按受击材质、格挡动作或法术落点发声；配合 5 档平滑立体声像、短窗连击音高张力与重击 `180ms` 混音闪避，远程首领蓄力预警、终结一闪清冽刀鸣与首领化烬余响各有独立程序化音色。图鉴可复听同一招，便于核对混战中听到的声音。[配方、路由与验收](../../development/audio.md)
+
+## 验证与录制
+
+```sh
+Godot --headless --path . --script tests/battle_art/test_battle_camera.gd
+Godot --headless --path . --script tests/battle_art/test_combat_presentation.gd
+Godot --headless --path . --script tests/battle_art/test_battle_locomotion.gd
+Godot --headless --path . --script tests/battle_art/test_projectile_art.gd
+Godot --headless --path . --script tests/battle_art/test_battle_effects.gd
+Godot --headless --path . --script tests/battle_art/test_actor_animation_v2.gd
+Godot --headless --path . --script tests/battle_art/test_impact_vfx_polish.gd
+Godot --headless --path . --script tests/battle_art/test_combat_vfx_3_0.gd
+Godot --headless --path . --script tests/battle_art/test_combat_camera_tracking.gd
+Godot --headless --path . --script tests/battle_art/test_board_art.gd
+Godot --headless --path . --script tests/test_runner.gd
+Godot --path . --script tools/backgrounds/capture_combat_presentation.gd
+Godot --path . --script tools/backgrounds/capture_battle_camera.gd
+```
+
+专项检查覆盖镜头缩放平移与 HUD 隔离、像素体型比例、镜像脚底、拥挤血条、命中去重、跨波换造型、死亡淡出与清理；原生录制输出至 `.local/artifacts/`，不作为运行资源。

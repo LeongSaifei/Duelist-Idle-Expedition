@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 ## 从 data/copy/ 分用途读取共用说明、操作反馈和物品描述。
-## 写作规则与模板维护方式见 docs/GLOSSARY.md。
+## 写作规则与模板维护方式见 docs/development/glossary.md。
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 

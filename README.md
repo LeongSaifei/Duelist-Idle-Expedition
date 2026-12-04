@@ -21,7 +21,7 @@
 | 查角色、技能、装备与花费 | [五职业养成](docs/gameplay/progression/design.md) · [数值验算](docs/gameplay/progression/balance.md) · [成长曲线](docs/gameplay/progression/curves/growth.png) · [本地计算器](docs/gameplay/progression/curves/index.html) |
 | 编辑人物、物品或关卡 | 内容编辑器 [Windows](tools/content_editor/Start-Content-Editor.cmd) / [macOS](tools/content_editor/Start-Content-Editor.command) · [使用说明](docs/development/content-registration.md#使用本地内容编辑器) |
 | 参与开发 | [文档导航](docs/README.md) · [协作指南](CONTRIBUTING.md) · [开发守则](AGENTS.md) |
-| 查工程目录或恢复进度 | [工程目录](docs/development/project-structure.md) · [存档修复](docs/development/save-repair.md) |
+| 查工程目录或恢复进度 | [工程目录](docs/development/project-structure.md) · [存档修复](docs/development/README.md#存档恢复) |
 
 ## 页面与快捷键
 

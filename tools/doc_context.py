@@ -3,7 +3,7 @@
 
 Given a repository file path or a keyword/symbol, instantly resolves:
   - Nearest governing AGENTS.md rules
-  - Authoritative specs and auto-generated docs/api/ references (via docs/doc_map.json)
+  - Authoritative specs and auto-generated docs/development/api/ references (via docs/doc_map.json)
   - Targeted QA gates and commands (via tests/test_map.json)
   - Exact file:line + section heading matches across docs/ for keyword queries
 
@@ -92,15 +92,15 @@ def context_for_paths(raw_paths: list[str], root: Path = ROOT) -> dict:
                 gates.append(g)
 
     impacted = cdh.compute_impacted_docs(rels, root)
-    api_docs = [d for d in sorted(impacted) if d.startswith("docs/api/")]
-    spec_docs = [d for d in sorted(impacted) if not d.startswith("docs/api/")]
+    api_docs = [d for d in sorted(impacted) if d.startswith("docs/development/api/")]
+    spec_docs = [d for d in sorted(impacted) if not d.startswith("docs/development/api/")]
 
     # Include API doc directly if touching scripts/services/, scripts/contracts/, or actions
     extra_api = {
-        "scripts/services/": "docs/api/services.md",
-        "scripts/contracts/": "docs/api/contracts.md",
-        "scripts/models/actions/": "docs/api/actions.md",
-        "tools/content_editor/": "docs/api/content-editor-http.md",
+        "scripts/services/": "docs/development/api/services.md",
+        "scripts/contracts/": "docs/development/api/contracts.md",
+        "scripts/models/actions/": "docs/development/api/actions.md",
+        "tools/content_editor/": "docs/development/api/content-editor-http.md",
     }
     for rel in rels:
         for prefix, doc_path in extra_api.items():
@@ -150,15 +150,15 @@ def search_docs(query: str, root: Path = ROOT, limit: int = 12, include_historic
             if hm:
                 current_heading = hm.group(2).strip()
             if needle_low in line.lower():
-                # Priority: docs/api/ & heading matches first, then active specs, then glossary/historical
+                # Priority: docs/development/api/ & heading matches first, then active specs, then glossary/historical
                 score = 0
-                if rel.startswith("docs/api/"):
+                if rel.startswith("docs/development/api/"):
                     score += 30
                 if hm:
                     score += 25
                 if f"`{needle}`" in line or f"`{needle}(" in line:
                     score += 20
-                if rel == "docs/GLOSSARY.md":
+                if rel == "docs/development/glossary.md":
                     score -= 10
                 if is_hist:
                     score -= 30

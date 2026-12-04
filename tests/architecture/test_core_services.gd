@@ -1021,8 +1021,12 @@ func _test_engineering_primitives_and_hygiene() -> void:
 	WindowShadow.clear_cache()
 
 	# Non-runtime root folders protected by .gdignore
-	for ignored_dir in ["archive", "docs", "outputs", "artifacts"]:
+	for ignored_dir in ["archive", "docs", "tools/sprite_cleanup/forge"]:
 		check(FileAccess.file_exists("res://%s/.gdignore" % ignored_dir), "%s/.gdignore prevents Godot scanning and UID duplicates" % ignored_dir)
+	for legacy_dir: String in ["outputs", "artifacts"]:
+		var path := "res://" + legacy_dir
+		check(not DirAccess.dir_exists_absolute(path) or FileAccess.file_exists(path.path_join(".gdignore")),
+			"%s is absent or excluded from Godot scanning" % legacy_dir)
 
 
 func _test_modifier_and_reward_pipeline() -> void:

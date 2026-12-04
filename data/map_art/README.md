@@ -8,4 +8,4 @@
 
 旧版外观里的 `season` 和 `weather: "auto"` 在读取时换算为具体效果。旧文件单独指定的细雨、轻雪等仍优先使用。
 
-字段和完整流程见 [关卡主题说明](../../docs/battle/MAP_THEMES.md)。
+字段和完整流程见 [关卡主题说明](../../docs/gameplay/battle/MAP_THEMES.md)。

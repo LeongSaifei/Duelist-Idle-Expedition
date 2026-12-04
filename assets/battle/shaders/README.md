@@ -1,6 +1,6 @@
 # 战斗背景 Shader
 
-正式远征按关卡方案加载这些着色器，参数见[关卡主题说明](../../../docs/battle/MAP_THEMES.md)。
+正式远征按关卡方案加载这些着色器，参数见[关卡主题说明](../../../docs/gameplay/battle/MAP_THEMES.md)。
 
 | 资源 | 职责 |
 | --- | --- |
@@ -25,6 +25,6 @@
 
 验证入口：`tests/battle_art/test_board_effects.gd`（材质隔离、开关、时钟、缓存、遮罩与保存），`tools/backgrounds/capture_board_shaders.gd`（原生编译、实际画面与冻结帧像素一致性）。截图、动态帧和采样性能存于 `.local/artifacts/board-shaders/`，不作为运行依赖。
 
-正式远征镜头改变 `board_origin` 与 `cell_size`，不重建地图计划或遮罩；水面、投影、装饰共享该变换，粒子在格坐标中运动。HUD 独立于世界坐标，摄像机输入与验收见 [战斗表现说明](../../../docs/battle/COMBAT_PRESENTATION.md)。
+正式远征镜头改变 `board_origin` 与 `cell_size`，不重建地图计划或遮罩；水面、投影、装饰共享该变换，粒子在格坐标中运动。HUD 独立于世界坐标，摄像机输入与验收见 [战斗表现说明](../../../docs/gameplay/battle/integration.md#战斗表现)。
 
 材质过渡使用现有地面图集，蓝通道是按材质接缝缓存生成的平滑距离场，alpha 通道在格中心采样以读取材质与变体。木纹与砂砾在约一格宽的区域互相渗透，上下边缘与外围也衔接。静态世界坐标扰动避免直边和重复锯齿，颜色不再依赖亮度阈值把中心涂成整片浅色。`test_board_effects.gd` 检查连续过渡、干净的材质内部及上下端衔接。

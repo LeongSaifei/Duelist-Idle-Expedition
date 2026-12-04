@@ -1,7 +1,7 @@
 <!-- doc-meta: kind=spec status=active -->
 # 成就系统
 
-[玩法导航](README.md) · [功绩阁界面与美术](../UI/achievements.md) · [接口契约](../INTERFACES.md#功绩阁与成就契约) · [设计理念与视觉规范](../UI/design-principles.md) · [历史调整归档](../../archive/docs/legacy_docs_20261128/docs/releases/2026-10-28.md)
+[玩法导航](README.md) · [功绩阁界面与美术](../UI/README.md#功绩阁) · [接口契约](../development/api/integration.md#功绩阁与成就契约) · [设计理念与视觉规范](../UI/design-principles.md) · [历史调整归档](../../archive/docs/legacy_docs_20261128/docs/releases/2026-10-28.md)
 
 ## 定位与领取流程
 
@@ -41,7 +41,7 @@
 | `codex_monsters` | 图鉴已击败收录或历史通关涵盖的独特远征敌兵种数（最多 50 种） | 小本本记了一半（25 种）/ 远征怪物全摸透（50 种） |
 | `npc_met` | 已结识的营地邻里与宠物人数（共 36 位，达成目标 10 位，见 [营地邻里与活态小人](CAMP_NPCS.md)） | 扩列成功（1 位）/ 没有我不认识的（10 位） |
 | `npc_max_bond` | 所有营地邻里中的最高情谊等级（Lv 0–Lv 5） | 铁瓷（Lv 5 挚友） |
-| `forge_smelts` | 在锻造坊累计完成的熔炉转料次数（见 [锻造坊](../UI/forge-workshop.md)） | 回炉重造（1 次） |
+| `forge_smelts` | 在锻造坊累计完成的熔炉转料次数（见 [锻造坊](../UI/README.md#锻造坊)） | 回炉重造（1 次） |
 | `forge_inscriptions_equipped` | 当前旅团成员已装配的实体刀铭枚数 | 这把刀姓我的（1 枚） |
 | `forge_doctrine_total` | 四条工坊技艺技艺的累计总等级 | 工坊卷王（累计 5 级） |
 | `forge_oil_wins` | 涂抹战备药油后赢得的远征胜利场数 | 全靠药油加持（3 场） |
@@ -72,5 +72,5 @@
 
 ## 相关文档
 
-- 功绩阁暖杉木绘马挂架、五态桧木绘马牌、62 枚像素徽章管线、键盘导航与验证命令见 [功绩阁界面与美术](../UI/achievements.md)。
-- 契约常量、快照 Schema、视图方法与历法解耦边界见 [成员对接接口清单 · 功绩阁与成就契约](../INTERFACES.md#功绩阁与成就契约)。
+- 功绩阁暖杉木绘马挂架、五态桧木绘马牌、62 枚像素徽章管线、键盘导航与验证命令见 [功绩阁界面与美术](../UI/README.md#功绩阁)。
+- 契约常量、快照 Schema、视图方法与历法解耦边界见 [成员对接接口清单 · 功绩阁与成就契约](../development/api/integration.md#功绩阁与成就契约)。

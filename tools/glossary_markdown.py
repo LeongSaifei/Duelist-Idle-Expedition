@@ -5,7 +5,7 @@ import re
 
 from copy_terms import CONSTANT, PUBLIC_TERMS, QUOTED, resolve, resource_icon_filename
 
-DOCUMENT = "docs/GLOSSARY.md"
+DOCUMENT = "docs/development/glossary.md"
 REGENERATE = "python3 tools/check_glossary.py --write-docs"
 TERM_LABEL = re.compile(r"(?:\*\*([^*\n]+)\*\*|「([^」\n]+)」)[ \t]*<!-- term:([^ \t]+) -->")
 

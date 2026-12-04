@@ -42,7 +42,7 @@ godot --path . res://tools/battle_lab/main.tscn
 
 Windows启动器将日志、测试结果、工具偏好及user://数据隔离到仓库忽略的 `.local/artifacts/battle_lab/`。直接使用Godot命令启动时，user://仍采用Godot的默认用户目录。引擎、缓存、运行报告、截图、编辑草稿及本地备份不随工具源码提交。
 
-核心接口见 [缓冲核心文档](../../docs/battle/BATTLE_CORE_BUFFERING.md)。
+核心接口见 [缓冲核心文档](../../docs/gameplay/battle/BATTLE_CORE_BUFFERING.md)。
 
 边界寻路回归（51项，含四个边缘及正常7×10关卡600步重复模拟）：
 

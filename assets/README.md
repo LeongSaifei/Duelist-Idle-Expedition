@@ -1,6 +1,6 @@
 # assets/ 素材目录导航
 
-本目录只存放正式运行时所需的素材与渲染资源，完整规则与搬迁清单见 [素材整理规范](../docs/ASSET_ORGANIZATION.md)，自动校验门禁为 `python3 tools/check_asset_layout.py`。
+本目录只存放正式运行时所需的素材与渲染资源，完整规则与搬迁清单见 [素材整理规范](../docs/animation/assets.md)，自动校验门禁为 `python3 tools/check_asset_layout.py`。
 
 ## 顶层目录（白名单 11 项，禁止新建未登记目录或散放文件）
 

@@ -52,3 +52,23 @@
 所有来源共享一个 ID 空间。重名会中止生成，错误列出两处来源。Godot 资源索引和供工具读取的 `_generated/directory.json` 同次生成。旧的短名继续用于读取历史数据；新物品和重新选择的图标保存正式 ID。物品选择器展示 `items/` 下的普通图片和所有图集切片。预览会使用该 ID 对应的图片及裁切区域。
 
 系统和操作图标默认采用深色表面象牙配色，其余用途默认保留彩色。需要例外时在图标自己的 `icon.json` 中设置 `dark_surface` 为 `dark_color` 或 `dark_ivory`。平台启动和导出配置按 Godot 的要求引用应用图标文件。页面与场景使用 ID；QA 检查图片直引、重名及生成结果是否过期。
+
+## 图标索引
+
+目录和尺寸表由 `tools/icons/build_icon_index.py` 生成。变更源图后运行 `python3 tools/icons/build_icon_index.py --rebuild-sizes`。
+
+## 功绩徽章
+
+徽章与分类分别放在 `achievements/` 和 `achievements/categories/`。原图保留在对应的 `originals/`，运行图、尺寸和稳定 ID 以索引为准。
+
+## 功绩分类
+
+分类使用独立 ID 与原图。原图和运行图的对应关系见 [catalog.json](_generated/source/catalog.json)。
+
+## 应用图标
+
+应用图标、菜单栏图标与制作来源放在 [application/](application/)。替换后运行 `python3 tools/check_asset_layout.py` 并分别核对窗口和系统菜单的显示。
+
+## 远征地标
+
+50 个地标由 [landmarks.json](expedition/landmarks/landmarks.json) 对应关卡与原图。图集 5 列 × 10 行，每格 192 × 192，脚底锚点 (96, 176)。地图常规与紧凑显示分别为 96 和 32 逻辑像素。重建使用 `python3 tools/icons/build_expedition_landmarks.py`。

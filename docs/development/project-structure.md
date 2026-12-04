@@ -1,7 +1,7 @@
 <!-- doc-meta: kind=reference status=active -->
 # 工程目录
 
-[开发文档](README.md) · [场景导航](../../scenes/README.md) · [素材规范](../ASSET_ORGANIZATION.md)
+[开发文档](README.md) · [场景导航](../../scenes/README.md) · [素材规范](../animation/assets.md)
 
 ## 仓库实时规模（自动生成）
 
@@ -15,7 +15,7 @@
 | 着色器 / 全局参数 | **46** 份 `.gdshader` / **20** 个 `[shader_globals]` | `assets/` · `project.godot` |
 | 角色 / 邻里 / 节庆 | **100** 角色 / **36** 邻里 / **12** 节庆事件 | `data/characters.json` · `camp_npcs.json` · `occasions.json` |
 | 远征关卡 / 文案表 | **50** 关 / **49** 份 JSON 文案表 | `data/expedition/stages/` · `data/copy/` |
-| 活跃与历史文档 | **61** 份 Markdown 文档 | `docs/` |
+| 活跃与历史文档 | **33** 份 Markdown 文档 | `docs/` |
 <!-- GENERATED:END:repo_facts -->
 
 ## 代码
@@ -50,7 +50,7 @@
 3. `GameSnapshotBuilder` 生成独立快照与分域版本。各页面声明依赖、应用环境并复位自己的会话，`PageRegistry` 统一调度。窗口与跨页导航由 `GameView` 协调。
 4. 存储核维护原子读写和备份，`SaveSchema` 组织 [各域校验](../../scripts/services/save_validation/)与[旧档迁移](../../scripts/services/save_migrations/)。
 
-方法与字段见 [接口清单](../INTERFACES.md)。
+方法与字段见 [接口清单](api/integration.md)。
 
 ## 场景
 
@@ -88,7 +88,7 @@
 | `.local/build/` | 应用导出结果 |
 | `.local/archive/` | 本地旧安装包与检查记录 |
 
-`.godot/`、`.tools/`、`.local/` 是本地产物，不提交。图片、Godot 动画和制作记录的完整规则见 [素材整理规范](../ASSET_ORGANIZATION.md)。
+`.godot/`、`.tools/`、`.local/` 是本地产物，不提交。图片、Godot 动画和制作记录的完整规则见 [素材整理规范](../animation/assets.md)。
 
 ## 目录组织规范（防拥挤红线）
 

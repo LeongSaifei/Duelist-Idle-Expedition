@@ -80,9 +80,9 @@ class DocsHealthTests(unittest.TestCase):
     def test_compute_impacted_docs_from_real_map(self) -> None:
         impacted = cdh.compute_impacted_docs(["scripts/services/audio_service.gd", "data/forge_workshop.json"])
         self.assertIn("docs/development/audio.md", impacted)
-        self.assertIn("docs/UI/motion.md", impacted)
-        self.assertIn("docs/UI/forge-workshop.md", impacted)
-        self.assertIn("docs/api/services.md", impacted)
+        self.assertIn("docs/UI/design-principles.md", impacted)
+        self.assertIn("docs/UI/README.md", impacted)
+        self.assertIn("docs/development/api/services.md", impacted)
 
     def test_api_doc_extractor_parses_services_actions_and_http_routes(self) -> None:
         services_md = api_docs.render_services_api()
@@ -114,12 +114,12 @@ class DocsHealthTests(unittest.TestCase):
     def test_doc_context_router_path_and_search_modes(self) -> None:
         ctx = doc_context.context_for_paths(["scripts/views/forge/forge_page.gd"])
         self.assertIn("scripts/views/AGENTS.md", ctx["agents"])
-        self.assertIn("docs/UI/forge-workshop.md", ctx["spec_docs"])
+        self.assertIn("docs/UI/README.md", ctx["spec_docs"])
         self.assertTrue(ctx["qa_gates"])
 
         res = doc_context.search_docs("forge_smelt")
         self.assertTrue(res["hits"])
-        self.assertEqual(res["hits"][0]["file"], "docs/api/actions.md")
+        self.assertEqual(res["hits"][0]["file"], "docs/development/api/actions.md")
 
 
 if __name__ == "__main__":

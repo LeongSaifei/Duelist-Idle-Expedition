@@ -1,7 +1,7 @@
 <!-- doc-meta: kind=runbook status=active -->
 # 游戏内容注册指南
 
-[开发文档](README.md) · [文档首页](../README.md) · [术语词典](../GLOSSARY.md) · [检查与验收](testing.md)
+[开发文档](README.md) · [文档首页](../README.md) · [术语词典](glossary.md) · [检查与验收](testing.md)
 
 新增内容时，先确定玩家要在哪里遇见它。同一件「松木捆」在商铺可以购买，在物品卷可以查阅，两处按同一个物品 ID 读取玩法定义。第十一关在同一关卡记录选择敌人、棋盘和画面，三种内容由共享素材库提供。下表可用于定位首次改动。
 
@@ -30,7 +30,7 @@
 
 “肉山”的正式名、族群、招式、图鉴故事和补充短文都位于 [角色记录](../../data/characters.json) 的 `Monsters/Undead/Abomination`。雪岭区域通过这个 ID 引用外观。魔物卷从实际波次推导出没地点。
 
-当养成职业或波次模板的攻击形态与造型不一致时，在角色记录中用 `expedition_class` 指定远征攻击类型（近战 `tank` 或 `warrior`，远程 `archer` 或 `mage`）。布阵、图鉴和正式战斗按稳定造型 ID 读取，旧档缺少造型时使用职业默认造型。[普攻动作表](../../data/expedition/basic_attacks.json)为每个角色和魔物登记实战动作顺序与接触帧。会发射投掷物的造型还需在[投掷物配置](../../data/expedition/projectile_art.json)登记飞行、命中和适用的动作变体，按[战斗表现规范](../battle/COMBAT_PRESENTATION.md#远程攻击的飞行物与落点)验证。
+当养成职业或波次模板的攻击形态与造型不一致时，在角色记录中用 `expedition_class` 指定远征攻击类型（近战 `tank` 或 `warrior`，远程 `archer` 或 `mage`）。布阵、图鉴和正式战斗按稳定造型 ID 读取，旧档缺少造型时使用职业默认造型。[普攻动作表](../../data/expedition/basic_attacks.json)为每个角色和魔物登记实战动作顺序与接触帧。会发射投掷物的造型还需在[投掷物配置](../../data/expedition/projectile_art.json)登记飞行、命中和适用的动作变体，按[战斗表现规范](../gameplay/battle/integration.md#远程攻击的飞行物与落点)验证。
 
 居所和招贤馆从成员所绑定的职业读取正式职业名。通用职业模板维护默认形象、属性、成长、招式和专属材料。已存档的誓卫按外观 ID 保留身份并归入重卫，早期未记录外观的旧祈师槽位由存档迁移补回当时的持剑形象。
 
@@ -91,7 +91,7 @@
 
 `knight` 是职业原型，`Humans/Knight/Bulwark` 是重卫外观。前者关联成长、编队费用和专精，后者关联正式名、动画和人物资料。同一职业可从外观池中招到不同形象。
 
-1. **接入新外观**。按[素材规范](../ASSET_ORGANIZATION.md)准备 `Humans/<角色>` 对应的动画资源。可对照[重卫动画](../../assets/characters/Humans/Bulwark/sprite_frames.tres)。正式名在[角色表](../../data/characters.json)维护，运行 [角色表校验](../../tools/check_characters.py) 验证角色表。完整图集目录由 [generate_gallery_catalog.gd](../../tools/sprite_cleanup/generate_gallery_catalog.gd) 从现有动画生成。默认动画目录和完整展示目录的选择见 [CharacterLibrary](../../scripts/views/shared/characters/character_library.gd)。
+1. **接入新外观**。按[素材规范](../animation/assets.md)准备 `Humans/<角色>` 对应的动画资源。可对照[重卫动画](../../assets/characters/Humans/Bulwark/sprite_frames.tres)。正式名在[角色表](../../data/characters.json)维护，运行 [角色表校验](../../tools/check_characters.py) 验证角色表。完整图集目录由 [generate_gallery_catalog.gd](../../tools/sprite_cleanup/generate_gallery_catalog.gd) 从现有动画生成。默认动画目录和完整展示目录的选择见 [CharacterLibrary](../../scripts/views/shared/characters/character_library.gd)。
 2. **加入招募**。在角色表中为新人物登记 `name`、`job`、`profile.skill_name` 和 `profile.story`。人物条目的图鉴资料使用招式名与故事。六个职业的招募名单由该字段生成。职业默认角色仍由 `heroes[].visual_id` 引用。
 3. **新增职业时**，另查 `heroes`、`specs`、`hero_cost` 及有前置条件时的 `unlocks`，同步词典职业、材料关系与战斗职业映射。由 [hero_class_id()](../../scripts/models/expedition/expedition.gd) 可追到战斗映射器。验收时分开确认能招到该形象，以及出战后使用了预期职业。
 
@@ -125,9 +125,9 @@
 用 `innkeeper_osuzu` 定位 [camp_npcs.json](../../data/camp_npcs.json) 中的邻里，再查 `keepsakes` 的 `ks_innkeeper_osuzu`。信物通过 `npc_id: "innkeeper_osuzu"` 绑定赠予者，正式名「木算盘」在信物自己的记录中。
 
 - 在 `neighbors` 新建邻里记录。姓名、头衔、性格、作息、问候、个人小游戏与对白都属于这条记录。场所共用对白和双人闲谈继续由共享表维护。Glossary 与邻里卷读取同一份数据。
-- `group` 使用固定的分组 ID。共用问候、叫醒对白、送行御守和节庆对白按这个 ID 选择。界面和编辑器显示 [邻里分组术语](../GLOSSARY.md#8-营地邻里与远征地域) 中的名称。改显示名时在 `data/terms.json` 修改 `NPC_GROUP_NAMES`。
+- `group` 使用固定的分组 ID。共用问候、叫醒对白、送行御守和节庆对白按这个 ID 选择。界面和编辑器显示 [邻里分组术语](glossary.md#8-营地邻里与远征地域) 中的名称。改显示名时在 `data/terms.json` 修改 `NPC_GROUP_NAMES`。
 - 信物按需在 `keepsakes` 定义，并用 `npc_id` 关联有效的邻里。
-- 面向玩家的对白、物品说明和提示遵守[情谊保密规则](../GLOSSARY.md)。用反应、关系称号表达变化，具体点数、增减量和倍率只供内部逻辑使用。
+- 面向玩家的对白、物品说明和提示遵守[情谊保密规则](glossary.md)。用反应、关系称号表达变化，具体点数、增减量和倍率只供内部逻辑使用。
 
 ## 9. 锻件 · 铁壁铭
 
@@ -142,5 +142,5 @@
 ## 核对与验收
 
 - 对照本文示例，可用 `rg -n 'timber_bundle' data scripts tests` 找出定义、引用、图鉴读取入口和测试。关卡按 `stage_011`、`layout_moated_islet`、`art_shrine` 三个键分别查找，才能看到共享范围。
-- 数据与文案改动运行 `python3 tools/check_glossary.py --docs` 和项目对应回归。修改角色记录后运行 `python3 tools/check_characters.py` 核对角色表与素材。编辑器或注册接口改动运行 `python3 -m unittest discover -s tools/content_editor`。素材及路径改动按[素材规范](../ASSET_ORGANIZATION.md)依次做布局检查、Godot 导入与全量回归。舆图另有 [check_expedition_art.py](../../tools/check_expedition_art.py) 检查地标数量、索引与图集。
+- 数据与文案改动运行 `python3 tools/check_glossary.py --docs` 和项目对应回归。修改角色记录后运行 `python3 tools/check_characters.py` 核对角色表与素材。编辑器或注册接口改动运行 `python3 -m unittest discover -s tools/content_editor`。素材及路径改动按[素材规范](../animation/assets.md)依次做布局检查、Godot 导入与全量回归。舆图另有 [check_expedition_art.py](../../tools/check_expedition_art.py) 检查地标数量、索引与图集。
 - 用隔离存档实际走一次目标流程，例如购买 → 拆封 → 查看物品卷，或舆图选关 → 开战遇敌 → 查看魔物出没记录。命令与存档隔离方式见[检查与验收](testing.md)。

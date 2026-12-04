@@ -1,6 +1,6 @@
 # AGENTS.md / 远征旅团开发与协同守则
 
-本文件是全仓开发与多人 / 多 AI Agent（Codex、Claude Code、Antigravity、Cursor、GitHub Copilot 等）协作的唯一最高宪法，适用于功能、数值、文案、界面、素材、测试与文档改动。快速上手见 [协作指南](CONTRIBUTING.md)，日常编码风格见 [代码编写规范](docs/development/coding-style.md)，专题规范见 [文档导航](docs/README.md)，文档写法与自动生成流程见 [文档编写指南](docs/development/documentation-guide.md)；修改 `scripts/views/`、`scripts/models/`、`tools/` 时须同时遵守各目录下就近生效的子 `AGENTS.md`。
+本文件是全仓开发与多人 / 多 AI Agent（Codex、Claude Code、Antigravity、Cursor、GitHub Copilot 等）协作的唯一最高宪法，适用于功能、数值、文案、界面、素材、测试与文档改动。快速上手见 [协作指南](CONTRIBUTING.md)，日常编码风格见 [代码编写规范](docs/development/engineering-standards.md#编码规范)，专题规范见 [文档导航](docs/README.md)，文档写法与自动生成流程见 [文档编写指南](docs/development/README.md#文档维护)；修改 `scripts/views/`、`scripts/models/`、`tools/` 时须同时遵守各目录下就近生效的子 `AGENTS.md`。
 
 ---
 
@@ -14,7 +14,7 @@
 | **2. 提交检查与禁改裁判** | 首次 clone 必跑 `python3 tools/install_hooks.py` 激活共享 `.githooks/`（`pre-commit` / `commit-msg` / `pre-push`）与 `.git-blame-ignore-revs`。**严禁**使用 `--no-verify` / `-n` 绕过钩子，**严禁**削弱 `tools/check_*.py` / `tools/run_qa.py` 或手工抬高 `tools/standards_ratchet.json`（仅减债后经 `--update-ratchet` 收紧）。治理文件、`project.godot`、`export_presets.cfg` 与 `data/terms.json` 受 `.github/CODEOWNERS` 保护。 |
 | **3. 提交与搬迁契约** | 提交与 PR 标题一律遵循 Conventional Commits（`<type>(<scope>): <简述>`，支持中英文，由 `tools/check_commit_msg.py` 在本地与 CI 双重强制，禁空标题/`WIP`/`fixup!`/冲突标记）。批量格式化（登记 `.git-blame-ignore-revs`）与目录重构尽量独立提交，不与业务逻辑混写。移动脚本用 `python3 tools/move_gdscript.py` 原子同移 `.gd` + `.gd.uid`；移动素材同步更新 `.import` 的 `source_file` 与生成脚本输出路径。 |
 | **4. 高冲突文件三路合并** | `data/characters.json`、`data/camp_npcs.json`、`data/bag_shop.json`、`data/terms.json`、`data/copy/*.json` 统一保持 2 空格 UTF-8 LF（`python3 tools/format_data_json.py --check`）。跨分支/双工作区合并前必跑 `python3 tools/worktree_sync.py --audit-merge <目标分支>` 核对共同基线、重叠文件与稳定 ID 字段级差异；棘轮文件冲突一律取**更低（更严格）**上限；严禁整文件覆盖或 `reset` 吞掉对方合法修改；对齐后跑 `--verify-synced <分支A> <分支B>`。 |
-| **5. 代码·数据·文档·测试闭环** | 开工前先看 [文档导航](docs/README.md) 或跑 `python3 tools/doc_context.py <路径或符号>` 一步锁定就近守则、权威文档与门禁。接口、数据、目录或门禁变更须同提交更新正文并跑 `python3 tools/sync_docs_generated.py`（刷新自动生成区块，含 [API 参考手册](docs/api/README.md)与[测试覆盖矩阵](docs/development/test-matrix.md)）；入口变化同步 `README.md`；新建测试必须接入 QA 或 `tests/test_registry.json`（`check_test_wiring.py` 零孤儿）。 |
+| **5. 代码·数据·文档·测试闭环** | 开工前先看 [文档导航](docs/README.md) 或跑 `python3 tools/doc_context.py <路径或符号>` 一步锁定就近守则、权威文档与门禁。接口、数据、目录或门禁变更须同提交更新正文并跑 `python3 tools/sync_docs_generated.py`（刷新自动生成区块，含 [API 参考手册](docs/development/api/README.md)与[测试覆盖矩阵](docs/development/testing.md#测试覆盖矩阵)）；入口变化同步 `README.md`；新建测试必须接入 QA 或 `tests/test_registry.json`（`check_test_wiring.py` 零孤儿）。 |
 | **6. 可信交付与交接回执** | 严禁口头宣称“已验证”或引用旧提交日志。每次交付 / PR 必须附当前 `HEAD` 跑出的 **Receipt 2.0** 要素：**分支、提交 SHA、工作区洁净度、验收 Profile（`changed` / `default` / `full`）、实际通过门禁、`Integrity SHA-256`、`receipt.md` 路径，以及尚存风险/未覆盖项**。内循环用 `run_qa.py --changed`，交付用 `run_qa.py`，合并前跑 `run_qa.py --full` 并过 `--verify-receipt --require-clean --min-profile full`；最终合入以 GitHub Actions 远端绿灯为准。 |
 
 ---
@@ -36,7 +36,7 @@
 
 ## 3. 术语、文案与排版
 
-- **术语按 ID 引用。** 脚本调用 `Glossary`，JSON 用 `[[term:类别/ID]]`，正式页面名在导航、牌匾、提示和正文统一。先改公共词条或实体记录，废弃称呼加入淘汰规则；运行 `python3 tools/check_glossary.py --write-docs` 生成 [术语表](docs/GLOSSARY.md)，再用 `python3 tools/check_glossary.py --docs` 校验活跃文档与文案。普通 Markdown 出现易漂移页面名沿用词典的 [ID 标记写法](docs/GLOSSARY.md)。禁止手改生成区、另设名称表或放宽淘汰规则。
+- **术语按 ID 引用。** 脚本调用 `Glossary`，JSON 用 `[[term:类别/ID]]`，正式页面名在导航、牌匾、提示和正文统一。先改公共词条或实体记录，废弃称呼加入淘汰规则；运行 `python3 tools/check_glossary.py --write-docs` 生成 [术语表](docs/development/glossary.md)，再用 `python3 tools/check_glossary.py --docs` 校验活跃文档与文案。普通 Markdown 出现易漂移页面名沿用词典的 [ID 标记写法](docs/development/glossary.md)。禁止手改生成区、另设名称表或放宽淘汰规则。
 - **玩家可见文案 100% 数据外置。** 视图脚本保持零硬编码中文（`views_hardcoded_cjk_max = 0`）；界面与反馈写入 `data/copy/` 并经 `CopyCatalog`、`GameText` 或场景文案接口读取，实体说明和剧情归所属记录。游戏文案用中文双引号“”引用，内层用单引号‘’，动态整句引用走 `CopyFormat.quote()`。
 - **按钮写动作，提示写原因与下一步。** 普通说明尽量一句讲清，单条非指南文案不超过 75 字，费用、门槛、对象与不可逆后果必须写明。费用和奖励用 `ResourceText` 与 `[[icon:资源ID]]`；并列字段用 `CopyFormat.meta()` / `join_meta()`，禁用中圆点。显示控件统一走 `UI.set_copy()`，自绘与测宽统一走 `UI.Typography`，可编辑输入保留原始文本。
 - **等级排版统一。** 脚本用 `CopyFormat.level()`，JSON 用 `[[level:5]]` / `[[level:%d]]` / `[[level:{level}]]`；独立读数用 `LevelBadge`，自绘用 `UI.Typography.draw_level()`。具体等级统一用无点 `Lv N`，术语与文档健康门禁检查旧式 `Lv.N` 与数字加“级”。仅桌面营地条和小悬浮窗共用的营地图章可双色。
@@ -58,15 +58,15 @@
 
 - **管理界面固定逻辑画布 1120 × 700。** 小屏等比缩放，禁止加窄屏重排分支或全局顶栏；桌面营地条、快捷键与 `Esc` 保持可用。
 - **和纸与木构表达层次。** 用材质、明度、柔和投影与方向高光表达层次，禁止给面板、卡片、按钮、木牌和输入框加显性外框、双线框或粗横条（键盘焦点环保留）。优先使用 `assets/ui/game_theme.tres` 的 `Theme` Type Variations 与 `UI.set_spacing()` / `UI.set_panel_style()` / `UI.set_ink()` / `Typography.apply()`，零裸 `StyleBoxFlat.new()` 与零裸 `create_tween()`（统一走 `UIMotion` / `TweenSlots`）。显示字体用 Crimson Pro + 方正FW筑紫A老明朝简D，正文用 IBM Plex Sans + 霞鹜文楷，实体木匾用字酷堂匡山楷书；像素素材严格近邻采样。
-- **图鉴详情。** 正式名下说明一律进入共享 `CodexFactTable`（每行最多五项），故事区用黑体正文只展示背景与角色原话；技能说明、未读角标与重复领奖已移除。见 [图鉴规范](docs/UI/codex-system-design.md)。
-- **小悬浮窗待办统一登记。** 通过 `FloatingReminders.collect()` 汇总持续提醒，新增待办在同一处登记稳定 ID、状态来源和优先顺序，文案入 `data/copy/interface.json`，空态显示「放松一下吧」。见 [小悬浮窗待办规范](docs/UI/settings.md#小悬浮窗待办)。
+- **图鉴详情。** 正式名下说明一律进入共享 `CodexFactTable`（每行最多五项），故事区用黑体正文只展示背景与角色原话；技能说明、未读角标与重复领奖已移除。见 [图鉴规范](docs/UI/README.md#图鉴)。
+- **小悬浮窗待办统一登记。** 通过 `FloatingReminders.collect()` 汇总持续提醒，新增待办在同一处登记稳定 ID、状态来源和优先顺序，文案入 `data/copy/interface.json`，空态显示「放松一下吧」。见 [小悬浮窗待办规范](docs/UI/README.md#小悬浮窗待办)。
 - **默认禁用悬停提示。** 仅保留资材不足（`ResourceTooltip.set_shortages()`）、庭院节庆祈福器物名称、邻里手绘姓名与行动浮签（`Artifacts.draw_action_slip()`）、商铺与锻造坊现有舞台浮签。原生、富文本和手绘提示同守白名单，定位走 `HoverPlacement`。新增例外须经维护者批准并同步门禁。见 [悬停提示规范](docs/UI/design-principles.md#tooltip-悬停提示)。
 
 ---
 
 ## 6. 素材、脚本与目录清洁
 
-- **`assets/` 顶层白名单与图/着色器分轨。** `assets/` 仅允许 11 个登记顶层目录（`audio`/`battle`/`camp`/`characters`/`expedition`/`fonts`/`forge`/`icons`/`residence`/`shop`/`ui`，见 [assets/README.md](assets/README.md) 与 [素材规范](docs/ASSET_ORGANIZATION.md)），禁止新增未登记顶层目录或散放文件；页面图片归 `interior/` / `closeup/`，着色器归 `shaders/` 或 `ui/materials/`，严禁 `.gdshader` 混入图片目录。角色动画归 `assets/characters/{Humans,Monsters}/<角色>/`，通用图标交付 12–24 px 七档并跑 `python3 tools/icons/build_icon_index.py --rebuild-sizes`；像素精灵与图标保持 `Lossless + Nearest`。
+- **`assets/` 顶层白名单与图/着色器分轨。** `assets/` 仅允许 11 个登记顶层目录（`audio`/`battle`/`camp`/`characters`/`expedition`/`fonts`/`forge`/`icons`/`residence`/`shop`/`ui`，见 [assets/README.md](assets/README.md) 与 [素材规范](docs/animation/assets.md)），禁止新增未登记顶层目录或散放文件；页面图片归 `interior/` / `closeup/`，着色器归 `shaders/` 或 `ui/materials/`，严禁 `.gdshader` 混入图片目录。角色动画归 `assets/characters/{Humans,Monsters}/<角色>/`，通用图标交付 12–24 px 七档并跑 `python3 tools/icons/build_icon_index.py --rebuild-sizes`；像素精灵与图标保持 `Lossless + Nearest`。
 - **代码目录组织规范与原子搬迁。** `scripts/` 单目录逻辑源码不超过 **24 份**（舒适区 ≤ 15，不含配对 `.uid`）、目录深度不超过 **4 层**，按业务子域/功能切片分组，禁建 `utils/`、`helpers/`、`misc/`、`common/` 等垃圾桶目录，域入口保留在顶层；同构批量数据/资产目录（`data/expedition/stages/`、`data/copy/**`、`assets/**`、`tests/fixtures/**`）豁免。移动脚本统一使用 `python3 tools/move_gdscript.py` 原子同移 `.gd` + `.gd.uid` 并重写全仓静态引用，再跑 `Godot --headless --path . --import` 与 `test_compile_all`。
 - **元数据与归档完整性。** 新增或移动 `.gd` / 素材必须保留或经 Godot 无头导入生成配对 `.uid` / `.import`，保持 100% 顶部 `##` 契约注释覆盖。归档前确认零引用，连同导入元数据按原路径归档并更新 [归档索引](archive/README.md)；受 SHA-256 保护的历史归档严禁改动。
 - **忽略与清洁边界。** 保留 `docs/` 与 `archive/` 的 `.gdignore`；旧工作区已有的 `outputs/` 和 `artifacts/` 同样保留该文件。严禁提交缓存、临时配置、截图或构建产物（统一归 `.godot/`、`.tools/`、`.local/`）。

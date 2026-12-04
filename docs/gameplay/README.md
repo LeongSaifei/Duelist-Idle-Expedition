@@ -16,8 +16,10 @@
 
 | 查找内容 | 入口 |
 | --- | --- |
-| 编队、派遣、双队并行 | [双队规则](parallel-teams.md) · [整备操作](../UI/expedition-preparation.md) |
+| 编队、派遣、双队并行 | [双队规则](battle/integration.md#双队编队与派遣) · [整备操作](../UI/README.md#远征整备) |
 | 关卡奖励、敌人掉落与功能物品 | [战利品](EXPEDITION_DROPS.md) |
 | 成就条件与领奖 | [成就系统](ACHIEVEMENTS.md) |
 | 邻里作息、互动与信物 | [营地邻里](CAMP_NPCS.md) |
 | 四季、天气与营历 | [营地天气](CAMP_WEATHER.md) |
+
+重算 25 人曲线用 `python3 tools/balance/plot_five_class_curves.py`；复核旧旅团用 `python3 tools/balance/economy_model.py` 或 `python3 tools/balance/build_economy_workbook.py`。
