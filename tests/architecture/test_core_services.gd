@@ -1099,7 +1099,7 @@ func _test_historical_save_fixtures() -> void:
 				and restored.inventory.displayed_curios.has("makie_inro") == (version >= 15),
 				label + " preserves assets and applicable progression")
 			var expected_production: Dictionary = {"camp": 12.5, "material_cycles": 1, "gold_bonus": 0.25,
-				"wood_bonus": 0.375, "material_bonus": 0.5} if version == 16 else SaveStore.Format.CAMP_PRODUCTION_DEFAULT
+				"wood_bonus": 0.375, "material_bonus": 0.5} if version >= 16 else SaveStore.Format.CAMP_PRODUCTION_DEFAULT
 			check(restored.camp_production == expected_production, label + " restores production progress")
 			var ok := store.write(restored) == OK
 			var reread := SaveStore.new(path).read()
