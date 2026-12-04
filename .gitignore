@@ -31,3 +31,16 @@ docs/animation/sprite/concepts/**/*.png.import
 /CLAUDE.md
 /llms.txt
 /.github/copilot-instructions.md
+/.vs/
+/.idea/workspace.xml
+/.idea/shelf/
+/.idea/httpRequests/
+/.vscode/*.local.json
+/.history/
+/.venv/
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+/.env
+/.env.local
+/.env.*.local

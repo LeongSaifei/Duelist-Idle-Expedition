@@ -173,16 +173,41 @@ class GovernanceGateTests(unittest.TestCase):
         )
 
     def test_personal_tool_files_stay_out_of_shared_commits(self):
+        import shutil
         import subprocess
+        import tempfile
         from run_qa import ARTIFACT_PATHS
         root = Path(__file__).resolve().parents[1]
-        paths = [".codex/hooks.json", ".claude/settings.json", ".agents/hooks.json",
-                 ".cursor/rules/personal.mdc", "CLAUDE.md", "llms.txt", ".github/copilot-instructions.md"]
-        ignored = subprocess.run(["git", "check-ignore", "--no-index", "--", *paths],
-                                 cwd=root, capture_output=True, text=True, check=True)
-        self.assertEqual(set(ignored.stdout.splitlines()), set(paths))
-        for path in paths:
-            self.assertTrue(any(path == spec or path.startswith(spec + "/") for spec in ARTIFACT_PATHS))
+        blocked = [
+            ".local/saves/player.json", ".godot/imported/texture", ".tools/engine",
+            ".codex/hooks.json", ".claude/settings.json", ".agents/hooks.json", ".cursor/rules/personal.mdc",
+            "CLAUDE.md", "llms.txt", ".github/copilot-instructions.md", ".idea/workspace.xml",
+            ".idea/shelf/change", ".idea/httpRequests/session", ".vs/session", ".vscode/settings.local.json",
+            ".venv/config", ".pytest_cache/state", ".mypy_cache/state", ".ruff_cache/state",
+            ".history/draft", "assets/test/.DS_Store", ".DS_Store", ".env", ".env.local", ".env.test.local",
+        ]
+        shared = [
+            ".gitignore", ".github/workflows/test.yml", ".githooks/pre-commit", ".editorconfig",
+            ".git-blame-ignore-revs", ".mailmap", ".gitattributes", "docs/.gdignore", ".env.example",
+            ".vscode/tasks.json", ".idea/codeStyles/project.xml", "tools/sprite_cleanup/.gitignore",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            subprocess.run(["git", "init", "--quiet"], cwd=repo, check=True)
+            for name in blocked + shared:
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            shutil.copyfile(root / ".gitignore", repo / ".gitignore")
+            ignored = subprocess.check_output(
+                ["git", "-c", "core.excludesFile=", "check-ignore", "--no-index", "--", *blocked, *shared],
+                cwd=repo, text=True,
+            )
+            self.assertEqual(set(ignored.splitlines()), set(blocked))
+            subprocess.run(["git", "add", "--force", "--", *blocked, *shared], cwd=repo, check=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            staged = subprocess.check_output(["git", "ls-files", "--", *ARTIFACT_PATHS], cwd=repo, text=True)
+            self.assertEqual(set(staged.splitlines()), set(blocked))
 
     def test_commit_msg_validator(self):
         import check_commit_msg

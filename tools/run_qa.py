@@ -32,6 +32,9 @@ CHECKS = r"[1-9]\d* checks, 0 failures"
 ARTIFACT_PATHS = (
     ".local", ".tools", ".godot", "build", "artifacts", "outputs",
     ".agents", ".claude", ".codex", ".cursor", "CLAUDE.md", "llms.txt", ".github/copilot-instructions.md",
+    ".vs", ".idea/workspace.xml", ".idea/shelf", ".idea/httpRequests", ":(top,glob).vscode/*.local.json",
+    ".history", ".venv", ".pytest_cache", ".mypy_cache", ".ruff_cache", ":(glob)**/.DS_Store",
+    ".env", ".env.local", ":(top,glob).env.*.local",
     *(f":(icase,glob)**/ExpeditionGuild*.{suffix}" for suffix in ("exe", "msi", "zip", "dmg", "pck")),
 )
 

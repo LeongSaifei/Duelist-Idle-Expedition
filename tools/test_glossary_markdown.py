@@ -14,10 +14,10 @@ class GlossaryMarkdownTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             path = root / glossary_markdown.DOCUMENT
-            path.parent.mkdir()
+            path.parent.mkdir(parents=True)
             path.write_text(before, encoding="utf-8")
             with patch.object(glossary_markdown, "tables", return_value=[("pages", "| 名称 |\n| --- |\n| 道场 |")]):
-                self.assertRegex(glossary_markdown.sync(root, {})[0], r"docs/GLOSSARY\.md:7: .*已过期")
+                self.assertRegex(glossary_markdown.sync(root, {})[0], r"docs/development/glossary\.md:7: .*已过期")
                 self.assertEqual(path.read_text(encoding="utf-8"), before)
                 self.assertEqual(glossary_markdown.sync(root, {}, write=True), [])
                 self.assertEqual(path.read_text(encoding="utf-8"), expected)
@@ -27,10 +27,10 @@ class GlossaryMarkdownTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             path = root / glossary_markdown.DOCUMENT
-            path.parent.mkdir()
+            path.parent.mkdir(parents=True)
             path.write_text("# 术语\n", encoding="utf-8")
             with patch.object(glossary_markdown, "tables", return_value=[("pages", "generated")]):
-                self.assertRegex(glossary_markdown.sync(root, {}, write=True)[0], r"docs/GLOSSARY\.md:1: .*起止标记")
+                self.assertRegex(glossary_markdown.sync(root, {}, write=True)[0], r"docs/development/glossary\.md:1: .*起止标记")
 
     def test_old_alias_and_unregistered_typo_report_file_and_line(self):
         prose = "\n".join((

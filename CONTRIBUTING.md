@@ -15,6 +15,8 @@ python3 tools/run_qa.py              # 合并前建议加跑 --full
 
 开发守则见 [AGENTS.md](AGENTS.md)。Git 钩子检查提交格式、文档同步和工程约束，GitHub Actions 检查静态规则、游戏运行和 Windows 启动。
 
+个人编辑器配置、Godot 缓存和本机环境文件由 `Repository files` 检查。即使用 Git 强制加入，这项检查也会失败。共享的 Git 配置、GitHub 工作流和 Godot 的 `.gdignore` 可以正常提交。
+
 ## 3. 常见门禁报错与一键自愈命令
 
 | 报错来源 | 一键修复命令 |
