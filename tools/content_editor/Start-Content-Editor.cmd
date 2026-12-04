@@ -1,7 +1,7 @@
 @echo off
 where py >nul 2>&1
 if errorlevel 1 goto python
-py -3 "%~dp0tools\content_editor\server.py" %*
+py -3 "%~dp0server.py" %*
 goto done
 
 :python
@@ -11,7 +11,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-python "%~dp0tools\content_editor\server.py" %*
+python "%~dp0server.py" %*
 
 :done
 set "editor_exit=%errorlevel%"

@@ -2,6 +2,11 @@
   "description": "Maps repository code/data/scene globs to authoritative documentation that should be reviewed when matching paths change.",
   "rules": [
     {
+      "id": "five_class_progression",
+      "paths": ["data/five_class.json", "data/copy/five_class.json", "scripts/**/five_class*.gd", "tools/plot_five_class_curves.py"],
+      "docs": ["docs/gameplay/progression/design.md", "docs/gameplay/progression/balance.md"]
+    },
+    {
       "id": "core_services_and_logging",
       "paths": ["scripts/services/*.gd"],
       "docs": ["docs/development/engineering-standards.md", "docs/INTERFACES.md", "docs/api/services.md", "docs/development/project-structure.md"]

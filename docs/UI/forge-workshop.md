@@ -1,7 +1,7 @@
 <!-- doc-meta: kind=spec status=active -->
 # 锻造坊设计、排版、规范与接口指南
 
-[界面文档](README.md) · [设计理念与排版规范](design-principles.md) · [资源图标规范](resource-icons.md) · [接口总表](../INTERFACES.md) · [现行养成与经济规则](../gameplay/GROWTH_RULES.md)
+[界面文档](README.md) · [设计理念与排版规范](design-principles.md) · [资源图标规范](resource-icons.md) · [接口总表](../INTERFACES.md) · [旧旅团养成与共用经济](../gameplay/GROWTH_RULES.md)
 
 锻造坊页面（`scenes/ui/pages/forge_page.tscn`）由桌面营地条的 **「锻造坊」建筑入口** 或快捷键 **`9`** 打开，采用 `1120 × 700` 无顶栏固定画布，与「居所」各司其职、互通跳转：
 

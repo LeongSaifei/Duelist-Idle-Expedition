@@ -21,7 +21,7 @@
 | `generated` | `generated` | 全量或局部由脚本生成的真值表（如 `GLOSSARY.md`） | 严禁手改 `<!-- GENERATED:BEGIN:... -->` 区块，改源码/数据后跑生成脚本 |
 | `runbook` | `active` | 启动、内容注册、验收、存档修复等操作手册 | 按「前提 → 可复制命令 → 预期结果」编写，不堆砌设计史 |
 | `reference` / `index` | `active` | `README.md` 导航页、`INTERFACES.md`、`project-structure.md` | 易变统计与目录表优先走 `sync_docs_generated.py` 自动生成 |
-| `changelog` / `postmortem` | `historical` | 发行记录、历史故障复盘（如 `RELEASE_NOTES.md`、`almanac-production-history.md`） | 标注日期与冻结基线；豁免旧代码路径告警，但仍强检文档间相对链接 |
+| `changelog` / `postmortem` | `historical` | 发行记录、历史故障复盘（如 `RELEASE_NOTES.md`、[历书故障复盘](../../archive/docs/ui/almanac-production-history.md)） | 标注日期与冻结基线；豁免旧代码路径告警，但仍强检文档间相对链接 |
 
 ---
 

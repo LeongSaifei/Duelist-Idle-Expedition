@@ -1,20 +1,23 @@
 <!-- doc-meta: kind=index status=active -->
 # 玩法与数值
 
-[文档首页](../README.md) · [接口清单](../INTERFACES.md)
+[文档首页](../README.md)
 
-| 文档 | 内容 |
+## 角色养成
+
+| 查找内容 | 入口 |
 | --- | --- |
-| [五职业 25 人养成设计](FIVE_CLASS_DESIGN.md) | 角色与技能、装备、金木收支；[逐人计算器](balance_curves/index.html) · [五人队预算与自走棋参考](IDLE_PROGRESSION_REFERENCES.md) |
-| [现行养成与经济规则](GROWTH_RULES.md) | 当前生效的营火容量、职业槽位、材料线、突破/专精/觉醒、锻造坊、行囊/商铺与离线结算速查 |
-| [双队并行远征](parallel-teams.md) | 甲队/乙队平等并行、同关互斥、标签页与底部选队、12 人旅团名额与存档迁移说明 |
-| [远征战利品与功能物品](EXPEDITION_DROPS.md) | 40 种普通敌人三层掉落、10 种首领纪念品／异闻／秘藏、10 区共享拾遗、通用与首领补给池、180 件战利品外观价格，以及四种功能物品的现行入口、消耗与存档接口 |
-| [成就系统](ACHIEVEMENTS.md) | **62 项成就**（42 条公开成就 + 20 条秘闻，含岁时风物、锻造坊与营地邻里）、经济护栏与 存档兼容迁移（界面见 [功绩阁](../UI/achievements.md)） |
-| [营地天气与四季](CAMP_WEATHER.md) | 营地历法、17 种天气、5 大季候锋面、24 节气、12 天象、晴天娃娃祈天、自然白噪音及历书手动预览 |
-| [营地邻里与活态小人](CAMP_NPCS.md) | 36 位具名邻里与宠物（5 档解锁）、全 9 处建筑就地白话互动、三进茶亭、社交抉择、36 件挚友信物与图鉴邻里卷 |
+| 五职业 25 人、技能、天赋、装备和招募 | [新旅团养成设计](progression/design.md) |
+| 升级与突破费用、组队预算、原料产出 | [数值验算与参考](progression/balance.md) |
+| 按角色或等级对比属性与消耗 | [成长曲线](progression/curves/growth.png) · [本地计算器](progression/curves/index.html) |
+| 旧旅团的职业槽位、突破、专精与觉醒 | [旧旅团养成与共用经济](GROWTH_RULES.md) |
 
-> 早期 v2–v4 养成推演记录 `GROWTH_SYSTEM.md` 已归档至 [历史文档归档](../../archive/docs/legacy_docs_20261128/README.md)；现行规则以 [现行养成与经济规则](GROWTH_RULES.md) 与源码为准。
+## 远征与营地
 
-规则实现与具体数值以当前配置和模型为准；文档中的方案讨论、历史价格与测算需要结合对应章节的版本说明阅读。角色制作表中的技能设定不代表玩法已经实现。
-
-上下阵交互见 [旅团整备](../UI/roster-preparation.md)，战斗调用链见 [战斗接入](../battle/integration.md)。过去的数值调整与验收数字保存在 [历史交付](../RELEASE_NOTES.md)，不在这里复制一套规则。
+| 查找内容 | 入口 |
+| --- | --- |
+| 编队、派遣、双队并行 | [双队规则](parallel-teams.md) · [整备操作](../UI/expedition-preparation.md) |
+| 关卡奖励、敌人掉落与功能物品 | [战利品](EXPEDITION_DROPS.md) |
+| 成就条件与领奖 | [成就系统](ACHIEVEMENTS.md) |
+| 邻里作息、互动与信物 | [营地邻里](CAMP_NPCS.md) |
+| 四季、天气与营历 | [营地天气](CAMP_WEATHER.md) |

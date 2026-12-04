@@ -1,7 +1,7 @@
 <!-- doc-meta: kind=spec status=active -->
 # 双队并行远征与 12 槽位编队规范
 
-[玩法导航](README.md) · [现行养成与经济规则](GROWTH_RULES.md) · [术语词典与文案规范](../GLOSSARY.md) · [远征整备](../UI/expedition-preparation.md)
+[玩法导航](README.md) · [旧旅团养成与共用经济](GROWTH_RULES.md) · [术语词典与文案规范](../GLOSSARY.md) · [远征整备](../UI/expedition-preparation.md)
 
 本页定义现行 **甲队 / 乙队双队并行远征**、**12 槽位旅团编制**与**跨队编队调度**的数据边界与运行规则（核心源码见 `scripts/models/game_data.gd`、`game_model.gd`、`expedition_provider.gd`、`scripts/controllers/expedition_controller.gd` 与 `scripts/views/expedition/expedition_page.gd`）。
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 二、存档结构与校验（现行 `SaveStore v16`）
+## 二、存档结构与校验（现行 `SaveStore v17`）
 
 - **持久化字段**：保留 `state.party` 为甲队（至少 1 名成员，不可为空），`state.party_b` 为乙队（默认 `[]`，允许为空）；战前排兵位置按地图 ID 存于 `state.formations`。
 - **白名单与互斥校验**（[名册域](../../scripts/services/save_validation/roster.gd)与[阵型域](../../scripts/services/save_validation/formations.gd)）：

@@ -1,9 +1,9 @@
 <!-- doc-meta: kind=spec status=active -->
-# 现行养成与经济规则
+# 旧旅团养成与共用经济
 
 [玩法导航](README.md) · [双队并行远征](parallel-teams.md) · [成就系统](ACHIEVEMENTS.md) · [营地天气与四季](CAMP_WEATHER.md) · [营地邻里与活态小人](CAMP_NPCS.md) · [历史推演归档](../../archive/docs/legacy_docs_20261128/docs/gameplay/GROWTH_SYSTEM.md)
 
-本页汇总当前代码生效的养成、营火容量、材料产出、突破专精与离线结算规则；实际数值以运行时读取的配置与业务规则为准。
+旧旅团沿用本页的角色槽位、等级、专精与觉醒规则。新旅团的角色、装备与营地消耗见[五职业养成设计](progression/design.md)。锻造坊、行囊与商铺的共用系统见下文。
 
 扩建、营地产出、招募、修习与强化的配置由 [game_balance.json](../../data/game_balance.json) 的 `economy` 表维护。动态资格、扣费顺序与价格取整由各业务模块执行。
 

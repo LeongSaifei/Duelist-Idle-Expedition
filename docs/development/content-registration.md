@@ -63,7 +63,7 @@
 
 ### 使用本地内容编辑器
 
-在工程根目录双击 [Start-Content-Editor.command](../../Start-Content-Editor.command)（macOS）或 [Start-Content-Editor.cmd](../../Start-Content-Editor.cmd)（Windows）。使用 Python 3.9 或更新版本。也可以在根目录运行 `python3 tools/content_editor/server.py`。浏览器会自动打开 `http://127.0.0.1:8765/`，再次打开同一工作树的启动入口会打开现有页面。关闭最后一个编辑器标签页后，服务约 12 秒后自动退出。刷新和切换标签页期间，服务继续运行。浏览器意外退出时，服务会在心跳超时后退出。也可以关闭启动终端立即停止服务。使用 `--no-browser` 时，请在两分钟内打开终端显示的网址。若端口被其他工作树或程序占用，可用 `--port` 指定端口。
+在 `tools/content_editor/` 双击 [Start-Content-Editor.command](../../tools/content_editor/Start-Content-Editor.command)（macOS）或 [Start-Content-Editor.cmd](../../tools/content_editor/Start-Content-Editor.cmd)（Windows）。使用 Python 3.9 或更新版本。也可以在根目录运行 `python3 tools/content_editor/server.py`。浏览器会自动打开 `http://127.0.0.1:8765/`，再次打开同一工作树的启动入口会打开现有页面。关闭最后一个编辑器标签页后，服务约 12 秒后自动退出。刷新和切换标签页期间，服务继续运行。浏览器意外退出时，服务会在心跳超时后退出。也可以关闭启动终端立即停止服务。使用 `--no-browser` 时，请在两分钟内打开终端显示的网址。若端口被其他工作树或程序占用，可用 `--port` 指定端口。
 
 左栏选择内容模块，中栏按名称、ID 或文字搜索，可再按分组过滤。右侧编辑条目，底部可查看差异、写入和验证，文件与引用可按需展开。页面顶栏显示正在编辑的工作树路径。保存写入该工作树，已打开的游戏重启后读取新内容。
 

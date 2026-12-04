@@ -3,32 +3,17 @@
 
 [文档首页](../README.md) · [场景导航](../../scenes/README.md)
 
-当前正式界面遵循 [设计理念与视觉规范](design-principles.md)，采用无顶栏 `1120 × 700` 固定画布、Crimson Pro / IBM Plex Sans + 方正筑紫明朝 / 霞鹜文楷 双轨混排字体、暖米和纸与木构材质光影、零外描边层级及全站近邻像素图标。历史截图可能与当前版本不同。设计总纲规定全局规则，默认主题提供控件外观，各界面的样式、文案和同屏验收规则见对应专题。
-
 ## 当前指南
 
-| 文档 | 内容 |
+| 要查什么 | 文档 |
 | --- | --- |
-| [设计理念与排版规范](design-principles.md) | 全站统一视觉哲学、画布共轴对齐、文字基线与字号下限、深浅对比度、像素图标、50 人大数据量交互、Tooltip 白名单与验收门禁 |
-| [本阵设计与接口](camp-headquarters.md) | 活态庭院、五厅拟物室内（库房/主殿/招贤/茶亭/商铺）、器物按钮谱系、交互契约与模块接口 |
-| [锻造坊](forge-workshop.md) | 全景工坊 ⇄ 四座近景器物互动台面、50 枚刀铭刃架与 50 人兵阁悬札名牌墙、双折百炼秘传器谱、1:1 像素图标与文案单源规范 |
-| [行囊排版与设计规范](bag-immersion.md) | 俯视旅人案几 1120×700 网格预算、三大微缩实景舞台（床之间壁龛 / 织锦角带丝绦 / 案头静物）、字号与光影红线、统一接口契约 |
-| [商铺设计、排版与接口规范](shop-immersion-spec.md) | 商铺特写案台双轨字族排版、16 张 2× 像素材质谱系、纯加法 GPU 烛火光影、弹簧微物理与模块统一接口契约 |
-| [场景编辑](scene-editing.md) | 场景入口、固定与动态节点、布局适配、替换素材 |
-| [居所设计、排版与接口规范](roster-preparation.md) | 1120×700 多楼层町家大厅、6 席真比例站位、396px 胡桃木和纸卷宗、排版与 7 档图标表面规范、昼夜活态、16 组拟音与统一接口契约 |
-| [远征整备](expedition-preparation.md) | 行军绘卷、50 关长路线、关卡简报、编队与资源加载 |
-| [远征与战斗界面规范](expedition-battle-ui.md) | 拟物器物谱系（14 件 1× 器物）、无边框柔雾顶栏、深胡桃木漆案、光学居中排版、静默退隐与模块接口 |
-| [远征 50 关美术库](expedition-art-catalog.md) | 10 组路线地貌、50 张独立地标与预览入口 |
-| [设置页面](settings.md) | 像素书斋手记设计规范、朱砂焦点预算、五卷架构、公共接口与偏好持久化契约 |
-| [历书设计与接口](almanac.md) | 双开线装历书、浅色桧木拟物按钮、四级节庆标记、月历⇄七日预报、24h 曲线悬停读数与契约接口 |
-| [天象告知窗与观天排版规范](weather-showcase.md) | 独立居中浮世绘天象告知窗（零抢焦不遮营地）、和纸光影与字号排版 token、图标尺寸阶梯、节能生命周期与统一气候接口 |
-| [营地天气与四季](../gameplay/CAMP_WEATHER.md) | 营地日历、月历窗口、17 种天气、24 节气、风与气温、地表积水冰雪及历书预览 |
-| [功绩阁](achievements.md) | 暖杉木绘马挂架、五态桧木绘马牌、62 枚像素徽章管线、键盘导航与微音效（规则见 [成就系统](../gameplay/ACHIEVEMENTS.md)） |
-| [图鉴设计与接口](codex-system-design.md) | 对开和装《图鉴》六卷（魔物/人物/邻里/器物 108 件/地志/岁时 53 条）、实景像素栖境、书房微物理音效与完整接口契约 |
-| [默认主题与共享样式](samurai-theme.md) | 基础控件默认外观、共享函数与材质参考 |
-| [字体规范](typography.md) | Crimson Pro / IBM Plex Sans 数字拉丁双轨 + 方正筑紫明朝 / 霞鹜文楷 回退、等宽字号与渲染 |
-| [资源图标](resource-icons.md) | 图标清晰度、全部材料、费用与奖励的统一显示 |
-| [动效规范](motion.md) | 操作反馈、减少动态效果、帧率和验证 |
+| 画布、主题、字体、图标和动效 | [设计与排版](design-principles.md) · [共享主题](samurai-theme.md) · [字体](typography.md) · [资源图标](resource-icons.md) · [动效](motion.md) |
+| 查看和培养角色、查询收藏 | [居所](roster-preparation.md) · [图鉴](codex-system-design.md) |
+| 营地建筑、装备、购物和行囊 | [本阵](camp-headquarters.md) · [锻造坊](forge-workshop.md) · [商铺](shop-immersion-spec.md) · [行囊](bag-immersion.md) |
+| 选择关卡、编队和查看战斗 | [远征整备](expedition-preparation.md) · [战斗界面](expedition-battle-ui.md) · [关卡美术](expedition-art-catalog.md) |
+| 查看日历、天气和季节 | [历书](almanac.md) · [天象窗口](weather-showcase.md) · [营地天气规则](../gameplay/CAMP_WEATHER.md) |
+| 查看成就和奖励 | [功绩阁](achievements.md) · [成就规则](../gameplay/ACHIEVEMENTS.md) |
+| 修改设置或编辑页面 | [设置页面](settings.md) · [场景编辑](scene-editing.md) |
 
 ## 视图模块与着色器分布（自动生成）
 

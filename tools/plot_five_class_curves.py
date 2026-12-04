@@ -14,8 +14,8 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs/gameplay/FIVE_CLASS_DESIGN.md"
-OUT = SOURCE.parent / "balance_curves"
+SOURCE = ROOT / "docs/gameplay/progression/design.md"
+OUT = SOURCE.parent / "curves"
 TEXT = SOURCE.read_text(encoding="utf-8")
 CLASSES = {"战": "战士", "坦": "坦克", "法": "法师", "牧": "牧师", "射": "射手"}
 COLORS = ["#9b493e", "#356ba0", "#7752a1", "#297052", "#966214"]
@@ -331,7 +331,7 @@ label{display:inline-flex;gap:7px;align-items:center;margin:3px 13px 6px 0}selec
 output,strong{font-variant-numeric:tabular-nums}#stats{font-size:18px;font-weight:650}.note{color:#516665;font-size:14px}img{display:block;max-width:100%;height:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:5px 8px;text-align:right;border-bottom:1px solid #d8ded9}th:first-child,td:first-child{text-align:left}
 .copy{margin:6px 0}.scroll{overflow:auto}svg{display:block;width:100%;max-width:780px;height:auto}summary{cursor:pointer}
-</style><main><h1>25 人养成曲线</h1><p><a href="../FIVE_CLASS_DESIGN.md">完整设计</a>　<a href="../IDLE_PROGRESSION_REFERENCES.md">定价与验算</a></p>
+</style><main><h1>25 人养成曲线</h1><p><a href="../design.md">完整设计</a>　<a href="../balance.md">定价与验算</a></p>
 <section><label>角色 <select id="hero">OPTIONS</select></label><label>等级 <input type="range" min="1" max="30" value="20" id="lv"><output id="level"></output></label>
 <label>星级 <select id="star"><option>1</option><option>2</option><option>3</option></select></label>
 <label>武器 <select id="weapon"></select></label><label>护具 <select id="armor"></select></label>

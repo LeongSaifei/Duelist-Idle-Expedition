@@ -5,7 +5,7 @@
 
 本目录采用**两层解耦**维护项目 API 文档：
 
-1. **手写语义与边界**保留在 [成员对接接口清单](../INTERFACES.md)（架构分层、接入约束、快照结构、存档 v16 契约与禁止事项）。
+1. **手写语义与边界**保留在 [成员对接接口清单](../INTERFACES.md)（架构分层、接入约束、快照结构、存档 v17 契约与禁止事项）。
 2. **精确签名与路由清单**由 [api_doc_extractor.py](../../tools/api_doc_extractor.py) 直接从源码抽取并写入本目录各页，通过 [sync_docs_generated.py](../../tools/sync_docs_generated.py) 与 `check_docs_health.py --check-generated` 零漂移校验。
 
 ## 一、API 文档分册索引

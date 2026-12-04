@@ -42,3 +42,4 @@
 
 - [旧背景切片布局](backgrounds/decoration_layout_20261129/README.md)
 - [历史远征分层与路旁清单](backgrounds/expedition_layers_20261129/README.md)
+- [历书历史产出错位复盘](docs/ui/almanac-production-history.md)
