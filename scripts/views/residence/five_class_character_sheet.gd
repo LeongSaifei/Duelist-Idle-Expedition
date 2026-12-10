@@ -44,13 +44,14 @@ static func choice(parent: Control, value: String, active: bool, callback: Calla
 	return button
 
 
-func build(parent: Control, id: String, profile: Dictionary, catalog: Dictionary, model: RefCounted, library: RefCounted, owned: bool) -> void:
+func build(parent: Control, id: String, profile: Dictionary, catalog: Dictionary, model: RefCounted, library: RefCounted, owned: bool, pin_portrait := false) -> void:
 	var split := HBoxContainer.new()
 	parent.add_child(split)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	UI.set_spacing(split, 22)
 	var left := VBoxContainer.new()
 	left.custom_minimum_size.x = 352
+	if pin_portrait: left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	UI.set_spacing(left, 0)
 	split.add_child(left)
 	var visual: String = model.class_visual(id)

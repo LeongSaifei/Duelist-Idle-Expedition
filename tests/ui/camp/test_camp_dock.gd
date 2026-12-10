@@ -947,9 +947,10 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 		"forage ui: all 4 seasonal pixel trees register clickable forage hit rects")
 	if dock.forage_layer.tree_rects.has("CherryTree01"):
 		var tree_pt: Vector2 = (dock.forage_layer.tree_rects["CherryTree01"] as Rect2).get_center()
-		dock.forage_layer.handle_click(tree_pt, false, dock)
-		check.call(forage_events.has("forage_chop"),
-			"forage ui: clicking CherryTree01 shakes canopy and emits forage_chop")
+		for click in 16:
+			dock.forage_layer.handle_click(tree_pt, false, dock)
+		check.call(forage_events.count("forage_chop") == 16,
+			"forage ui: every rapid click on CherryTree01 emits a chop without waiting")
 
 	var amb_hits := [0]
 	var zen_hits := [0]

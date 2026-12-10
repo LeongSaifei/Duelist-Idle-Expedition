@@ -132,7 +132,7 @@
   ],
   "battle": {
     "tempo": 1.6,
-    "wave_seconds": 30.0,
+    "wave_seconds": 250.0,
     "wave_pause": 1.2,
     "region_damp": 0.5,
     "level_hp_step": 0.09,

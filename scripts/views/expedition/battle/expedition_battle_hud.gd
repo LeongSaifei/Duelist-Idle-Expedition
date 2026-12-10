@@ -172,13 +172,15 @@ static func _build_hud(host: Control) -> void:
 	host.wave_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	wave_right.add_child(host.wave_label)
 
-	host.wave_timeout_warning = host._paper_label("", 11, UI.SEAL)
-	host.wave_timeout_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.wave_timeout_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	host.wave_timeout_warning.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	host.wave_timeout_warning.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.wave_timeout_warning.hide()
-	wave_right.add_child(host.wave_timeout_warning)
+	host.wave_countdown = host._paper_label("", 13, UI.INK)
+	host.wave_countdown.name = "WaveCountdown"
+	host.wave_countdown.custom_minimum_size.x = 76.0
+	host.wave_countdown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.wave_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	host.wave_countdown.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	host.wave_countdown.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	host.wave_countdown.hide()
+	wave_right.add_child(host.wave_countdown)
 
 	host.tug_of_war_bar = TugOfWarBar.new()
 	host.tug_of_war_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -906,7 +908,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		host.tug_of_war_bar.hide()
 		host.wave_bar.hide()
 		host.wave_label.hide()
-		host.wave_timeout_warning.hide()
+		host.wave_countdown.hide()
 		host.hud.show()
 		host.battle_view.set_camera_enabled(true)
 		_sync_camera_reset_state(host)
@@ -977,23 +979,31 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	var wave_elapsed  := float(snapshot.get("wave_elapsed", 0.0))
 	var wave_seconds  := float(snapshot.get("wave_seconds", 0.0))
 	var wave_left  := maxf(0.0, wave_seconds - wave_elapsed)
-	var resting := bool(snapshot.get("wave_pause", false)) and not bool(snapshot.get("finished", false))
-	var timeout_warn := wave_seconds > 0.0 and wave_left <= 5.0 and not resting and not bool(snapshot.get("finished", false))
+	var finished := bool(snapshot.get("finished", false))
+	var settlement: Dictionary = snapshot.get("settlement", {})
+	var resting := bool(snapshot.get("wave_pause", false)) and not finished
+	var show_countdown := wave_seconds > 0.0 and not resting and not finished and settlement.is_empty()
+	var timeout_warn := show_countdown and wave_left <= 5.0
 	_update_status_caption(host, snapshot, wave, waves, resting, timeout_warn)
-	host.wave_timeout_warning.visible = timeout_warn
-	if timeout_warn:
-		UI.set_copy(host.wave_timeout_warning, GameText.battle_ui("expedition_battle_hud.wave_timeout_warning") % ceili(wave_left))
+	host.wave_countdown.visible = show_countdown
+	if show_countdown:
+		var countdown: Label = host.wave_countdown
+		var caption := GameText.battle_ui("expedition_battle_hud.wave_countdown") % ceili(wave_left)
+		if countdown.text != caption:
+			UI.set_copy(countdown, caption)
+		var countdown_ink: Color = _alert_ink(host) if timeout_warn else host._hud_palette.ink
+		if UI.copy_ink(countdown) != countdown_ink:
+			UI.set_ink(countdown, countdown_ink)
 	if host._wave_fill != null:
 		host._wave_fill.bg_color = Color("d8684e") if timeout_warn else Color("e0c28a", 0.90)
 
 	var progress  := float(snapshot.get("progress", 0.0))
-	if bool(snapshot.get("finished", false)):
+	if finished:
 		progress = 1.0
 	# Hide the thin wave progress bar on single-wave duels so only the boss bar sits cleanly at top!
 	host.wave_bar.visible = waves > 1
 	host.wave_bar.value = clampf(progress, 0.0, 1.0) * 100.0
 
-	var settlement: Dictionary = snapshot.get("settlement", {})
 	var live  := settlement.is_empty()
 	host.battle_view.set_camera_enabled(live)
 	_sync_ally_strip(host, snapshot.get("units", []), live)
@@ -1023,7 +1033,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		host.corner_left_dock.visible = live_controls
 	if host.corner_right_dock != null:
 		host.corner_right_dock.visible = live_controls
-	host.abort_button.visible = live_controls and not host._is_paused
+	host.abort_button.visible = live_controls
 	host.speed_button.visible = live_controls and not host._is_paused
 	host.pause_button.visible = live_controls
 	if host.gunbai_button != null:
@@ -1183,9 +1193,8 @@ static func _apply_battle_palette(host: Control, map_data: Dictionary) -> void:
 	var text_shadow := Color(0.05, 0.03, 0.02, 0.76) if dark_ui else Color(1.0, 0.97, 0.90, 0.90)
 	var text_halo := Color(0.06, 0.05, 0.04, 0.70) if dark_ui else Color(0.98, 0.95, 0.88, 0.78)
 	UI.set_ink(host.stage_label, palette.ink)
-	UI.set_ink(host.wave_timeout_warning, _alert_ink(host))
 	UI.set_ink(host.wave_title, _action_accent(host))
-	for lbl in [host.stage_label, host.wave_label, host.wave_timeout_warning, host.wave_title]:
+	for lbl in [host.stage_label, host.wave_label, host.wave_countdown, host.wave_title]:
 		lbl.add_theme_color_override("font_shadow_color", text_shadow)
 		lbl.add_theme_color_override("font_outline_color", text_halo)
 		lbl.add_theme_constant_override("outline_size", 2)

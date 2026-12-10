@@ -703,7 +703,7 @@ static func starting_state(seed_value := 0) -> Dictionary:
 			"stats": {"smelts": 0, "inscriptions_forged": 0, "oils_brewed": 0, "oil_wins": 0},
 		},
 		"camp_hub": {"caravan_day": 0, "caravan_bought": [], "ritual_day": 0, "ritual_id": "", "decree": "harvest", "feast_seq": 0, "last_feast": {}},
-		"camp_forage": {"day": 1, "chop_today": 0, "fish_today": 0, "leaf_today": 0, "fresh_fish": 0, "cat_fed_day": 0, "wish_day": 0, "total_chops": 0, "total_catches": 0, "caught_species": {}, "collected_woods": {}, "fish_bag": {}, "locked_fish": [], "released_kings": [], "fish_gifted_day": {}},
+		"camp_forage": {"day": 1, "fish_today": 0, "leaf_today": 0, "fresh_fish": 0, "cat_fed_day": 0, "wish_day": 0, "total_chops": 0, "total_catches": 0, "caught_species": {}, "collected_woods": {}, "fish_bag": {}, "locked_fish": [], "released_kings": [], "fish_gifted_day": {}},
 		"inventory": {
 			"items": {},
 			"discovered": [],

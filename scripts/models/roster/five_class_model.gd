@@ -33,7 +33,13 @@ func sync_profiles() -> void:
 			state.five_class.training.erase(m.id)
 
 func party_cap() -> int:
-	return 2 + int(state.camp) if state.has("five_class") else super()
+	return int(Rules.book.camp_progression.party_slots[int(state.camp) - 1]) if state.has("five_class") else super()
+
+func camp_cap() -> int:
+	return Rules.fire_cap(state) if state.has("five_class") else super()
+
+func camp_at_maximum() -> bool:
+	return int(state.camp) == Rules.building_max("fire") if state.has("five_class") else super()
 
 func party_budget() -> int:
 	return 99 if state.has("five_class") else super()
@@ -60,15 +66,37 @@ func _allowed(action: String) -> bool:
 		return not action.begins_with("five_")
 	return action not in ["upgrade", "forge", "breakthrough", "awaken", "spec", "recruit", "talent", "camp", "lobby"]
 
-func five_reward(region: int, stage: int, first: bool) -> Dictionary:
+func five_reward(region: int, stage: int, first: bool, day := -1) -> Dictionary:
 	var band := Rules.band(region)
-	return {"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood":0, "metals":0, "xp":int(Rules.book.income.xp[band]), "materials":Rules.stage_materials(region,stage,first)}
+	var wood := Rules.first_clear_wood(region, stage) if first else _repeat_wood_reward(band, _utc_day() if day < 0 else day)
+	return {
+		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": wood, "metals": 0,
+		"xp": int(Rules.book.income.xp[band]), "materials": Rules.stage_materials(region, stage, first),
+	}
+
+static func _utc_day() -> int:
+	return floori(Time.get_unix_time_from_system() / 86400.0)
+
+func _repeat_wood_reward(band: int, day: int) -> int:
+	if band != Rules.band(state.unlocked): return 0
+	var f: Dictionary = state.five_class
+	var wood: Dictionary = Rules.book.income.expedition_wood
+	if day < int(f.repeat_wood_day): return 0
+	if day == int(f.repeat_wood_day) and int(f.repeat_wood_wins) >= int(wood.repeat_daily_wins): return 0
+	return int(wood.repeat)
 
 func five_victory(region: int, stage: int, team: int, mutual: bool) -> Dictionary:
-	var first := not expedition_cleared(Data.stage_id(region,stage))
-	var payout := five_reward(region, stage, first)
+	var first := not expedition_cleared(Data.stage_id(region, stage))
+	var day := _utc_day()
+	var payout := five_reward(region, stage, first, day)
+	if not first and int(payout.wood) > 0:
+		var f: Dictionary = state.five_class
+		if day > int(f.repeat_wood_day):
+			f.repeat_wood_day = day
+			f.repeat_wood_wins = 0
+		f.repeat_wood_wins += 1
 	# Use the shared settlement once so news, supplies, loot and achievement progress still apply.
-	var credited := grant_expedition_reward(int(payout.gold), 0, 0, region, stage, mutual, payout.materials)
+	var credited := grant_expedition_reward(int(payout.gold), int(payout.wood), 0, region, stage, mutual, payout.materials)
 	payout.merge(credited, true)
 	if not first and Rules.band(region) == Rules.band(state.unlocked):
 		state.five_class.repeats=(int(state.five_class.repeats)+1)%6
@@ -86,16 +114,17 @@ func five_victory(region: int, stage: int, team: int, mutual: bool) -> Dictionar
 func five_reward_text(payout: Dictionary) -> String:
 	var bundle: Dictionary = payout.materials.duplicate()
 	bundle.gold = int(payout.gold)
+	bundle.wood = int(payout.wood)
 	return CopyFormat.meta(GameText.five_class("reward.xp") % int(payout.xp), CopyFormat.resource_bundle(bundle))
 
 func grant_team_xp(team: int, amount: int) -> void:
 	var f: Dictionary = state.five_class
 	for id in party_of(team):
-		Rules.add_xp(member_by_id(id), f.members[id], amount)
+		Rules.add_xp(member_by_id(id), f.members[id], amount, int(state.camp))
 	for id in f.training:
 		if int(f.training[id]) == team and id not in state.party and id not in state.party_b:
 			var rate := 0.75 if int(f.buildings.training) == 3 else 0.5
-			Rules.add_xp(member_by_id(id), f.members[id], floori(amount * rate))
+			Rules.add_xp(member_by_id(id), f.members[id], floori(amount * rate), int(state.camp))
 
 func combat_mods_for(member_id: String, team := -1) -> Dictionary:
 	var mods := super(member_id, team)
@@ -134,7 +163,7 @@ func _produce(seconds: float) -> Dictionary:
 	var f: Dictionary = state.five_class
 	var band := Rules.band(state.unlocked)
 	var totals := {"gold":0,"wood":0}
-	var rates := [int(Rules.book.income.gold[band]),int(Rules.book.income.wood[band])]
+	var rates := [int(Rules.book.income.gold[band]), _wood_hourly_income(band, int(state.camp))]
 	state.game_seconds += seconds
 	for i in 2:
 		var key := "gold" if i == 0 else "wood"
@@ -174,9 +203,14 @@ func apply_offline(now: int) -> Dictionary:
 	sync_profiles()
 	return result
 
-func class_hourly_income() -> Dictionary:
+func _wood_hourly_income(band: int, fire: int) -> int:
+	var bonus := int(Rules.book.camp_progression.wood_bonus_pct[fire - 1])
+	return roundi(float(Rules.book.income.wood[band]) * (100 + bonus) / 100.0)
+
+func class_hourly_income(fire := -1) -> Dictionary:
 	var bracket := Rules.band(state.unlocked)
-	var rates := {"gold":int(Rules.book.income.gold[bracket]), "wood":int(Rules.book.income.wood[bracket])}
+	var camp := int(state.camp) if fire < 1 else fire
+	var rates := {"gold": int(Rules.book.income.gold[bracket]), "wood": _wood_hourly_income(bracket, camp)}
 	for raw: String in Rules.RAW:
 		rates[raw] = int(Rules.book.materials.gather[bracket]) * int(Rules.book.materials.yield_factor[raw]) if raw == state.five_class.gather else 0
 	return rates
@@ -189,6 +223,7 @@ func class_snapshot() -> Dictionary:
 	for m in state.roster: rows[m.id]=m.duplicate(true)
 	return {"gold":state.gold,"wood":state.wood,"materials":state.materials.duplicate(),"unlocked":state.unlocked,"band":Rules.band(state.unlocked),"roster":rows,
 		"party":state.party.duplicate(),"party_b":state.party_b.duplicate(),"cleared":state.cleared.duplicate(),
+		"rates":class_hourly_income(),"party_cap":party_cap(),
 		"five_class":state.five_class.duplicate(true),"candidates":Rules.candidates(state)}
 
 func class_roster_ids() -> Array:
@@ -206,7 +241,9 @@ func class_recruit_profile(id: String, next_level := false) -> Dictionary:
 	if member.is_empty():
 		member = Rules.member(id, Rules.recruit_level(state.roster))
 	if next_level:
-		if int(member.level) >= 30: return {}
+		var profile := Rules.profile(member, state.five_class)
+		if int(member.level) >= 30 or (int(member.level) >= int(profile.level_cap)
+				and int(member.level) < 10 + 10 * int(profile.breaks)): return {}
 		member = member.duplicate()
 		member.level = int(member.level) + 1
 	return Rules.profile(member, state.five_class)

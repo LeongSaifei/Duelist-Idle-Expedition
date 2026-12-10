@@ -20,8 +20,10 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	if not f.get("direct" if old else "first_used") is bool or not Format.whole(f.get("refresh_at"),0,4102444800) or not Format.whole(f.get("oil"),0,1000000000): return false
 	for key in Rules.book.buildings:
 		var minimum := 0 if key in ["tent","training"] else 1
-		if not Format.whole(f.buildings.get(key),minimum,3): return false
-		if key != "fire" and f.buildings[key] > f.buildings.fire: return false
+		var legacy_fire: bool = int(f.version) < Rules.FIRE_REBALANCE_VERSION
+		var maximum := 3 if legacy_fire else Rules.building_max(key)
+		if not Format.whole(f.buildings.get(key), minimum, maximum): return false
+		if legacy_fire and key != "fire" and f.buildings[key] > f.buildings.fire: return false
 	if result.camp != f.buildings.fire or f.members.size() != result.roster.size(): return false
 	for key in Rules.book.roles:
 		if not old: break
@@ -52,6 +54,8 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		if not Format.whole(f.uses[i],0,3) or not Format.whole(f.assignments[i],-1,49): return false
 		if not (f.fraction[i] is float or f.fraction[i] is int) or not is_finite(f.fraction[i]) or f.fraction[i]<0 or f.fraction[i]>=1: return false
 	if not old and not _valid_items(f): return false
+	if int(f.version) >= 6 and (not Format.whole(f.get("repeat_wood_day"), 0, 10000000)
+			or not Format.whole(f.get("repeat_wood_wins"), 0, 10000000)): return false
 	result.five_class = f.duplicate(true)
 	if f.version >= 3:
 		if f.get("gather") not in Rules.RAW or not f.get("gather_fraction") is Dictionary: return false
@@ -113,7 +117,7 @@ static func _valid_items(f: Dictionary) -> bool:
 
 ## JSON numbers decode as floats. Keep identifiers and rank counters integral after loading.
 static func _integer_fields(f: Dictionary) -> void:
-	for key in ["version","serial","repeats","oil","refresh_at"]: f[key]=int(f[key])
+	for key in ["version","serial","repeats","oil","refresh_at","repeat_wood_day","repeat_wood_wins"]: f[key]=int(f[key])
 	for key in ["uses","assignments","claimed"]:
 		for i in f[key].size(): f[key][i]=int(f[key][i])
 	for key in f.buildings: f.buildings[key]=int(f.buildings[key])

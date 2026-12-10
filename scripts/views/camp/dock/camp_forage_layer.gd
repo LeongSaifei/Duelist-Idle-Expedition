@@ -214,9 +214,6 @@ func handle_click(local_pos: Vector2, right_click: bool, dock: Control) -> bool:
 		var r: Rect2 = tree_rects[tname]
 		if r.has_point(local_pos):
 			var now_ms := Time.get_ticks_msec()
-			var cd := int(ForageContract.limits().get("chop_cooldown_ms", 420))
-			if now_ms - _last_chop_ms < cd:
-				return true
 			if now_ms - _last_chop_ms > 2400:
 				_chop_combo = 0
 			_last_chop_ms = now_ms
@@ -258,22 +255,13 @@ func show_action_feedback(feedback: Dictionary, anchor_override := Vector2.ZERO)
 			var wood := int(feedback.get("wood", 0))
 			var find_name := String(feedback.get("find_name", ""))
 			var pos := anchor_override if anchor_override != Vector2.ZERO else _last_tree_pos(String(feedback.get("tree", "cherry")))
-			var text := ""
+			var text := GameText.camp_ui("camp_forage.float.wood") % wood
 			var col := Color("f2d99a")
-			if not find_name.is_empty() and wood > 0:
+			if not find_name.is_empty():
 				text = GameText.camp_ui("camp_forage.float.wood_find") % [find_name, wood]
 				col = Color(String(feedback.get("find_color", "f7d47c")))
-			elif wood > 0:
-				text = GameText.camp_ui("camp_forage.float.wood") % wood
-			elif not find_name.is_empty():
-				text = GameText.camp_ui("camp_forage.float.fish_new") % find_name
-				col = Color(String(feedback.get("find_color", "f7d47c")))
-			else:
-				text = GameText.camp_ui("camp_forage.float.wood_rest")
-				col = Color("c9c0b0")
 			_push_float(pos - Vector2(0.0, 14.0), text, col)
-			if wood > 0:
-				_spawn_motes(pos, wood_target_pos, Color("d4a46a"), mini(4, 1 + int(bool(feedback.get("combo", false)))))
+			_spawn_motes(pos, wood_target_pos, Color("d4a46a"), mini(4, 1 + int(bool(feedback.get("combo", false)))))
 		"fish":
 			var fname := String(feedback.get("fish_name", ""))
 			var rar := String(feedback.get("rarity", "common"))
