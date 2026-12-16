@@ -12,6 +12,8 @@ var hits := []
 var now := 0
 var terrain: RefCounted
 var bosses := {}
+var healing: Array[Dictionary] = []
+var record_healing := false
 
 func bind_wave(bodies: Dictionary, party_profiles: Dictionary) -> void:
 	var old:=units
@@ -31,7 +33,7 @@ func bind_wave(bodies: Dictionary, party_profiles: Dictionary) -> void:
 		var p:Dictionary=profiles[id]
 		if not actors.has(id):
 			var early:=1.5 if p.job in ["mage","cleric"] and p.paths[0]==2 else 0.0
-			actors[id]={"energy":float(CATALOG.data.roles[p.job].energy[0])+(4+2*p.ti if p.trinket==0 else 0),"skill_at":roundi((CATALOG.data.heroes[p.id].cd/2.0-early)*HZ),"full_at":-1,"reserve":0.0,"swings":0,"hits":0}
+			actors[id]={"energy":float(CATALOG.data.roles[p.job].energy[0])+(p.ti if p.trinket==0 else 0),"skill_at":roundi((CATALOG.data.heroes[p.id].cd/2.0-early)*HZ),"full_at":-1,"reserve":0.0,"swings":0,"hits":0}
 		actors[id].merge({"target":"","streak":0,"combo":0,"bonus":false},true)
 		u.next_release_tick=u.interval_ticks
 		if now==0 and p.job=="knight" and p.paths[0]==2:
@@ -41,12 +43,12 @@ func bind_wave(bodies: Dictionary, party_profiles: Dictionary) -> void:
 
 func ratio(u: Dictionary) -> float: return float(u.hp)/float(u.max_hp)
 func dist(u: Dictionary,v: Dictionary) -> float: return u.position.distance_to(v.position)
-func passive(u: Dictionary) -> bool: return profiles.has(u.id) and profiles[u.id].level>=11
+func passive(u: Dictionary) -> bool: return profiles.has(u.id) and profiles[u.id].level>=CATALOG.data.income.time.passive
 
 func near(u: Dictionary, friendly: bool, radius := INF) -> Array:
 	var found: Array=[]
 	for v in units.values():
-		if v.hp>0 and (u.team==v.team)==friendly and dist(u,v)<=radius: found.append(v)
+		if v.hp>0 and not v.get("untargetable",false) and (u.team==v.team)==friendly and dist(u,v)<=radius: found.append(v)
 	found.sort_custom(func(a,b):return dist(u,a)<dist(u,b) if not is_equal_approx(dist(u,a),dist(u,b)) else String(a.id)<String(b.id))
 	return found
 
@@ -64,6 +66,12 @@ func reach(u: Dictionary) -> Array:
 func guard(u: Dictionary) -> Dictionary:
 	for f in near(u,true):
 		if f.id!=u.id and profiles.get(f.id,{}).get("id","")==profiles[u.id].guard: return f
+	if profiles[u.id].id in ["s8","cleric4"]:
+		var friends := allies(u)
+		for friend: Dictionary in friends:
+			for enemy: Dictionary in units.values():
+				if enemy.hp > 0 and enemy.team != u.team and enemy.target_id == friend.id: return friend
+		if not friends.is_empty(): return friends[0]
 	for f in near(u,true):
 		if f.id!=u.id: return f
 	return u
@@ -115,7 +123,7 @@ func shield(u: Dictionary,v: Dictionary,amount: float,t: float,kind: String) -> 
 
 func aid_mult(u: Dictionary,v: Dictionary) -> float:
 	var p:Dictionary=profiles.get(u.id,{})
-	var out:=1.0+(4+2*int(p.get("ti",0)))/100.0 if p.get("trinket",-1)==2 else 1.0
+	var out:=1.0+float(p.get("ti",0))/100.0 if p.get("trinket",-1)==2 else 1.0
 	return out*(1.1 if u.id!=v.id and profiles.get(v.id,{}).get("armor",-1)==2 else 1.0)
 
 func heal(u: Dictionary,v: Dictionary,amount: float,store := false) -> float:
@@ -123,6 +131,8 @@ func heal(u: Dictionary,v: Dictionary,amount: float,store := false) -> float:
 	amount*=aid_mult(u,v)
 	var actual:=minf(amount,v.max_hp-v.hp)
 	v.hp+=actual
+	if record_healing and actual > 0.0:
+		healing.append({"source_id":u.id, "target_id":v.id, "from":u.position, "position":v.position, "amount":actual})
 	if store and passive(u) and profiles[u.id].id=="cleric":
 		actors[u.id].reserve=minf(u.damage*0.8,actors[u.id].reserve+(amount-actual)*0.5)
 	return actual
@@ -248,7 +258,7 @@ func before_skills() -> void:
 	if now==8*HZ and not profiles.is_empty():
 		var u:Dictionary=units[profiles.keys()[0]]
 		var friends:=allies(u)
-		if profiles[u.id].tent>0 and not friends.is_empty(): heal(friends[0],friends[0],friends[0].max_hp*(0.02+0.02*profiles[u.id].tent))
+		if profiles[u.id].tent>0 and not friends.is_empty(): heal(friends[0],friends[0],friends[0].max_hp*float(CATALOG.data.camp_progression.tent_pct[int(profiles[u.id].tent)])/100.0)
 
 func tick_skills() -> void:
 	for id in profiles:
@@ -385,6 +395,7 @@ func cast_tech(u: Dictionary,v: Dictionary,friends: Array) -> void:
 			for e in group:
 				if not bosses.has(e.id): reposition(e,e.position.move_toward(u.position,minf(1,maxf(0,dist(u,e)-0.65))))
 				strike(u,e,x,"tech" if e==group[0] else "splash")
+			if not group.is_empty(): shield(u,u,0.075*u.max_hp,3,"tech")
 			if group.size()==2 and passive(u): shield(u,u,0.05*u.max_hp,3,"unique")
 		"knight4":
 			tag(u,"blocks",3,x)
@@ -660,7 +671,7 @@ func mitigate(entry: Dictionary,v: Dictionary) -> float:
 	var armor:=float(t.get("def",v.get("armor",0)))
 	if get_tag(v,"thorns")!=null: armor+=20
 	if t.get("job","")=="rogue" and t.paths[0]==2 and now<=6*HZ: armor+=10
-	amount*=100.0/(100.0+maxf(0,armor-float(get_tag(v,"breach",0))))
+	amount*=100.0/(100.0+maxf(0,armor-float(get_tag(v,"breach",0))-float(u.get("armor_penetration",0))))
 	if not t.is_empty() and direct:
 		var a:Dictionary=actors[v.id]
 		var mult:=1.0

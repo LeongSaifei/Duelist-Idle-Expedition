@@ -27,8 +27,8 @@ static func _stats(member: Dictionary, arch: String, mods: Dictionary) -> Dictio
 		var stats := {"hp": float(p.hp), "damage": float(p.atk), "armor": float(p.def),
 			"range": float(p.range), "attack_interval": float(p.interval), "oil": bool(mods.get("five_oil", false))}
 		if arch == "cleric":
-			stats.heal_base = Priest.HEAL * float(p.atk) / float(Five.book.heroes[member.id].atk)
-			stats.attack_interval = Priest.INTERVAL
+			stats.projectile_speed = float(Config.classes().mage.projectile_speed)
+			stats.windup = float(Config.classes().mage.windup)
 		return stats
 	# Pre-five-class saves use their original growth values, without effective-HP conversion.
 	var base := Mapper.baseline(Mapper.battle_class(arch))
@@ -59,6 +59,7 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 	if party.is_empty() or party.size() != placements.size():
 		return _invalid()
 	var players := []
+	var profiles := {}
 	var seen := {}
 	var occupied := {}
 	var total := 0
@@ -77,6 +78,10 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 		var held := Expedition.terrain_at(map_data, cell) == "F" or bool(fixed.get(id, false))
 		if held and not Expedition.is_ranged_class(cid):
 			return _invalid()
+		if member.has("five"):
+			var profile: Dictionary = member.five.duplicate(true)
+			profile.oil = bool(unit_mods.get(id, {}).get("five_oil", false))
+			profiles["p%d" % players.size()] = profile
 		players.append({"id": "p%d" % players.size(), "hero_id": id, "class_id": cid,
 			"visual": Expedition.hero_visual_id(id, arch, slots), "cell": cell, "team": "red",
 			"position": Vector2(cell) + Vector2.ONE * 0.5, "fixed": held,
@@ -105,5 +110,5 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 				"is_boss": boss, "stats": stats})
 		waves.append({"enemies": enemies})
 	return {"ok": true, "errors": errors, "expedition": true, "map": map_data,
-		"placements": players, "classes": _classes(), "templates": templates, "waves": waves,
+		"placements": players, "profiles": profiles, "classes": _classes(), "templates": templates, "waves": waves,
 		"rules": {"default_seed": random_seed, "total_ticks": 36000, "timeout": 600}}

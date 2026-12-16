@@ -32,7 +32,7 @@ func _initialize() -> void:
 		var solo := Setup.build(0, [id], [member], 1, {id: Vector2i.ZERO}, state.slots, {})
 		check(solo.ok and solo.placements[0].hero_id == id, "individual identity")
 		if member.archetype == "cleric":
-			check(solo.placements[0].stats.heal_base == 12.0, "individual healing")
+			check(solo.profiles.p0.id == id and solo.placements[0].stats.attack_interval == member.five.interval, "individual healing")
 	var layouts := {}
 	var waves := 0
 	var enemies := 0
@@ -66,7 +66,7 @@ func _initialize() -> void:
 		bridges += int(not rails.is_empty())
 		check(setup.map.terrain.size() == int(map.height) and setup.map.deployment == map.deployment, "map")
 		var players: Array = setup.placements
-		check(players[1].class_id == "priest" and players[1].stats.get("heal_base") == 12.0, "priest")
+		check(players[1].class_id == "priest" and setup.profiles.p1.job == "cleric" and not players[1].stats.has("heal_base"), "priest")
 		check(players[2].stats.oil and players[3].stats.damage != players[4].stats.damage, "independent stats")
 		for i in party.size():
 			var p: Dictionary = roster[i].five
@@ -97,11 +97,54 @@ func _initialize() -> void:
 				check(enemy.stats.armor == 3 * Expedition.region_of(stage) + (4 if enemy.is_boss else 0), "armor")
 	print([layouts.size(), waves, enemies, bridges, fixed])
 	check([layouts.size(), waves, enemies, bridges, fixed] == [13, 140, 390, 31, 13], "campaign coverage")
+	_progression_skills()
 	_fresh_party()
 	_deployment()
 	_playback(party, roster, state.slots)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
+
+
+func _progression_skills() -> void:
+	# Durable targets let the real clock run past the energy and cooldown gates.
+	for role: String in Setup.Five.book.roles:
+		var state := Setup.Five.fresh()
+		var party: Array = Setup.Five.book.roles[role].ids.duplicate()
+		var roster := []
+		for id: String in party:
+			var member := Setup.Five.member(id, 85)
+			var dev := Setup.Five.development(85)
+			dev.tech = 5
+			dev.ult = 5
+			dev.paths = [1,2]
+			state.five_class.members[id] = dev
+			dev.items.trinket = Setup.Five.new_item(state.five_class,"trinket",0,2,role)
+			member.five = Setup.Five.profile(member, state.five_class)
+			roster.append(member)
+		var cells := Expedition.resolve_placements(Expedition.map_of(0),party,roster,state.slots)
+		var setup := Setup.build(0,party,roster,7,cells,state.slots,{})
+		for enemy: Dictionary in setup.waves[0].enemies:
+			enemy.stats.hp = 1000000.0
+			enemy.stats.damage = 1.0
+		var sim := Sim.new()
+		check(sim.start_wave(setup,0).is_empty() and sim.class_combat != null, "v2 roster " + role)
+		if sim.class_combat == null: continue
+		for i in party.size():
+			var key := "p%d" % i
+			var actor: Dictionary = sim.class_combat.actors[key]
+			check(actor.energy == Setup.Five.book.roles[role].energy[0] + 9, "trinket energy " + party[i])
+			actor.energy = 100.0
+			var unit: Dictionary = sim._units_by_id[key]
+			unit.hp *= 0.35
+		for tick in 900:
+			if sim.get_status() != "running": break
+			sim.step()
+		for i in party.size():
+			var key := "p%d" % i
+			var actor: Dictionary = sim.class_combat.actors[key]
+			check(actor.swings > 0 and actor.skill_at > 600, "basic and tech " + party[i])
+			check(actor.energy < 100 or actor.full_at > 0, "ultimate used or waiting for condition " + party[i])
+			check(sim.class_combat.profiles[key].id == party[i] and sim.class_combat.passive(sim._units_by_id[key]), "passive " + party[i])
 
 
 func _deployment() -> void:

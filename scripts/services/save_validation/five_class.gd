@@ -32,10 +32,10 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		if not Format.whole(gear.get("weapon"),0,6) or not Format.whole(gear.get("armor"),0,4): return false
 	for member in result.roster:
 		var d: Variant = f.members.get(member.id)
-		if not d is Dictionary or Rules.job(member.id) != member.archetype or member.level > 30: return false
+		if not d is Dictionary or Rules.job(member.id) != member.archetype or member.level > (100 if f.version >= 8 else 30): return false
 		if not old and not _valid_member(d,f,int(member.level),member.id): return false
 		for key in (["copies","xp","tech","ult","weapon","armor","trinket"] if old else ["copies","xp","tech","ult"]):
-			var limits: Array = {"copies":[1,9],"xp":[0,639 if old else 7000],"tech":[0,3 if old else 5],"ult":[0,3 if old else 5],"weapon":[0,1],"armor":[0,2],"trinket":[0,4]}[key]
+			var limits: Array = {"copies":[1,9],"xp":[0,639 if old else (231561 if f.version >= 8 else 7000)],"tech":[0,3 if old else 5],"ult":[0,3 if old else 5],"weapon":[0,1],"armor":[0,2],"trinket":[0,4]}[key]
 			if not Format.whole(d.get(key), limits[0], limits[1]): return false
 		if not d.get("paths") is Array or d.paths.size()!=2: return false
 		for n in d.paths:
@@ -56,6 +56,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	if not old and not _valid_items(f): return false
 	if int(f.version) >= 6 and (not Format.whole(f.get("repeat_wood_day"), 0, 10000000)
 			or not Format.whole(f.get("repeat_wood_wins"), 0, 10000000)): return false
+	if int(f.version) >= 8 and not _valid_clock(f): return false
 	result.five_class = f.duplicate(true)
 	if f.version >= 3:
 		if f.get("gather") not in Rules.RAW or not f.get("gather_fraction") is Dictionary: return false
@@ -66,8 +67,27 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	_integer_fields(result.five_class)
 	return true
 
+static func _valid_clock(f: Dictionary) -> bool:
+	if not f.get("clock") is Dictionary: return false
+	var clock: Dictionary = f.clock
+	if not Format.whole(clock.get("day"),0,10000000): return false
+	if typeof(clock.get("seconds")) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(clock.seconds) or clock.seconds < 0 or clock.seconds > 36000: return false
+	for key in ["wins","xp"]:
+		if not clock.get(key) is Array or clock[key].size() != 2: return false
+	for wins in clock.wins:
+		if not Format.whole(wins,0,10000000): return false
+	for xp in clock.xp:
+		if typeof(xp) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(xp) or xp < 0 or xp >= 1: return false
+	if not clock.get("bench") is Dictionary or not clock.get("drops") is Dictionary: return false
+	for id in clock.bench:
+		if not f.members.has(id) or not Format.whole(clock.bench[id],0,99): return false
+	for raw in Rules.RAW:
+		if not Format.whole(clock.drops.get(raw),0,31): return false
+	return f.training.size() <= int(Rules.book.camp_progression.training_slots[int(f.buildings.training)])
+
 static func _valid_member(d: Dictionary,f: Dictionary,level: int,id: String) -> bool:
-	if not Format.whole(d.get("breaks"),0,2) or level>10+10*d.breaks: return false
+	var step := 20 if f.version >= 8 else 10
+	if not Format.whole(d.get("breaks"),0,4 if f.version >= 8 else 2) or level>step*(1+d.breaks): return false
 	if not d.get("spent") is Dictionary or not d.get("items") is Dictionary or not d.get("enhance") is Dictionary: return false
 	if not d.get("guard","") is String or (d.get("guard","")!="" and (not f.members.has(d.guard) or d.guard==id)): return false
 	for skill in ["tech","ult"]:
@@ -108,7 +128,7 @@ static func _valid_items(f: Dictionary) -> bool:
 		if not uid is String or not uid.is_valid_int() or int(uid)<1 or int(uid)>f.serial: return false
 		var item: Variant=f.inventory[uid]
 		if not item is Dictionary or item.get("slot") not in Rules.SLOTS or not Format.whole(item.get("q"),0,2): return false
-		if not item.get("locked",false) is bool: return false
+		if not item.get("gift",false) is bool or not item.get("locked",false) is bool: return false
 		if not Format.whole(item.get("style"),0,1 if item.slot=="weapon" else 2): return false
 		if item.slot=="weapon" and not Rules.book.roles.has(item.get("job")): return false
 	for n in f.claimed:

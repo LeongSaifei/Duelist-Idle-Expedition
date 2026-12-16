@@ -161,7 +161,7 @@ func is_available() -> bool:
 
 
 func _payout(first: bool) -> Dictionary:
-	if model.state.has("five_class"): return model.five_reward(Expedition.region_of(stage_index),Expedition.stage_of(stage_index),first)
+	if model.state.has("five_class"): return model.five_reward(Expedition.region_of(stage_index),Expedition.stage_of(stage_index),first,-1,team)
 	return Expedition.reward_for(stage_index,first)
 
 
@@ -269,7 +269,7 @@ func map_presentation() -> Dictionary:
 	for i in Expedition.total_stages():
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
 		var entry := Expedition.map_location(i, cleared)
-		if model.state.has("five_class"): entry.reward = model.five_reward(Expedition.region_of(i),Expedition.stage_of(i),not cleared)
+		if model.state.has("five_class"): entry.reward = model.five_reward(Expedition.region_of(i),Expedition.stage_of(i),not cleared,-1,team)
 		var stage_gate := _stage_gate(i)
 		var gate := stage_gate if selection.ok else selection
 		var assignment: Dictionary = assignments.get(i, {})

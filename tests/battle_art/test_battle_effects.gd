@@ -99,6 +99,7 @@ func run() -> void:
 	check(battle._impact_particles.is_empty() and not battle.is_processing(), "hidden view stays quiet")
 	battle.clear()
 	battle.show()
+	battle.camera_enabled = false
 	_check_dynamic_lighting(battle, map)
 	battle.clear()
 	_check_impact_layers(battle, map)
@@ -108,6 +109,13 @@ func run() -> void:
 	print("BATTLE_EFFECTS_RESULT failures=",failures)
 	quit(int(failures > 0))
 
+# Freeze tracking for screen-space comparisons. Running combat commits lights and
+# sprite uniforms on the presentation frame following snapshot submission.
+func _submit_frame(battle: Battle, state: Dictionary) -> void:
+	battle.set_snapshot(state)
+	battle._process(0.0)
+
+
 func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 	var caster := {"id":"caster","visual":"Monsters/Inferno/FireImp","hp":100,"max_hp":100,
 		"team":"red","position":Vector2(3,3),"target_id":"victim","phase":"windup","windup_progress":.72}
@@ -116,7 +124,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 	var nearby := {"id":"nearby","visual":"Humans/Knight/Guardian","hp":100,"max_hp":100,
 		"team":"red","position":Vector2(5.38,3.26)}
 	var state := {"wave":1,"map":map,"units":[caster,victim,nearby],"hits":[],"projectiles":[]}
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	var lights := battle._combat_light
 	check(lights.lights.size() == 1 and lights.lights[0].priority == 0, "held pose illuminates the stage before release")
 	var held: Vector2 = lights.lights[0].point
@@ -128,7 +136,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 		"release_index":1,"team":"red","kind":"arrow","target_id":"victim",
 		"position":Vector2(3.4,3),"launch_position":caster.position,"destination":victim.position}
 	state.projectiles = [projectile]
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	check(lights.lights.size() == 1 and lights.lights[0].priority == 1
 		and lights.lights[0].point.distance_to(held) < .01, "flight begins at the same anchor as the held light")
 	var ground: ShaderMaterial = battle._effects.materials.ground
@@ -138,7 +146,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 	var sent_end: Vector4 = ground.get_shader_parameter("combat_light_positions")[0]
 	check(sent_end.x > sent_start.x and is_equal_approx(sent_end.x, flight.x),
 		"the terrain uniform follows the projectile even when emitter count stays fixed")
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	check(lights.lights[0].point.is_equal_approx(flight) and flight.x > held.x,
 		"repeated snapshots preserve the interpolation clock")
 	state.projectiles = []
@@ -146,7 +154,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 		"release_index":1,"position":Vector2(4.8,3),"life":.50,"duration":.50,"aoe_radius":1.1,
 		"recipients":["victim"],"heavy":true,"heavy_recipients":["victim"]}
 	state.hits = [blast]
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	var bystander: ShaderMaterial = battle._sprites.nearby.material
 	check(lights.lights.size() == 1 and lights.lights[0].priority == 2 and lights.lights[0].point == blast.position,
 		"flight hands off to one burst at the recorded impact")
@@ -155,7 +163,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 	check(battle._reactions.victim.heavy and battle._reactions.victim.direction.x > 0.0,
 		"only the damaged actor recoils outward at the recorded intensity")
 	state.paused = true
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	var age: float = lights.bursts[100].age
 	battle._process(.1)
 	check(is_equal_approx(lights.bursts[100].age, age), "pause freezes the glow envelope")
@@ -164,7 +172,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 		var other := blast.duplicate()
 		other.serial = serial
 		state.hits.append(other)
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	check(lights.lights.size() == 6 and battle._effects.materials.ground.get_shader_parameter("combat_light_count") == 6
 		and battle._effects.materials.water.get_shader_parameter("combat_light_count") == 6, "ground and water share the capped emitter set")
 	battle.set_motion_enabled(false)
@@ -172,16 +180,16 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 		"reduced motion keeps low light and removes recoil and hitstop")
 	state.wave = 2
 	state.hits = []
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	check(lights.lights.is_empty() and lights.bursts.is_empty(), "wave transition drops bursts")
 	battle.hide()
 	check(not battle.is_processing() and battle._effects.materials.ground.get_shader_parameter("combat_light_count") == 0,
 		"hidden view clears lighting and stops advancing it")
 	state.hits = [blast]
 	blast.serial = 900
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	battle.show()
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	check(battle._combat_light.bursts.is_empty() and battle._ground_impacts.is_empty()
 		and battle._hit_marks[900].age >= blast.duration, "snapshots received while hidden never replay a burst")
 
@@ -191,7 +199,7 @@ func _check_impact_layers(battle: Battle, map: Dictionary) -> void:
 	var source := {"id":"fist","visual":"Humans/Monk/IronFist","team":"red","hp":100,"position":Vector2(3,3)}
 	var target := {"id":"target","visual":"Humans/Knight/Bulwark","team":"blue","hp":100,"max_hp":100,"position":Vector2(3.8,3)}
 	var state := {"wave":1,"map":map,"units":[source,target],"hits":[],"swings":{},"playback_speed":2.0}
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	var strike := {"serial":901,"kind":"melee","source_id":"fist","source_visual":source.visual,"release_index":1,
 		"target_id":"target","position":target.position,"life":.26,"incoming":Vector2.RIGHT,"heavy":true,"weight":1.3}
 	var stronger := strike.duplicate()
@@ -202,7 +210,7 @@ func _check_impact_layers(battle: Battle, map: Dictionary) -> void:
 	state.swings.fist = 1
 	source.release_index = 1
 	target.hp = 60
-	battle.set_snapshot(state)
+	_submit_frame(battle, state)
 	check(battle._shake_direction == Vector2.DOWN and is_equal_approx(battle._hitstop_remaining,.009),
 		"strongest contact determines the directional pulse and double speed shortens the pause")
 	check(battle._health_trails.target.current == .6 and battle._popups.front().age < 0.0,

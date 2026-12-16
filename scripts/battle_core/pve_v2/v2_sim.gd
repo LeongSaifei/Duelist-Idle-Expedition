@@ -160,6 +160,10 @@ var _priest_bosses: Dictionary = {}
 var _healers: Priest
 var _base_map: Dictionary = {}
 var _expedition := false
+
+func _uses_priest_ai(unit: Dictionary) -> bool:
+	return unit.get("class_id") == Priest.ID and (class_combat == null or not class_combat.profiles.has(unit.id))
+
 var _blocking_bosses := 0
 
 
@@ -273,15 +277,24 @@ func start_wave(setup: Dictionary, wave_index: int, options: Dictionary = {}) ->
 	_close_stage()
 	_reset_terrain()
 	_units = new_units
+	class_combat = null
+	if _expedition and not setup.get("profiles", {}).is_empty():
+		class_combat = preload("res://scripts/battle_core/point_circle/five_class_combat.gd").new()
+		class_combat.profiles = setup.profiles.duplicate(true)
+		class_combat.terrain = _terrain
+		class_combat.record_healing = true
+		class_combat.bosses = impact_bosses.duplicate()
 	var priests: Array[Dictionary] = []
 	for unit in new_units:
-		if unit["class_id"] == Priest.ID:
+		if _uses_priest_ai(unit):
 			priests.append(unit)
 	_healers = Priest.new(priests) if not priests.is_empty() else null
 	_artillery = artillery
 	_units_by_id = {}
 	for unit in _units:
 		_units_by_id[String(unit["id"])] = unit
+	if class_combat != null:
+		class_combat.bind_wave(_units_by_id, class_combat.profiles)
 	_projectiles = []
 	_events = []
 	_next_projectile_number = 1
@@ -450,7 +463,7 @@ func probe_unit(unit_id: String) -> Dictionary:
 	var edge := INF
 	var route: Dictionary = {"reachable": false, "distance": INF, "path": []}
 	var target_value = _units_by_id.get(target_id, null) if not target_id.is_empty() else null
-	var support: bool = unit["class_id"] == Priest.ID
+	var support := _uses_priest_ai(unit)
 	if support:
 		result["support"] = true
 	if target_value is Dictionary:
@@ -500,6 +513,11 @@ func _simulate_tick(tick: int) -> void:
 	_update_targets_and_movement(tick)
 	_begin_windups(tick)
 	var pending_damage: Array = []
+	if class_combat != null:
+		class_combat.before_skills()
+		_flush_skills(tick)
+		class_combat.tick_skills()
+		_flush_skills(tick)
 	_resolve_releases(tick, pending_damage)
 	if not _artillery.is_empty():
 		_step_artillery(tick, pending_damage)
@@ -511,6 +529,14 @@ func _simulate_tick(tick: int) -> void:
 		boss.step(self, tick, pending_damage)
 	_advance_projectiles(tick, pending_damage)
 	_apply_damage(pending_damage, tick)
+	if class_combat != null:
+		_flush_skills(tick)
+		class_combat.tick_ults()
+		_flush_skills(tick)
+		for event: Dictionary in class_combat.healing:
+			event.kind = Priest.HEAL_KIND
+			_emit(tick, "heal", event)
+		class_combat.healing.clear()
 	if _healers != null:
 		_healers.heal_after_damage(self, tick)
 	for boss in _warrior_bosses.values():
@@ -738,7 +764,7 @@ func _live_target_in_dict(projectile: Dictionary) -> Variant:
 
 
 func _unit_can_attack(unit: Dictionary, target: Dictionary) -> bool:
-	return (_healers == null or unit.get("class_id") != Priest.ID) and not bool(target.get("untargetable", false)) and super._unit_can_attack(unit, target)
+	return not _uses_priest_ai(unit) and not bool(target.get("untargetable", false)) and super._unit_can_attack(unit, target)
 
 
 func _fire_warrior_rain(source_id: String, destination: Vector2, radius: float, damage: float, tick: int) -> void:
@@ -752,6 +778,7 @@ func _fire_warrior_rain(source_id: String, destination: Vector2, radius: float, 
 
 
 func _attack_kind(unit: Dictionary) -> String:
+	if unit.class_id == Priest.ID and not _uses_priest_ai(unit): return "arrow"
 	if unit.has(MageBoss.MINION_SECONDARY_DAMAGE_FIELD):
 		return "fireball"
 	return super._attack_kind(unit)
@@ -857,9 +884,10 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 	_refresh_boss_obstacles()
 
 
-# Formal waves only use basic attacks. Resolve each recipient separately, including
-# multiple simultaneous impacts, before the parent records the damage and death.
+# The class resolver owns armor, shields and oil. Legacy parties use the basic formula.
 func _damage_amount(entry: Dictionary, target: Dictionary) -> float:
+	if class_combat != null:
+		return minf(float(target.hp), super._damage_amount(entry, target))
 	if not _expedition:
 		return super._damage_amount(entry, target)
 	var source: Dictionary = _units_by_id[entry.source_id]
@@ -995,7 +1023,7 @@ func _has_pending_team_damage(team: String) -> bool:
 ## 索敌：与父类同一骨架（attackable 带 -> bounded 路线带 -> stage 协议），
 ## 只把末尾的 RNG 抽样换成 _deterministic_pick()。
 func _select_enemy_id(unit: Dictionary, unit_index: int = -1) -> String:
-	if _healers != null and unit["class_id"] == Priest.ID:
+	if _healers != null and _uses_priest_ai(unit):
 		return Priest.select_target(self, unit)
 	if unit.get("boss") in [Artillery.PROFILE, TankBoss.PROFILE, PriestBoss.PROFILE, WarriorBoss.PROFILE, WarriorBoss.CLONE, "warrior_totem"]:
 		_stage_selected_attackable = false
@@ -1083,6 +1111,7 @@ func _select_enemy_id(unit: Dictionary, unit_index: int = -1) -> String:
 ##    稳定自然 id 键。禁止 atan2、禁止 RNG。
 func _begin_windups(tick: int) -> void:
 	for unit in _units:
+		if class_combat != null and class_combat.constrained(unit): continue
 		if float(unit["hp"]) <= 0.0:
 			continue
 		var phase := String(unit["phase"])
