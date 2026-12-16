@@ -1,4 +1,8 @@
 {
+  "trial.unavailable": "请在可写的五职业测试档中使用加速。",
+  "trial.first": "首通任一关后可得上阵经验",
+  "trial.xp": "上阵成员基础经验 +%d",
+  "trial.receipt": "测试结算 %d 小时　%s　%s",
   "panel.setup.1": "职业养成",
   "panel.setup.3": "返回居所",
   "panel.setup.4": "角色",

@@ -19,6 +19,7 @@ func check(condition: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	_trial_income()
 	var state := Setup.Five.fresh()
 	var party := ["knight", "cleric", "mage", "s11", "ranger"]
 	var roster := []
@@ -103,6 +104,32 @@ func _initialize() -> void:
 	_playback(party, roster, state.slots)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
+
+
+func _trial_income() -> void:
+	const Trial := preload("res://tools/expedition_trial.gd")
+	var model := Model.new()
+	var f: Dictionary = model.state.five_class
+	var start := model.export_state()
+	check(Trial.advance(model, -1).is_empty() and model.export_state() == start, "trial rejects unsupported intervals")
+	var first := Trial.advance(model, 1)
+	check(first.gold == 600 and first.wood == 120 and first.gathered == 2 and first.xp == 0, "trial before first clear")
+	check(model.state.cleared.is_empty() and model.member_by_id("rogue").level == 1, "trial never clears stages")
+	model.five_victory(0,1,0,false)
+	model.execute("five_gather","iron")
+	f.clock.seconds = 36000.0
+	f.clock.wins = [72,2]
+	var calendar := [model.state.last_seen, model.state.game_seconds, f.clock.day, f.clock.wins.duplicate(), f.clock.seconds]
+	var ten := Trial.advance(model, 10)
+	check(ten.gold == 6000 and ten.wood == 1200 and ten.gathered == 120 and ten.xp == 1000, "trial pays full effective production")
+	var month := Trial.advance(model, 300)
+	check(month.xp == 30000 and month.gathered == 3600 and month.gold == 180000, "trial uses selected raw material")
+	check(model.member_by_id("rogue").level == 20 and f.members.rogue.breaks == 0 and f.members.rogue.xp > 0,
+		"trial banks experience without buying breakthroughs")
+	check(calendar == [model.state.last_seen, model.state.game_seconds, f.clock.day, f.clock.wins, f.clock.seconds],
+		"trial leaves the calendar, daily budget and repeat count intact")
+	var saved := preload("res://scripts/services/save_store.gd").validate(JSON.parse_string(JSON.stringify(model.export_state())))
+	check(saved.has("five_class") and saved.five_class.members.rogue.xp == f.members.rogue.xp, "trial balance and XP survive reload")
 
 
 func _progression_skills() -> void:

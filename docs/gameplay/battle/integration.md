@@ -52,7 +52,9 @@
 
 ### 本地对照与计时
 
-运行 tools/launch-expedition-test.cmd 默认使用 v2，加参数 legacy 使用原同步核心。脚本只为当前进程配置 DUELIST_BATTLE_TEST、DUELIST_BATTLE_CORE、DUELIST_BATTLE_PROFILE。两组测试分别使用独立 APPDATA 和文件名。正常启动仍按原存档路径运行。
+运行 [独立远征测试](../../../tools/launch-expedition-test.cmd) 默认使用 v2，加参数 `legacy` 使用原同步核心。脚本只为当前进程配置 DUELIST_BATTLE_TEST、DUELIST_BATTLE_CORE、DUELIST_BATTLE_PROFILE。两组测试分别使用独立 APPDATA 和文件名。正常启动仍按原存档路径运行。
+
+在管理窗口按 `F6`、`F7`、`F8` 分别额外结算 1、10、300 小时全额产出。按当前营火、采集目标与编队计入金币、木材和原料，首通任一关后计入上阵与训练经验。沿用日常升级、追赶、突破和经验积存规则。不会改动日历、离线时间戳、每日额度或重刷计数。输入文字和弹窗确认期间禁用加速键。
 
 固定速度和观察队伍，每 600 个双队同时活动帧输出 DUAL_FRAME。total_us 覆盖同帧两个 Provider 的推进、事件、快照、同步信号与棋盘提交。regular_submit_us 是常规信号耗时子集。另列开战预填 startup_us 和缓存欠载 underflows。切速或新场次重新采样。异步绘制与 GPU 另测。tools/benchmark_dual_expedition.gd 只测模型的 1× / 2× 基线，不含棋盘和额外推送。tools/benchmark_expedition_board.gd 实例化两个 Provider、正式控制器、浮窗与棋盘，按 60 Hz 目标节拍推进，统计同步调用和缓存欠载。两者均预热 120 帧，随后统计 600 帧。墙钟时间过长表示实际吞吐低于目标。脚本使用内存测试阵容，不写入养成进度。
 

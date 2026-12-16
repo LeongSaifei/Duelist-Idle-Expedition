@@ -192,12 +192,15 @@ func _effective_seconds(seconds: float, until: float) -> float:
 	return value
 
 func _produce(seconds: float, until := -1.0) -> Dictionary:
+	state.game_seconds += seconds
+	return _credit_production(_effective_seconds(seconds, Time.get_unix_time_from_system() if until < 0.0 else until))
+
+## Convert effective production time into the same per-team XP and resource batches for all callers.
+func _credit_production(seconds: float) -> Dictionary:
 	var f: Dictionary = state.five_class
 	var band := Rules.band(state.unlocked)
 	var totals := {"gold":0,"wood":0}
 	var rates := [int(Rules.book.income.gold[band]), _wood_hourly_income(band, int(state.camp))]
-	state.game_seconds += seconds
-	seconds = _effective_seconds(seconds, Time.get_unix_time_from_system() if until < 0.0 else until)
 	totals.xp = 0
 	if not state.cleared.is_empty():
 		for team in 2:

@@ -3,6 +3,7 @@ param(
     [switch]$Editor,
     [switch]$Test,
     [switch]$SmokeTest,
+    [switch]$ExpeditionTest,
     [switch]$Reimport,
     [switch]$Quiet
 )
@@ -256,6 +257,10 @@ try {
     if ($SmokeTest) {
         Write-Host "Using Godot: $GodotPath"
         & $GodotPath @launchArguments -- --smoke-test
+        exit $LASTEXITCODE
+    }
+    if ($ExpeditionTest) {
+        & $GodotPath @launchArguments --script res://tools/expedition_trial.gd
         exit $LASTEXITCODE
     }
     if ($Editor) { $launchArguments += '--editor' }
