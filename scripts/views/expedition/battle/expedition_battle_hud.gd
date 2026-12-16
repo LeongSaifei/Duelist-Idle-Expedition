@@ -880,8 +880,41 @@ static func _sync_playback_speed(host: Control, snapshot: Dictionary) -> void:
 	host._sync_gunbai_visual()
 
 
+static func _sync_team_health(host: Control, snapshot: Dictionary) -> void:
+	var ally_hp  := 0.0
+	var enemy_hp  := 0.0
+	var has_boss  := false
+	var boss_hp  := 0.0
+	var boss_max_hp  := 0.0
+	for unit in snapshot.get("units", []):
+		if not unit is Dictionary:
+			continue
+		var hp  := maxf(0.0, float(unit.get("hp", 0.0)))
+		var team  := String(unit.get("team", "red"))
+		if team == "red":
+			ally_hp += hp
+		else:
+			enemy_hp += hp
+			if bool(unit.get("boss", false)):
+				has_boss = true
+				boss_hp += hp
+				boss_max_hp += maxf(1.0, float(unit.get("max_hp", 1.0)))
+
+	var is_duel := bool(snapshot.get("duel", false)) or has_boss
+
+	if host.tug_of_war_bar is TugOfWarBar:
+		var bar  := host.tug_of_war_bar as TugOfWarBar
+		bar.set_momentum(ally_hp, enemy_hp, is_duel)
+		bar.set_boss_health(has_boss and boss_max_hp > 0.0, boss_hp, boss_max_hp)
+
+
 static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionary) -> void:
-	if _unchanged_combat_hud(host, snapshot, previous):
+	if _stable_combat_layout(host, snapshot, previous):
+		if not _same_health(snapshot.units, previous.units):
+			_sync_team_health(host, snapshot)
+			_sync_ally_strip(host, snapshot.units, true)
+			if not snapshot.units.is_empty():
+				host._saw_combat = host.is_visible_in_tree() and host.get_window().visible
 		host.wave_bar.value = clampf(float(snapshot.get("progress", 0.0)), 0.0, 1.0) * 100.0
 		_sync_camera_reset_state(host)
 		return
@@ -954,31 +987,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	host.tug_of_war_bar.visible = true
 	host.wave_label.visible = true
 
-	var ally_hp  := 0.0
-	var enemy_hp  := 0.0
-	var has_boss  := false
-	var boss_hp  := 0.0
-	var boss_max_hp  := 0.0
-	for unit in snapshot.get("units", []):
-		if not unit is Dictionary:
-			continue
-		var hp  := maxf(0.0, float(unit.get("hp", 0.0)))
-		var team  := String(unit.get("team", "red"))
-		if team == "red":
-			ally_hp += hp
-		else:
-			enemy_hp += hp
-			if bool(unit.get("boss", false)):
-				has_boss = true
-				boss_hp += hp
-				boss_max_hp += maxf(1.0, float(unit.get("max_hp", 1.0)))
-
-	var is_duel := bool(snapshot.get("duel", false)) or has_boss
-
-	if host.tug_of_war_bar is TugOfWarBar:
-		var bar  := host.tug_of_war_bar as TugOfWarBar
-		bar.set_momentum(ally_hp, enemy_hp, is_duel)
-		bar.set_boss_health(has_boss and boss_max_hp > 0.0, boss_hp, boss_max_hp)
+	_sync_team_health(host, snapshot)
 
 	var wave_elapsed  := float(snapshot.get("wave_elapsed", 0.0))
 	var wave_seconds  := float(snapshot.get("wave_seconds", 0.0))
@@ -1239,19 +1248,21 @@ static func settlement_cue(settlement: Dictionary, won: bool) -> String:
 		"wipe": return "wipe_drum"
 		_: return "defeat_drum"
 
-## Ordinary movement or attack edges do not change the party panel or commands.
-static func _unchanged_combat_hud(host: Control, snap: Dictionary, prev: Dictionary) -> bool:
-	if not snap.get("core_v2", false) or not prev.get("core_v2", false) or not snap.get("active", false):
+## Health and progress can change without rebuilding the command panel.
+static func _stable_combat_layout(host: Control, snap: Dictionary, prev: Dictionary) -> bool:
+	if not snap.get("core_v2", false) or not prev.get("core_v2", false) or not snap.get("active", false) or snap.get("phase", "combat") != "combat":
 		return false
 	if snap.get("paused", false) or snap.get("wave_pause", false) or float(snap.get("wave_seconds", 0.0)) - float(snap.get("wave_elapsed", 0.0)) <= 5.0:
 		return false
 	if host.unit_inspect_card != null and host.unit_inspect_card.visible:
 		return false
-	for key in ["stage_id", "encounter_id", "team", "paused", "playback_speed", "wave", "wave_pause", "active", "dual_active"]:
+	for key in ["stage_id", "encounter_id", "team", "paused", "playback_speed", "wave", "wave_pause", "active", "dual_active", "phase", "finished", "duel"]:
 		if snap.get(key) != prev.get(key):
 			return false
-	var units: Array = snap.units
-	var old: Array = prev.units
+	return not snap.get("finished", false) and snap.get("settlement", {}).is_empty() and prev.get("settlement", {}).is_empty()
+
+
+static func _same_health(units: Array, old: Array) -> bool:
 	if units.size() != old.size():
 		return false
 	for i in units.size():

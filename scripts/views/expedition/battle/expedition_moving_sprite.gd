@@ -18,6 +18,8 @@ var sparse_move := false
 var stride_distance := 0.0
 var step_frames: Array = []
 var previous_board_position := Vector2.INF
+# In board cells, valid until track changes position or a new wave resets previous_board_position.
+var grounded_position := Vector2.ZERO
 var vertical_distance := 0.0
 var vertical_sign := 0
 var landed := false

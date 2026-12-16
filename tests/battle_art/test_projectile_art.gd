@@ -85,9 +85,17 @@ func check_melee_contact_recipes() -> void:
 		and battle._hit_marks.get(2, {}).get("melee_effect") == "sweep", "batched melee contacts keep separate release poses")
 	battle.clear()
 
+func _test_roster() -> Array:
+	# Explicitly recruit the slots used by the art fixtures. The starter save only owns three.
+	var roster: Array = Expedition.Data.starting_state().roster
+	for job in ["mage", "rogue", "warden"]:
+		roster.append({"id": job, "archetype": job, "level": 1, "gear": 0, "spec": ""})
+	return roster
+
+
 func check_official_bindings(kinds: Dictionary) -> void:
 	var expedition := Expedition.new()
-	var roster: Array = Expedition.Data.starting_state().roster
+	var roster := _test_roster()
 	for id: String in Names.records:
 		var job: String = Names.records[id].get("job", "")
 		if job.is_empty():
@@ -99,8 +107,22 @@ func check_official_bindings(kinds: Dictionary) -> void:
 				check(unit.visual == id and attack_kind(unit.class_id) == kinds[id], id + " live player attack kind")
 	for stage in Expedition.total_stages():
 		check(expedition.begin(stage, ["knight"], roster, 7).is_empty(), "stage %d starts" % (stage + 1))
+		expedition.close()
 		for wave in Expedition.wave_count(stage):
-			if wave > 0:
+			if wave > 0 and Expedition.CoreSwitch.enabled():
+				# Start the actual v2 wave, not the legacy simulator under a stale playback frame.
+				var sim := preload("res://scripts/battle_core/pve_v2/v2_sim.gd").new()
+				var errors := sim.start_wave(expedition._setup, wave)
+				check(errors.is_empty(), "stage %d wave %d starts" % [stage + 1, wave + 1])
+				if not errors.is_empty():
+					continue
+				expedition._frame = sim.playback_snapshot()
+				expedition._frame["wave_index"] = wave + 1
+				expedition._frame["wave_active_time"] = 0.0
+				expedition._frame["fade"] = 0.0
+				expedition._frame["reason"] = ""
+				expedition._install_wave()
+			elif wave > 0:
 				check(expedition._start_wave(wave, 7).is_empty(), "stage %d wave %d starts" % [stage + 1, wave + 1])
 			for unit in expedition.snapshot().units:
 				if unit.team == "blue":
@@ -133,7 +155,7 @@ func inspect_contact(id: String) -> void:
 
 func check_live_shots() -> void:
 	var expedition := Expedition.new()
-	var roster: Array = Expedition.Data.starting_state().roster
+	var roster := _test_roster()
 	var slots := {"cleric": {"visual": "Humans/Knight/Paladin"}}
 	check(expedition.begin(0, ["cleric", "ranger", "mage"], roster, 7, {}, slots).is_empty(), "seeded expedition starts")
 	var launches := {}
@@ -141,7 +163,10 @@ func check_live_shots() -> void:
 	var paladin_prepared := false
 	var paladin_hit := false
 	for tick in 900:
+		var misses := expedition.underflows()
 		expedition.tick(1.0/60.0)
+		if expedition.underflows() > misses:
+			OS.delay_msec(2)
 		var snapshot := expedition.snapshot()
 		for unit in snapshot.units:
 			if unit.id == "p0" and unit.has("windup_progress"):
@@ -166,6 +191,7 @@ func check_live_shots() -> void:
 				kinds[hit.kind] = true
 		if kinds.size() == 2 and paladin_hit:
 			break
+	expedition.close()
 	check(kinds.has("arrow") and kinds.has("fireball"), "both ranged mechanics carry release identity to impact")
 	check(paladin_hit, "paladin reaches a target and deals contact damage")
 
