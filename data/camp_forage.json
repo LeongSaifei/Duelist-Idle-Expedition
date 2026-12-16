@@ -1,9 +1,7 @@
 {
   "daily_limits": {
-    "chop_bountiful": 12,
     "fish_bountiful": 12,
     "leaf_bountiful": 6,
-    "chop_cooldown_ms": 420,
     "combo_every": 4
   },
   "wood_finds": [

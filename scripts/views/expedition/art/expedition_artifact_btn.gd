@@ -22,7 +22,7 @@ var artifact_variant := "normal"
 var pixel_scale := 1.0
 var motion_enabled := true
 
-## Quiet 2-char ink whisper shown ONLY on hover (or when force_whisper is true, e.g. armed gong).
+## Small action label shown on hover or in persistent states such as the armed gong.
 var whisper_text := ""
 var force_whisper := false
 var whisper_above := true
@@ -135,6 +135,27 @@ func set_armed(active: bool) -> void:
 	force_whisper = active
 	_sync_process()
 	queue_redraw()
+
+
+func _has_point(point: Vector2) -> bool:
+	if Rect2(Vector2.ZERO, size).has_point(point):
+		return true
+	return _armed and not disabled and _whisper_rect(Typography.CAPTION).has_point(point)
+
+
+func _whisper_rect(font: Font) -> Rect2:
+	if font == null or whisper_text.is_empty():
+		return Rect2()
+	var text_size := Typography.text_size(font, whisper_text, 11)
+	var extent := Vector2(ceilf(text_size.x) + 12.0, maxf(18.0, ceilf(text_size.y) + 5.0))
+	var viewport_bounds := get_viewport_rect() if is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1120.0, 700.0))
+	var bounds := viewport_bounds.grow(-HoverPlacement.MARGIN)
+	var anchor := Rect2(global_position, size)
+	if not whisper_above:
+		var top := minf(anchor.end.y + 3.0, bounds.end.y - extent.y)
+		bounds = Rect2(Vector2(bounds.position.x, top), Vector2(bounds.size.x, maxf(extent.y, bounds.end.y - top)))
+	var placed := HoverPlacement.place(anchor, extent, bounds, 3.0)
+	return Rect2((placed - global_position).round(), extent)
 
 
 func set_fighting(active: bool) -> void:
@@ -400,27 +421,16 @@ func _draw() -> void:
 			if filled:
 				draw_rect(Rect2(px + 1.0, py + 1.0, 1.0, 1.0), Color("fff7dc"))
 
-	# 6. Quiet 2-char ink whisper label clamped via shared HoverPlacement.place()
+	# 6. The visible confirmation label also receives clicks while the gong is armed.
 	var whisper_a := 1.0 if force_whisper else _hover_t
 	if whisper_a > 0.05 and not whisper_text.is_empty():
 		var font := Typography.CAPTION
-		if font != null:
-			var tsz := Typography.text_size(font, whisper_text, 11)
-			var extent := Vector2(ceilf(tsz.x) + 12.0, maxf(18.0, ceilf(tsz.y) + 5.0))
-			var vp_rect := get_viewport_rect() if is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1120.0, 700.0))
-			var bounds := vp_rect.grow(-HoverPlacement.MARGIN)
-			var anchor := Rect2(global_position, size)
-			var placed_global: Vector2
-			if whisper_above:
-				placed_global = HoverPlacement.place(anchor, extent, bounds, 3.0)
-			else:
-				var below_bounds := Rect2(Vector2(bounds.position.x, minf(anchor.end.y + 3.0, bounds.end.y - extent.y)), Vector2(bounds.size.x, maxf(extent.y, bounds.end.y - (anchor.end.y + 3.0))))
-				placed_global = HoverPlacement.place(anchor, extent, below_bounds, 3.0)
-			var local_pos := (placed_global - global_position).round()
-			var px := local_pos.x
-			var py := local_pos.y
-			var pw := extent.x
-			var ph := extent.y
+		var whisper_rect := _whisper_rect(font)
+		if whisper_rect.has_area():
+			var px := whisper_rect.position.x
+			var py := whisper_rect.position.y
+			var pw := whisper_rect.size.x
+			var ph := whisper_rect.size.y
 			var bg_col := Color("9c2e20", 0.94 * whisper_a) if _armed else Color("241a13", 0.88 * whisper_a)
 			var txt_col := Color("fff5dc", whisper_a) if _armed else Color(whisper_accent.r, whisper_accent.g, whisper_accent.b, whisper_a)
 			draw_rect(Rect2(px + 1.0, py + 1.0, pw, ph), Color(0.04, 0.02, 0.01, 0.24 * whisper_a))

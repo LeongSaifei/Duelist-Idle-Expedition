@@ -83,6 +83,7 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 			"stats": _stats(member, arch, unit_mods.get(id, {}))})
 	var waves := []
 	var templates := {}
+	var five_class := Expedition._member(roster, String(party[0])).has("five")
 	var average := float(total) / party.size()
 	for wave: Dictionary in Expedition.template_of(stage_index).waves:
 		var enemies := []
@@ -94,7 +95,7 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 			occupied[cell] = true
 			var cid := Expedition.enemy_class_id(stage_index, raw)
 			var boss := bool(raw.get("boss", false))
-			var def := Expedition.encounter_stats(stage_index, waves.size(), raw, average)
+			var def := Expedition.encounter_stats(stage_index, waves.size(), raw, average, five_class)
 			var stats := {"hp": def.hp, "damage": def.damage, "range": def.range,
 				"attack_interval": def.attack_interval, "is_boss": boss,
 				"armor": 3 * Expedition.region_of(stage_index) + (4 if boss else 0)}

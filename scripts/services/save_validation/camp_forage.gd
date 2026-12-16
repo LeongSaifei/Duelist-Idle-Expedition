@@ -24,7 +24,7 @@ static func _validate_block(source: Variant) -> Dictionary:
 	for key in ["day", "cat_fed_day", "wish_day"]:
 		if not Format.whole(source.get(key, 0), 0, 10000000):
 			return {}
-	for key in ["chop_today", "fish_today", "leaf_today"]:
+	for key in ["fish_today", "leaf_today"]:
 		if not Format.whole(source.get(key, 0), 0, 500):
 			return {}
 	if not Format.whole(source.get("fresh_fish", 0), 0, 100000):
@@ -92,7 +92,6 @@ static func _validate_block(source: Variant) -> Dictionary:
 		total_bag += int(bag[k])
 	return {
 		"day": maxi(1, int(source.get("day", 1))),
-		"chop_today": int(source.get("chop_today", 0)),
 		"fish_today": int(source.get("fish_today", 0)),
 		"leaf_today": int(source.get("leaf_today", 0)),
 		"fresh_fish": total_bag if not bag.is_empty() else int(source.get("fresh_fish", 0)),

@@ -4,6 +4,7 @@ extends RefCounted
 ## Never mutates model.state; always returns a detached deep copy.
 
 const Recruitment = preload("res://scripts/models/roster/recruitment.gd")
+const ClassRules = preload("res://scripts/models/roster/five_class_rules.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const StatMapper = preload("res://scripts/models/roster/stat_mapper.gd")
 const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
@@ -145,6 +146,7 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 			"id": id, "archetype": archetype, "level": 1, "gear": 0,
 			"broken": false, "awakened": false, "spec": "", "talent": profile.talent,
 		}
+		var member_cap := int(member.get("five", {}).get("level_cap", cap))
 		var commands := {}
 		for action in ["upgrade", "recruit", "party", "forge", "breakthrough", "awaken"]:
 			commands[action] = model.availability(action, id)
@@ -172,7 +174,7 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 			"owned": not member.is_empty(),
 			"stats": stats.shown,
 			"actions": commands, "party_offers": party_offers,
-			"level_cap": cap, "battle_class": StatMapper.battle_class(archetype, String(hero.get("visual_id", ""))),
+			"level_cap": member_cap, "battle_class": StatMapper.battle_class(archetype, String(hero.get("visual_id", ""))),
 			"talent": profile.talent, "cost": Data.member_cost(display),
 			"talent_tiers": profile.talent_tiers, "talent_attempt": profile.talent_attempt,
 			"talent_locked": model.talent_locked(id),
@@ -192,7 +194,7 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 			"material": mat_id,
 			"material_name": Data.material_name(mat_id),
 			"material_have": model.material_amount(mat_id),
-			"level_at_limit": int(display.level) >= cap,
+			"level_at_limit": int(display.level) >= member_cap,
 			"gear_at_limit": int(display.gear) >= Data.MAX_GEAR,
 			"level_growth": stats.level_growth,
 			"gear_growth": stats.gear_growth,
@@ -293,9 +295,20 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 	}
 	if model.state.has("five_class"):
 		var rates: Dictionary = model.class_hourly_income()
-		common["class_materials"] = rates.keys()
-		common.camp.merge({"period":3600,"gold_per_tick":rates.gold,"wood_per_tick":rates.wood,
-			"next_gold_per_tick":rates.gold,"next_wood_per_tick":rates.wood},true)
+		var ranks: Dictionary = ClassRules.book.camp_progression
+		var next_party_rank: int = ranks.party_slots.find(model.party_cap() + 1) + 1
+		var next_camp := mini(camp + 1, ClassRules.building_max("fire"))
+		var next_rates: Dictionary = model.class_hourly_income(next_camp)
+		var upgrade_cost := int(ClassRules.book.buildings.fire[next_camp]) if next_camp > camp else 0
+		common.class_materials = rates.keys()
+		common.party_next_camp = next_party_rank
+		common.level_cap = ClassRules.level_cap(camp, 2)
+		common.level_cap_max = 30
+		common.camp.merge({"period": 3600, "gold_per_tick": rates.gold, "wood_per_tick": rates.wood,
+			"next_gold_per_tick": next_rates.gold, "next_wood_per_tick": next_rates.wood,
+			"next_level_cap": ClassRules.level_cap(next_camp, 2),
+			"upgrade": {"gold": 0, "wood": upgrade_cost, "iron": 0},
+			"action": model.availability("five_build", "fire")}, true)
 	return common
 
 

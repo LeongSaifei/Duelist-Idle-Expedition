@@ -60,6 +60,17 @@ func _initialize() -> void:
 		check(setup.ok, str(stage, setup.errors))
 		if not setup.ok:
 			break
+		if number in [19, 20]:
+			var average := 0.0
+			for hero in roster:
+				average += float(hero.level) / roster.size()
+			var wave_index := 3 if number == 19 else 0
+			var target := 2 if number == 19 else 0
+			var enemy_row: Dictionary = Expedition.template_of(stage).waves[wave_index].enemies[target]
+			var tuned := Expedition.encounter_stats(stage, wave_index, enemy_row, average, true)
+			var untuned := Expedition.encounter_stats(stage, wave_index, enemy_row, average)
+			check(tuned.damage != untuned.damage and is_equal_approx(setup.waves[wave_index].enemies[target].stats.damage, tuned.damage),
+				"five-class damage override reaches v2 stage %d" % number)
 		layouts[map.id] = true
 		var rails := Bridges.bridge_guardrail_rects(map)
 		check(rails == Bridges.bridge_guardrail_rects(setup.map), "guardrails")

@@ -1707,10 +1707,11 @@ func _test_expedition_ladder() -> void:
 		var duel := Expedition.stage_index(region, Data.DUEL_STAGE)
 		check(_clear(duel, pair, reach, Data.MAX_GEAR),
 			"ladder: a 2-person party can still close region %d at Lv.%d with maxed gear" % [region + 1, reach])
-	# 3c) 首领波必须比普通波长。长得跟杂兵一样长的首领波 = 被秒表判负。
+	# 3c) 普通波次与首领波使用同一时限。
 	var duel_index := Expedition.stage_index(0, Data.DUEL_STAGE)
-	check(Expedition.wave_limit(duel_index) > Expedition.wave_limit(0),
-		"ladder: the duel wave gets more clock than a normal wave")
+	for stage in Expedition.total_stages():
+		check(is_equal_approx(Expedition.wave_limit(stage), 250.0),
+			"ladder: stage %d allows 250 seconds per wave" % (stage + 1))
 	# 3d) 首领的造型不能落回杂兵。它和杂兵是同一个战斗职业（tank），
 	#     共用造型的话玩家从外观上分不出"这只是厚皮前排"还是"这一区的收束"。
 	var boss_art := Expedition.boss_visual(duel_index)
@@ -1741,10 +1742,13 @@ func _clear(stage: int, crew: Array, level: int, gear := 0, seed := 11) -> bool:
 	var battle := Expedition.new()
 	if not battle.begin(stage, crew, roster, seed).is_empty():
 		return false
-	var guard := 0
-	while battle.active() and guard < 60 * 120:
-		battle.tick(1.0 / 60.0)
-		guard += 1
+	var tick_seconds := 1.0 / 60.0
+	var wave_budget := Expedition.wave_limit(stage) + Expedition.WAVE_PAUSE + tick_seconds * 2.0
+	var tick_budget := ceili(Expedition.wave_count(stage) * wave_budget / tick_seconds)
+	for _tick in tick_budget:
+		if not battle.active():
+			break
+		battle.tick(tick_seconds)
 	return String(battle.snapshot().result) == "victory"
 
 
@@ -2826,6 +2830,146 @@ func _test_progression_saves() -> void:
 	check(model.state.party == legacy.party and model.state.roster == legacy.roster and model.state.gold == legacy.gold
 		and not model.state.has("five_class"), "legacy save keeps its party, growth and balance")
 	check(not model.execute("five_first", "mage").ok and not model.snapshot().is_empty(), "legacy session remains playable")
+	_test_progression_wood()
+	_test_class_expedition_damage()
+	_test_class_camp_progression()
+
+
+func _test_class_camp_progression() -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	var model := ClassModel.new()
+	model.state.gold = 100000
+	model.state.wood = 100000
+	for resource in ["iron", "hide", "dust"]:
+		model.state.materials[resource] = 1000
+	var member := model.member_by_id("rogue")
+	var development: Dictionary = model.state.five_class.members.rogue
+	member.level = 20
+	development.breaks = 1
+	development.xp = 4960
+	development.copies = 8
+	development.tech = 4
+	development.ult = 4
+	model.sync_profiles()
+	var craft := model.execute("five_craft", "rogue@weapon@0")
+	var weapon := "rogue@weapon@" + String(craft.uid)
+	check(model.execute("five_wear", weapon).ok, "camp progression: equips white weapon for testing quality gates")
+	var prices := [360, 600, 840, 1200, 1680, 2160, 2640, 3120, 3600]
+	var seats := [3, 4, 4, 5, 5, 5, 5, 5, 5]
+	check(model.party_cap() == 3 and model.camp_cap() == 1, "camp progression: starts at fire I with three seats")
+	for i in prices.size():
+		var target := i + 2
+		var blocked := model.execute("five_build", "fire")
+		check(blocked.code == "five.stage" and model.state.camp == target - 1,
+			"camp progression: resources alone cannot buy fire %d" % target)
+		model.state.cleared.append(Expedition.stage_id_at((i + 1) * 5 - 1))
+		var before := int(model.state.wood)
+		check(model.camp_cap() == target and model.execute("five_build", "fire").ok
+			and model.state.camp == target and model.party_cap() == seats[i] and before - int(model.state.wood) == prices[i],
+			"camp progression: fire %d opens at its milestone, charges the listed wood and sets seats" % target)
+		match target:
+			2:
+				check(model.execute("five_build", "tavern").ok and not model.execute("five_build", "tavern").ok
+					and model.availability("five_build", "forge").code == "five.fire",
+					"camp progression: early tavern and forge improvements have separate gates")
+			4:
+				check(model.execute("five_build", "forge").ok and model.execute("five_upgrade", weapon).ok
+					and model.availability("five_upgrade", weapon).code == "five.unavailable",
+					"camp progression: blue gear is available before purple gear")
+			5:
+				check(not model.class_hall_entry("rogue4").gate.ok, "camp progression: fourth recruit tier is closed before stage 25")
+			6:
+				check(model.class_hall_entry("rogue4").gate.ok and not model.class_hall_entry("rogue5").gate.ok
+					and model.availability("five_break", "rogue").code == "five.fire",
+					"camp progression: stage 25 opens recruit tier four while second breakthrough stays locked")
+			7:
+				check(model.execute("five_break", "rogue").ok and member.level == 23
+					and model.availability("five_direct", "rogue").code == "five.fire",
+					"camp progression: second breakthrough banks excess XP and third star is still locked")
+			8:
+				check(member.level == 26 and model.execute("five_direct", "rogue").ok
+					and model.execute("five_build", "forge").ok and model.execute("five_upgrade", weapon).ok
+					and model.availability("five_tech", "rogue").code == "five.fire",
+					"camp progression: fire VIII opens purple and three stars, with character level and rank V bounded")
+				for rank in 5: model.execute("five_enhance", "rogue@weapon")
+				check(int(development.enhance.weapon) == 5 and model.availability("five_enhance", "rogue@weapon").code == "five.fire",
+					"camp progression: purple equipment cannot bypass the last reinforcement gate")
+			9:
+				check(member.level == 28 and model.execute("five_tech", "rogue").ok
+					and model.execute("five_ult", "rogue").ok and model.class_hall_entry("rogue5").gate.ok,
+					"camp progression: fire IX opens both rank V skills, and final recruits open at stage 40")
+			10:
+				check(member.level == 30 and model.execute("five_enhance", "rogue@weapon").ok
+					and model.camp_at_maximum() and model.availability("five_build", "fire").code == "five.max",
+					"camp progression: fire X releases banked max-level XP and +6 equipment")
+	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
+	check(int(saved.get("camp", 0)) == 10 and int(saved.get("five_class", {}).get("buildings", {}).get("fire", 0)) == 10,
+		"camp progression: fire X survives a production JSON round trip")
+	var previous := model.export_state()
+	previous.camp = 3
+	previous.five_class.version = 6
+	previous.five_class.buildings.fire = 3
+	previous.five_class.repeat_wood_day = 20000
+	previous.five_class.repeat_wood_wins = 8
+	var restored := SaveStore.validate(previous)
+	check(int(restored.get("camp", 0)) == 5 and int(restored.get("wood", -1)) == int(previous.wood),
+		"camp migration: old three maps to five without reissuing first-clear wood")
+	if not restored.is_empty():
+		model.restore_state(restored)
+		check(model.party_cap() == 5 and int(model.state.five_class.buildings.forge) == 3
+			and int(model.member_by_id("rogue").level) == 30 and int(model.state.five_class.members.rogue.enhance.weapon) == 6
+			and int(model.state.five_class.repeat_wood_wins) == 8,
+			"camp migration: keeps earned building ranks, level, reinforcement and daily rewards")
+
+
+func _test_class_expedition_damage() -> void:
+	var boss: Dictionary = Expedition.template_of(19).waves[0].enemies[0]
+	var legacy := Expedition.encounter_stats(19, 0, boss, 15.0)
+	var progression := Expedition.encounter_stats(19, 0, boss, 15.0, true)
+	check(is_equal_approx(float(progression.damage) / float(legacy.damage), 0.52 / 0.72)
+		and progression.hp == legacy.hp, "stage 20 boss damage is adjusted only for five-class combat")
+	var ranged: Dictionary = Expedition.template_of(18).waves[3].enemies[2]
+	legacy = Expedition.encounter_stats(18, 3, ranged, 15.0)
+	progression = Expedition.encounter_stats(18, 3, ranged, 15.0, true)
+	check(float(progression.damage) > float(legacy.damage), "stage 19 last wave has more ranged pressure in five-class combat")
+
+
+func _test_progression_wood() -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	var model := ClassModel.new()
+	model.state.unlocked = 2
+	check(model.five_reward(1, 5, true).wood == 0 and model.five_reward(3, 5, true).wood == 0,
+		"first-clear wood is bounded to stages 11 through 19")
+	var first := model.five_victory(2, 1, 0, false)
+	check(int(first.wood) == 80 and model.state.wood == 80 and model.five_reward(2, 1, false).wood == 8,
+		"stage 11 first clear credits 80 wood, subsequent clears preview 8 wood")
+	model.five_victory(0, 1, 0, false)
+	check(int(model.five_victory(0, 1, 0, false).wood) == 0, "repeat wood only drops in the highest unlocked income band")
+	for win in 15:
+		var reward := model.five_victory(2, 1, win % 2, false)
+		check(int(reward.wood) == 8, "both parties share the repeat wood allowance")
+	check(model.state.wood == 200 and int(model.five_victory(2, 1, 0, false).wood) == 0,
+		"repeat wood is capped after 15 eligible wins")
+	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
+	model.restore_state(saved)
+	var day := int(model.state.five_class.repeat_wood_day)
+	check(model.state.wood == 200 and model.five_reward(2, 1, false, day).wood == 0
+		and model.five_reward(2, 1, false, day + 1).wood == 8, "daily cap survives saving and resets the next UTC day")
+	model.state.five_class.repeat_wood_day = day - 1
+	check(int(model.five_victory(2, 1, 0, false).wood) == 8 and model.state.five_class.repeat_wood_wins == 1,
+		"first repeat of a new UTC day credits wood and restarts the counter")
+	var previous := model.export_state()
+	previous.five_class.version = 5
+	previous.five_class.erase("repeat_wood_day")
+	previous.five_class.erase("repeat_wood_wins")
+	previous.wood = 1200
+	previous.cleared = ["stage_010", "stage_011", "stage_019", "stage_020"]
+	var migrated := SaveStore.validate(previous)
+	check(int(migrated.get("wood", -1)) == 1360, "migration credits only previously cleared qualifying stages")
+	model.restore_state(migrated)
+	var reloaded := SaveStore.validate(model.export_state())
+	check(model.state.wood == 1360 and int(reloaded.get("wood", -1)) == 1360,
+		"loading or saving a migrated file cannot claim first-clear wood again")
 
 
 func _test_saves() -> void:

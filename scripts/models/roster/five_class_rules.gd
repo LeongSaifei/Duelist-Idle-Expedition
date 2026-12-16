@@ -2,7 +2,8 @@ extends RefCounted
 ## 计算职业养成面板、招募池与旧档迁移。
 
 const Data = preload("res://scripts/models/game_data.gd")
-const VERSION := 5
+const FIRE_REBALANCE_VERSION := 7
+const VERSION := FIRE_REBALANCE_VERSION
 const BALANCE_CAP := preload("res://scripts/models/camp/camp_resources.gd").MAX_SAVED_BALANCE
 const RAW := ["iron", "hide", "dust"]
 const SLOTS := ["weapon","armor","trinket"]
@@ -68,6 +69,7 @@ static func profile(m: Dictionary, f: Dictionary) -> Dictionary:
 	p.atk = roundi(base_attack * (100 + 10 * tier) * (100 + attack_pct) / 10000.0)
 	p.def = int(h.armor)+floori(n/3.0)*int(book.roles[key].armor_step)+armor_add
 	if p.trinket==1: p.interval /= 1+(4+2*int(p.ti))/100.0
+	p.level_cap = level_cap(int(f.buildings.fire), int(d.breaks))
 	return p
 
 static func fill_slots(s: Dictionary) -> void:
@@ -91,7 +93,8 @@ static func fresh() -> Dictionary:
 	var s := Data.starting_state()
 	var f := {"version":VERSION,"gather":"dust","gather_fraction":{"iron":0.0,"hide":0.0,"dust":0.0},"members":{},"buildings":{"fire":1,"tavern":1,"forge":1,"training":0,"tent":0},
 		"shop":[],"refresh_at":int(Time.get_unix_time_from_system())+1800,"first_used":false,"oil":0,"uses":[0,0],"training":{},
-		"assignments":[-1,-1],"fraction":[0.0,0.0],"repeats":0,"inventory":{},"serial":0,"claimed":[]}
+		"assignments":[-1,-1],"fraction":[0.0,0.0],"repeats":0,"inventory":{},"serial":0,"claimed":[],
+		"repeat_wood_day":0,"repeat_wood_wins":0}
 	s.five_class=f
 	s.roster=[]
 	s.party=["rogue","cleric"]
@@ -116,17 +119,40 @@ static func fresh() -> Dictionary:
 	roll_shop(s)
 	return s
 
+static func cleared_stage(s: Dictionary, number: int) -> bool:
+	if number <= 0: return true
+	var region := floori(float(number - 1) / Data.STAGES_PER_REGION)
+	var slot := (number - 1) % Data.STAGES_PER_REGION + 1
+	return Data.stage_id(region, slot) in s.cleared
+
+static func building_max(key: String) -> int:
+	return book.buildings[key].size() - 1
+
+static func fire_cap(s: Dictionary) -> int:
+	var cap := int(s.camp)
+	var clears: Array = book.camp_progression.clear_stage
+	while cap < clears.size() and cleared_stage(s, int(clears[cap])):
+		cap += 1
+	return cap
+
+static func level_cap(fire: int, breaks: int) -> int:
+	return mini(10 + 10 * breaks, int(book.camp_progression.hero_level_cap[fire - 1]))
+
 static func gate(id: String) -> int:
-	return maxi(0,(int(book.roles[job(id)].ids.find(id))-1)*10)
+	var variant: int = book.roles[job(id)].ids.find(id)
+	return int(book.camp_progression.recruit_clear[variant])
 
 static func unlocked(s: Dictionary, id: String) -> bool:
-	var stage := gate(id)
-	return stage==0 or Data.stage_id(floori((stage-1)/5.0),(stage-1)%5+1) in s.cleared
+	var f: Dictionary = s.five_class
+	return f.members.has(id) or cleared_stage(s, gate(id))
 
 static func candidates(s: Dictionary) -> Array:
 	var pool := []
-	for id in book.heroes:
-		if unlocked(s,id) and int(s.five_class.members.get(id,{}).get("copies",0))<9: pool.append(id)
+	var copy_cap := 8 if int(s.camp) < int(book.camp_progression.three_star_fire) else 9
+	for id: String in book.heroes:
+		var copies := int(s.five_class.members.get(id, {}).get("copies", 0))
+		if copies < copy_cap and unlocked(s, id):
+			pool.append(id)
 	return pool
 
 static func roll_shop(s: Dictionary) -> void:
@@ -134,11 +160,12 @@ static func roll_shop(s: Dictionary) -> void:
 	pool.shuffle()
 	s.five_class.shop=pool.slice(0,2+int(s.five_class.buildings.tavern))
 
-static func add_xp(m: Dictionary,d: Dictionary,amount: int) -> void:
+static func add_xp(m: Dictionary, d: Dictionary, amount: int, fire: int) -> void:
 	var remaining := 0
 	for i in range(int(m.level)-1,29): remaining+=int(book.xp[i])
 	d.xp=mini(remaining,int(d.xp)+amount)
-	while int(m.level)<10+10*int(d.breaks):
+	var cap := level_cap(fire, int(d.breaks))
+	while int(m.level) < cap:
 		var need := int(book.xp[int(m.level)-1])
 		if int(d.xp)<need: break
 		d.xp-=need
@@ -182,8 +209,37 @@ static func stage_materials(region: int, stage: int, first: bool) -> Dictionary:
 		amount += floori(float(amount) / int(rates.hunt_divisor))
 	return {material: amount}
 
+static func first_clear_wood(region: int, stage: int) -> int:
+	var number := region * Data.STAGES_PER_REGION + stage
+	var wood: Dictionary = book.income.expedition_wood
+	return int(wood.first) if number >= int(wood.first_from) and number <= int(wood.first_through) else 0
+
 static func migrate(s: Dictionary) -> void:
-	if int(s.five_class.version) >= VERSION: return
+	var f: Dictionary = s.five_class
+	if int(f.version) >= VERSION: return
+	if int(f.version) < 5:
+		_migrate_currency(s)
+	if int(f.version) < 6:
+		_migrate_first_clear_wood(s)
+	# Keep the four- or five-person formation and all purchased building and hero ranks.
+	var old_fire := int(f.buildings.fire)
+	f.buildings.fire = [1, 3, 5][old_fire - 1]
+	s.camp = f.buildings.fire
+	f.version = FIRE_REBALANCE_VERSION
+
+static func _migrate_first_clear_wood(s: Dictionary) -> void:
+	var f: Dictionary = s.five_class
+	var wood := int(s.wood)
+	for region in 10:
+		for stage in range(1, Data.STAGES_PER_REGION + 1):
+			if Data.stage_id(region, stage) in s.cleared:
+				wood += first_clear_wood(region, stage)
+	s.wood = mini(BALANCE_CAP, wood)
+	f.repeat_wood_day = 0
+	f.repeat_wood_wins = 0
+	f.version = 6
+
+static func _migrate_currency(s: Dictionary) -> void:
 	_migrate_materials(s)
 	var f: Dictionary = s.five_class
 	# Preserve old balances, partial production, and actual skill payments in the new units.
@@ -196,7 +252,7 @@ static func migrate(s: Dictionary) -> void:
 	for member_data: Dictionary in f.members.values():
 		for skill in ["tech", "ult"]:
 			member_data.spent[skill] = int(member_data.spent[skill]) * 50
-	f.version = VERSION
+	f.version = 5
 
 static func _migrate_materials(s: Dictionary) -> void:
 	if int(s.five_class.version) == 1:

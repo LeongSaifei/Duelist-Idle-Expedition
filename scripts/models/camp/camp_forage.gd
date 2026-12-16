@@ -5,7 +5,7 @@ extends RefCounted
 ## - Entity fishing (溪畔闲钓): 28 species x 5 rarities (凡品/雅物/名品/秘珍/传世),
 ##   zero auto-sell on catch — fish enter fish_bag -> Bag "渔获" tab / Yorozuya consignment /
 ##   neighbor & ginger cat gifting / Legendary King release into brook pond for permanent aura!
-## - Daily soft-decay bountiful caps so clicking stays relaxing without breaking idle economy.
+## - Every tree click grants wood. Fishing and leaf rewards follow their daily limits.
 
 const Data = preload("res://scripts/models/game_data.gd")
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
@@ -13,7 +13,6 @@ const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 
 const CAT_NPC_ID := "pet_mikan"
-const DEFAULT_CHOP_LIMIT := 12
 const DEFAULT_FISH_LIMIT := 12
 const DEFAULT_LEAF_LIMIT := 6
 const DEFAULT_COMBO_EVERY := 4
@@ -81,7 +80,6 @@ static func valid_wood_ids() -> Dictionary:
 static func default_state() -> Dictionary:
 	return {
 		"day": 1,
-		"chop_today": 0,
 		"fish_today": 0,
 		"leaf_today": 0,
 		"fresh_fish": 0,
@@ -121,7 +119,6 @@ static func ensure_state(state: Dictionary, day := 1) -> Dictionary:
 	var day_n := maxi(1, day)
 	if int(block.get("day", 1)) != day_n:
 		block["day"] = day_n
-		block["chop_today"] = 0
 		block["fish_today"] = 0
 		block["leaf_today"] = 0
 	return block
@@ -304,27 +301,21 @@ static func execute_chop(model: RefCounted, raw_id: String) -> Dictionary:
 	var day: int = model.journey_day()
 	var block := ensure_state(state, day)
 	var p := _parse_chop_payload(raw_id)
-	var cap := int(limits().get("chop_bountiful", DEFAULT_CHOP_LIMIT))
 	var combo_every := maxi(2, int(limits().get("combo_every", DEFAULT_COMBO_EVERY)))
-	var used := int(block.get("chop_today", 0))
-	var bountiful := used < cap
 	block["total_chops"] = int(block.get("total_chops", 0)) + 1
 	var is_combo := (int(p.combo) % combo_every) == 0
-	var wood_gain := 0
+	var camp_lv := maxi(1, int(state.get("camp", 1)))
+	var wood_gain := maxi(1, int(floor(float(Data.camp_wood(camp_lv)) * 0.25)))
+	if is_combo:
+		wood_gain *= 2
+	Rewards.credit(state, model.ledger, {"wood": wood_gain}, "forage", {
+		"note": GameText.camp_ui("camp_forage.ledger.chop"),
+		"day": day,
+	})
 	var find_entry := {}
 	var is_new_find := false
 	var rng := _pick_rng(state, 101 + int(p.season))
-	if bountiful:
-		block["chop_today"] = used + 1
-		var camp_lv := maxi(1, int(state.get("camp", 1)))
-		wood_gain = maxi(1, int(floor(float(Data.camp_wood(camp_lv)) * 0.25)))
-		if is_combo:
-			wood_gain *= 2
-		Rewards.credit(state, model.ledger, {"wood": wood_gain}, "forage", {
-			"note": GameText.camp_ui("camp_forage.ledger.chop"),
-			"day": day,
-		})
-	var find_chance := (0.42 if is_combo else 0.14) if bountiful else (0.18 if is_combo else 0.06)
+	var find_chance := 0.42 if is_combo else 0.14
 	if rng.randf() < find_chance:
 		find_entry = _pick_wood_find(int(p.season), String(p.tree), rng)
 		if not find_entry.is_empty():
@@ -337,8 +328,6 @@ static func execute_chop(model: RefCounted, raw_id: String) -> Dictionary:
 		"tree": String(p.tree),
 		"wood": wood_gain,
 		"combo": is_combo,
-		"bountiful": bountiful,
-		"remaining": maxi(0, cap - int(block.chop_today)),
 		"find_id": String(find_entry.get("id", "")),
 		"find_name": String(find_entry.get("name", "")),
 		"find_color": String(find_entry.get("color", "d9af57")),
@@ -653,10 +642,8 @@ static func snapshot(state: Dictionary, day: int) -> Dictionary:
 	var read_block: Dictionary = (raw as Dictionary).duplicate(true) if raw is Dictionary else default_state()
 	var day_n := maxi(1, day)
 	var same_day := int(read_block.get("day", 1)) == day_n
-	var chop_cap := int(limits().get("chop_bountiful", DEFAULT_CHOP_LIMIT))
 	var fish_cap := int(limits().get("fish_bountiful", DEFAULT_FISH_LIMIT))
 	var leaf_cap := int(limits().get("leaf_bountiful", DEFAULT_LEAF_LIMIT))
-	var chop_used := int(read_block.get("chop_today", 0)) if same_day else 0
 	var fish_used := int(read_block.get("fish_today", 0)) if same_day else 0
 	var leaf_used := int(read_block.get("leaf_today", 0)) if same_day else 0
 	var caught: Dictionary = read_block.get("caught_species", {}) if read_block.get("caught_species") is Dictionary else {}
@@ -667,9 +654,6 @@ static func snapshot(state: Dictionary, day: int) -> Dictionary:
 	var fresh_cnt := _bag_total(bag)
 	return {
 		"day": day_n,
-		"chop_today": chop_used,
-		"chop_cap": chop_cap,
-		"chop_remaining": maxi(0, chop_cap - chop_used),
 		"fish_today": fish_used,
 		"fish_cap": fish_cap,
 		"fish_remaining": maxi(0, fish_cap - fish_used),

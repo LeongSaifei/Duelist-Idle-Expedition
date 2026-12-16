@@ -70,6 +70,7 @@ static func layout_id_at(index: int) -> String:
 const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 3)]
 
 const ClassCombat = preload("res://scripts/battle_core/point_circle/five_class_combat.gd")
+const ClassRules = preload("res://scripts/models/roster/five_class_rules.gd")
 var _class_combat: ClassCombat
 var _sim: RefCounted = null
 var _stage := -1
@@ -282,10 +283,7 @@ static func map_of(stage_index: int) -> Dictionary:
 	return preload("res://scripts/battle_art/board_art_library.gd").apply_selection(source, stage_record(stage_index).get("art", {}))
 
 
-## 这一关的单波时限（**真实秒**）。默认 WAVE_SECONDS，模板可以覆盖。
-## 首领波要单独放宽（见 STAGE_TEMPLATES 里"区域决斗"那段），
-## 从"秒表"到"内核 timeout"到"界面进度条分母"三处都必须取同一个数，
-## 所以口径只留这一个函数，别在别处再写 WAVE_SECONDS。
+## 这一关的单波时限。模板可覆盖默认值，战斗判定和界面倒计时共用此口径。
 static func wave_limit(stage_index: int) -> float:
 	if stage_index < 0 or stage_index >= total_stages():
 		return WAVE_SECONDS
@@ -536,6 +534,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 				total_level += int(m.get("level", 1))
 				count += 1
 	var avg_level := float(total_level) / float(maxi(1, count))
+	var five_class := not party.is_empty() and _member(roster, String(party[0])).has("five")
 	for i in party.size():
 		var hid := String(party[i])
 		var member := _member(roster, hid)
@@ -582,7 +581,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 			var ecell: Array = enemy.cell
 			var eid := "e%02d" % order
 			var ecid := String(enemy.class_id)
-			var edef := encounter_stats(stage_index, 0, enemy, avg_level)
+			var edef := encounter_stats(stage_index, 0, enemy, avg_level, five_class)
 			var is_boss := bool(enemy.get("boss", false))
 			var evis := enemy_visual(stage_index, ecid, is_boss)
 			units.append({
@@ -962,7 +961,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	for enemy in wave.enemies:
 		var cell: Array = enemy.cell
 		var unit_id := "e%02d" % order
-		var edef := encounter_stats(_stage, index, enemy, average_level)
+		var edef := encounter_stats(_stage, index, enemy, average_level, _class_combat != null)
 		var is_boss := bool(enemy.get("boss", false))
 		placements.append({"id": unit_id, "team": "blue",
 			"class_id": enemy_class_id(_stage, enemy),
@@ -1150,7 +1149,7 @@ func snapshot() -> Dictionary:
 		# 首领的名字（古树守望者 / 琥珀石像 / 星陨看守者），结算与 HUD 用它。
 		"boss_title": boss_title(_stage) if _stage >= 0 else "",
 		# 波次进度条要的是"本波打了多少"，不是整关的总时长，所以把两个口径都放出来。
-		# 时限走 wave_limit()：首领波比普通波长，进度条的分母必须跟着变。
+		# 倒计时和进度条使用同一份单波时限。
 		"wave_elapsed": _wave_elapsed, "wave_seconds": wave_limit(_stage),
 		"wave_pause": _pause > 0.0,
 		"wave_pause_remaining": maxf(0.0, _pause),
@@ -1209,7 +1208,7 @@ func _defeat_reason(units: Array) -> String:
 
 ## 敌方数值：职业基准 × 关卡给的倍数 × 队伍平均等级系数。
 ## 保留波次模板的基础强度，攻击形态按实际出现的造型校正。
-static func encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary, average_level: float) -> Dictionary:
+static func encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary, average_level: float, five_class := false) -> Dictionary:
 	var result: Dictionary = Config.classes()[str(enemy.class_id)].duplicate()
 	var class_id := enemy_class_id(stage_index, enemy)
 	if class_id != String(enemy.class_id):
@@ -1219,7 +1218,13 @@ static func encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary
 	var region_scale := pow(float(region.hp) / maxf(1.0, float(Data.REGIONS[0].hp)), REGION_DAMP)
 	var scale := float(template_of(stage_index).get("scale", 1.0)) * region_scale
 	var hp_scale := float(enemy.get("hp", 1.0)) * (1.0 + LEVEL_HP_STEP * steps) * scale * ENEMY_HP_TUNE * pow(WAVE_HP_DECAY, wave_index)
-	var damage_scale := float(enemy.get("dmg", 1.0)) * (1.0 + LEVEL_DMG_STEP * steps) * scale * ENEMY_DMG_TUNE
+	var damage := float(enemy.get("dmg", 1.0))
+	if five_class:
+		var stages: Dictionary = ClassRules.book.expedition_damage
+		var overrides: Dictionary = stages.get(stage_id_at(stage_index), {}).get(str(wave_index + 1), {})
+		var target := "boss" if enemy.get("boss", false) else String(enemy.class_id)
+		damage = float(overrides.get(target, damage))
+	var damage_scale := damage * (1.0 + LEVEL_DMG_STEP * steps) * scale * ENEMY_DMG_TUNE
 	result.hp *= maxf(0.1, hp_scale)
 	if CoreSwitch.enabled():
 		result.hp *= float(V2_HP_BY_STAGE.get(stage_index + 1, 1.0))

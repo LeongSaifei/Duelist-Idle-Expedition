@@ -187,12 +187,105 @@
     12,
     21
   ],
+  "camp_progression": {
+    "clear_stage": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45
+    ],
+    "party_slots": [
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "wood_bonus_pct": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      10,
+      15,
+      20,
+      25
+    ],
+    "hero_level_cap": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      23,
+      26,
+      28,
+      30
+    ],
+    "facility_fire": {
+      "tavern": [
+        1,
+        2,
+        7
+      ],
+      "forge": [
+        1,
+        4,
+        8
+      ],
+      "training": [
+        1,
+        3,
+        9
+      ],
+      "tent": [
+        1,
+        6,
+        9
+      ]
+    },
+    "breakthrough_fire": [
+      1,
+      7
+    ],
+    "three_star_fire": 8,
+    "fifth_skill_fire": 9,
+    "last_enhance_fire": 10,
+    "recruit_clear": [
+      0,
+      0,
+      10,
+      25,
+      40
+    ]
+  },
   "buildings": {
     "fire": [
       "营火",
       0,
-      720,
-      2880
+      360,
+      600,
+      840,
+      1200,
+      1680,
+      2160,
+      2640,
+      3120,
+      3600
     ],
     "tavern": [
       "招募所",
@@ -1335,6 +1428,19 @@
       21
     ]
   },
+  "expedition_damage": {
+    "stage_019": {
+      "4": {
+        "archer": 0.43,
+        "mage": 0.39
+      }
+    },
+    "stage_020": {
+      "1": {
+        "boss": 0.52
+      }
+    }
+  },
   "income": {
     "gold": [
       600,
@@ -1356,6 +1462,13 @@
       40,
       80
     ],
+    "expedition_wood": {
+      "first_from": 11,
+      "first_through": 19,
+      "first": 80,
+      "repeat": 8,
+      "repeat_daily_wins": 15
+    },
     "payout": {
       "gold": 20,
       "wood": 4

@@ -7,7 +7,6 @@ const Dossier = preload("res://scripts/views/residence/five_class_character_shee
 const THEME = preload("res://assets/ui/game_theme.tres")
 var section := "level"
 var skill := "tech"
-var gear_area := "wear"
 var camp_area := "build"
 var origin := "roster"
 var from_market := false
@@ -156,7 +155,6 @@ func _open_facility(area: String) -> void:
 		"market": tab = 4
 		"gear":
 			tab = 1
-			gear_area = "wear"
 		"camp", "stock":
 			tab = 3
 			camp_area = "stock" if area == "stock" else "build"
@@ -318,7 +316,7 @@ func _render() -> void:
 		0: _character(selected, true)
 		1:
 			var page := Dossier.new()
-			page.build(content, selected, model.class_recruit_profile(selected), catalog, model, host.character_library, true)
+			page.build(content, selected, model.class_recruit_profile(selected), catalog, model, host.character_library, true, true)
 			var heading_label := Dossier.label(page.picker_row, GameText.five_class("nav.gear_hero"), &"heading", 20, UI.INK)
 			heading_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_choose(page.picker_row, state.roster.keys(), selected, _select)
@@ -356,7 +354,7 @@ func _skill(value: String) -> void:
 func _character(id: String, owned: bool) -> void:
 	var page := Dossier.new()
 	var profile: Dictionary = model.class_recruit_profile(id)
-	page.build(content, id, profile, catalog, model, host.character_library, owned)
+	page.build(content, id, profile, catalog, model, host.character_library, owned, section == "gear")
 	page.sections(section, owned, _section)
 	if owned:
 		_choose(page.picker_row, state.roster.keys(), id, _select)
@@ -388,14 +386,25 @@ func _growth(page: Dossier, id: String, profile: Dictionary) -> void:
 	var team := _experience_team(id)
 	var heading: String
 	var hint: String
+	var breaks := int(profile.breaks)
+	var needs_break := level < 30 and level >= 10 * (1 + breaks)
+	var capped_by_fire := not needs_break and level < 30 and level >= int(profile.level_cap)
 	if level >= 30:
 		heading = GameText.five_class("nav.cap")
 		hint = GameText.five_class("nav.cap_body")
-	elif level >= 10 * (1 + int(profile.breaks)):
-		heading = GameText.five_class("nav.break_title") % CopyFormat.level(level + 10)
+	elif needs_break:
+		heading = GameText.five_class("nav.second_break") if breaks == 1 else (
+			GameText.five_class("nav.break_title") % CopyFormat.level(20))
 		hint = GameText.five_class("nav.break_body")
+	elif capped_by_fire:
+		var caps: Array = catalog.camp_progression.hero_level_cap
+		var required := int(state.five_class.buildings.fire) + 1
+		while int(caps[required - 1]) <= level:
+			required += 1
+		heading = GameText.five_class("nav.level_camp") % CopyFormat.level(required)
+		hint = GameText.five_class("nav.level_bank")
 	else:
-		var remaining := int(catalog.xp[level - 1]) - int(profile.xp)
+		var remaining := maxi(0, int(catalog.xp[level - 1]) - int(profile.xp))
 		heading = GameText.five_class("nav.next_xp") % [remaining, CopyFormat.level(level + 1)]
 		hint = GameText.five_class("nav.reserve")
 		if team >= 0:
@@ -409,8 +418,10 @@ func _growth(page: Dossier, id: String, profile: Dictionary) -> void:
 	var bar := page.actions()
 	if level >= 30:
 		_button(bar, GameText.five_class("nav.skills"), _section.bind("skills"))
-	elif level >= 10 * (1 + int(profile.breaks)):
+	elif needs_break:
 		_act(bar, GameText.five_class("panel.member.9"), "five_break", id)
+	elif capped_by_fire:
+		_button(bar, GameText.five_class("nav.build"), _open_facility.bind("camp"))
 	elif team >= 0:
 		var depart := _button(bar, GameText.five_class("nav.expedition") % Glossary.team_name(team), _view_team.bind(team))
 		depart.name = "ExperienceExpedition"
@@ -478,102 +489,138 @@ func _talents(parent: Control, id: String, profile: Dictionary, editable: bool) 
 
 
 func _slot(value: String) -> void:
-	slot=value
-	confirm_action=""
+	slot = value
+	confirm_action = ""
+	status.hide()
 	_render()
+	var button := content.find_child("GearSlot_" + value, true, false) as Button
+	if button: button.grab_focus()
 
 func _styles(job: String) -> Array:
 	if slot=="weapon": return catalog.roles[job].weapons
 	return [GameText.five_class("panel.styles.1"),GameText.five_class("panel.styles.2"),GameText.five_class("panel.styles.3")] if slot=="armor" else [GameText.five_class("panel.styles.4"),GameText.five_class("panel.styles.5"),GameText.five_class("panel.styles.6")]
 
 func _gear(parent: Control) -> void:
-	var p:Dictionary=state.roster[selected].five
-	var f:Dictionary=state.five_class
-	var row:=_row(parent)
-	for key in ["weapon","armor","trinket"]:
-		_button(row,{"weapon":GameText.five_class("panel.gear.1"),"armor":GameText.five_class("panel.gear.2"),"trinket":GameText.five_class("panel.gear.3")}[key],_slot.bind(key)).disabled=key==slot
-	_operations(parent, ["wear","make","inventory"], {"wear":"nav.wear","make":"nav.make","inventory":"nav.inventory"}, gear_area, _gear_area)
+	var profile: Dictionary = state.roster[selected].five
+	var slots := _row(parent)
+	var labels := {
+		"weapon": GameText.five_class("panel.gear.1"),
+		"armor": GameText.five_class("panel.gear.2"),
+		"trinket": GameText.five_class("panel.gear.3"),
+	}
+	for key: String in labels:
+		var choice := Dossier.choice(slots, labels[key], key == slot, _slot.bind(key))
+		choice.name = "GearSlot_" + key
+	var base := selected + "@" + slot
+	var styles := _styles(profile.job)
+	var quality := [GameText.five_class("panel.gear.4"), GameText.five_class("panel.gear.5"), GameText.five_class("panel.gear.6")]
+	var current := _gear_card(parent, GameText.five_class("nav.wear"), UI.PAPER_WARM)
+	current.name = "EquipmentCurrent"
 	if state.core_enabled:
-		var effect := "cleric" if slot == "trinket" and p.job == "cleric" else slot
+		var effect := "cleric" if slot == "trinket" and profile.job == "cleric" else slot
 		match effect:
-			"weapon": _text(parent, GameText.five_class("pending.weapon"))
-			"armor": _text(parent, GameText.five_class("pending.armor"))
-			"trinket": _text(parent, GameText.five_class("pending.trinket"))
-			"cleric": _text(parent, GameText.five_class("pending.cleric"))
-	var base:=selected+"@"+slot
-	var styles:=_styles(p.job)
-	var worn:String=p.items[slot]
+			"weapon": _text(current, GameText.five_class("pending.weapon"))
+			"armor": _text(current, GameText.five_class("pending.armor"))
+			"trinket": _text(current, GameText.five_class("pending.trinket"))
+			"cleric": _text(current, GameText.five_class("pending.cleric"))
+	_gear_current(current, profile, base, styles, quality)
+	var columns := _row(parent)
+	UI.set_spacing(columns, 12, 12)
+	var recipes := _gear_card(columns, GameText.five_class("nav.make"), UI.PAPER_RAISED, 230)
+	recipes.name = "EquipmentCraft"
+	_gear_recipes(recipes, base, styles, quality)
+	var inventory := _gear_card(columns, GameText.five_class("nav.inventory"), UI.PAPER_RAISED, 230)
+	inventory.name = "EquipmentInventory"
+	_gear_inventory(inventory, profile.job, base, styles, quality)
+
+
+func _gear_card(parent: Control, heading: String, paper: Color, minimum_width := 0) -> VBoxContainer:
+	var card := Dossier.paper(parent, paper, 12, 10)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	card.custom_minimum_size.x = minimum_width
+	var body := VBoxContainer.new()
+	UI.set_spacing(body, 7)
+	card.add_child(body)
+	Dossier.label(body, heading, &"section", 16, UI.INK)
+	return body
+
+
+func _gear_current(parent: Control, profile: Dictionary, base: String, styles: Array, quality: Array) -> void:
+	var strength := int(profile.enhance[slot])
+	_text(parent, GameText.five_class("panel.gear.7") % strength)
+	var worn: String = profile.items[slot]
+	if worn.is_empty():
+		_text(parent, GameText.five_class("nav.equipment_empty"))
+		return
+	var item: Dictionary = state.five_class.inventory[worn]
+	var tier := int(item.q)
+	var enhancement := mini(strength, 2 + 2 * tier)
+	var amount := int([3, 5, 8][tier]) + 2 * enhancement
+	var bonus := GameText.five_class("panel.gear.8") % amount if slot == "weapon" else GameText.five_class("panel.gear.9") % [amount, 2 + 2 * tier + enhancement]
+	if slot == "trinket":
+		bonus = "+%d" % (4 + 2 * (tier + floori(enhancement / 2.0))) + ("" if item.style == 0 else "%")
+	_text(parent, "%s +%d　%s　%s" % [quality[tier], enhancement, styles[int(item.style)], bonus])
+	var row := _row(parent)
+	_act(row, GameText.five_class("panel.gear.10"), "five_enhance", base)
+	_act(row, GameText.five_class("panel.gear.11"), "five_upgrade", base + "@" + worn)
+	_act(row, GameText.five_class("panel.gear.12"), "five_remove", base)
+
+
+func _gear_recipes(parent: Control, base: String, styles: Array, quality: Array) -> void:
 	var raw: String = catalog.materials.slots[slot]
-	var stage: int = ["iron","hide","dust"].find(raw) + 1
-	var qual:=[GameText.five_class("panel.gear.4"),GameText.five_class("panel.gear.5"),GameText.five_class("panel.gear.6")]
-	if gear_area == "wear":
-		_text(parent,GameText.five_class("panel.gear.7") % p.enhance[slot])
-		if worn!="":
-			var item:Dictionary=f.inventory[worn]
-			var e:=mini(p.enhance[slot],2+2*int(item.q))
-			var amount:=int([3,5,8][int(item.q)])+2*e
-			var bonus:String=(GameText.five_class("panel.gear.8") % amount) if slot=="weapon" else (GameText.five_class("panel.gear.9") % [amount,2+2*item.q+e])
-			if slot=="trinket": bonus="+%d" % (4+2*(int(item.q)+floori(e/2.0)))+("" if item.style==0 else "%")
-			_text(parent,"%s +%d　%s　%s" % [qual[int(item.q)],e,styles[int(item.style)],bonus])
-			row=_row(parent)
-			_act(row,GameText.five_class("panel.gear.10"),"five_enhance",base)
-			_act(row,GameText.five_class("panel.gear.11"),"five_upgrade",base+"@"+worn)
-			_act(row,GameText.five_class("panel.gear.12"),"five_remove",base)
-		else: _text(parent,GameText.five_class("nav.equipment_empty"))
-		return
-	if gear_area == "make":
-		_text(parent, GameText.five_class("material.gear_source") % [Glossary.resource_name(raw),stage])
-		var rewards:Array=[]
-		for n in [5,15,25,35,45]:
-			if model.milestone_ready(n): rewards.append(n)
+	var stage: int = ["iron", "hide", "dust"].find(raw) + 1
+	_text(parent, GameText.five_class("material.gear_source") % [Glossary.resource_name(raw), stage])
+	var rewards: Array[int] = []
+	for n in [5, 15, 25, 35, 45]:
+		if model.milestone_ready(n): rewards.append(n)
+	if not rewards.is_empty():
+		var picker := OptionButton.new()
+		picker.name = "EquipmentGiftMilestone"
+		picker.accessibility_name = GameText.five_class("gear.rewards")
+		parent.add_child(picker)
+		for n in rewards:
+			picker.add_item(GameText.five_class("gear.gift") % [n, quality[0 if n <= 15 else (1 if n <= 35 else 2)]])
+		gift_index = mini(gift_index, rewards.size() - 1)
+		picker.select(gift_index)
+		picker.item_selected.connect(func(index: int): gift_index = index; _render())
+	for i in styles.size():
+		Dossier.label(parent, _plain_rates(styles[i]), &"body", 15, UI.INK, true)
+		var row := _row(parent)
+		_act(row, GameText.five_class("panel.gear.15"), "five_craft", base + "@" + str(i))
 		if not rewards.is_empty():
-			var picker:=OptionButton.new()
-			var choices:=_row(parent)
-			_text(choices,GameText.five_class("gear.rewards"))
-			choices.add_child(picker)
-			for n in rewards: picker.add_item(GameText.five_class("gear.gift") % [n,qual[0 if n<=15 else (1 if n<=35 else 2)]])
-			gift_index=mini(gift_index,rewards.size()-1)
-			picker.select(gift_index)
-			picker.item_selected.connect(func(i:int): gift_index=i; _render())
-		for i in styles.size():
-			var recipe := Dossier.paper(parent, UI.PAPER_RAISED, 12, 7)
-			var recipe_row := HBoxContainer.new()
-			recipe.add_child(recipe_row)
-			var description := Dossier.label(recipe_row, _plain_rates(styles[i]), &"body", 15, UI.INK, true)
-			description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			var buttons := VBoxContainer.new()
-			recipe_row.add_child(buttons)
-			_act(buttons, GameText.five_class("panel.gear.15"), "five_craft", base + "@" + str(i))
-			if not rewards.is_empty():
-				_act(buttons, GameText.five_class("gear.claim"), "five_gift", "%s@%d@%d" % [base,i,rewards[gift_index]])
-		return
-	var taken:={}
-	for d in f.members.values():
-		for uid in d.items.values(): taken[uid]=true
+			_act(row, GameText.five_class("gear.claim"), "five_gift", "%s@%d@%d" % [base, i, rewards[gift_index]])
+
+
+func _gear_inventory(parent: Control, job: String, base: String, styles: Array, quality: Array) -> void:
+	var f: Dictionary = state.five_class
+	var taken := {}
+	for development: Dictionary in f.members.values():
+		for uid: String in development.items.values():
+			taken[uid] = true
+	var raw: String = catalog.materials.slots[slot]
+	var factor := int(catalog.materials.recipe_factor[raw])
 	var count := 0
-	for uid in f.inventory:
-		var it:Dictionary=f.inventory[uid]
-		if taken.has(uid) or it.slot!=slot or (slot=="weapon" and it.job!=p.job): continue
+	for uid: String in f.inventory:
+		var item: Dictionary = f.inventory[uid]
+		if taken.has(uid) or item.slot != slot or (slot == "weapon" and item.job != job): continue
 		count += 1
-		row=_row(parent)
-		_text(row, CopyFormat.meta(qual[int(it.q)], styles[int(it.style)]))
-		_act(row,GameText.five_class("gear.unlock" if it.get("locked",false) else "gear.lock"),"five_lock",base+"@"+uid)
-		_act(row,GameText.five_class("panel.gear.18"),"five_wear",base+"@"+uid)
-		_act(row,GameText.five_class("panel.gear.19") % CopyFormat.resource_item(raw,int(catalog.gear_recipe.salvage[int(it.q)]) * int(catalog.materials.recipe_factor[raw])),"five_salvage",base+"@"+uid)
+		var tier := int(item.q)
+		Dossier.label(parent, CopyFormat.meta(quality[tier], _plain_rates(styles[int(item.style)])), &"body", 15, UI.INK, true)
+		var target := base + "@" + uid
+		var row := _row(parent)
+		_act(row, GameText.five_class("panel.gear.18"), "five_wear", target)
+		_act(row, GameText.five_class("gear.unlock" if item.get("locked", false) else "gear.lock"), "five_lock", target)
+		var salvage := int(catalog.gear_recipe.salvage[tier]) * factor
+		_act(row, GameText.five_class("panel.gear.19") % CopyFormat.resource_item(raw, salvage), "five_salvage", target)
 	if count == 0: _text(parent, GameText.five_class("nav.empty_items"))
+
 
 func _operations(parent: Control, keys: Array, labels: Dictionary, current: String, callback: Callable) -> void:
 	var row := _row(parent)
 	for key: String in keys:
 		var button := Dossier.choice(row, GameText.five_class(labels[key]), current == key, callback.bind(key))
 		button.name = "Activity_" + key
-
-
-func _gear_area(value: String) -> void:
-	gear_area = value
-	confirm_action = ""
-	status.hide()
-	_render()
 
 
 func _camp_area(value: String) -> void:
@@ -639,7 +686,7 @@ func _camp() -> void:
 	var f:Dictionary=state.five_class
 	_operations(content, ["build","stock","training","supplies"], {"build":"nav.build","stock":"nav.stock","training":"nav.training","supplies":"nav.supplies"}, camp_area, _camp_area)
 	if camp_area == "stock":
-		_text(content,GameText.five_class("panel.camp.1") % [catalog.income.gold[state.band],catalog.income.wood[state.band]])
+		_text(content, GameText.five_class("panel.camp.1") % [state.rates.gold, state.rates.wood])
 		_text(content,GameText.five_class("material.gather_rate") % [Glossary.resource_name(f.gather),int(catalog.materials.gather[state.band]) * int(catalog.materials.yield_factor[f.gather])])
 		_text(content,GameText.five_class("material.source"))
 		var targets := _row()
@@ -654,7 +701,7 @@ func _camp() -> void:
 				_act(exchange,title,"five_exchange",key+"@"+str(f.gather))
 		return
 	if camp_area == "build":
-		var effects:={"fire":GameText.five_class("panel.camp.2"),"tavern":GameText.five_class("panel.camp.3"),"forge":GameText.five_class("panel.camp.4"),"training":GameText.five_class("panel.camp.5"),"tent":GameText.five_class("panel.camp.6")}
+		var effects:={"fire":GameText.five_class("camp.party_slots") % int(state.party_cap),"tavern":GameText.five_class("panel.camp.3"),"forge":GameText.five_class("panel.camp.4"),"training":GameText.five_class("panel.camp.5"),"tent":GameText.five_class("panel.camp.6")}
 		var grid := GridContainer.new()
 		grid.columns = 2
 		content.add_child(grid)
@@ -668,9 +715,15 @@ func _camp() -> void:
 			stack.add_child(line)
 			var label := Dossier.label(line, catalog.buildings[key][0], &"heading", 19, UI.INK)
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			Dossier.label(line, "%d / 3" % f.buildings[key], &"section", 16, UI.GREEN)
+			var level := int(f.buildings[key])
+			var limit: int = catalog.buildings[key].size() - 1
+			Dossier.label(line, "%d / %d" % [level, limit], &"section", 16, UI.GREEN)
 			_text(stack, effects[key])
-			_act(_row(stack), GameText.five_class("panel.member.10"), "five_build", key)
+			if key == "fire" and level < limit:
+				var next_effect := "camp.fire_step.%d" % (level + 1)
+				_text(stack, GameText.five_class(next_effect))
+			if level < limit:
+				_act(_row(stack), GameText.five_class("panel.member.10"), "five_build", key)
 		return
 	if camp_area == "training":
 		var count := 0

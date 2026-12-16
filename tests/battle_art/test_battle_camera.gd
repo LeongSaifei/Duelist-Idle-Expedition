@@ -76,7 +76,7 @@ func run() -> void:
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	var host:=Control.new();host.size=Vector2(1200,960);root.add_child(host)
 	var layer:=Layer.new();host.add_child(layer)
-	var state: Dictionary={"map":Examples.expedition_map("pass").map,"units":[{"id":"r","visual":"Humans/Knight/Bulwark","team":"red","position":Vector2(3,3),"hp":80,"max_hp":100}],"wave":0,"waves":3,"elapsed":12.0}
+	var state: Dictionary={"map":Examples.expedition_map("pass").map,"units":[{"id":"r","visual":"Humans/Knight/Bulwark","team":"red","position":Vector2(3,3),"hp":80,"max_hp":100}],"wave":0,"waves":3,"elapsed":12.0,"wave_seconds":250.0,"wave_elapsed":12.0}
 	var before_state:=state.duplicate(true)
 	layer.set_snapshot(state);await frame()
 	check(not layer.controls_bar.visible, "battle commands are hidden before hovering the stage area")
@@ -201,6 +201,9 @@ func run() -> void:
 	game.expedition.set_battle(state);game.expedition.focus_team(0);await frame()
 	check(not game.refs.has("close_window"),"live combat keeps management corner free of close chrome")
 	check(not game.refs.has("window_title"),"management window stays headerless without a redundant title bar")
+	check(game.expedition.battle_layer.wave_countdown.is_visible_in_tree()
+		and game.expedition.battle_layer.wave_countdown.text == "剩余 238 秒",
+		"live combat shows remaining wave time even outside the warning window")
 	check(not game.expedition.status.visible and not game.expedition.team_button.is_visible_in_tree() and not game.expedition.preparation_row.is_visible_in_tree(),"combat hides preparation and duplicate status chrome")
 	var actual=game.expedition.battle_layer.battle_view
 	check(actual.get_global_rect().is_equal_approx(game.refs.management_surface.get_global_rect()),
@@ -239,12 +242,16 @@ func run() -> void:
 	live_layer._set_command_drawer_open(true, true)
 	await frame()
 	var retreat_rect := live_layer.abort_button.get_global_rect()
-	live_layer._on_abort_pressed()
+	var retreats: Array[bool] = []
+	game.expedition.abort_requested.connect(func() -> void: retreats.append(true))
+	live_layer.abort_button.pressed.emit()
 	await frame()
+	live_layer._process(3.0)
 	check(live_layer.abort_button.text == "确认撤退" and live_layer.abort_button.get_global_rect() == retreat_rect
-		and live_layer.command_drawer_row.visible
-		and String(live_layer.abort_button.get("whisper_text")) == "确认" and bool(live_layer.abort_button.get("force_whisper")),
-		"arming bronze retreat gong surfaces 2-char confirmation whisper without shifting other corner artifacts")
+		and live_layer.command_drawer_row.visible and retreats.is_empty()
+		and String(live_layer.abort_button.get("whisper_text")) == "确认撤退"
+		and bool(live_layer.abort_button.get("force_whisper")),
+		"arming the retreat gong shows the full confirmation past the old deadline without leaving combat")
 	live_layer.disarm_retreat_if_armed()
 	live_layer._set_command_drawer_open(false, true)
 	await frame()
@@ -295,8 +302,11 @@ func run() -> void:
 	check(live_layer.team_flag.texture == UIIcons.team_banner(0, 24)
 		and flag_rect.end.x < title_rect.position.x
 		and (title_rect.position.x - flag_rect.end.x) <= 14.0
-		and title_rect.end.x < live_layer.wave_label.global_position.x,
+		and title_rect.end.x < live_layer.wave_label.global_position.x
+		and live_layer.wave_label.get_global_rect().end.x < live_layer.wave_countdown.global_position.x,
 		"the enlarged team flag sits tightly beside the stage title while wave progress stays on the right")
+	live_layer.abort_button.pressed.emit()
+	check(live_layer._retreat_armed, "the active team can arm retreat before switching views")
 	var resting := state.duplicate(true)
 	resting.team = 1
 	resting.waves = 4
@@ -306,8 +316,11 @@ func run() -> void:
 	game.expedition.focus_team(1)
 	await frame()
 	check(live_layer.team_flag.texture == UIIcons.team_banner(1, 24)
-		and live_layer.wave_label.text == "下波 0.8 秒" and live_layer.hud.get_global_rect() == stage_strip,
+		and live_layer.wave_label.text == "下波 0.8 秒" and not live_layer.wave_countdown.visible
+		and live_layer.hud.get_global_rect() == stage_strip,
 		"switching teams to an intermission replaces wave progress with its countdown in the same panel")
+	check(not live_layer._retreat_armed and live_layer.abort_button.text == "撤退",
+		"retreat confirmation does not carry over to another team")
 	var ticking := resting.duplicate(true)
 	ticking.wave_pause_remaining = 0.3
 	game.expedition.set_battle(ticking, 1)
@@ -316,9 +329,23 @@ func run() -> void:
 	var resumed := ticking.duplicate(true)
 	resumed.wave = 1
 	resumed.wave_pause = false
+	resumed.wave_elapsed = 0.0
 	game.expedition.set_battle(resumed, 1)
 	await frame()
-	check(live_layer.wave_label.text == "2/4 波", "the next wave restores the fraction")
+	check(live_layer.wave_label.text == "2/4 波" and live_layer.wave_countdown.text == "剩余 250 秒",
+		"the next wave restores the wave fraction and resets the countdown")
+	var campaign := resumed.duplicate(true)
+	campaign.core_v2 = true
+	campaign.active = true
+	campaign.wave_seconds = 600.0
+	campaign.wave_elapsed = 60.5
+	game.expedition.set_battle(campaign, 1)
+	await frame()
+	var later := campaign.duplicate(true)
+	later.wave_elapsed = 61.5
+	game.expedition.set_battle(later, 1)
+	await frame()
+	check(live_layer.wave_countdown.text == "剩余 539 秒", "v2 countdown advances even with unchanged unit health")
 	game.expedition.focus_team(0)
 	game.expedition.set_battle({}, 1)
 	var duel_state := state.duplicate(true)
@@ -335,10 +362,28 @@ func run() -> void:
 	check(live_layer.tug_of_war_bar != null and is_equal_approx(live_layer.tug_of_war_bar.ally_share, 80.0 / 200.0), "tug-of-war momentum bar reflects live ally vs enemy HP balance")
 	check(live_layer.wave_label.text == "1/1 波" and not live_layer.wave_bar.visible,
 		"single-wave duels show their wave count above the boss health bar")
-	check(live_layer.wave_timeout_warning.visible and live_layer.wave_timeout_warning.text == "3 秒",
-		"the active-wave timeout warning remains separate from the centered status caption")
+	check(live_layer.wave_countdown.visible and live_layer.wave_countdown.text == "剩余 3 秒"
+		and Layer.UI.copy_ink(live_layer.wave_countdown) == Layer.Hud._alert_ink(live_layer),
+		"the paused duel preserves the urgent countdown and its warning color")
 	check(live_layer.speed_button.text == "2×" and live_layer.pause_button.text == "继续" and live_layer.battle_view._popups.size() == 1, "playback controls and restrained pixel damage popups reflect live combat state")
 	check(not live_layer.roster_label.visible and live_layer.pause_scrim.mouse_filter == Control.MOUSE_FILTER_IGNORE and live_layer.pause_redeploy_button.visible, "top HUD omits redundant roster_label and interactive pause leaves battlefield inspectable with a redeploy button")
+	check(live_layer.abort_button.is_visible_in_tree() and live_layer.pause_redeploy_button.is_visible_in_tree(),
+		"paused combat offers both retreat and redeployment")
+	live_layer.abort_button.pressed.emit()
+	var gong := live_layer.abort_button as Layer.ArtifactBtn
+	var confirmation := gong._whisper_rect(Layer.UI.Typography.CAPTION)
+	var confirm_point := gong.get_global_transform_with_canvas() * confirmation.get_center()
+	check(confirmation.has_area() and not gong.get_global_rect().has_point(confirm_point),
+		"the drawn retreat confirmation extends outside the gong's layout rectangle")
+	for down in [true, false]:
+		var confirm_click := InputEventMouseButton.new()
+		confirm_click.position = confirm_point
+		confirm_click.global_position = confirm_point
+		confirm_click.button_index = MOUSE_BUTTON_LEFT
+		confirm_click.pressed = down
+		game.management_window.push_input(confirm_click, true)
+	check(retreats == [true] and not live_layer._retreat_armed,
+		"clicking the drawn confirmation while paused sends exactly one retreat for the viewed battle")
 	# 战前布阵态交互：顶部共用菜单，拖拽落格仍触发 deployment_drop_requested。
 	var deploy_state := state.duplicate(true)
 	deploy_state.phase = "deploy"
@@ -353,8 +398,9 @@ func run() -> void:
 	live_layer.deployment_move_requested.connect(func(hid, cell): drops.append([hid, cell]))
 	var cluster_rect: Rect2 = live_layer.team_flag.get_global_rect().merge(live_layer.stage_label.get_global_rect())
 	var deploy_hud_cx: float = live_layer.hud.get_global_rect().get_center().x
-	check(absf(cluster_rect.get_center().x - deploy_hud_cx) <= 2.0 and not live_layer.wave_label.visible,
-		"deployment phase keeps the unified team-flag + stage-title cluster centered with wave label hidden")
+	check(absf(cluster_rect.get_center().x - deploy_hud_cx) <= 2.0 and not live_layer.wave_label.visible
+		and not live_layer.wave_countdown.visible,
+		"deployment phase keeps the title centered and hides wave captions")
 	check(live_layer.deploy_dock.visible and live_layer.deploy_action_dock.visible and live_layer.hud_status_face.visible
 		and String(live_layer.abort_button.get("artifact_kind")) == "wakizashi_stand"
 		and live_layer.pause_button.disabled and live_layer.pause_button.text == "暂停"

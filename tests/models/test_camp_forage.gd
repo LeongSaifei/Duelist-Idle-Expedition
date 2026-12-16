@@ -13,8 +13,8 @@ func run(_tree: SceneTree, check: Callable) -> void:
 	m.ledger.set_test_mode(m, false)
 	var snap0 := m.snapshot()
 	var f0: Dictionary = snap0.get("camp_forage", {})
-	check.call(int(f0.get("chop_cap", 0)) == 12 and int(f0.get("fish_cap", 0)) == 12 and int(f0.get("fish_total", 0)) == 28 and int(f0.get("wood_total", 0)) == 5,
-		"forage model: fresh save exposes default daily limits (12/12), 28 fish species, and 5 wood finds")
+	check.call(not f0.has("chop_remaining") and int(f0.get("fish_cap", 0)) == 12 and int(f0.get("fish_total", 0)) == 28 and int(f0.get("wood_total", 0)) == 5,
+		"forage model: fresh save exposes uncapped chopping, 12 daily fishing rewards, 28 fish species and 5 wood finds")
 
 	# Verify 5-tier rarity distribution across all 28 species
 	var rar_counts := {}
@@ -24,7 +24,7 @@ func run(_tree: SceneTree, check: Callable) -> void:
 	check.call(int(rar_counts.get("common", 0)) == 7 and int(rar_counts.get("uncommon", 0)) == 8 and int(rar_counts.get("rare", 0)) == 6 and int(rar_counts.get("epic", 0)) == 3 and int(rar_counts.get("legendary", 0)) == 4,
 		"forage model: 28 fish species span 5 rarities (7/8/6/3/4)")
 
-	# 1. Tree chopping yields wood, doubles on 4th combo, and softly decays to 0 after daily cap while staying playable
+	# 1. Chopping always yields wood and doubles it on the fourth combo.
 	var wood_before := int(m.state.wood)
 	var r1: Dictionary = m.execute("forage_chop", "cherry@1@0")
 	var wood_after_1 := int(m.state.wood)
@@ -33,12 +33,19 @@ func run(_tree: SceneTree, check: Callable) -> void:
 	var wood_after_4 := int(m.state.wood)
 	check.call(bool(r4.ok) and (wood_after_4 - wood_after_1) >= (wood_after_1 - wood_before) * 2,
 		"forage chop: 4th rhythm combo doubles wood reward")
-	for i in 12:
-		m.execute("forage_chop", "bamboo@%d@0" % (i + 1))
-	var wood_at_cap := int(m.state.wood)
-	var r_over: Dictionary = m.execute("forage_chop", "ginkgo@1@2")
-	check.call(bool(r_over.ok) and int(m.state.wood) == wood_at_cap and not bool(r_over.forage.bountiful),
-		"forage chop: past daily bountiful cap remains playable with zero wood inflation")
+	var paid_clicks := 0
+	for i in 520:
+		var before := int(m.state.wood)
+		var result: Dictionary = m.execute("forage_chop", "bamboo@%d@0" % (i + 1))
+		if result.ok and int(result.forage.wood) > 0 and int(m.state.wood) - before == int(result.forage.wood):
+			paid_clicks += 1
+	check.call(paid_clicks == 520, "forage chop: every click grants wood beyond the former daily cap")
+	var previous: Dictionary = m.export_state()
+	previous.camp_forage["chop_today"] = 12
+	var restored := {}
+	var valid := ForageValidator.validate_slice(previous, restored)
+	check.call(valid and not restored.camp_forage.has("chop_today") and int(restored.camp_forage.total_chops) == 522,
+		"forage save: accepts an exhausted legacy chopping day and keeps lifetime records")
 
 	# 2. Physical fish economy: catching fish enters fish_bag with ZERO auto-sell gold, and projects into Bag & Yorozuya
 	var gold_before := int(m.state.gold)

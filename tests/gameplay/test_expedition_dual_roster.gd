@@ -368,6 +368,21 @@ func _run() -> void:
 	check(not prov_b.preparation().valid and prov_b.occupied_by(0) == 0, "countdown reserves the stage against the other team")
 	prov_a.return_to_map()
 	check(prov_a.preparation().valid and prov_b.preparation().valid and prov_b.occupied_by(0) < 0, "returning to the map releases both teams")
+	var gold_before_controls := int(model.state.gold)
+	prov_a.request_start()
+	page.focus_team(0)
+	prov_a.set_paused(true)
+	page.battle_layer.pause_redeploy_button.pressed.emit()
+	check(prov_a.team_phase() == Provider.TeamPhase.DEPLOYMENT and page.viewing_team == 0,
+		"paused redeployment returns to the current team's deployment")
+	prov_a.confirm_deployment()
+	prov_a.set_paused(true)
+	page.battle_layer.abort_button.pressed.emit()
+	check(prov_a.run.active() and prov_a.paused, "a single retreat press preserves the paused battle")
+	page.battle_layer.abort_button.pressed.emit()
+	check(prov_a.team_phase() == Provider.TeamPhase.IDLE and page.viewing_team == -1
+		and not model.expedition_party_locked(0) and int(model.state.gold) == gold_before_controls,
+		"confirming retreat from pause returns to the map and unlocks the team without battle rewards")
 	await _check_deployment_bench(model, page, prov_a)
 	page.battle_layer.set_snapshot({"phase": "deploy", "team": 1, "stage_name": Expedition.stage_name_at(0)})
 	check(page.battle_layer.team_flag.texture == UIIcons.team_banner(1, 24),

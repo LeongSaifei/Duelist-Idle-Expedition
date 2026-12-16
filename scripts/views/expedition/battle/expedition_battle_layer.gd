@@ -49,6 +49,7 @@ const PLAQUE_FONT = Specs.PLAQUE_FONT
 const HUD_IVORY = Specs.HUD_IVORY
 const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
+const RETREAT_CONFIRM_SECONDS := 6.0
 
 var battle_view: Control
 var hud: PanelContainer
@@ -60,7 +61,7 @@ var team_flag: TextureRect
 ## 参战名单（名字 · 职业），悬浮与小窗时可退化为人数提示。
 var roster_label: Label
 var wave_label: Label
-var wave_timeout_warning: Label
+var wave_countdown: Label
 var wave_bar: ProgressBar
 var tug_of_war_bar: Control
 var _wave_track: StyleBoxFlat
@@ -290,13 +291,13 @@ func _on_primary_command_pressed() -> void:
 func _on_abort_pressed() -> void:
 	if not _retreat_armed:
 		_retreat_armed = true
-		_retreat_arm_timer = 2.5
+		_retreat_arm_timer = RETREAT_CONFIRM_SECONDS
 		set_process(true)
 		if abort_button != null:
 			UI.set_copy(abort_button, GameText.battle_ui("expedition_battle_layer.on_abort_pressed.abort_button_text"))
 			if abort_button is ArtifactBtn:
 				var art := abort_button as ArtifactBtn
-				art.whisper_text = GameText.battle_ui("expedition_artifacts.gong_confirm")
+				art.whisper_text = abort_button.text
 				art.set_armed(true)
 				art.trigger_impact(Color("e6563c"))
 			Hud._set_battle_control_ink(self, abort_button, true)
@@ -599,6 +600,11 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		if settle_sparks is TriumphBackdrop:
 			(settle_sparks as TriumphBackdrop).set_active(false)
 		return
+	if _retreat_armed and (snapshot.get("finished", false)
+			or snapshot.get("team", 0) != previous.get("team", 0)
+			or snapshot.get("encounter_id", 0) != previous.get("encounter_id", 0)
+			or snapshot.get("stage", -1) != previous.get("stage", -1)):
+		_disarm_retreat()
 	battle_view.visible = true
 	var start_us := Time.get_ticks_usec()
 	battle_view.set_snapshot(snapshot)
