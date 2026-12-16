@@ -2,19 +2,42 @@
 from pathlib import Path
 import hashlib
 import json
+import shutil
 import tempfile
 import unittest
 from check_asset_layout import ALMANAC_ARCHIVED_FILES, ALMANAC_AUTHORING_FILES, ALMANAC_STAMP_ARCHIVE, validate
 
 
 class AssetLayoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Keep a single private tree. Each case borrows it and undoes its edits
+        # before returning it, even if an assertion fails.
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.icon_tree = Path(tmp.name) / 'icons'
+        shutil.copytree(Path(__file__).resolve().parents[1] / 'assets/icons', cls.icon_tree)
+
+    def edit_icon(self, name):
+        path = self.icons / name
+        if path.exists():
+            self.addCleanup(path.write_bytes, path.read_bytes())
+        else:
+            self.addCleanup(path.unlink, missing_ok=True)
+        return path
+
+    def new_folder(self, folder):
+        folder.mkdir()
+        self.addCleanup(lambda: shutil.rmtree(folder) if folder.exists() else None)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        import shutil
         self.icons = self.root / 'assets/icons'
-        shutil.copytree(Path(__file__).resolve().parents[1] / 'assets/icons', self.icons)
+        self.icons.parent.mkdir()
+        self.icon_tree.rename(self.icons)
+        self.addCleanup(self.icons.rename, self.icon_tree)
         normal = Path("assets/expedition/map/frames/layers/landmarks_normal.png")
         (self.root / normal).parent.mkdir(parents=True)
         shutil.copyfile(Path(__file__).resolve().parents[1] / normal, self.root / normal)
@@ -62,7 +85,7 @@ class AssetLayoutTests(unittest.TestCase):
     def test_new_static_icon_needs_only_a_file(self):
         from icons.build_icon_index import build
         folder = self.icons / 'controls/example'
-        folder.mkdir()
+        self.new_folder(folder)
         (folder/'icon.svg').write_text('<svg/>')
         outputs = build(self.icons, include_sizes=False)
         self.assertIn('controls/example', outputs['index.gd'])
@@ -77,7 +100,7 @@ class AssetLayoutTests(unittest.TestCase):
                           ('expedition/expedition_outpost', 'landmarks/landmarks.json')]:
             with self.subTest(id=id):
                 folder = self.icons/id
-                folder.mkdir()
+                self.new_folder(folder)
                 (folder/'icon.png').touch()
                 with self.assertRaises(ValueError) as caught:
                     build(self.icons)
@@ -135,7 +158,7 @@ class AssetLayoutTests(unittest.TestCase):
         from icons.build_icon_index import build
         for purpose in ['controls', 'combat']:
             folder = self.icons/purpose/'counter'
-            folder.mkdir()
+            self.new_folder(folder)
             (folder/'icon.svg').write_text('<svg/>')
         index = build(self.icons, include_sizes=False)['index.gd']
         self.assertIn('"controls/counter": "controls__counter"', index)
@@ -143,7 +166,7 @@ class AssetLayoutTests(unittest.TestCase):
 
     def test_grid_pack_checks_bounds(self):
         from icons.build_icon_index import build
-        path = self.icons/'items/pack.json'
+        path = self.edit_icon('items/pack.json')
         pack = json.loads(path.read_text())
         pack['cells']['outside'] = [999, 0]
         path.write_text(json.dumps(pack))
@@ -151,15 +174,15 @@ class AssetLayoutTests(unittest.TestCase):
             build(self.icons)
 
     def test_missing_neutral(self):
-        (self.icons/'controls/back/icon.svg').unlink()
+        self.edit_icon('controls/back/icon.svg').unlink()
         self.assertTrue(any('expected' in msg for msg in validate(self.root)))
 
     def test_duplicate_static_file(self):
-        (self.icons/'controls/back/icon.png').touch()
+        self.edit_icon('controls/back/icon.png').touch()
         self.assertTrue(any('expected' in msg for msg in validate(self.root)))
 
     def test_rejects_stale_image_import_source(self):
-        (self.icons/'controls/back/icon.svg.import').write_text('source_file="old"')
+        self.edit_icon('controls/back/icon.svg.import').write_text('source_file="old"')
         self.assertTrue(any('source_file must follow' in msg for msg in validate(self.root)))
 
 if __name__ == '__main__':
