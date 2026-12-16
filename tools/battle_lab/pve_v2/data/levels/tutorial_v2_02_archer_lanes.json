@@ -1,0 +1,245 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_02_archer_lanes",
+  "name": "射手教学候选：五路截击",
+  "description": "五条横向通道，第2/4条部署、第1/3/5条出怪；两端连通，最左最右列禁止部署。射手跨墙截击绕路敌人，兼顾三路，全部敌人可绕行接近玩家。",
+  "map": {
+    "width": 11,
+    "height": 13,
+    "terrain": [
+      "...........",
+      ".#########.",
+      ".#########.",
+      "...........",
+      ".#########.",
+      ".#########.",
+      "...........",
+      ".#########.",
+      ".#########.",
+      "...........",
+      ".#########.",
+      ".#########.",
+      "..........."
+    ],
+    "deployment": [
+      "00000000000",
+      "00000000000",
+      "00000000000",
+      "01111111110",
+      "00000000000",
+      "00000000000",
+      "00000000000",
+      "00000000000",
+      "00000000000",
+      "01111111110",
+      "00000000000",
+      "00000000000",
+      "00000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 4,
+    "timeout": 600.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "spear15": {
+      "class_id": "warrior",
+      "name": "轻装长枪兵",
+      "description": "生命15、伤害45、攻击间隔0.8秒、射程1.2格、零前摇、移速1.8格/秒。",
+      "stats": {
+        "hp": 15,
+        "damage": 45,
+        "attack_interval": 0.8,
+        "range": 1.2,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.8,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    },
+    "spear27": {
+      "class_id": "warrior",
+      "name": "精锐长枪兵",
+      "description": "生命27、伤害45、攻击间隔0.8秒、射程1.2格、零前摇、移速1.8格/秒。",
+      "stats": {
+        "hp": 27,
+        "damage": 45,
+        "attack_interval": 0.8,
+        "range": 1.2,
+        "windup": 0.0,
+        "backswing": 0.15,
+        "move_speed": 1.8,
+        "radius": 0.3,
+        "projectile_speed": 0.0,
+        "aoe_radius": 0.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "上下两路截击",
+      "enemies": [
+        {
+          "id": "e10",
+          "template_id": "spear15",
+          "cell": [
+            2,
+            0
+          ]
+        },
+        {
+          "id": "e11",
+          "template_id": "spear15",
+          "cell": [
+            8,
+            0
+          ]
+        },
+        {
+          "id": "e12",
+          "template_id": "spear15",
+          "cell": [
+            2,
+            12
+          ]
+        },
+        {
+          "id": "e13",
+          "template_id": "spear27",
+          "cell": [
+            5,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "三路试探",
+      "enemies": [
+        {
+          "id": "e14",
+          "template_id": "spear27",
+          "cell": [
+            5,
+            0
+          ]
+        },
+        {
+          "id": "e15",
+          "template_id": "spear15",
+          "cell": [
+            2,
+            6
+          ]
+        },
+        {
+          "id": "e16",
+          "template_id": "spear15",
+          "cell": [
+            8,
+            6
+          ]
+        },
+        {
+          "id": "e17",
+          "template_id": "spear15",
+          "cell": [
+            2,
+            12
+          ]
+        },
+        {
+          "id": "e18",
+          "template_id": "spear27",
+          "cell": [
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "三路包抄",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "spear15",
+          "cell": [
+            2,
+            0
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "spear27",
+          "cell": [
+            5,
+            0
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "spear15",
+          "cell": [
+            8,
+            0
+          ]
+        },
+        {
+          "id": "e4",
+          "template_id": "spear15",
+          "cell": [
+            2,
+            6
+          ]
+        },
+        {
+          "id": "e5",
+          "template_id": "spear27",
+          "cell": [
+            5,
+            6
+          ]
+        },
+        {
+          "id": "e6",
+          "template_id": "spear15",
+          "cell": [
+            8,
+            6
+          ]
+        },
+        {
+          "id": "e7",
+          "template_id": "spear15",
+          "cell": [
+            2,
+            12
+          ]
+        },
+        {
+          "id": "e8",
+          "template_id": "spear27",
+          "cell": [
+            5,
+            12
+          ]
+        },
+        {
+          "id": "e9",
+          "template_id": "spear27",
+          "cell": [
+            8,
+            12
+          ]
+        }
+      ]
+    }
+  ]
+}

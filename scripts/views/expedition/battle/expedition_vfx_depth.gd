@@ -471,9 +471,10 @@ func draw_overlay_depth(host: Control, canvas: CanvasItem, cell: Vector2) -> voi
 			var local_u := float(s) / float(steps)
 			var taper := sin(pow(local_u, 0.72) * PI)
 			var w := maxf(1.2, max_w * taper * (0.45 + 0.55 * fade))
-			outer_pts.append((center + dir_v * (rad + w * 0.45)).round())
-			inner_pts.append((center + dir_v * (rad - w * 0.75)).round())
-			ink_outer.append((center + dir_v * (rad + w * 0.45 + pixel * 0.9)).round())
+			# Keep subpixel arc points distinct as the ribbon retracts.
+			outer_pts.append(center + dir_v * (rad + w * 0.45))
+			inner_pts.append(center + dir_v * (rad - w * 0.75))
+			ink_outer.append(center + dir_v * (rad + w * 0.45 + pixel * 0.9))
 		var poly := PackedVector2Array()
 		var ink_poly := PackedVector2Array()
 		for s in range(steps + 1):

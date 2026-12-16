@@ -479,7 +479,10 @@ func _check_paladin_contact() -> void:
 	var melee := false
 	var projectile := false
 	for tick in 900:
+		var before := run.underflows()
 		run.tick(1.0/60.0)
+		if run.underflows() > before:
+			OS.delay_msec(2)
 		var snapshot := run.snapshot()
 		if snapshot.units.is_empty():
 			break
@@ -495,6 +498,7 @@ func _check_paladin_contact() -> void:
 		if melee:
 			break
 	check(approached and melee and not projectile, "Paladin walks to contact and lands a real melee hit")
+	run.close()
 
 	var model := Model.new()
 	model.state.slots = slots
@@ -511,8 +515,12 @@ func _check_paladin_contact() -> void:
 			published.preparing = true
 		if snapshot.get("swings", {}).has("p0"):
 			published.release = true)
+	# A tight headless loop can consume the prefill before the worker is scheduled.
 	for tick in 450:
+		var misses := provider.run.underflows()
 		provider.tick(1.0 / 60.0)
+		if provider.run.underflows() > misses:
+			OS.delay_msec(2)
 		if published.release or not provider.run.active():
 			break
 	check(published.preparing and published.release, "double speed publishes windup and release separately")

@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "level_id": "intro_v2_08_detour",
+  "placements": [
+    {
+      "id": "p1",
+      "class_id": "warrior",
+      "cell": [
+        2,
+        3
+      ]
+    }
+  ]
+}

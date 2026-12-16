@@ -24,6 +24,7 @@ signal bag_curio_requested(curio_id: String)
 signal deployment_move_requested(hero_id: String, cell: Vector2i)
 signal deployment_bench_drop_requested(hero_id: String, cell: Vector2i)
 signal deployment_bench_quick_requested(hero_id: String)
+signal deployment_fixed_requested(hero_id: String)
 signal deployment_recall_requested(hero_id: String)
 signal deployment_reset_requested
 signal deployment_confirm_requested
@@ -102,6 +103,8 @@ var unit_inspect_card: PanelContainer
 var _inspect_tween: Tween
 var _inspect_visible := false
 var _last_snapshot: Dictionary = {}
+var view_us := 0
+var hud_us := 0
 var pause_scrim: ColorRect
 var pause_banner: PanelContainer
 var pause_resume_button: Button
@@ -603,8 +606,12 @@ func set_snapshot(snapshot: Dictionary) -> void:
 			or snapshot.get("stage", -1) != previous.get("stage", -1)):
 		_disarm_retreat()
 	battle_view.visible = true
+	var start_us := Time.get_ticks_usec()
 	battle_view.set_snapshot(snapshot)
+	var after_view := Time.get_ticks_usec()
+	view_us = after_view - start_us
 	Hud._update_hud(self, snapshot, previous)
+	hud_us = Time.get_ticks_usec() - after_view
 	if previous.is_empty() or previous.get("phase") != snapshot.get("phase") 			or previous.get("paused", false) != snapshot.get("paused", false) 			or previous.get("finished", false) != snapshot.get("finished", false):
 		_wake_side_hud()
 

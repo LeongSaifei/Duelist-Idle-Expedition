@@ -363,6 +363,7 @@ func _character(id: String, owned: bool) -> void:
 			page.stats(profile, model.class_recruit_profile(id, true))
 			_growth(page, id, profile)
 		"skills":
+			if state.core_enabled: _text(page.right, GameText.five_class("pending.skills"))
 			page.skills(catalog.heroes[id], profile, skill, _skill)
 			if owned and skill in ["tech", "ult"]:
 				_skill_actions(page.actions(), id, profile)
@@ -470,6 +471,7 @@ func _skill_actions(parent: Control, id: String, profile: Dictionary) -> void:
 
 
 func _talents(parent: Control, id: String, profile: Dictionary, editable: bool) -> void:
+	if state.core_enabled: _text(parent, GameText.five_class("pending.talents"))
 	for i in catalog.talent_levels.size():
 		var row := _row(parent)
 		_text(row, GameText.five_class("panel.member.12") % int(catalog.talent_levels[i]))

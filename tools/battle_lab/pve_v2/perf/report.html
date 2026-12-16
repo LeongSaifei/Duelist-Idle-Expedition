@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PvE v2 · 战斗性能基线</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#173243;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px 4vw}header{border-top:4px solid #087765;padding:22px 0}h1{font-size:30px;letter-spacing:-1px;margin:6px 0}h2{margin:0 0 12px;font-size:19px}p{margin:5px 0}small,.sub{color:#526775}b{font-weight:650}section,article{border:1px solid #dbe4e6;border-radius:12px;background:white;padding:18px}section{margin:16px 0}nav,.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar{justify-content:space-between;margin:6px 0 13px}
+button,select{font:inherit;cursor:pointer;padding:7px 14px;border-radius:7px;color:inherit;border:1px solid #cad8db;background:white}
+button[aria-pressed=true]{color:white;background:#135548;border-color:#135548}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+article b{display:block;font-size:25px;letter-spacing:-.6px;margin:3px 0}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:10px 9px;text-align:right;border-bottom:1px solid #edf1f1}th{color:#516874;background:#f6f9f9;font-weight:500}td:first-child,th:first-child{text-align:left}tbody tr:hover,tbody tr.sel{background:#eaf5f2}tbody tr{cursor:pointer}.link{border:0;background:none;padding:0;text-align:left;font-weight:600}.bar{position:relative;min-width:118px;background:linear-gradient(to right,var(--tint) var(--w),transparent var(--w)) center/100% 65% no-repeat}.bar:after{content:"";position:absolute;top:12%;bottom:12%;left:50%;border-right:1px dashed #758391}
+.warn{color:#ae411d;font-weight:600}.ok{color:#087765}.tag{font-size:12px;color:#087765;letter-spacing:1.4px;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.note{border-left:3px solid #d68842;padding:10px 13px;background:#fff8ef;margin:12px 0}.dim{color:#637580}code{overflow-wrap:anywhere}#detail p{overflow-wrap:anywhere}footer{font-size:13px;line-height:1.8;padding:10px 0 25px}
+@media(max-width:800px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}main{padding:16px}section{padding:12px}h1{font-size:25px}}
+</style>
+<main>
+<header><div class="tag">BATTLE LAB　/　PVE V2</div><h1>战斗性能基线</h1><p id="meta" class="sub"></p>
+<p>仅统计实验室关卡。未加载正式远征与旧版 PvE 示例。下方所有耗时均为毫秒。</p></header>
+<nav><button data-mode="1x">缓存播放 · 1 倍速</button><button data-mode="2x">缓存播放 · 2 倍速</button><button data-mode="core">纯核心 · 每 tick</button></nav>
+<div class="cards" id="cards"></div>
+<div id="callout" class="note"></div>
+<section><div class="toolbar"><h2 id="heading"></h2><nav>
+<select id="order" aria-label="排序"><option value="p99">按 P99 降序</option><option value="over5">按超时帧数降序</option><option value="avg">按均值降序</option><option value="max">按峰值降序</option><option value="file">按文件名排序</option></select>
+<label><input type="checkbox" id="only"> 只看出现过超时的关卡</label></nav></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p class="sub">点击关卡查看明细。P99 条形以 10 ms 为满格，虚线为 5 ms。均值与分位数均按该关实际样本计算。</p></section>
+<section id="detail"></section>
+<footer><b>测量边界</b><p>同一关各模式使用相同阵容和关卡默认种子。每种模式各跑一次。模拟 60 Hz 播放，以固定 delta 推进，2 倍速每显示帧请求两个逻辑步。计时用单调墙钟，包含操作系统调度波动。启动、收尾关闭单列。</p>
+<p>缓存播放计时包含会话推进和读取快照，不含测试器事件消费、棋盘提交、UI、绘制、正式远征适配和 GPU。纯核心按单步产出计时，包含组帧，不含开波建图。P99 采用最近秩。低水位排除生产已结束的帧。</p>
+<p>独立运行每 30 tick 及波末采样一次。仅存活对照预先过滤阵亡记录，不含筛选和回收耗时，不能当作优化后的实测帧耗时。分项数据来自独立计时运行。索敌和移动路线包含在目标与移动阶段内，不应重复相加。默认按文件名选同关首个有效阵容；自动阵容按部署格顺序均匀取点，仅用于压测。</p>
+<p class="sub" id="foot"></p></footer></main>
+<script>
+const {data,meta}=/*LAB_DATA*/;
+const $=id=>document.getElementById(id), esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'), fmt=(v,n=2)=>Number(v).toFixed(n), sum=(rs,f)=>rs.reduce((a,r)=>a+f(r),0);
+let mode='2x',picked='';
+$('meta').textContent=meta.cpu+'　·　Godot 4.7.2 / Headless　·　'+Object.keys(data.core).length+' 关　·　报告生成 '+meta.report_time;
+$('foot').textContent='Git 基线 '+meta.git_base.slice(0,12)+'（本地开发工作区） · 数据 SHA-256 '+meta.lab_data_sha256.slice(0,16);
+function medianMs(samples,key){
+ if(!samples.length)return '—';
+ const v=samples.map(x=>x[key]).sort((a,b)=>a-b);
+ return fmt((v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2000,3)
+}
+function draw(){
+const core=mode==='core',rs=Object.values(data[mode]),unit=core?' tick':' 帧',n=sum(rs,r=>r.cost.n),over=sum(rs,r=>r.cost.over5),hot=rs.slice().sort((a,b)=>b.cost.over5-a.cost.over5)[0];
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+const ok=rs.filter(r=>r.cost.p99<=5).length;
+$('cards').innerHTML=[['加权平均',fmt(sum(rs,r=>r.cost.avg*r.cost.n)/n,3)+' ms',n.toLocaleString()+unit],['P99 ≤ 5 ms',ok+' / '+rs.length+' 关','按关判定'],['超过 5 ms',over.toLocaleString()+unit,fmt(100*over/n)+'% 的样本'],core?['导航图复用',sum(rs,r=>r.nav.restores)+' 次','跨波恢复']:['缓存欠载',sum(rs,r=>r.underflows)+' 次','已排除开局预填']].map(([a,b,c])=>'<article>'+a+'<b>'+b+'</b><small>'+c+'</small></article>').join('');
+$('callout').textContent=(over?hot.name+' 的超预算样本最多，计 '+hot.cost.over5+' / '+over+'。':'没有超预算样本。')+(core?'这里衡量后台生产成本，不能直接当作主线程耗时。':'本轮有 '+rs.filter(r=>r.cost.max>5).length+' 关出现峰值超时。P99 达标不代表每帧达标。');
+$('heading').textContent=core?'单步模拟与组帧':'主线程推进与快照';
+$('head').innerHTML='<tr>'+['关卡','样本','均值','P95','P99','峰值','超 5 ms','超时率',core?'开波最高':'预填启动',core?'复用':'欠载'].map(t=>'<th>'+t+'</th>').join('')+'</tr>';
+const key=$('order').value;
+const shown=rs.filter(r=>!$('only').checked||r.cost.over5).sort((a,b)=>key==='file'?a.file.localeCompare(b.file):b.cost[key]-a.cost[key]);
+if(!shown.some(r=>r.file===picked))picked=shown[0]?.file;
+$('body').innerHTML=shown.map((r,i)=>{
+const c=r.cost,high=c.p99>5;
+return '<tr class="'+(r.file===picked?'sel':'')+'"><td><button class="link">'+esc(r.name)+'</button>'+(r.result==='victory'?'':' · 战败')+'</td><td>'+c.n+'</td><td>'+fmt(c.avg,3)+'</td><td>'+fmt(c.p95)+'</td><td class="bar '+(high?'warn':'ok')+'" style="--w:'+Math.min(100,10*c.p99)+'%;--tint:'+(high?'#fce2d3':'#d6efe7')+'">'+fmt(c.p99,3)+'</td><td>'+fmt(c.max)+'</td><td>'+c.over5+'</td><td>'+fmt(100*c.over5/c.n)+'%</td><td>'+fmt(core?Math.max(...r.open_ms):r.start_ms)+'</td><td>'+(core?r.nav.restores:r.underflows)+'</td></tr>';
+}).join('');
+Array.from($('body').rows).forEach((el,i)=>el.onclick=()=>{picked=shown[i].file;draw();$('detail').scrollIntoView({block:'nearest'})});
+if(!picked){$('detail').textContent='当前筛选条件下没有关卡。';return}
+const a=data.core[picked],p=data.profile[picked],samples=p.copy_samples||[],t=p.phase_us,ms=k=>fmt(t[k]/p.ticks/1000,3);
+$('detail').innerHTML='<h2>'+esc(a.name)+'　·　'+(a.result==='victory'?'胜利':'战败')+'</h2><div class="grid"><div><p>文件　<code>'+esc(a.file)+'</code></p><p>阵容　'+esc(a.roster==='auto'?'自动生成':a.roster)+'　·　种子 '+a.seed+'</p><p>'+a.placements.map(u=>esc(u.class_id)+' ('+u.cell.join(',')+')').join('　')+'</p><p>快照最多 '+a.peak_units+' 条单位记录。独立采样最多 '+Math.max(0,...samples.map(x=>x.units-x.live))+' 条已阵亡记录。</p><p>纯核心峰值出现在第 '+a.worst[0]+' 波，第 '+a.worst[1]+' tick。已运行 '+a.open_ms.length+' / '+a.waves+' 波。</p><p>导航图构建 '+a.nav.builds+' 次，复用 '+a.nav.restores+' 次。开波耗时 '+a.open_ms.map(x=>fmt(x)).join(' / ')+' ms。</p></div><div>'+['1x','2x'].map(m=>{const b=data[m][picked];return '<p><b>'+m+' 分项 P99</b>　推进 '+fmt(b.advance.p99,3)+'　快照 '+fmt(b.snapshot.p99,3)+'　最低缓存 '+b.low+' 帧</p>'}).join('')+'<p><b>快照复制中位数</b>　全部 '+medianMs(samples,'full_us')+'　仅存活 '+medianMs(samples,'live_us')+'</p><p><b>独立分项均值 / tick</b>　目标与移动 '+ms('move')+'（含索敌 '+ms('select')+'、移向目标 '+ms('route')+'）</p><p>攻击释放 '+ms('release')+'　弹道 '+ms('projectile')+'　伤害 '+ms('damage')+'　模拟快照 '+ms('snapshot')+'</p></div></div>';
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;picked='';draw()});
+$('order').onchange=draw;$('only').onchange=draw;draw();
+</script></html>

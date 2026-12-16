@@ -283,7 +283,7 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
         return errors
 
     var worker := Worker.new(shared, map.duplicate(true), placements.duplicate(true), definitions.duplicate(true), options.duplicate(true))
-    var thread := Thread.new()
+    var thread := new_producer_thread()
     var start_code := thread.start(Callable(worker, "run"))
     if start_code != OK:
         var message := "failed to start producer thread (error %d)" % int(start_code)
@@ -508,3 +508,7 @@ func _copy_errors(source: Array) -> Array[String]:
     for message in source:
         copy.append(String(message))
     return copy
+
+## Both ring buffers require a dedicated producer that can sleep on a semaphore.
+static func new_producer_thread() -> Thread:
+    return Thread.new()

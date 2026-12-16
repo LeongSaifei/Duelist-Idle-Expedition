@@ -1,4 +1,5 @@
 """Audit canonical image bytes and optional byte-preserved authoring archives."""
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import hashlib
 import json
@@ -11,12 +12,15 @@ _RES_PNG_RE = re.compile(r'path="(res://assets/characters/[^"]+\.png)"')
 
 def verify_archived_files(directory: Path) -> int:
     archive = json.loads((directory / 'archive_manifest.json').read_text())
-    for relative, expected in archive['files'].items():
+    def verify_entry(item):
+        relative, expected = item
         assert '.DS_Store' not in Path(relative).parts, f'Finder metadata must not be archived: {relative}'
         path = directory / relative
         assert not path.is_symlink(), f'Archive must contain self-contained files, not symlinks: {path}'
         assert path.is_file(), f'Archive file missing: {path}'
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, path
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        list(pool.map(verify_entry, archive['files'].items()))
     return len(archive['files'])
 
 
@@ -27,10 +31,13 @@ def main():
     manifest = json.loads((RUNTIME_ANIMATIONS / 'asset_manifest.json').read_text())
     verified_pngs = 0
     if 'images' in manifest:
-        for uri, expected in manifest['images'].items():
+        def verify_image(item):
+            uri, expected = item
             path = ROOT / uri.removeprefix('res://')
             assert uri.startswith('res://assets/characters/'), uri
             assert hashlib.sha256(path.read_bytes()).hexdigest() == expected['sha256'], path
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            list(pool.map(verify_image, manifest['images'].items()))
         verified_pngs = len(manifest['images'])
     else:
         assert 'roles' in manifest and manifest['roles'], 'asset_manifest.json missing roles'
@@ -44,16 +51,21 @@ def main():
             assert role['resource'].startswith('res://assets/characters/'), role['id']
             assert role['scene'].startswith('res://assets/characters/'), role['id']
     referenced_pngs: set[str] = set()
-    for path in RUNTIME_ANIMATIONS.rglob('*'):
-        if path.suffix not in ['.tres', '.tscn']:
-            continue
+    def verify_resource(path):
+        references = set()
         text = path.read_text()
         assert 'res://archive/' not in text and 'res://assets/pixel_style/' not in text and 'res://.tools/' not in text, path
         if path.suffix == '.tres':
             for uri in _RES_PNG_RE.findall(text):
                 png_path = ROOT / uri.removeprefix('res://')
                 assert png_path.is_file() and png_path.stat().st_size > 0, f'Missing runtime sprite PNG: {uri}'
-                referenced_pngs.add(uri)
+                references.add(uri)
+        return references
+
+    resources = (path for path in RUNTIME_ANIMATIONS.rglob('*') if path.suffix in ['.tres', '.tscn'])
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for references in pool.map(verify_resource, resources):
+            referenced_pngs.update(references)
     if not verified_pngs:
         verified_pngs = len(referenced_pngs)
     print(f'Canonical runtime: {verified_pngs} exact PNGs / {len(manifest["roles"])} resources; no archive references.')

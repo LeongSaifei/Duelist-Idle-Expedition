@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "level_id": "intro_v2_02_frontline",
+  "placements": [
+    {
+      "id": "p1",
+      "class_id": "tank",
+      "cell": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "p2",
+      "class_id": "archer",
+      "cell": [
+        1,
+        2
+      ]
+    }
+  ]
+}

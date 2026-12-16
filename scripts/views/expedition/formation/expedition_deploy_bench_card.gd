@@ -7,6 +7,7 @@ const HOVER_OUTLINE = preload("res://assets/expedition/shaders/deploy_bench_outl
 
 ## 关卡内底部当前队点将单牌（仅列当前队伍成员：在阵暖光可点选定位/拖移换位，暂撤微沉可点按或拖回上阵）。
 signal quick_deploy_requested(hero_id: String)
+signal fixed_requested(hero_id: String)
 signal locate_requested(hero_id: String)
 var hero_id := ""
 var class_id := "warrior"
@@ -108,6 +109,15 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_name_tag.add_theme_constant_override("shadow_offset_x", 0)
 	_name_tag.add_theme_constant_override("shadow_offset_y", 1)
 	add_child(_name_tag)
+	if entry.get("toggle_fixed", false) or entry.get("fixed", false):
+		var hold := Button.new()
+		hold.disabled = not entry.get("toggle_fixed", false)
+		hold.position = Vector2(34, 0)
+		hold.size = Vector2(34, 20)
+		UI.Typography.apply(hold, &"caption", 11)
+		UI.set_copy(hold, GameText.battle_ui("expedition_provider.hold") if entry.get("fixed", false) else GameText.battle_ui("expedition_provider.follow"))
+		hold.pressed.connect(func(): fixed_requested.emit(hero_id))
+		add_child(hold)
 
 	if not blocked:
 		mouse_entered.connect(func():

@@ -16,7 +16,11 @@ const ItemIcons = preload("res://scripts/views/shared/icons/item_icons.gd")
 
 func run(check: Callable) -> void:
 	_test_registration(check)
+	# Directly mutates the synchronous simulator to trigger the legacy rescue.
+	var prior_core := OS.get_environment("DUELIST_BATTLE_CORE")
+	OS.set_environment("DUELIST_BATTLE_CORE", "legacy")
 	_test_medkit(check)
+	OS.set_environment("DUELIST_BATTLE_CORE", prior_core)
 	_test_order(check)
 	_test_feast(check)
 	_test_saves(check)

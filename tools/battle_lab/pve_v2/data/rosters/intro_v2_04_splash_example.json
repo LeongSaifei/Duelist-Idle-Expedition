@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "level_id": "intro_v2_04_splash",
+  "placements": [
+    {
+      "id": "p1",
+      "class_id": "tank",
+      "cell": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "p2",
+      "class_id": "mage",
+      "cell": [
+        1,
+        2
+      ]
+    }
+  ]
+}

@@ -221,7 +221,8 @@ func class_catalog() -> Dictionary:
 func class_snapshot() -> Dictionary:
 	var rows:Dictionary={}
 	for m in state.roster: rows[m.id]=m.duplicate(true)
-	return {"gold":state.gold,"wood":state.wood,"materials":state.materials.duplicate(),"unlocked":state.unlocked,"band":Rules.band(state.unlocked),"roster":rows,
+	return {"core_enabled":preload("res://scripts/models/expedition/core_switch.gd").enabled(),
+		"gold":state.gold,"wood":state.wood,"materials":state.materials.duplicate(),"unlocked":state.unlocked,"band":Rules.band(state.unlocked),"roster":rows,
 		"party":state.party.duplicate(),"party_b":state.party_b.duplicate(),"cleared":state.cleared.duplicate(),
 		"rates":class_hourly_income(),"party_cap":party_cap(),
 		"five_class":state.five_class.duplicate(true),"candidates":Rules.candidates(state)}

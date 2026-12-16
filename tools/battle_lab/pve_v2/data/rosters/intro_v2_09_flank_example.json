@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "level_id": "intro_v2_09_flank",
+  "placements": [
+    {
+      "id": "p1",
+      "class_id": "tank",
+      "cell": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "p2",
+      "class_id": "warrior",
+      "cell": [
+        6,
+        2
+      ]
+    },
+    {
+      "id": "p3",
+      "class_id": "archer",
+      "cell": [
+        4,
+        2
+      ]
+    }
+  ]
+}

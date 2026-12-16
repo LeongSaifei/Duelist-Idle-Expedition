@@ -35,3 +35,7 @@
 | `4` | **道场**<!-- term:PAGE_NAMES/pvp -->（联机尚未开放） | `0` | **商铺**<!-- term:PAGE_NAMES/shop --> |
 | `5` | **设置**<!-- term:PAGE_NAMES/settings --> | `B` | **行囊**<!-- term:PAGE_NAMES/bag --> |
 | `6` | **功绩阁**<!-- term:PAGE_NAMES/achievements --> | | |
+
+## 本地战斗验收
+
+Windows 在已导入的工程运行 [独立远征测试](tools/launch-expedition-test.cmd)，默认 PvE v2，参数 legacy 对照旧核心。两个测试档相互独立。脚本支持 GODOT_BIN 指向 Godot 4.7.2。详见[接入说明与双队采样](docs/gameplay/battle/integration.md)。

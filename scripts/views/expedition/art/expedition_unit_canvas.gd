@@ -45,7 +45,7 @@ static func _apply_tint(host: Control) -> void:
 		var tint: Color=host._tints.get(id,Color.WHITE)
 		var fade_val := clampf(float(host._fade.get(id, 1.0)), 0.0, 1.0)
 		var use_dissolve: bool = bool(host._motion_enabled) and host._fade.has(id) and sprite.material is ShaderMaterial
-		tint.a = fade_val
+		tint.a = fade_val * (1.0 - float(host.snapshot.get("wave_fade", 0.0)))
 		if host._motion_enabled and host._fall_occluders.has(id):
 			var duration: float = host._fall_occluders[id]
 			var soften  := smoothstep(0., .10, host._final_age) * (1. - smoothstep(duration, duration + .32, host._final_age))
@@ -121,7 +121,49 @@ static func _apply_tint(host: Control) -> void:
 				sprite.rotation = 0.0
 
 
+static func reset_wave(host: Control) -> void:
+	for id in host._wave_falls:
+		host._fade.erase(id)
+	host._wave_falls.clear()
+	if not host.snapshot.get("core_v2", false):
+		return
+	host._swing_seen.clear()
+	host._attack_hold.clear()
+	host._combo.clear()
+	host._popup_seen.clear()
+	host._flash.clear()
+	for id in host._was_dead.keys():
+		var sprite: AnimatedSprite2D = host._sprites.get(id)
+		if sprite != null:
+			sprite.hide()
+			sprite.queue_free()
+			host._sprites.erase(id)
+		for cache in [host._actions, host._tints, host._finished, host._fade, host._figures,
+				host._sprite_targets, host._board_targets, host._display_board_positions]:
+			cache.erase(id)
+	host._was_dead.clear()
+
+
+# A missing blue unit is presentation-only. Never append it to the simulation
+# snapshot. Retain the original pose across repeated frames through dissolution.
+static func render_units(host: Control) -> Array:
+	var units: Array = host.snapshot.get("units", [])
+	if host._wave_falls.is_empty():
+		return units
+	var visible_units := units.duplicate()
+	for id in host._wave_falls:
+		if float(host._fade.get(id, 1.0)) > 0.0:
+			visible_units.append(host._wave_falls[id])
+	return visible_units
+
+
 static func _sync_sprites(host: Control) -> void:
+	if host.snapshot.get("core_v2", false):
+		for fall: Dictionary in host.snapshot.get("falls", []):
+			if fall.team == "blue" and not host._wave_falls.has(fall.id):
+				host._wave_falls[fall.id] = fall
+	if is_instance_valid(host._overlay):
+		host._overlay.self_modulate.a = 1.0 - float(host.snapshot.get("wave_fade", 0.0))
 	var board: Rect2 = host._board_rect()
 	var previous: Rect2 = host._sprite_board_rect
 	# Keep the displayed pose on the board during translation so only unit movement is interpolated.
@@ -129,7 +171,7 @@ static func _sync_sprites(host: Control) -> void:
 	host._sprite_board_rect = board
 	var cell  = host._cell_size()
 	var seen  := {}
-	for unit in host.snapshot.get("units", []):
+	for unit in render_units(host):
 		if not unit is Dictionary:
 			continue
 		var id  := String(unit.get("id", ""))
@@ -166,7 +208,8 @@ static func _sync_sprites(host: Control) -> void:
 		host._combo.erase(id)
 		host._swing_seen.erase(id)
 		host._flash.erase(id)
-		host._fade.erase(id)
+		if not host._wave_falls.has(id):
+			host._fade.erase(id)
 		host._was_dead.erase(id)
 		host._attack_hold.erase(id)
 		host._figures.erase(id);host._sprite_targets.erase(id);host._board_targets.erase(id);host._display_board_positions.erase(id);host._health_trails.erase(id)
@@ -219,30 +262,11 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 	host._sprite_targets[id]=target
 	host._board_targets[id] = position
 	sprite.set_meta("cell_size",cell.y)
-	var visual :=String(unit.get("visual",""))
-	var frames :=sprite.sprite_frames
-	var action: StringName=&"idle" if frames.has_animation(&"idle") else StringName(frames.get_animation_names()[0])
-	var texture :=frames.get_frame_texture(action,0) if frames.get_frame_count(action)>0 else null
-	var canvas_size :=texture.get_size() if texture!=null else Vector2.ONE
-	if not host._figure_bounds.has(visual):host._figure_bounds[visual]=host._library.bounds(visual,action)
-	var bounds: Rect2=host._figure_bounds[visual]
-	if not bounds.has_area():bounds=Rect2(Vector2.ZERO,canvas_size)
-	# 全战场统一同像素密度原画标尺：所有人类与魔物共享同一逻辑像素缩放倍率，
-	# 像素颗粒粗细全局一致，真实保留原图高矮差与体型对比。
-	var density =host._library.pixel_density(visual)
-	var factor =(cell.y*FIGURE_CELLS/AUTHORED_BODY_RULER)/density
-	var figure :=maxf(1.0,bounds.size.y)
-	var anchor :=Vector2(bounds.get_center().x,bounds.end.y)
-	var definition: Dictionary=host._library.entries.get(visual,{})
-	var authored_height :=float(definition.get("logical_body_height",0.0))
-	var authored_pivot: Array=definition.get("logical_pivot",[])
-	if authored_pivot.size()==2:
-		anchor=Vector2(float(authored_pivot[0]),float(authored_pivot[1]))*density
-	if authored_height>0.0:
-		figure=authored_height*density
-	sprite.scale=Vector2.ONE*factor
-	host._figures[id]=figure
-	sprite.set_meta("head_height",maxf(0.0,anchor.y-bounds.position.y)*factor)
+	# The idle canvas and pivot only depend on the sprite's art and cell size.
+	if first_pose or resized or not sprite.has_meta("ground_anchor"):
+		_cache_pose(host, sprite, unit, cell, id)
+	var anchor: Vector2 = sprite.get_meta("ground_anchor")
+	var canvas_size: Vector2 = sprite.get_meta("idle_canvas")
 	var actor := sprite as MovingSprite
 	if actor:
 		var alive: bool = float(unit.get("hp", 1.0)) > 0.0 and unit.get("phase") != "dead"
@@ -562,7 +586,7 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 	for unit in host.snapshot.get("units",[]):
 		if not unit is Dictionary:continue
 		var id =_unit_key(host, unit)
-		var opacity :=float(host._fade.get(id,1.0))
+		var opacity := float(host._fade.get(id, 1.0)) * (1.0 - float(host.snapshot.get("wave_fade", 0.0)))
 		if opacity <= 0.0:
 			continue
 		if float(unit.get("hp",1.0))<=0.0:opacity*=.45
@@ -712,3 +736,49 @@ static func _place_bar(host: Control, unit: Dictionary,cell: Vector2,placed: Arr
 		result.position.y=next_bottom-result.size.y
 	placed.append(result)
 	return result
+
+
+static func update_health_trails(host: Control, fresh_hits: Dictionary) -> void:
+	var live_trails := {}
+	for unit in host.snapshot.get("units",[]):
+		if not unit is Dictionary:continue
+		var id := _unit_key(host, unit)
+		var ratio:=clampf(float(unit.get("hp",0.0))/maxf(1.0,float(unit.get("max_hp",1.0))),0.0,1.0)
+		var trail: Dictionary=host._health_trails.get(id,{"current":ratio,"echo":ratio,"hold":0.0,"hit_time":0.0})
+		if ratio<float(trail.current) or fresh_hits.has(id):
+			trail.hit_time=host.HIT_BAR_SECONDS
+		elif float(trail.current)<=0.0:
+			trail.hit_time=0.0
+		if ratio<float(trail.current):trail.hold=.20
+		elif ratio>float(trail.current):trail.echo=ratio;trail.hold=0.0
+		trail.current=ratio;live_trails[id]=trail
+	host._health_trails=live_trails
+
+
+static func _cache_pose(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2, id: String) -> void:
+	var visual :=String(unit.get("visual",""))
+	var frames :=sprite.sprite_frames
+	var action: StringName=&"idle" if frames.has_animation(&"idle") else StringName(frames.get_animation_names()[0])
+	var texture :=frames.get_frame_texture(action,0) if frames.get_frame_count(action)>0 else null
+	var canvas_size :=texture.get_size() if texture!=null else Vector2.ONE
+	if not host._figure_bounds.has(visual):host._figure_bounds[visual]=host._library.bounds(visual,action)
+	var bounds: Rect2=host._figure_bounds[visual]
+	if not bounds.has_area():bounds=Rect2(Vector2.ZERO,canvas_size)
+	# 全战场统一同像素密度原画标尺：所有人类与魔物共享同一逻辑像素缩放倍率，
+	# 像素颗粒粗细全局一致，真实保留原图高矮差与体型对比。
+	var density =host._library.pixel_density(visual)
+	var factor: float =(cell.y*FIGURE_CELLS/AUTHORED_BODY_RULER)/density
+	var figure :=maxf(1.0,bounds.size.y)
+	var anchor :=Vector2(bounds.get_center().x,bounds.end.y)
+	var definition: Dictionary=host._library.entries.get(visual,{})
+	var authored_height :=float(definition.get("logical_body_height",0.0))
+	var authored_pivot: Array=definition.get("logical_pivot",[])
+	if authored_pivot.size()==2:
+		anchor=Vector2(float(authored_pivot[0]),float(authored_pivot[1]))*density
+	if authored_height>0.0:
+		figure=authored_height*density
+	sprite.scale=Vector2.ONE*factor
+	host._figures[id]=figure
+	sprite.set_meta("head_height",maxf(0.0,anchor.y-bounds.position.y)*factor)
+	sprite.set_meta("ground_anchor", anchor)
+	sprite.set_meta("idle_canvas", canvas_size)

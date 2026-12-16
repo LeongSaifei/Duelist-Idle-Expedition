@@ -34,6 +34,8 @@ func bind_providers(list: Array) -> void:
 		_listen(provider.availability_changed, _on_availability.bind(i))
 		_listen(provider.map_changed, _on_map.bind(i))
 		_listen(provider.battle_changed, _on_battle.bind(i))
+		if provider.has_method("set_board_observer"):
+			provider.set_board_observer(_watching_board.bind(i))
 	_listen(page.team_status_changed, status.set_expedition_team_status)
 	_listen(page.stage_selection_requested, _on_stage_selection)
 	_listen(page.stage_location_requested, _on_stage_location)
@@ -47,6 +49,7 @@ func bind_providers(list: Array) -> void:
 	_listen(page.deployment_move_requested, _on_deployment_move)
 	_listen(page.deployment_bench_drop_requested, _on_deployment_bench_drop)
 	_listen(page.deployment_bench_quick_requested, _on_deployment_bench_quick)
+	_listen(page.deployment_fixed_requested, _on_deployment_fixed)
 	_listen(page.deployment_recall_requested, _on_deployment_recall)
 	_listen(page.deployment_reset_requested, _on_deployment_reset)
 	_listen(page.deployment_confirm_requested, _on_deployment_confirm)
@@ -129,6 +132,10 @@ func _sync_peer_maps(source: int, refresh_maps: bool) -> void:
 		page.set_preparation(str(prep.stage), str(prep.team), bool(prep.valid), str(prep.reason), i, prep.get("supplies", {}))
 
 
+func _watching_board(index: int) -> bool:
+	return is_instance_valid(page) and page.viewing_team == index
+
+
 func _on_battle(snapshot: Dictionary, team_index: int) -> void:
 	page.set_battle(snapshot, team_index)
 
@@ -159,6 +166,12 @@ func _on_start() -> void:
 	provider.request_deploy()
 	# 进入布阵（或测试 stub 直接开战）成功后把界面挪到这一队的战场。
 	page.focus_team(team_index)
+
+
+func _on_deployment_fixed(hero_id: String) -> void:
+	var provider := _viewing()
+	if provider != null:
+		provider.toggle_deployment_fixed(hero_id)
 
 
 func _on_deployment_move(hero_id: String, cell: Vector2i) -> void:
@@ -301,6 +314,9 @@ func _listen(source: Signal, callback: Callable) -> void:
 
 
 func unbind_provider() -> void:
+	for provider: Module in providers:
+		if provider != null and provider.has_method("set_board_observer"):
+			provider.set_board_observer(Callable())
 	_shared_map_inputs.clear()
 	for connection in _connections:
 		var source: Signal = connection.source

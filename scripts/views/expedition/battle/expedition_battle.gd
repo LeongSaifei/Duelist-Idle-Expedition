@@ -659,6 +659,7 @@ const POPUP_Y_STAGGER = Specs.POPUP_Y_STAGGER
 const MAX_POPUPS = Specs.MAX_POPUPS
 
 var snapshot: Dictionary = {}
+var sprite_submit_us := 0
 var _cols := 10
 var _rows := 8
 ## 美术目录用**全量**（gallery）那一份，不是只含九个怪的精简版。
@@ -690,6 +691,7 @@ var _flash: Dictionary = {}
 var _fade: Dictionary = {}
 ## 上一帧还是死的（hp <= 0）。下一波同一个 id 会带着满血回来，
 ## 靠这个标记区分"刚复活"与"一直活着"——前者要清掉淡出与连击序号。
+var _wave_falls: Dictionary = {}
 var _was_dead: Dictionary = {}
 var _final_falls: Dictionary = {}
 var _fall_occluders: Dictionary = {}
@@ -733,9 +735,12 @@ func set_snapshot(value: Dictionary) -> void:
 	_rows = int(map_data.get("height", _rows))
 	var map_key:=str(map_data.get("id",""))+":"+str(_cols)+":"+str(_rows)
 	var wave_key := map_key + ":" + str(value.get("stage_id", "")) + ":" + str(value.get("team", 0))
+	if value.get("core_v2", false):
+		wave_key += ":" + str(value.get("encounter_id", 0))
 	var wave := int(value.get("wave", 0))
 	var same_wave := wave_key == _wave_key and wave == _last_wave
 	if not same_wave:
+		UnitCanvas.reset_wave(self)
 		var surface := ArtConfig.settings(map_data)
 		_step_surface = "snow" if surface.ground_cover == "frost" else ("wet" if ArtConfig.is_marsh_island(surface) else "dust")
 		_impact_camera_cooldown = 0.0
@@ -844,11 +849,13 @@ func set_snapshot(value: Dictionary) -> void:
 	_swings = snapshot.get("swings", {})
 	_impact_camera_rank = 0
 	_impact_camera_weight = -1.0
+	var sync_start := Time.get_ticks_usec()
 	_sync_sprites()
+	sprite_submit_us = Time.get_ticks_usec() - sync_start
 	_combat_units.clear()
 	var next_audio_states := {}
 	var audible: bool = same_wave and next_phase == "combat" and not value.get("paused", false) and value.get("settlement", {}).is_empty() and _combat_audio_visible()
-	for unit in value.get("units", []):
+	for unit in UnitCanvas.render_units(self):
 		var id := _unit_key(unit)
 		_combat_units[id] = unit
 		var state := {"animation": _actions.get(id, &""), "phase": unit.get("phase", ""), "alive": float(unit.get("hp", 0)) > 0, "windup": unit.get("phase") == "windup", "swing": int(_swings.get(id, 0))}
@@ -1008,30 +1015,20 @@ func set_snapshot(value: Dictionary) -> void:
 		_set_hitstop_pause(false)
 	VfxCanvas.apply_impact_camera(self)
 	_hit_marks=observed
-	_update_combat_lighting(0.0)
-	var live_trails := {}
-	for unit in snapshot.get("units",[]):
-		if not unit is Dictionary:continue
-		var id:=_unit_key(unit)
-		var ratio:=clampf(float(unit.get("hp",0.0))/maxf(1.0,float(unit.get("max_hp",1.0))),0.0,1.0)
-		var trail: Dictionary=_health_trails.get(id,{"current":ratio,"echo":ratio,"hold":0.0,"hit_time":0.0})
-		if ratio<float(trail.current) or fresh_hits.has(id):
-			trail.hit_time=HIT_BAR_SECONDS
-		elif float(trail.current)<=0.0:
-			trail.hit_time=0.0
-		if ratio<float(trail.current):trail.hold=.20
-		elif ratio>float(trail.current):trail.echo=ratio;trail.hold=0.0
-		trail.current=ratio;live_trails[id]=trail
-	_health_trails=live_trails
+	# Continuous combat already updates lighting and tint in _process before draw.
+	var immediate: bool = not is_processing() or not same_wave or phase_changed or depth_changed or value.get("finished", false)
+	if immediate:
+		_update_combat_lighting(0.0)
+	UnitCanvas.update_health_trails(self, fresh_hits)
 	_ingest_damage_popups(value)
 	if audible:
 		for glint_pos: Vector2 in _vfx_depth.poll_danger_glints(self):
 			_play_combat_sound("danger_glint", -17.5, glint_pos)
 	_flush_combat_cues()
-	_apply_tint()
-	queue_redraw()
-	if is_instance_valid(_overlay):_overlay.queue_redraw()
-	queue_redraw()
+	if immediate:
+		_apply_tint()
+		queue_redraw()
+		if is_instance_valid(_overlay):_overlay.queue_redraw()
 
 
 func _impact_contact(event: Dictionary) -> String:
@@ -1232,7 +1229,6 @@ func _ingest_damage_popups(value: Dictionary) -> void:
 
 func _spawn_death_burst(unit: Dictionary) -> void:
 	VfxCanvas._spawn_death_burst(self, unit)
-
 
 
 func _grounded_position(point: Vector2, fallback: Vector2) -> Vector2:
@@ -1471,6 +1467,7 @@ func clear() -> void:
 	_swings.clear()
 	_flash.clear()
 	_fade.clear()
+	_wave_falls.clear()
 	_was_dead.clear()
 	_final_falls.clear()
 	_fall_occluders.clear()
@@ -1514,10 +1511,8 @@ func _notification(what: int) -> void:
 func _sync_sprites() -> void:
 	UnitCanvas._sync_sprites(self)
 
-
 func _make_sprite(unit: Dictionary) -> AnimatedSprite2D:
 	return UnitCanvas._make_sprite(self, unit)
-
 
 func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	UnitCanvas._place(self, sprite, unit, cell)
@@ -1528,15 +1523,12 @@ func _place(sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 func unit_height(id: String) -> float:
 	return UnitCanvas.unit_height(self, id)
 
-
 func _head_height(id: String) -> float:
 	return UnitCanvas._head_height(self, id)
-
 
 ## 这张贴图按全局同像素密度标尺占几格高（相对 AUTHORED_BODY_RULER = 50px）。
 func visual_cells(visual: String) -> float:
 	return UnitCanvas.visual_cells(self, visual)
-
 
 ## 血条填充色：阵营色为主，低血覆盖成琥珀/红。
 ## 抽成函数是为了让用例能直接量"够不够亮" —— 颜色藏在 _draw 里就没法守。

@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "level_id": "intro_v2_06_spread",
+  "placements": [
+    {
+      "id": "p1",
+      "class_id": "tank",
+      "cell": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "p2",
+      "class_id": "archer",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "p3",
+      "class_id": "archer",
+      "cell": [
+        2,
+        8
+      ]
+    }
+  ]
+}

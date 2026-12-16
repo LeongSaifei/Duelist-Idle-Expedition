@@ -1,0 +1,102 @@
+{
+  "schema_version": 2,
+  "id": "intro_v2_09_flank",
+  "name": "入门 09 · 侧翼也有前排",
+  "description": "前两波分别从左、右侧接敌，第三波左右同时进攻。左侧重步兵走得慢，右侧快刀兵会先接近。让坦克守左、战士站在射手右边接敌。换位后观察快刀兵先打谁。",
+  "map": {
+    "width": 9,
+    "height": 5,
+    "terrain": [
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "........."
+    ],
+    "deployment": [
+      "000000000",
+      "001111100",
+      "001111100",
+      "001111100",
+      "000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 3,
+    "timeout": 600,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "heavy": {
+      "name": "重步兵",
+      "class_id": "warrior",
+      "stats": {
+        "hp": 215,
+        "damage": 38,
+        "move_speed": 0.85
+      }
+    },
+    "fast": {
+      "name": "快刀兵",
+      "class_id": "warrior",
+      "stats": {
+        "hp": 144,
+        "damage": 31,
+        "move_speed": 2.5,
+        "attack_interval": 0.8
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "重步兵试探",
+      "enemies": [
+        {
+          "id": "e3",
+          "template_id": "heavy",
+          "cell": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "快刀兵绕侧",
+      "enemies": [
+        {
+          "id": "e4",
+          "template_id": "fast",
+          "cell": [
+            8,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "两侧进攻",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "heavy",
+          "cell": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "fast",
+          "cell": [
+            8,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

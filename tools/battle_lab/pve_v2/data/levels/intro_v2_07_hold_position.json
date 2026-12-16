@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "id": "intro_v2_07_hold_position",
+  "name": "入门 07 · 固定点位的取舍",
+  "description": "选中射手，勾选固定所选单位。靠墙时射手能隔墙开火。假如把射手放在后方，同一个哨兵能打到它，它却打不到哨兵。取消固定，观察射手如何向前接敌。",
+  "map": {
+    "width": 9,
+    "height": 5,
+    "terrain": [
+      ".........",
+      "....#....",
+      "....#....",
+      "....#....",
+      "........."
+    ],
+    "deployment": [
+      "000000000",
+      "011100000",
+      "011100000",
+      "011100000",
+      "000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 2,
+    "timeout": 600,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "bow": {
+      "name": "固定哨兵",
+      "class_id": "archer",
+      "stats": {
+        "hp": 150,
+        "damage": 21,
+        "range": 4.9,
+        "attack_interval": 1.2
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "固定射程",
+      "enemies": [
+        {
+          "id": "e2",
+          "template_id": "bow",
+          "cell": [
+            6,
+            2
+          ],
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "靠墙侧翼",
+      "enemies": [
+        {
+          "id": "e3",
+          "template_id": "bow",
+          "cell": [
+            6,
+            1
+          ],
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "选择原地待命",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "bow",
+          "cell": [
+            6,
+            2
+          ],
+          "fixed": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 2,
+  "id": "intro_v2_04_splash",
+  "name": "入门 04 · 一发打到三个",
+  "description": "短弓手逐波从一名增加到三名。把法师对准中间的弓手，再用坦克牵制，观察一个火球会同时命中几人。",
+  "map": {
+    "width": 8,
+    "height": 5,
+    "terrain": [
+      "........",
+      "........",
+      "........",
+      "........",
+      "........"
+    ],
+    "deployment": [
+      "00000000",
+      "11100000",
+      "11100000",
+      "11100000",
+      "00000000"
+    ]
+  },
+  "rules": {
+    "max_units": 2,
+    "timeout": 600,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "bow": {
+      "name": "短弓见习兵",
+      "class_id": "archer",
+      "stats": {
+        "hp": 84,
+        "damage": 18,
+        "attack_interval": 1.4,
+        "range": 2.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "单个短弓手",
+      "enemies": [
+        {
+          "id": "e4",
+          "template_id": "bow",
+          "cell": [
+            5,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "两人并排",
+      "enemies": [
+        {
+          "id": "e5",
+          "template_id": "bow",
+          "cell": [
+            5,
+            1
+          ]
+        },
+        {
+          "id": "e6",
+          "template_id": "bow",
+          "cell": [
+            5,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "火球溅射",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "bow",
+          "cell": [
+            5,
+            1
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "bow",
+          "cell": [
+            5,
+            2
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "bow",
+          "cell": [
+            5,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

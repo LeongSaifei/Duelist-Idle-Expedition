@@ -1,4 +1,6 @@
 """Check the repository's icon/image versus Godot animation directory contract."""
+from concurrent.futures import ThreadPoolExecutor
+from itertools import islice
 from pathlib import Path
 import hashlib
 import json
@@ -23,6 +25,16 @@ ALMANAC_AUTHORING_FILES = (
     'assets/icons/almanac/README.md',
     'tools/icons/build_almanac_stamps.gd',
 )
+
+
+def _read_sources(directory: Path):
+    """Bound the read-ahead and preserve traversal and diagnostic order."""
+    checker = Path(__file__).resolve()
+    paths = (path for path in directory.rglob('*')
+             if path.suffix in TEXT_EXTENSIONS and path != checker)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        while batch := list(islice(paths, 64)):
+            yield from zip(batch, pool.map(Path.read_text, batch))
 
 
 def validate(root: Path) -> list[str]:
@@ -156,12 +168,7 @@ def validate(root: Path) -> list[str]:
     retired_uri = re.compile(r'res://assets/(?:backgrounds|shaders|almanac|bag|codex|settings|ui/(?:shaders|samurai|codex))/')
     owned_uri = re.compile(r'["\']res://(assets/(?:' + '|'.join(owned) + r')/[^"\']+\.(?:gdshaderinc|gdshader|tres|tscn|png|svg|json))["\']')
     for area in ['scripts', 'scenes', 'tests', 'assets', 'tools']:
-        for path in (root/area).rglob('*'):
-            if path.suffix not in TEXT_EXTENSIONS:
-                continue
-            if path == Path(__file__).resolve():
-                continue
-            contents = path.read_text()
+        for path, contents in _read_sources(root / area):
             relative = path.relative_to(root).as_posix()
             if relative.startswith("scripts/views/") and path.suffix == ".gd" and relative not in native_icon_access:
                 if any(unsized_icon.search(line) for line in contents.splitlines() if not line.lstrip().startswith("#")):
