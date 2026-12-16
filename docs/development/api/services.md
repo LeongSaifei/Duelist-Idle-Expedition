@@ -256,7 +256,7 @@
 
 | 公开方法签名 | 说明 |
 | --- | --- |
-| `func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error` | — |
+| `func replace_with_backup(previous: Dictionary, initial: Dictionary, progression := false) -> Error` | — |
 | `func restore_latest() -> Dictionary` | 恢复最近一次"重置前"的备份。恢复本身也可回退：write() 会先把当前主存档复制成 .bak， 所以"重置 → 恢复 → 又想回到重置后的状态"这条路没有断。 |
 | `func latest_reset_backup_info() -> Dictionary` | 返回最近一次重置/导入前备份的元信息（路径与 unix 秒级时间戳），供档案页展示。 |
 | `func export_to_file(state: Dictionary, dest_path: String) -> Error` | 导出当前有效存档到指定路径（原子写入，不改动主存档）。 |

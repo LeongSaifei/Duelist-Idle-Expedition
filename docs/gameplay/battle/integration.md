@@ -7,7 +7,9 @@
 
 | 用途 | 调用链 | 说明 |
 | --- | --- | --- |
-| 正式养成远征 | `scripts/models/expedition/expedition_provider.gd` → `expedition.gd` → `scripts/battle_core/point_circle/sim.gd` | Provider 连接准备、地图与结算；Expedition 生成单位、组织波次并交给 v28 同步核心 |
+| 正式养成远征 | expedition_provider.gd → expedition.gd → scripts/battle_core/pve_v2/v2_session.gd | v2_setup.gd 转换正式输入，开发开关可选旧同步核心 |
+| 教学地图 | training_panel.gd → expedition_controller.gd → training_battle.gd | 从实验室发布 21 关，复用远征棋盘与 v2 模拟器 |
+| PvE v2 实验室 | tools/battle_lab/pve_v2/ → scripts/battle_core/pve_v2/ | 维护教学关卡源文件及实验阵容 |
 | v28 独立地图实验室 | `tools/battle_lab/` → `scripts/battle_core/point_circle/` | 独立布阵、地图 JSON 与缓冲播放验证；不替代玩家存档和正式养成模型 |
 | 旧 PvE 编辑器/测试器 | `tools/pve/` → `scripts/battle_core/battle_sim.gd` | 保留旧波次、复活与圆形核心验证流程；配置与正式远征分开 |
 
@@ -15,7 +17,61 @@
 
 正式模块契约为 `scripts/contracts/expedition_module.gd`。正式入口将两队 provider 交给 `ExpeditionController.bind_providers(list)`，独立接入可调用 `bind_provider(provider)`，界面发出选择与出发请求，模型负责合法性、战斗和奖励。准备状态、活动进度与战斗显示通过契约信号传递。具体方法与信号见 [接口清单](../../development/api/integration.md)。
 
-启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。单单位数值映射保留 `placement.definition` 覆盖，相关适配见 `scripts/models/roster/stat_mapper.gd` 与 `expedition.gd`。关卡引用维护在[逐关配置](../../../data/expedition/stages/)，部署与兼容棋盘维护在[波次库](../../../data/expedition/waves.json)，地形维护在[棋盘库](../../../data/expedition/layouts.json)。地域、魔物席位和奖励曲线维护在[战役配置](../../../data/expedition/campaign.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
+启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。旧同步核心保留 `placement.definition` 覆盖，相关适配见 `scripts/models/roster/stat_mapper.gd` 与 `expedition.gd`。关卡引用维护在[逐关配置](../../../data/expedition/stages/)，部署与兼容棋盘维护在[波次库](../../../data/expedition/waves.json)，地形维护在[棋盘库](../../../data/expedition/layouts.json)。地域、魔物席位和奖励曲线维护在[战役配置](../../../data/expedition/campaign.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
+
+## 教学地图
+
+远征右下方进入。教学沿用远征卷轴与地标，入门 10 关、战术 6 关、首领 5 关。单击选关，双击或点「前往布阵」进入棋盘。右上角「教学提示」按需展开。
+
+选职业后点部署格放置，再点撤下。可预览各波，射手和法师可定点。点「开始练习」从第一波开战。重新布阵保留站位，换关或退出销毁练习队。Esc 依次关闭提示、返回选关、退出教学。练习不改正式编队、通关、奖励和图鉴。
+
+关卡以 [实验室源文件](../../../tools/battle_lab/pve_v2/data/levels/) 为准。修改后运行 `godot --headless --path . --script res://tools/battle_lab/pve_v2/publish_training.gd`，同步提交 [教学数据](../../../data/expedition/training.json)。发布脚本指定顺序和主题，标题与提示归 [战斗文案](../../../data/copy/battle_ui.json)。`test_v2_campaign` 核对发布结果、每波出生点和模拟器开战。
+
+## PvE v2 正式远征
+
+正式 50 关按原 ID、布局、桥栏、波次和奖励运行。实验室与旧编辑器的示例关卡不写入正式目录。两队分别按地图布局保存站位和定点选项。每名队员必须按角色 ID 部署一次，同职业可重复。弓手、法师可在普通格切换定点，在 F 格强制定点。换位同时检查双方落点。
+
+开战冻结成员属性、技能、天赋、装备、医帐和磨刀油。每波独立绑定五职业战斗逻辑，战技与大招使用同一战斗时钟。牧师按各自的普攻和技能治疗，旧阵容仍走通用牧师。普攻油剂增加 6%，护甲和护盾只结算一次。治疗事件进入回放和统计。急救包复活仍未接入。
+
+- 每队以 60 Hz 生成缓存，默认预填 60 步、容量 180 步。暂停停止消费。单次最多推进 8 步，欠载时等待。整关限时 600 秒，只计有效战斗时间。每波收尾冻结 0.5 秒，非末波再重整 2 秒，中点换景并恢复单位。末波清场后同归于尽或被残余弹道击倒按惨胜处理。
+- 图鉴按播放进度登记遭遇与击败。撤退关闭线程并丢弃未来事件，异常返回备战。终局沿用原 Provider 处理结算和连战。离线收益不重演模拟。
+- 画面常规 20 Hz 加前摇与释放推送。位置为格坐标，左上为原点，格心加 0.5。身份由 team、encounter_id、stage_id、wave 和单位 id 共同确定。红方 p0 起，hero_id 指向角色，蓝方 e00 起，每波重新编号。画面只读。
+- core_v2 快照中 swings 和 swing_ticks 对应出手序号和逻辑步。hits 与 damage_popups 按 serial 去重。heals 含 source_id、target_id、from、position、amount、life、duration。falls 含 id、team、class_id、visual、position、boss、serial、life，单位移出后仍可播放死亡。wave_fade 从 0 到 1 表示逐渐隐藏。unit_stats 的 healing、kills、deaths、fallen_wave 分别为有效治疗、击杀、阵亡与首次倒下波次，未倒下为 -1。沿用现有职业素材、治疗数字和死亡演出。专属技能图标、特效、音效及职业专属治疗动作待美术确认。
+
+### 首批时长校准
+
+正式 PvE v2 使用从 1 开始的关卡号，在原始关卡、区域、等级与波次缩放之后乘以下表中的敌方生命系数。布阵预览与实战共用 encounter_stats。敌方攻击与护甲、奖励、旧同步核心及实验室数据保持不变。
+
+| 关卡 | 生命系数 |
+|---|---:|
+| 1、2、5 | 0.70 |
+| 6、7、8、9、11、12、16、17 | 0.65 |
+| 21、26 | 0.60 |
+| 其余 37 关 | 1.00 |
+
+第 3、4 关保留新手队的原始门槛。平衡评估同时记录有效秒和从开战到结算的播放秒，只用同一阵容、同一种子、同一站位下双方胜利的样本计算通关时长偏差。
+
+### 棋盘提交与同步成本
+
+战斗推进、事件消费与结算仍在各自的时间线上。两队常规推送相位相差半个推送周期。当前棋盘额外接收前摇和出手变化。未观看的队伍仍按 20 Hz 更新，切换时可直接使用最新快照。没有绑定界面的独立 Provider 保持原推送行为。
+
+界面复用同一场次的角色名字，并按精灵与格子尺寸缓存画布、缩放及脚底锚点。常规帧由已有的画面循环更新光照和着色，切波、暂停及结算仍立即更新。当生命、单位身份、阶段和控制状态都不变时，只同步进度条和相机控件，检查卡打开时仍刷新完整 HUD。
+
+棋盘基准的 PARTS 按同帧记录推进与事件、快照转换、精灵同步、其余棋盘逻辑、HUD、其他前台信号及后台信号。各段平均值可以相加，各段分位数和最大值不能相加。BOARD 的 signal 是同步信号总计，已经包含在 total 中。统计不含后续画面循环和 GPU 耗时。
+
+### 本地对照与计时
+
+运行根目录的 [独立远征测试](../../../launch-expedition-test.cmd) 默认使用 v2，加参数 `legacy` 使用原同步核心。两组测试分别使用独立 APPDATA 和文件名。正常启动仍按原存档路径运行。
+
+测试档以原速启动。`F8` 升一档，`F7` 降一档，`F6` 恢复原速。可选 1、2、5、10、30、60、300、600、3600 倍。输入文字和确认弹窗期间禁用加速键。
+
+测试时间按建营时间和累计游戏时长计算，营历、采集、训练、招募刷新、节庆时限和每日收益额度同步推进。离线时间戳仍用系统时间。换档只改倍率，暂停、突破和主动开战规则不变。
+
+双队远征、教学战斗及续战倒计时期间测试倍率最高 10 倍，每次额外推进不超过 0.05 秒。战斗缓存不足时等下一帧，不提前发奖。退出战斗后恢复所选倍率，实际速度受帧率和模拟吞吐量影响。
+
+固定速度和观察队伍，每 600 个双队同时活动帧输出 DUAL_FRAME。total_us 覆盖同帧两个 Provider 的推进、事件、快照、同步信号与棋盘提交。regular_submit_us 是常规信号耗时子集。另列开战预填 startup_us 和缓存欠载 underflows。切速或新场次重新采样。异步绘制与 GPU 另测。tools/benchmark_dual_expedition.gd 只测模型的 1× / 2× 基线，不含棋盘和额外推送。tools/benchmark_expedition_board.gd 实例化两个 Provider、正式控制器、浮窗与棋盘，按 60 Hz 目标节拍推进，统计同步调用和缓存欠载。两者均预热 120 帧，随后统计 600 帧。墙钟时间过长表示实际吞吐低于目标。脚本使用内存测试阵容，不写入养成进度。
+
+新核心的正式入口测试为 tests/gameplay/test_v2_campaign.gd。原版逐波限时、养成阶梯、合成队伍反馈与急救包直接修改模拟器的用例，在各自执行期间指定 legacy，结束时恢复环境。部署、结算、连战、撤退和双队界面继续走默认核心。
 
 ## 查看核心 API
 

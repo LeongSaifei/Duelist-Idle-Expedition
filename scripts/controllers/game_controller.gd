@@ -31,10 +31,18 @@ func _init(gameplay: RefCounted, storage: RefCounted, display_storage: RefCounte
 	services = app_services
 	actions = Actions.new(model)
 
+## Convert once on a playable load, leaving archive reads and read-only sessions untouched.
+func _playable_state(saved: Dictionary) -> Dictionary:
+	if saved.has("five_class") or not model.has_method("upgrade_legacy"): return saved
+	if not saves.has_method("replace_with_backup") or not saves.writable: return saved
+	var upgraded: Dictionary = model.upgrade_legacy(saved)
+	if saves.replace_with_backup(saved, upgraded, true) != OK: return saved
+	return upgraded
+
 func load_progress() -> void:
 	var restored: Dictionary = saves.read()
 	if not restored.is_empty():
-		model.restore_state(restored)
+		model.restore_state(_playable_state(restored))
 		# 旧版本在测试期间照常写盘，存档里可能躺着 9.99 亿金币。
 		# 那种档不洗回来，玩家会一直卡在"钱花不完、关掉测试也没变化"的状态里 ——
 		# 因为关闭测试是把这份脏档还原成它自己。
@@ -274,7 +282,7 @@ func _official_progress() -> Dictionary:
 
 func _switch_session(state: Dictionary, notice: String) -> void:
 	_action_depth += 1
-	model.replace_session(state)
+	model.replace_session(_playable_state(state))
 	_clear_pending_save()
 	offline_reward = {}
 	if view.has_method("prepare_session_reset"):

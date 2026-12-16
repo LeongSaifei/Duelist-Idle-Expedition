@@ -38,6 +38,10 @@
       "gates": ["mixed_copy_layout", "test_font_coverage"]
     },
     {
+      "prefixes": ["data/expedition/training.json", "scripts/models/expedition/training_battle.gd", "scripts/views/expedition/training_panel.gd", "tools/battle_lab/pve_v2/", "tests/gameplay/test_v2_campaign.gd"],
+      "gates": ["test_v2_campaign"]
+    },
+    {
       "prefixes": ["data/expedition/"],
       "gates": ["test_expedition_dual_roster", "test_core_services"]
     },

@@ -1,0 +1,2931 @@
+{
+  "classes": {
+    "archer": {
+      "aoe_radius": 0.0,
+      "attack_interval": 1.8,
+      "backswing": 0.15,
+      "body_size": [
+        0.6000000238418579,
+        0.6000000238418579
+      ],
+      "damage": 48.0,
+      "hp": 100.0,
+      "hurt_radius": 0.30000001192092896,
+      "hurt_shape": "circle",
+      "move_speed": 1.0,
+      "projectile_speed": 7.0,
+      "range": 3.8,
+      "windup": 0.2
+    },
+    "mage": {
+      "aoe_radius": 0.8,
+      "attack_interval": 2.7,
+      "backswing": 0.2,
+      "body_size": [
+        0.6000000238418579,
+        0.6000000238418579
+      ],
+      "damage": 41.0,
+      "hp": 100.0,
+      "hurt_radius": 0.30000001192092896,
+      "hurt_shape": "circle",
+      "move_speed": 1.0,
+      "projectile_speed": 5.0,
+      "range": 2.8,
+      "windup": 0.3
+    },
+    "priest": {
+      "aoe_radius": 0.0,
+      "attack_interval": 1.5,
+      "backswing": 0.0,
+      "body_size": [
+        0.6000000238418579,
+        0.6000000238418579
+      ],
+      "damage": 0.0,
+      "hp": 90.0,
+      "hurt_radius": 0.3,
+      "hurt_shape": "circle",
+      "move_speed": 1.5,
+      "projectile_speed": 0.0,
+      "range": 2.6,
+      "windup": 0.0
+    },
+    "tank": {
+      "aoe_radius": 0.0,
+      "attack_interval": 1.8,
+      "backswing": 0.15,
+      "body_size": [
+        0.6000000238418579,
+        0.6000000238418579
+      ],
+      "damage": 20.0,
+      "hp": 300.0,
+      "hurt_radius": 0.30000001192092896,
+      "hurt_shape": "circle",
+      "move_speed": 1.0,
+      "projectile_speed": 0.0,
+      "range": 0.45,
+      "windup": 0.0
+    },
+    "warrior": {
+      "aoe_radius": 0.0,
+      "attack_interval": 1.8,
+      "backswing": 0.15,
+      "body_size": [
+        0.6000000238418579,
+        0.6000000238418579
+      ],
+      "damage": 61.0,
+      "hp": 180.0,
+      "hurt_radius": 0.30000001192092896,
+      "hurt_shape": "circle",
+      "move_speed": 1.0,
+      "projectile_speed": 0.0,
+      "range": 0.45,
+      "windup": 0.0
+    }
+  },
+  "lessons": [
+    {
+      "id": "intro_v2_01_first_deploy",
+      "map": {
+        "deployment": [
+          "110000",
+          "110000",
+          "110000"
+        ],
+        "height": 3,
+        "terrain": [
+          "......",
+          "......",
+          "......"
+        ],
+        "width": 6
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 1,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "guard": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.2,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 6.0,
+          "hp": 72.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 0.0,
+          "range": 0.3,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_hay_meadow",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                3,
+                1
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                4,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                4,
+                1
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_02_frontline",
+      "map": {
+        "deployment": [
+          "0000000",
+          "1110000",
+          "1110000",
+          "1110000",
+          "0000000"
+        ],
+        "height": 5,
+        "terrain": [
+          ".......",
+          ".......",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "width": 7
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 2,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "bow": {
+          "aoe_radius": 0.0,
+          "attack_interval": 5.5,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 22.0,
+          "hp": 144.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 2.35,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_summer_grove",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                4,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_03_across_wall",
+      "map": {
+        "deployment": [
+          "00000000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "00000000"
+        ],
+        "height": 5,
+        "terrain": [
+          "........",
+          "...#....",
+          "...#....",
+          "...#....",
+          "........"
+        ],
+        "width": 8
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 1,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "bow": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.55,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 11.0,
+          "hp": 72.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 2.35,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_overgrown",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                4,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_04_splash",
+      "map": {
+        "deployment": [
+          "00000000",
+          "11100000",
+          "11100000",
+          "11100000",
+          "00000000"
+        ],
+        "height": 5,
+        "terrain": [
+          "........",
+          "........",
+          "........",
+          "........",
+          "........"
+        ],
+        "width": 8
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 2,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "bow": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.4,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 18.0,
+          "hp": 84.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 2.0,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_autumn_court",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e2"
+            },
+            {
+              "cell": [
+                5,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e4"
+            },
+            {
+              "cell": [
+                5,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e5"
+            },
+            {
+              "cell": [
+                5,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e6"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_05_two_lanes",
+      "map": {
+        "deployment": [
+          "000000000",
+          "111000000",
+          "111000000",
+          "000000000",
+          "111000000",
+          "111000000",
+          "000000000"
+        ],
+        "height": 7,
+        "terrain": [
+          ".........",
+          ".........",
+          ".........",
+          "#####....",
+          ".........",
+          ".........",
+          "........."
+        ],
+        "width": 9
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 4,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "caster": {
+          "aoe_radius": 1.45,
+          "attack_interval": 1.45,
+          "backswing": 0.2,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 24.0,
+          "hp": 85.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 9.0,
+          "range": 4.0,
+          "windup": 0.3
+        },
+        "guard": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.0,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 18.0,
+          "hp": 100.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 0.0,
+          "range": 0.3,
+          "windup": 0.0
+        },
+        "shortbow": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.0,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 11.0,
+          "hp": 55.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 2.0,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_river_sanctuary",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                1
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e1"
+            },
+            {
+              "cell": [
+                7,
+                2
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                1
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e3"
+            },
+            {
+              "cell": [
+                5,
+                1
+              ],
+              "class_id": "mage",
+              "fixed": true,
+              "template_id": "caster",
+              "unit_id": "e4"
+            },
+            {
+              "cell": [
+                6,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "shortbow",
+              "unit_id": "e5"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                1
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e6"
+            },
+            {
+              "cell": [
+                5,
+                1
+              ],
+              "class_id": "mage",
+              "fixed": true,
+              "template_id": "caster",
+              "unit_id": "e7"
+            },
+            {
+              "cell": [
+                6,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "shortbow",
+              "unit_id": "e8"
+            },
+            {
+              "cell": [
+                6,
+                6
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "shortbow",
+              "unit_id": "e9"
+            },
+            {
+              "cell": [
+                5,
+                5
+              ],
+              "class_id": "mage",
+              "fixed": true,
+              "template_id": "caster",
+              "unit_id": "e10"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_06_spread",
+      "map": {
+        "deployment": [
+          "01100000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "01100000"
+        ],
+        "height": 9,
+        "terrain": [
+          "........",
+          "........",
+          "........",
+          "........",
+          "........",
+          "........",
+          "........",
+          "........",
+          "........"
+        ],
+        "width": 8
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 3,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "mage": {
+          "aoe_radius": 2.55,
+          "attack_interval": 1.45,
+          "backswing": 0.2,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 38.0,
+          "hp": 225.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 12.0,
+          "range": 5.0,
+          "windup": 0.3
+        }
+      },
+      "theme": "art_spring_shrine",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                4,
+                4
+              ],
+              "class_id": "mage",
+              "fixed": true,
+              "template_id": "mage",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                4
+              ],
+              "class_id": "mage",
+              "fixed": true,
+              "template_id": "mage",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                4
+              ],
+              "class_id": "mage",
+              "fixed": true,
+              "template_id": "mage",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_07_hold_position",
+      "map": {
+        "deployment": [
+          "000000000",
+          "011100000",
+          "011100000",
+          "011100000",
+          "000000000"
+        ],
+        "height": 5,
+        "terrain": [
+          ".........",
+          "....#....",
+          "....#....",
+          "....#....",
+          "........."
+        ],
+        "width": 9
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 2,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "bow": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.2,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 21.0,
+          "hp": 150.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 4.9,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_frost_forest",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "bow",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "bow",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "bow",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_08_detour",
+      "map": {
+        "deployment": [
+          "00000000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "01100000",
+          "00000000",
+          "00000000"
+        ],
+        "height": 7,
+        "terrain": [
+          "...#....",
+          "...#....",
+          "...#....",
+          "...#....",
+          "...#....",
+          "........",
+          "........"
+        ],
+        "width": 8
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 1,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "bow": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.8,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 20.0,
+          "hp": 80.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 2.5,
+          "windup": 0.2
+        },
+        "lower": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.8,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 13.0,
+          "hp": 80.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 2.5,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_snow_pass",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                1,
+                5
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "lower",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                4,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "bow",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                4,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "bow",
+              "unit_id": "e3"
+            },
+            {
+              "cell": [
+                1,
+                5
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "lower",
+              "unit_id": "e4"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_09_flank",
+      "map": {
+        "deployment": [
+          "000000000",
+          "001111100",
+          "001111100",
+          "001111100",
+          "000000000"
+        ],
+        "height": 5,
+        "terrain": [
+          ".........",
+          ".........",
+          ".........",
+          ".........",
+          "........."
+        ],
+        "width": 9
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 3,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "fast": {
+          "aoe_radius": 0.0,
+          "attack_interval": 0.8,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 31.0,
+          "hp": 144.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 2.5,
+          "projectile_speed": 0.0,
+          "range": 0.45,
+          "windup": 0.0
+        },
+        "heavy": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.8,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 38.0,
+          "hp": 215.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 0.85,
+          "projectile_speed": 0.0,
+          "range": 0.45,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_wind_steppe",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                0,
+                2
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "heavy",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                8,
+                2
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "fast",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                0,
+                2
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "heavy",
+              "unit_id": "e3"
+            },
+            {
+              "cell": [
+                8,
+                2
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "fast",
+              "unit_id": "e4"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "intro_v2_10_guard_post",
+      "map": {
+        "deployment": [
+          "011100000",
+          "011100000",
+          "011100000",
+          "000000000",
+          "011100000",
+          "011100000",
+          "011100000"
+        ],
+        "height": 7,
+        "terrain": [
+          ".........",
+          "....#....",
+          "....#....",
+          "....#....",
+          ".........",
+          ".........",
+          "........."
+        ],
+        "width": 9
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 4,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "captain": {
+          "aoe_radius": 0.0,
+          "attack_interval": 0.95,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 24.0,
+          "hp": 185.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 7.0,
+          "range": 4.4,
+          "windup": 0.2
+        },
+        "guard": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.0,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 16.0,
+          "hp": 92.0,
+          "hurt_radius": 0.30000001192092896,
+          "hurt_shape": "circle",
+          "move_speed": 1.5,
+          "projectile_speed": 0.0,
+          "range": 0.45,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_ashen_fortress",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                6,
+                4
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e1"
+            },
+            {
+              "cell": [
+                6,
+                5
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e2"
+            },
+            {
+              "cell": [
+                6,
+                6
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "captain",
+              "unit_id": "e4"
+            },
+            {
+              "cell": [
+                6,
+                5
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e5"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                1
+              ],
+              "class_id": "archer",
+              "fixed": true,
+              "template_id": "captain",
+              "unit_id": "e6"
+            },
+            {
+              "cell": [
+                6,
+                4
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e7"
+            },
+            {
+              "cell": [
+                6,
+                5
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e8"
+            },
+            {
+              "cell": [
+                6,
+                6
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e9"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "tutorial_v2_00_targeting",
+      "map": {
+        "deployment": [
+          "1111111",
+          "1111111",
+          "1100011",
+          "1100011",
+          "1100011",
+          "1111111",
+          "1111111"
+        ],
+        "height": 7,
+        "terrain": [
+          ".......",
+          ".......",
+          ".......",
+          ".......",
+          ".......",
+          ".......",
+          "......."
+        ],
+        "width": 7
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 2,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "central_archer": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.0,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 35.0,
+          "hp": 300.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 1.5,
+          "projectile_speed": 7.0,
+          "range": 3.2,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_shrine",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                3,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "central_archer",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                3,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "central_archer",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                3,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "central_archer",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "tutorial_v2_01_mage",
+      "map": {
+        "deployment": [
+          "00000000000",
+          "00000000000",
+          "11100000000",
+          "11100000000",
+          "11100000000",
+          "11100000000",
+          "11100000000",
+          "00000000000",
+          "00000000000"
+        ],
+        "height": 9,
+        "terrain": [
+          "...........",
+          ".....##....",
+          ".....##....",
+          "...........",
+          "...........",
+          "...........",
+          ".....##....",
+          ".....##....",
+          "..........."
+        ],
+        "width": 11
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 4,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "bow": {
+          "aoe_radius": 0.0,
+          "attack_interval": 0.7,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 5.0,
+          "hp": 27.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 1.1,
+          "projectile_speed": 6.0,
+          "range": 1.6,
+          "windup": 0.15
+        },
+        "guard": {
+          "aoe_radius": 0.0,
+          "attack_interval": 0.7,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 8.0,
+          "hp": 60.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 0.95,
+          "projectile_speed": 0.0,
+          "range": 0.3,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_crystal_depths",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                4
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e1"
+            },
+            {
+              "cell": [
+                8,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e2"
+            },
+            {
+              "cell": [
+                8,
+                5
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e3"
+            },
+            {
+              "cell": [
+                8,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e4"
+            },
+            {
+              "cell": [
+                9,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e5"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                3
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e6"
+            },
+            {
+              "cell": [
+                7,
+                5
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e7"
+            },
+            {
+              "cell": [
+                8,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e8"
+            },
+            {
+              "cell": [
+                8,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e9"
+            },
+            {
+              "cell": [
+                8,
+                5
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e10"
+            },
+            {
+              "cell": [
+                8,
+                6
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e11"
+            },
+            {
+              "cell": [
+                8,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e12"
+            },
+            {
+              "cell": [
+                9,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e13"
+            },
+            {
+              "cell": [
+                10,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e14"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                3
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e15"
+            },
+            {
+              "cell": [
+                7,
+                4
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e16"
+            },
+            {
+              "cell": [
+                7,
+                5
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "guard",
+              "unit_id": "e17"
+            },
+            {
+              "cell": [
+                8,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e18"
+            },
+            {
+              "cell": [
+                8,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e19"
+            },
+            {
+              "cell": [
+                8,
+                5
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e20"
+            },
+            {
+              "cell": [
+                8,
+                6
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e21"
+            },
+            {
+              "cell": [
+                9,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e22"
+            },
+            {
+              "cell": [
+                9,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e23"
+            },
+            {
+              "cell": [
+                9,
+                5
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e24"
+            },
+            {
+              "cell": [
+                9,
+                6
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e25"
+            },
+            {
+              "cell": [
+                10,
+                2
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e26"
+            },
+            {
+              "cell": [
+                10,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e27"
+            },
+            {
+              "cell": [
+                10,
+                5
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e28"
+            },
+            {
+              "cell": [
+                10,
+                6
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e29"
+            },
+            {
+              "cell": [
+                8,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e30"
+            },
+            {
+              "cell": [
+                9,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e31"
+            },
+            {
+              "cell": [
+                10,
+                4
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "bow",
+              "unit_id": "e32"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "tutorial_v2_02_archer_lanes",
+      "map": {
+        "deployment": [
+          "00000000000",
+          "00000000000",
+          "00000000000",
+          "01111111110",
+          "00000000000",
+          "00000000000",
+          "00000000000",
+          "00000000000",
+          "00000000000",
+          "01111111110",
+          "00000000000",
+          "00000000000",
+          "00000000000"
+        ],
+        "height": 13,
+        "terrain": [
+          "...........",
+          ".#########.",
+          ".#########.",
+          "...........",
+          ".#########.",
+          ".#########.",
+          "...........",
+          ".#########.",
+          ".#########.",
+          "...........",
+          ".#########.",
+          ".#########.",
+          "..........."
+        ],
+        "width": 11
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 4,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "spear15": {
+          "aoe_radius": 0.0,
+          "attack_interval": 0.8,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 45.0,
+          "hp": 15.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 1.8,
+          "projectile_speed": 0.0,
+          "range": 1.2,
+          "windup": 0.0
+        },
+        "spear27": {
+          "aoe_radius": 0.0,
+          "attack_interval": 0.8,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 45.0,
+          "hp": 27.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 1.8,
+          "projectile_speed": 0.0,
+          "range": 1.2,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_basalt_rift",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                2,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e1"
+            },
+            {
+              "cell": [
+                8,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e2"
+            },
+            {
+              "cell": [
+                2,
+                12
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e3"
+            },
+            {
+              "cell": [
+                5,
+                12
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear27",
+              "unit_id": "e4"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear27",
+              "unit_id": "e5"
+            },
+            {
+              "cell": [
+                2,
+                6
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e6"
+            },
+            {
+              "cell": [
+                8,
+                6
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e7"
+            },
+            {
+              "cell": [
+                2,
+                12
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e8"
+            },
+            {
+              "cell": [
+                8,
+                12
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear27",
+              "unit_id": "e9"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                2,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e10"
+            },
+            {
+              "cell": [
+                5,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear27",
+              "unit_id": "e11"
+            },
+            {
+              "cell": [
+                8,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e12"
+            },
+            {
+              "cell": [
+                2,
+                6
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e13"
+            },
+            {
+              "cell": [
+                5,
+                6
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear27",
+              "unit_id": "e14"
+            },
+            {
+              "cell": [
+                8,
+                6
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e15"
+            },
+            {
+              "cell": [
+                2,
+                12
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear15",
+              "unit_id": "e16"
+            },
+            {
+              "cell": [
+                5,
+                12
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear27",
+              "unit_id": "e17"
+            },
+            {
+              "cell": [
+                8,
+                12
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "spear27",
+              "unit_id": "e18"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "tutorial_v2_03_tank",
+      "map": {
+        "deployment": [
+          "000000000",
+          "111000000",
+          "111000000",
+          "111000000",
+          "111000000",
+          "111000000",
+          "000000000"
+        ],
+        "height": 7,
+        "terrain": [
+          "...###...",
+          "...###...",
+          ".........",
+          ".........",
+          ".........",
+          "...###...",
+          "...###..."
+        ],
+        "width": 9
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 4,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "melee_splash_tank": {
+          "aoe_radius": 0.8,
+          "attack_interval": 0.8,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 21.0,
+          "hp": 150.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 1.8,
+          "projectile_speed": 64.0,
+          "range": 0.15,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_fossil_quarry",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                3
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "melee_splash_tank",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                1
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "melee_splash_tank",
+              "unit_id": "e2"
+            },
+            {
+              "cell": [
+                7,
+                5
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "melee_splash_tank",
+              "unit_id": "e3"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                7,
+                1
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "melee_splash_tank",
+              "unit_id": "e4"
+            },
+            {
+              "cell": [
+                7,
+                3
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "melee_splash_tank",
+              "unit_id": "e5"
+            },
+            {
+              "cell": [
+                7,
+                5
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "melee_splash_tank",
+              "unit_id": "e6"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "tutorial_v2_04_warrior",
+      "map": {
+        "deployment": [
+          "00000000000",
+          "00000000000",
+          "00000000000",
+          "00001110000",
+          "00011111000",
+          "00011111000",
+          "00011111000",
+          "00001110000",
+          "00000000000",
+          "00000000000",
+          "00000000000"
+        ],
+        "height": 11,
+        "terrain": [
+          "####...####",
+          "####...####",
+          "####...####",
+          "####...####",
+          "...........",
+          "...........",
+          "...........",
+          "####...####",
+          "####...####",
+          "####...####",
+          "####...####"
+        ],
+        "width": 11
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 4,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "duelist": {
+          "aoe_radius": 0.8,
+          "attack_interval": 1.2,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 15.0,
+          "hp": 180.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 1.5,
+          "projectile_speed": 5.0,
+          "range": 2.4,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_kiln_yard",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                0,
+                5
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e1"
+            },
+            {
+              "cell": [
+                10,
+                5
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                0
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e3"
+            },
+            {
+              "cell": [
+                5,
+                10
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e4"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                5,
+                0
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e5"
+            },
+            {
+              "cell": [
+                0,
+                5
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e6"
+            },
+            {
+              "cell": [
+                10,
+                5
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e7"
+            },
+            {
+              "cell": [
+                5,
+                10
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "duelist",
+              "unit_id": "e8"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "cave_9x9_A4",
+      "map": {
+        "deployment": [
+          "000000000",
+          "000000000",
+          "000000000",
+          "000111000",
+          "000111000",
+          "000111000",
+          "000000000",
+          "000000000",
+          "000000000"
+        ],
+        "height": 9,
+        "terrain": [
+          ".........",
+          ".#######.",
+          ".#.....#.",
+          ".#.....#.",
+          ".#.....#.",
+          ".#.....#.",
+          ".#.....#.",
+          ".###.###.",
+          "........."
+        ],
+        "width": 9
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 4,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "brute": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.2,
+          "backswing": 0.15,
+          "body_size": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "damage": 30.0,
+          "hp": 250.0,
+          "hurt_radius": 0.3,
+          "hurt_shape": "circle",
+          "move_speed": 0.5,
+          "projectile_speed": 0.0,
+          "range": 0.15,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_fungal_karst",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "cell": [
+                3,
+                8
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e1"
+            },
+            {
+              "cell": [
+                5,
+                8
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e2"
+            }
+          ],
+          "id": "w1"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                0,
+                8
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e3"
+            },
+            {
+              "cell": [
+                8,
+                8
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e4"
+            },
+            {
+              "cell": [
+                4,
+                8
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e5"
+            }
+          ],
+          "id": "w2"
+        },
+        {
+          "enemies": [
+            {
+              "cell": [
+                1,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e6"
+            },
+            {
+              "cell": [
+                7,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e7"
+            },
+            {
+              "cell": [
+                2,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e8"
+            },
+            {
+              "cell": [
+                6,
+                0
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "brute",
+              "unit_id": "e9"
+            }
+          ],
+          "id": "w3"
+        }
+      ]
+    },
+    {
+      "id": "artillery_boss_approaches",
+      "map": {
+        "deployment": [
+          "0000000000000",
+          "0000000000000",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "0000111110000",
+          "0000111110000"
+        ],
+        "height": 11,
+        "terrain": [
+          "...#######...",
+          ".#.#.....#.#.",
+          ".#.........#.",
+          ".#.#.....#.#.",
+          ".#.#.....#.#.",
+          "...#.....#...",
+          ".#.###.###.#.",
+          ".#.........#.",
+          ".#.#######.#.",
+          ".#.........#.",
+          "............."
+        ],
+        "width": 13
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 6,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "artillery": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.2,
+          "backswing": 0.15,
+          "body_size": [
+            2.0,
+            1.5
+          ],
+          "damage": 0.0,
+          "hp": 2200.0,
+          "hurt_shape": "rect",
+          "move_speed": 0.0,
+          "projectile_speed": 7.0,
+          "range": 0.0,
+          "windup": 0.2
+        }
+      },
+      "theme": "art_ashen_fortress",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "boss": "artillery",
+              "cell": [
+                6,
+                3
+              ],
+              "class_id": "archer",
+              "fixed": false,
+              "template_id": "artillery",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        }
+      ]
+    },
+    {
+      "id": "mage_boss_crossroads",
+      "map": {
+        "deployment": [
+          "01111100000",
+          "01111100111",
+          "01111100111",
+          "00000000111",
+          "00000000111",
+          "11100000111",
+          "11100000000",
+          "11100000000",
+          "11100111110",
+          "11100111110",
+          "00000111110"
+        ],
+        "height": 11,
+        "terrain": [
+          "...........",
+          "......##...",
+          "......##...",
+          ".##........",
+          ".##........",
+          "...........",
+          "........##.",
+          "........##.",
+          "...##......",
+          "...##......",
+          "..........."
+        ],
+        "width": 11
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 6,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "crystal": {
+          "aoe_radius": 1.25,
+          "attack_interval": 2.0,
+          "backswing": 0.2,
+          "body_size": [
+            3.0,
+            3.0
+          ],
+          "damage": 0.0,
+          "death_heal_saturation": true,
+          "hp": 4000.0,
+          "hurt_shape": "rect",
+          "minion_death_boss_damage": 15,
+          "move_speed": 0.0,
+          "primary_blast_heal": 4,
+          "projectile_speed": 7.0,
+          "range": 64.0,
+          "secondary_blast": true,
+          "windup": 0.3
+        }
+      },
+      "theme": "art_crystal_depths",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "boss": "mage_boss",
+              "cell": [
+                4,
+                4
+              ],
+              "class_id": "mage",
+              "fixed": false,
+              "template_id": "crystal",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        }
+      ]
+    },
+    {
+      "id": "priest_boss_mirror_court",
+      "map": {
+        "deployment": [
+          "0000000000000",
+          "1110000000111",
+          "1100000000011",
+          "1100000000011",
+          "1110000000111",
+          "1110000000111",
+          "1110000000111",
+          "1100000000011",
+          "1100000000011",
+          "1110000000111",
+          "0000000000000"
+        ],
+        "height": 11,
+        "terrain": [
+          ".............",
+          ".............",
+          "..##.....##..",
+          "..##.....##..",
+          ".............",
+          ".............",
+          ".............",
+          "..##.....##..",
+          "..##.....##..",
+          ".............",
+          "............."
+        ],
+        "width": 13
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 6,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "monument": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.8,
+          "backswing": 0.15,
+          "body_size": [
+            3.0,
+            3.0
+          ],
+          "damage": 0.0,
+          "hp": 3200.0,
+          "hurt_shape": "rect",
+          "move_speed": 0.0,
+          "projectile_speed": 0.0,
+          "range": 0.0,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_moonlit_shrine",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "boss": "priest_boss",
+              "cell": [
+                5,
+                4
+              ],
+              "class_id": "tank",
+              "fixed": false,
+              "template_id": "monument",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        }
+      ]
+    },
+    {
+      "id": "tank_boss_green_bastion",
+      "map": {
+        "deployment": [
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001",
+          "1000000000001"
+        ],
+        "height": 13,
+        "terrain": [
+          ".............",
+          ".............",
+          ".............",
+          "...#######...",
+          "...#.....#...",
+          "...#.....#...",
+          ".............",
+          "...#.....#...",
+          "...#.....#...",
+          "...#######...",
+          ".............",
+          ".............",
+          "............."
+        ],
+        "width": 13
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 6,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "bastion": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.8,
+          "backswing": 0.15,
+          "body_size": [
+            3.0,
+            3.0
+          ],
+          "damage": 0.0,
+          "hp": 3600.0,
+          "hurt_shape": "rect",
+          "move_speed": 0.0,
+          "projectile_speed": 0.0,
+          "range": 0.0,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_overgrown",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "boss": "tank_boss",
+              "cell": [
+                5,
+                5
+              ],
+              "class_id": "tank",
+              "fixed": false,
+              "template_id": "bastion",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        }
+      ]
+    },
+    {
+      "id": "warrior_boss_totems",
+      "map": {
+        "deployment": [
+          "0001111111000",
+          "0001111111000",
+          "0001111111000",
+          "1110000000111",
+          "1110000000111",
+          "1110000000111",
+          "1110000000111",
+          "1110000000111",
+          "0001111111000",
+          "0001111111000",
+          "0001111111000"
+        ],
+        "height": 11,
+        "terrain": [
+          ".............",
+          ".............",
+          ".............",
+          ".............",
+          ".............",
+          ".............",
+          ".............",
+          ".............",
+          ".............",
+          ".............",
+          "............."
+        ],
+        "width": 13
+      },
+      "rules": {
+        "default_seed": 7,
+        "max_units": 6,
+        "timeout": 600.0,
+        "total_ticks": 36000
+      },
+      "templates": {
+        "sentinel": {
+          "aoe_radius": 0.0,
+          "attack_interval": 1.8,
+          "backswing": 0.15,
+          "body_size": [
+            1.600000023841858,
+            1.600000023841858
+          ],
+          "damage": 0.0,
+          "hp": 10000.0,
+          "hurt_radius": 0.8,
+          "hurt_shape": "circle",
+          "move_speed": 1.0,
+          "projectile_speed": 0.0,
+          "range": 0.0,
+          "windup": 0.0
+        }
+      },
+      "theme": "art_cinder_caldera",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "boss": "warrior_boss",
+              "cell": [
+                6,
+                5
+              ],
+              "class_id": "warrior",
+              "fixed": false,
+              "template_id": "sentinel",
+              "unit_id": "e1"
+            }
+          ],
+          "id": "w1"
+        }
+      ]
+    }
+  ]
+}

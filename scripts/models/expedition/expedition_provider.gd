@@ -32,6 +32,16 @@ var team := 0
 ## 同场的其他队伍，只用来回答"这一关是不是别人在打"。由 main 在构造完之后挂上。
 var peers: Array = []
 var run := Expedition.new()
+var board_submit_us := 0
+var adapt_us := 0
+var _board_observer: Callable
+var _display_names := {}
+
+
+func set_board_observer(observer: Callable) -> void:
+	_board_observer = observer
+
+var startup_us := 0
 var stage_index := -1
 ## 结算之后自动继续 —— 挂机游戏的默认行为，不等玩家点按钮：
 ## - 第一次打通某一关：自动进入下一关；
@@ -53,6 +63,7 @@ var _combat_roster: Array = []
 var _result_text := ""
 var _seed := 1
 var _logger: GameLogger
+const DeploymentCore = preload("res://scripts/models/expedition/core_switch.gd")
 var _deploying := false
 var _deploy_cells: Dictionary = {}
 var _run_codex_seen: Array[String] = []
@@ -138,8 +149,10 @@ func can_start(index: int, confirm_formation := false) -> Dictionary:
 		gate = can_deploy(index)
 	if gate.ok and model.party_of(team).is_empty():
 		return {"ok": false, "reason": GameText.battle_ui("expedition_page.request_start") % _team_label()}
-	if gate.ok and confirm_formation and _deployed_party_ids().is_empty():
-		return {"ok": false, "reason": GameText.battle_ui("expedition_page.request_start") % _team_label()}
+	if gate.ok and confirm_formation:
+		return _formation_gate(_deploy_cells)
+	if gate.ok and _party_ids().size() > model.party_cap():
+		return _incomplete()
 	return gate
 
 
@@ -148,7 +161,7 @@ func is_available() -> bool:
 
 
 func _payout(first: bool) -> Dictionary:
-	if model.state.has("five_class"): return model.five_reward(Expedition.region_of(stage_index),Expedition.stage_of(stage_index),first)
+	if model.state.has("five_class"): return model.five_reward(Expedition.region_of(stage_index),Expedition.stage_of(stage_index),first,-1,team)
 	return Expedition.reward_for(stage_index,first)
 
 
@@ -256,7 +269,7 @@ func map_presentation() -> Dictionary:
 	for i in Expedition.total_stages():
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
 		var entry := Expedition.map_location(i, cleared)
-		if model.state.has("five_class"): entry.reward = model.five_reward(Expedition.region_of(i),Expedition.stage_of(i),not cleared)
+		if model.state.has("five_class"): entry.reward = model.five_reward(Expedition.region_of(i),Expedition.stage_of(i),not cleared,-1,team)
 		var stage_gate := _stage_gate(i)
 		var gate := stage_gate if selection.ok else selection
 		var assignment: Dictionary = assignments.get(i, {})
@@ -332,15 +345,67 @@ func request_team_selection() -> void:
 func _current_map_id() -> String:
 	if stage_index < 0:
 		return ""
-	return String(Expedition.map_of(stage_index).get("id", ""))
+	var key := String(Expedition.map_of(stage_index).get("id", ""))
+	return key if team == 0 else "team/%d/%s" % [team, key]
+
+
+func _incomplete() -> Dictionary:
+	return {"ok": false, "reason": GameText.battle_ui("expedition_provider.incomplete")}
+
+
+func _formation_gate(cells: Dictionary) -> Dictionary:
+	var party := _party_ids()
+	if party.is_empty() or party.size() != cells.size() or party.size() > model.party_cap():
+		return _incomplete()
+	var map_data := Expedition.map_of(stage_index)
+	var occupied := {}
+	for id: String in party:
+		if not cells.get(id) is Vector2i or occupied.has(cells[id]) or model.member_by_id(id).is_empty():
+			return _incomplete()
+		var cid := Expedition.hero_class_id(id, model.state.roster, model.state.get("slots", {}))
+		var check := Expedition.is_cell_deployable(map_data, cells[id], cid)
+		if not check.ok:
+			return check
+		occupied[cells[id]] = true
+	return {"ok": true, "reason": ""}
+
+
+# Companion formation contains manual preferences only. F cells force hold independently.
+func _fixed_key() -> String:
+	return "hold/" + _current_map_id()
+
+
+func _fixed_for_stage() -> Dictionary:
+	var fixed := {}
+	if DeploymentCore.enabled() and model != null and stage_index >= 0:
+		for id in PartyRosterRules.formation_for_map(model.state, _fixed_key()):
+			if Expedition.is_ranged_class(Expedition.hero_class_id(id, model.state.roster, model.state.get("slots", {}))):
+				fixed[id] = true
+	return fixed
+
+
+func toggle_deployment_fixed(hero_id: String) -> Dictionary:
+	if not DeploymentCore.enabled() or not _deploying or not _deploy_cells.has(hero_id) or not _party_ids().has(hero_id):
+		return _incomplete()
+	var cid := Expedition.hero_class_id(hero_id, model.state.roster, model.state.get("slots", {}))
+	if not Expedition.is_ranged_class(cid) or Expedition.terrain_at(Expedition.map_of(stage_index), _deploy_cells[hero_id]) == "F":
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.fixed_only")}
+	var held := PartyRosterRules.formation_for_map(model.state, _fixed_key())
+	if not held.erase(hero_id):
+		held[hero_id] = _deploy_cells[hero_id]
+	PartyRosterRules.set_formation_for_map(model, _fixed_key(), held)
+	_emit_deploy_snapshot()
+	return {"ok": true, "reason": ""}
 
 
 func _saved_placements_for_stage() -> Dictionary:
 	if stage_index < 0 or model == null:
 		return {}
 	var map_data := Expedition.map_of(stage_index)
-	var map_id := String(map_data.get("id", ""))
-	var saved: Dictionary = PartyRosterRules.formation_for_map(model.state, map_id) if model != null else {}
+	var map_id := _current_map_id()
+	var saved := PartyRosterRules.formation_for_map(model.state, map_id)
+	if team > 0 and saved.is_empty():
+		saved = PartyRosterRules.formation_for_map(model.state, String(map_data.get("id", "")))
 	var slots: Dictionary = model.state.get("slots", {})
 	return Expedition.resolve_placements(map_data, _party_ids(), model.state.roster, slots, saved)
 
@@ -375,6 +440,7 @@ func _bench_members() -> Array:
 	var cells := Expedition.deployable_cells(map_data)
 	var slots: Dictionary = model.state.get("slots", {})
 	var bench: Array = []
+	var held := _fixed_for_stage()
 	for hid_val in party:
 		var hid := String(hid_val)
 		if hid.is_empty():
@@ -384,7 +450,7 @@ func _bench_members() -> Array:
 			continue
 		var arch := Expedition.hero_archetype(hid, model.state.roster, slots)
 		var visual := Expedition.hero_visual_id(hid, arch, slots)
-		var cid := StatMapper.battle_class(arch, visual)
+		var cid := Expedition.hero_class_id(hid, model.state.roster, slots)
 		var def := StatMapper.expedition_definition(arch, member, visual)
 		var hero_meta: Dictionary = model.hero_of(hid)
 		var ranged := Expedition.is_ranged_class(cid)
@@ -405,7 +471,9 @@ func _bench_members() -> Array:
 			"visual": visual,
 			"level": int(member.get("level", 1)),
 			"cost": Data.member_cost(member),
-			"range": float(def.get("range", 1.2)),
+			"range": float(member.get("five", {}).get("range", def.get("range", 1.2))),
+			"fixed": is_deployed and (held.has(hid) or cells.fixed.has(_deploy_cells[hid])),
+			"toggle_fixed": DeploymentCore.enabled() and ranged and is_deployed and not cells.fixed.has(_deploy_cells[hid]),
 			"can_fixed": ranged,
 			"deployed": is_deployed,
 			"deploy_targets": targets,
@@ -420,6 +488,7 @@ func _emit_deploy_snapshot() -> void:
 	var slots: Dictionary = model.state.get("slots", {})
 	var party := _party_ids()
 	var deployed_party := _deployed_party_ids()
+	var check := _formation_gate(_deploy_cells)
 	var snap := Expedition.preview_deployment_snapshot(stage_index, deployed_party, model.state.roster, _deploy_cells, slots, {
 		"team": team,
 		"team_label": _team_label(),
@@ -432,6 +501,7 @@ func _emit_deploy_snapshot() -> void:
 		"party_cost": model.party_cost_of(team),
 		"party_budget": model.party_budget(),
 		"bench_members": _bench_members(),
+		"deployment_error": check.reason,
 	}, _team_combat_modifiers(party))
 	battle_changed.emit(snap)
 
@@ -495,8 +565,6 @@ func recall_deployed_hero(hero_id: String) -> Dictionary:
 	var party := _party_ids()
 	if not party.has(hero_id) or not _deploy_cells.has(hero_id):
 		return {"ok": false, "reason": ""}
-	if team == 0 and _deploy_cells.size() <= 1:
-		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.recall_deployed_hero.reason")}
 	_deploy_cells.erase(hero_id)
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
 	_emit_deploy_snapshot()
@@ -571,6 +639,7 @@ func reset_deployment() -> void:
 		return
 	var map_id := _current_map_id()
 	PartyRosterRules.clear_formation_for_map(model, map_id)
+	PartyRosterRules.clear_formation_for_map(model, _fixed_key())
 	var map_data := Expedition.map_of(stage_index)
 	var slots: Dictionary = model.state.get("slots", {})
 	_deploy_cells = Expedition.smart_default_placements(map_data, _party_ids(), model.state.roster, slots)
@@ -623,14 +692,17 @@ func _team_combat_modifiers(party: Array) -> Dictionary:
 	return unit_mods
 
 func _start_with_placements(placements: Dictionary) -> void:
-	var party := _deployed_party_ids(placements)
-	if party.is_empty():
-		party = _party_ids()
+	if not _formation_gate(placements).ok:
+		_emit_preparation()
+		return
+	var party := _party_ids()
 	var unit_mods := _team_combat_modifiers(party)
 	var slots: Dictionary = model.state.get("slots", {})
 	var stage_id := Expedition.stage_id_at(stage_index)
 	var supply_options := Supplies.medkit_options(model.state, team, stage_id)
-	var errors := run.begin(stage_index, party, model.state.roster, _seed, placements, slots, unit_mods, supply_options)
+	var startup := Time.get_ticks_usec()
+	var errors := run.begin(stage_index, party, model.state.roster, _seed, placements, slots, unit_mods, supply_options, _fixed_for_stage())
+	startup_us = Time.get_ticks_usec() - startup
 	_seed += 1
 	if not errors.is_empty():
 		if _logger != null:
@@ -649,7 +721,9 @@ func _start_with_placements(placements: Dictionary) -> void:
 		})
 	_result_text = ""
 	paused = false
-	_push_clock = 0.0
+	# Offset the regular cadence, never stagger logic or the visible attack edges.
+	_push_clock = PUSH_INTERVAL * 0.5 if team == 1 and DeploymentCore.enabled() else 0.0
+	_display_names = {}
 	_published_windups.clear()
 	_published_attack_serial = run.attack_serial()
 	_clear_countdown()
@@ -694,20 +768,21 @@ func _decorate_snapshot(snap: Dictionary) -> Dictionary:
 	snap["paused"] = paused
 	snap["playback_speed"] = playback_speed
 	snap["encounter_id"] = _seed - 1
-	var names := {}
-	var stats: Dictionary = snap.get("unit_stats", {})
-	for unit_id in stats:
-		var entry: Dictionary = stats[unit_id]
-		var hero_id := String(entry.get("hero_id", ""))
-		if not hero_id.is_empty():
-			names[String(unit_id)] = String(model.hero_of(hero_id).get("name", hero_id))
-	if not names.is_empty():
-		snap["ally_names"] = names
+	if _display_names.is_empty():
+		var stats: Dictionary = snap.get("unit_stats", {})
+		for unit_id in stats:
+			var hero_id := String(stats[unit_id].get("hero_id", ""))
+			if not hero_id.is_empty():
+				_display_names[String(unit_id)] = String(model.hero_of(hero_id).get("name", hero_id))
+	if not _display_names.is_empty():
+		snap["ally_names"] = _display_names.duplicate()
 	_decorate(snap)
 	return snap
 
 ## 由 main 每帧调用。
 func tick(delta: float) -> void:
+	board_submit_us = 0
+	adapt_us = 0
 	if not run.active():
 		if _repeat_clock > 0.0:
 			_repeat_clock -= delta
@@ -720,6 +795,15 @@ func tick(delta: float) -> void:
 		return
 	var scaled := delta * clampf(playback_speed, 1.0, 2.0)
 	run.tick(scaled)
+	if not run.runtime_error.is_empty():
+		if _logger != null:
+			_logger.warn(&"expedition", "Playback stopped", {"error": run.runtime_error})
+		_stop()
+		battle_changed.emit({})
+		_emit_map()
+		_emit_preparation()
+		model.notify_message(GameText.battle_ui("expedition.core_failed"))
+		return
 	var revives := run.drain_revives()
 	var rescue := Supplies.consume_medkit(model.state, team, Expedition.stage_id_at(stage_index), revives)
 	if not rescue.is_empty():
@@ -730,18 +814,24 @@ func tick(delta: float) -> void:
 		return
 	_sync_codex_events()
 	_push_clock += delta
+	var due := _push_clock + 0.000001 >= PUSH_INTERVAL
+	if not due and _board_observer.is_valid() and not _board_observer.call():
+		return
 	var windups := run.windup_ids()
 	var attack_serial := run.attack_serial()
 	# Publish attack edges between ordinary snapshots without shifting the steady cadence.
-	var due := _push_clock + 0.000001 >= PUSH_INTERVAL
 	if not due and windups == _published_windups and attack_serial == _published_attack_serial:
 		return
 	if due:
 		_push_clock = maxf(0.0, _push_clock - floori((_push_clock + 0.000001) / PUSH_INTERVAL) * PUSH_INTERVAL)
 	_published_windups = windups
 	_published_attack_serial = attack_serial
+	var adapt_start := Time.get_ticks_usec()
 	var snap := _decorate_snapshot(run.snapshot())
+	var start := Time.get_ticks_usec()
+	adapt_us = start - adapt_start
 	battle_changed.emit(snap)
+	board_submit_us = Time.get_ticks_usec() - start
 
 
 
@@ -800,6 +890,7 @@ func abort_run() -> bool:
 
 ## 只重置运行态，不发信号（abort / 换关两条路共用）。
 func _stop() -> void:
+	run.close()
 	if model.state.has("five_class"): model.dispatch(team,-1)
 	run = Expedition.new()
 	_deploying = false
@@ -1025,7 +1116,7 @@ func _fraction(snap: Dictionary) -> float:
 	var waves := maxi(1, int(snap.get("waves", 1)))
 	var wave := clampi(int(snap.get("wave", 0)), 0, waves - 1)
 	var limit := maxf(1.0, float(snap.get("wave_seconds", 1.0)))
-	var within := clampf(float(snap.get("wave_elapsed", 0.0)) / limit, 0.0, 0.99)
+	var within := clampf(float(snap.get("wave_active_time", snap.get("wave_elapsed", 0.0))) / limit, 0.0, 0.99)
 	return clampf((float(wave) + within) / float(waves), 0.0, 1.0)
 
 

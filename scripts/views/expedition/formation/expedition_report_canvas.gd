@@ -230,6 +230,10 @@ class SquadPlinth extends Control:
 	var dmg := 0
 	var display_dmg := 0
 	var taken := 0
+	var healing := 0
+	var kills := 0
+	var deaths := 0
+	var detailed := false
 	var peak_dmg := 1.0
 	var peak_taken := 1.0
 	var fallen := -1
@@ -249,6 +253,10 @@ class SquadPlinth extends Control:
 		peak_dmg = maxf(1.0, max_dmg)
 		peak_taken = maxf(1.0, max_taken)
 		fallen = int(entry.get("fallen_wave", -1))
+		detailed = entry.has("healing") or entry.has("kills") or entry.has("deaths")
+		healing = roundi(float(entry.get("healing", 0.0)))
+		kills = int(entry.get("kills", 0))
+		deaths = int(entry.get("deaths", 0))
 		is_mvp = mvp
 		is_tank = tank and not mvp
 		_motion_on = motion_enabled
@@ -366,6 +374,9 @@ class SquadPlinth extends Control:
 		# 姓名 + 双行战报 + 极简朱金/墨青功勋比例细条
 		var name_w := UI.Typography.text_width(UI.Typography.HEADING, hero_name, 12)
 		UI.Typography.draw_text(self, UI.Typography.HEADING, Vector2(roundf(cx - name_w * 0.5), base_y + 20.0), hero_name, 12, UI.INK if fallen < 0 else Color("736858"))
+		if detailed:
+			_draw_details(cx, base_y)
+			return
 		var dmg_txt := (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt") % display_dmg) if fallen < 0 else (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt_2") % [fallen, display_dmg])
 		var dmg_col := UI.SEAL if fallen > 0 else (Color("8c5e24") if is_mvp else UI.INK)
 		var dmg_w := UI.Typography.text_width(UI.Typography.CAPTION, dmg_txt, 11)
@@ -384,3 +395,35 @@ class SquadPlinth extends Control:
 		draw_rect(Rect2(bx, base_y + 61.0, bar_w, 2.0), Color("cbbba0", 0.36))
 		if taken_ratio > 0.01:
 			draw_rect(Rect2(bx, base_y + 61.0, maxf(3.0, roundf(bar_w * taken_ratio)), 2.0), Color("587482", 0.80))
+
+	func _stat(text: String, center: float, y: float, ink: Color, available: float) -> void:
+		var font := UI.Typography.CAPTION
+		var points := 11
+		var width := UI.Typography.text_width(font, text, points)
+		while width > available and points > 9:
+			points -= 1
+			width = UI.Typography.text_width(font, text, points)
+		UI.Typography.draw_text(self, font, Vector2(roundf(center - width * 0.5), y), text, points, ink)
+
+	func _draw_details(cx: float, base_y: float) -> void:
+		var damage := GameText.battle_ui("expedition_report_canvas.draw.dmg_txt") % display_dmg
+		var received := GameText.battle_ui("expedition_report_canvas.draw.taken_txt") % taken
+		var offset := minf(cx * 0.5, 38.0)
+		var width := offset * 2.0 - 6.0
+		_stat(damage, cx - offset, base_y + 35, Color("8c5e24") if is_mvp else UI.INK, width)
+		_stat(received, cx + offset, base_y + 35, Color("4f6670") if is_tank else UI.MUTED, width)
+		_bar(cx - offset, base_y + 38, width, display_dmg / peak_dmg, Color("c48a34") if is_mvp else UI.SEAL)
+		_bar(cx + offset, base_y + 38, width, taken / peak_taken, Color("587482"))
+		var restored := GameText.battle_ui("expedition_report_canvas.draw.healing") % healing
+		_stat(restored, cx, base_y + 53, Color("37654e") if healing > 0 else UI.MUTED, size.x)
+		var counts := [GameText.battle_ui("expedition_report_canvas.draw.kills") % kills,
+			GameText.battle_ui("expedition_report_canvas.draw.deaths") % deaths]
+		if fallen > 0:
+			counts.append(GameText.battle_ui("expedition_report_canvas.draw.first_fall") % fallen)
+		_stat("  ".join(counts), cx, base_y + 67, UI.SEAL if deaths > 0 else UI.INK, size.x - 4.0)
+
+	func _bar(center: float, y: float, width: float, fraction: float, ink: Color) -> void:
+		var left := roundf(center - width * 0.5)
+		draw_rect(Rect2(left, y, width, 2), Color("cbbba0", 0.45))
+		if fraction > 0.0:
+			draw_rect(Rect2(left, y, clampf(roundf(width * fraction), 2.0, width), 2), ink)

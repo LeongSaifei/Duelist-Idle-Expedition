@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "level_id": "tutorial_v2_02_archer_lanes",
+  "placements": [
+    {
+      "cell": [
+        4,
+        3
+      ],
+      "class_id": "tank",
+      "id": "p1"
+    },
+    {
+      "cell": [
+        5,
+        3
+      ],
+      "class_id": "tank",
+      "id": "p2"
+    },
+    {
+      "cell": [
+        6,
+        3
+      ],
+      "class_id": "tank",
+      "id": "p3"
+    },
+    {
+      "cell": [
+        7,
+        3
+      ],
+      "class_id": "archer",
+      "id": "p4"
+    }
+  ]
+}

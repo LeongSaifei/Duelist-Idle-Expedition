@@ -109,3 +109,6 @@ layout_mode = 2
 [node name="GalleryCopy" type="Node" parent="."]
 script = ExtResource("scene_copy")
 labels = ExtResource("copy_data")
+
+[editable path="Index"]
+[editable path="Details/Journal"]

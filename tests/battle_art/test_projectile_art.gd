@@ -50,11 +50,15 @@ func run() -> void:
 	root.add_child(battle)
 	battle.size = root.size
 	battle.sfx_requested.connect(func(kind: String, _db: float, _side: int): heard.append(kind))
-	check_live_shots()
 	check_melee_contact_recipes()
 	var units := combat_units()
 	check(units.size() == Names.records.size() and Art.BasicAttacks.data.size() == units.size(), "complete expedition combat roster")
-	check_official_bindings(units)
+	var prior_core := OS.get_environment("DUELIST_BATTLE_CORE")
+	for core in ["legacy", "v2"]:
+		OS.set_environment("DUELIST_BATTLE_CORE", core)
+		check_live_shots()
+		check_official_bindings(units)
+	OS.set_environment("DUELIST_BATTLE_CORE", prior_core)
 	var ranged := 0
 	for id: String in units:
 		check(Art.Catalog.data.has(id) == (units[id] != "melee"), id + " art matches attack kind")
@@ -93,18 +97,27 @@ func check_official_bindings(kinds: Dictionary) -> void:
 		if job.is_empty():
 			continue
 		var slots := {job: {"visual": id, "archetype": job}}
-		check(expedition.begin(0, [job], roster, 7, {}, slots).is_empty(), id + " can start official battle")
+		var member := {"id": job, "archetype": job, "level": 1, "gear": 0}
+		check(expedition.begin(0, [job], [member], 7, {}, slots).is_empty(), id + " can start official battle")
 		for unit in expedition.snapshot().units:
 			if unit.team == "red":
 				check(unit.visual == id and attack_kind(unit.class_id) == kinds[id], id + " live player attack kind")
 	for stage in Expedition.total_stages():
 		check(expedition.begin(stage, ["knight"], roster, 7).is_empty(), "stage %d starts" % (stage + 1))
+		if Expedition.CoreSwitch.enabled():
+			# Buffered waves are prepared up front. _start_wave belongs to the synchronous core.
+			check(expedition._setup.waves.size() == Expedition.wave_count(stage), "all buffered waves loaded")
+			for wave in expedition._setup.waves:
+				for unit in wave.enemies:
+					check(attack_kind(unit.class_id) == kinds.get(unit.visual), unit.visual + " buffered enemy attack kind")
+			continue
 		for wave in Expedition.wave_count(stage):
 			if wave > 0:
 				check(expedition._start_wave(wave, 7).is_empty(), "stage %d wave %d starts" % [stage + 1, wave + 1])
 			for unit in expedition.snapshot().units:
 				if unit.team == "blue":
 					check(attack_kind(unit.class_id) == kinds.get(unit.visual), unit.visual + " live enemy attack kind")
+	expedition.close()
 
 func inspect_contact(id: String) -> void:
 	battle.clear()
@@ -133,7 +146,9 @@ func inspect_contact(id: String) -> void:
 
 func check_live_shots() -> void:
 	var expedition := Expedition.new()
-	var roster: Array = Expedition.Data.starting_state().roster
+	var roster := []
+	for job in ["cleric", "ranger", "mage"]:
+		roster.append({"id": job, "archetype": job, "level": 1, "gear": 0})
 	var slots := {"cleric": {"visual": "Humans/Knight/Paladin"}}
 	check(expedition.begin(0, ["cleric", "ranger", "mage"], roster, 7, {}, slots).is_empty(), "seeded expedition starts")
 	var launches := {}
@@ -141,6 +156,8 @@ func check_live_shots() -> void:
 	var paladin_prepared := false
 	var paladin_hit := false
 	for tick in 900:
+		if Expedition.CoreSwitch.enabled():
+			OS.delay_usec(1000)
 		expedition.tick(1.0/60.0)
 		var snapshot := expedition.snapshot()
 		for unit in snapshot.units:
@@ -168,6 +185,7 @@ func check_live_shots() -> void:
 			break
 	check(kinds.has("arrow") and kinds.has("fireball"), "both ranged mechanics carry release identity to impact")
 	check(paladin_hit, "paladin reaches a target and deals contact damage")
+	expedition.close()
 
 func inspect_role(id: String, kind: String) -> void:
 	battle.clear()

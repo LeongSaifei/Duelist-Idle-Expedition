@@ -1055,11 +1055,16 @@ func _test_modifier_and_reward_pipeline() -> void:
 	if errors.is_empty() and not deploy.is_empty():
 		var preview_unit: Dictionary = deploy.units[0]
 		var definition := StatMapper.definition(model.archetype_of(id), member, profile.totals)
+		if Expedition.CoreSwitch.enabled() and not member.has("five"):
+			# PvE v2 applies armor to damage instead of folding it into HP.
+			var base := StatMapper.baseline(StatMapper.battle_class(model.archetype_of(id)))
+			definition.hp = base.hp * Model.Data.growth_multipliers(member, profile.totals).hp
 		var live: Array = battle.snapshot().units
 		var matching := live.filter(func(unit): return unit.id == preview_unit.id)
 		check(not matching.is_empty() and is_equal_approx(float(preview_unit.hp), float(definition.hp))
 			and is_equal_approx(float(preview_unit.hp), float(matching[0].hp)),
 			"deployment health agrees with mapped battle-entry health")
+	battle.close()
 	model.state.metals = Model.Data.METAL_CAP - 1
 	model.BagShop.add_item(model.state, "makie_inro", model.BagShop.MAX_STACK - 1)
 	var receipt := Rewards.grant(model, {"gold": 8, "materials": {"wood": 3, "iron": 4},

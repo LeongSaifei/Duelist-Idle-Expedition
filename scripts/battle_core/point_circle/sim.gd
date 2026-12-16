@@ -850,6 +850,10 @@ func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage
 
 
 ## 同刻伤害一起施加，之后统一标记死亡并发布死亡事件。
+func _damage_amount(entry: Dictionary, target: Dictionary) -> float:
+	return float(entry["amount"]) if class_combat == null else float(class_combat.mitigate(entry,target))
+
+
 func _apply_damage(pending_damage: Array, tick: int) -> void:
 	for entry in pending_damage:
 		if not _units_by_id.has(String(entry["target_id"])):
@@ -857,7 +861,7 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 		var target: Dictionary = _units_by_id[String(entry["target_id"])]
 		if float(target["hp"]) <= 0.0:
 			continue
-		var amount := float(entry["amount"]) if class_combat == null else float(class_combat.mitigate(entry,target))
+		var amount := _damage_amount(entry, target)
 		target["hp"] = maxf(0.0, float(target["hp"]) - amount)
 		if class_combat != null: class_combat.after_damage(entry,target,amount)
 		if entry.has("impact") and amount > 0.0:

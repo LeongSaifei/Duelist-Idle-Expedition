@@ -3,7 +3,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/models/game_data.gd")
 const FIRE_REBALANCE_VERSION := 7
-const VERSION := FIRE_REBALANCE_VERSION
+const VERSION := 8
 const BALANCE_CAP := preload("res://scripts/models/camp/camp_resources.gd").MAX_SAVED_BALANCE
 const RAW := ["iron", "hide", "dust"]
 const SLOTS := ["weapon","armor","trinket"]
@@ -20,11 +20,11 @@ static func member(id: String, level: int) -> Dictionary:
 static func recruit_level(roster: Array) -> int:
 	var level := 1
 	for member_row: Dictionary in roster:
-		level = maxi(level, mini(10, int(member_row.level) - 3))
+		level = maxi(level, floori(int(member_row.level) * 0.8))
 	return level
 
 static func development(level: int) -> Dictionary:
-	return {"copies":1,"xp":0,"tech":int(level>=2),"ult":int(level>=4),"breaks":int(level>10)+int(level>20),
+	return {"copies":1,"xp":0,"tech":int(level>=2),"ult":int(level>=4),"breaks":floori((level - 1) / 20.0),
 		"spent":{"tech":0,"ult":0},"spent_dust":{"tech":0,"ult":0},"paths":[0,0],"enhance":{"weapon":0,"armor":0,"trinket":0},
 		"items":{"weapon":"","armor":"","trinket":""},"guard":""}
 
@@ -32,7 +32,7 @@ static func star(copies: int) -> int:
 	return 3 if copies>=9 else (2 if copies>=3 else 1)
 
 static func talent_count(level: int) -> int:
-	return int(level>=12)+int(level>=21)
+	return int(level>=book.talent_levels[0])+int(level>=book.talent_levels[1])
 
 static func profile(m: Dictionary, f: Dictionary) -> Dictionary:
 	var id: String = m.id
@@ -41,12 +41,12 @@ static func profile(m: Dictionary, f: Dictionary) -> Dictionary:
 	var d: Dictionary = f.members.get(id, {})
 	if d.is_empty(): d = development(int(m.level))
 	var n := int(m.level)-1
-	var growth_quarters := 4 * mini(n, 9) + 5 * clampi(n - 9, 0, 10) + 6 * maxi(n - 19, 0)
+	var growth: Dictionary = book.growth
 	var tier := star(d.copies)-1
 	var p := d.duplicate(true)
 	p.merge({"id":id,"job":key,"variant":book.roles[key].ids.find(id),"level":m.level,"interval":h.interval,"range":h.reach,"tent":f.buildings.tent,"ti":0,"wl":0,"al":0})
-	var attack_pct := 0
-	var hp_pct := 0
+	var attack_pct := 0.0
+	var hp_pct := 0.0
 	var armor_add := 0
 	for slot in SLOTS:
 		var item: Dictionary = f.inventory.get(d.items[slot],{})
@@ -56,21 +56,31 @@ static func profile(m: Dictionary, f: Dictionary) -> Dictionary:
 		var e := mini(int(d.enhance[slot]),2+2*q)
 		match slot:
 			"weapon":
-				attack_pct = int([3,5,8][q])+2*e
+				attack_pct = float(growth.main[q]) + float(growth.enhance) * e
 				p.wl = e
 			"armor":
-				hp_pct = int([3,5,8][q])+2*e
-				armor_add = 2+2*q+e
+				hp_pct = float(growth.main[q]) + float(growth.enhance) * e
+				armor_add = 2+2*q+floori(e/2.0)
 				p.al = e
-			"trinket": p.ti = q+floori(e/2.0)
-	var base_hp := roundi(int(h.hp) * (800 + 13 * growth_quarters) / 800.0)
-	var base_attack := roundi(int(h.atk) * (400 + 6 * growth_quarters) / 400.0)
-	p.hp = roundi(base_hp * (100 + 15 * tier) * (100 + hp_pct) / 10000.0)
-	p.atk = roundi(base_attack * (100 + 10 * tier) * (100 + attack_pct) / 10000.0)
-	p.def = int(h.armor)+floori(n/3.0)*int(book.roles[key].armor_step)+armor_add
-	if p.trinket==1: p.interval /= 1+(4+2*int(p.ti))/100.0
+			"trinket": p.ti = 5.0 + 2*q + 0.5*e
+	var star_bonus := 1.0 + float(growth.star[tier])
+	p.hp = roundi(float(h.hp) * _growth(n, growth.hp) * star_bonus * (1.0 + hp_pct))
+	p.atk = roundi(float(h.atk) * _growth(n, growth.atk) * star_bonus * (1.0 + attack_pct))
+	p.def = int(h.armor)+floori(n/10.0)*int(book.roles[key].armor_step)+armor_add
+	if p.trinket == 1: p.interval /= 1.0 + float(p.ti)/100.0
 	p.level_cap = level_cap(int(f.buildings.fire), int(d.breaks))
 	return p
+
+static func _growth(n: int, coefficients: Array) -> float:
+	return 1.0 + float(coefficients[0])*n + float(coefficients[1])*n*n
+
+static func total_xp(level: int) -> int:
+	var value := 0
+	for i in range(level - 1): value += int(book.xp[i])
+	return value
+
+static func clocks() -> Dictionary:
+	return {"day":0, "seconds":0.0, "wins":[0,0], "xp":[0.0,0.0], "bench":{}, "drops":{"iron":0,"hide":0,"dust":0}}
 
 static func fill_slots(s: Dictionary) -> void:
 	var taken := []
@@ -89,12 +99,18 @@ static func fill_slots(s: Dictionary) -> void:
 		if String(slot.get("name", "")) in ["", old_label, String(book.heroes[id].label)]:
 			slot.name = Data.visual_name(slot.visual)
 
-static func fresh() -> Dictionary:
-	var s := Data.starting_state()
+static func _progression() -> Dictionary:
 	var f := {"version":VERSION,"gather":"dust","gather_fraction":{"iron":0.0,"hide":0.0,"dust":0.0},"members":{},"buildings":{"fire":1,"tavern":1,"forge":1,"training":0,"tent":0},
-		"shop":[],"refresh_at":int(Time.get_unix_time_from_system())+1800,"first_used":false,"oil":0,"uses":[0,0],"training":{},
+		"shop":[],"refresh_at":0,"first_used":false,"oil":0,"uses":[0,0],"training":{},
 		"assignments":[-1,-1],"fraction":[0.0,0.0],"repeats":0,"inventory":{},"serial":0,"claimed":[],
 		"repeat_wood_day":0,"repeat_wood_wins":0}
+	f.clock = clocks()
+	return f
+
+
+static func fresh() -> Dictionary:
+	var s := Data.starting_state()
+	var f := _progression()
 	s.five_class=f
 	s.roster=[]
 	s.party=["rogue","cleric"]
@@ -119,6 +135,83 @@ static func fresh() -> Dictionary:
 	roll_shop(s)
 	return s
 
+
+## Allocate each old slot once. Match the actual portrait before falling back to its profession.
+static func _legacy_ids(slots: Dictionary) -> Dictionary:
+	var ids := {}
+	var free: Array = book.heroes.keys()
+	for old: String in Data.SLOTS:
+		for id: String in free:
+			if book.heroes[id].character_id == slots[old].visual:
+				ids[old] = id
+				free.erase(id)
+				break
+	for old: String in Data.SLOTS:
+		if ids.has(old): continue
+		var key := String(slots[old].archetype)
+		if not book.roles.has(key): key = "knight"
+		var target := old if free.has(old) and job(old) == key else ""
+		if target.is_empty():
+			for candidate: String in book.roles[key].ids:
+				if free.has(candidate):
+					target = candidate
+					break
+		if target.is_empty(): target = free.front()
+		ids[old] = target
+		free.erase(target)
+	return ids
+
+
+static func _rekey(source: Dictionary, ids: Dictionary) -> Dictionary:
+	var result := {}
+	for old: String in source:
+		result[ids.get(old, old)] = source[old]
+	return result
+
+
+## Only called for a validated pre-progression save. Keep the original available for backup.
+static func upgrade_legacy(value: Dictionary) -> Dictionary:
+	var s := value.duplicate(true)
+	if s.has("five_class"): return s
+	Data.restore_character_jobs(s)
+	var ids := _legacy_ids(s.slots)
+	var f := _progression()
+	s.five_class = f
+	s.slots = _rekey(s.slots, ids)
+	fill_slots(s)
+	var used := []
+	for slot: Dictionary in s.slots.values(): used.append(slot.visual)
+	for old: String in Data.SLOTS:
+		if s.slots.has(old): continue
+		var visual := Data._first_free_visual("warden", used)
+		s.slots[old] = {"visual":visual, "archetype":"warden", "name":Data.visual_name(visual,old)}
+		used.append(visual)
+	s.talents = _rekey(s.talents, ids)
+	for map_id: String in s.formations:
+		s.formations[map_id] = _rekey(s.formations[map_id], ids)
+	for item: Dictionary in s.get("forge", {}).get("inscriptions", []):
+		item.owner = ids.get(item.owner, item.owner)
+	s.camp = clampi(int(s.camp), 1, building_max("fire"))
+	for field: String in Data.PARTY_KEYS:
+		for i: int in s[field].size(): s[field][i] = ids[s[field][i]]
+		while s.camp < building_max("fire") and s[field].size() > book.camp_progression.party_slots[s.camp - 1]:
+			s.camp += 1
+	f.buildings.fire = s.camp
+	f.first_used = s.roster.size() > 2
+	for m: Dictionary in s.roster:
+		m.id = ids[m.id]
+		m.archetype = job(m.id)
+		if not m.spec.is_empty() and Data.spec_of(m.archetype, m.spec).is_empty(): m.spec = ""
+		var d := development(m.level)
+		if m.gear > 0:
+			var rank := ceili(6.0 * m.gear / Data.MAX_GEAR)
+			d.enhance.weapon = rank
+			d.items.weapon = new_item(f, "weapon", 0, ceili(rank / 2.0) - 1, m.archetype)
+		f.members[m.id] = d
+	roll_shop(s)
+	return s
+
+
 static func cleared_stage(s: Dictionary, number: int) -> bool:
 	if number <= 0: return true
 	var region := floori(float(number - 1) / Data.STAGES_PER_REGION)
@@ -136,7 +229,7 @@ static func fire_cap(s: Dictionary) -> int:
 	return cap
 
 static func level_cap(fire: int, breaks: int) -> int:
-	return mini(10 + 10 * breaks, int(book.camp_progression.hero_level_cap[fire - 1]))
+	return mini(20 + 20 * breaks, int(book.camp_progression.hero_level_cap[fire - 1]))
 
 static func gate(id: String) -> int:
 	var variant: int = book.roles[job(id)].ids.find(id)
@@ -162,7 +255,7 @@ static func roll_shop(s: Dictionary) -> void:
 
 static func add_xp(m: Dictionary, d: Dictionary, amount: int, fire: int) -> void:
 	var remaining := 0
-	for i in range(int(m.level)-1,29): remaining+=int(book.xp[i])
+	for i in range(int(m.level)-1,book.xp.size()): remaining+=int(book.xp[i])
 	d.xp=mini(remaining,int(d.xp)+amount)
 	var cap := level_cap(fire, int(d.breaks))
 	while int(m.level) < cap:
@@ -175,6 +268,19 @@ static func add_xp(m: Dictionary, d: Dictionary, amount: int, fire: int) -> void
 
 static func band(region: int) -> int:
 	return 0 if region<2 else (1 if region<6 else 2)
+
+static func all_built(f: Dictionary) -> bool:
+	for key: String in book.buildings:
+		if int(f.buildings[key]) < building_max(key): return false
+	return true
+
+static func salvage(item: Dictionary) -> int:
+	if item.get("gift", false): return 0
+	var recipe: Dictionary = book.gear_recipe
+	var units := 0
+	for i in range(int(item.q) + 1): units += int(recipe.material[i])
+	var raw: String = book.materials.slots[item.slot]
+	return floori(units * int(book.materials.recipe_factor[raw]) * int(recipe.salvage_pct) / 100.0)
 
 static func new_item(f: Dictionary,slot: String,style: int,q: int,key: String) -> String:
 	f.serial+=1
@@ -193,21 +299,21 @@ static func bag_size(f: Dictionary) -> int:
 		for uid in d.items.values(): worn+=int(uid!="")
 	return f.inventory.size()-worn
 
-static func stage_materials(region: int, stage: int, first: bool) -> Dictionary:
+static func stage_materials(region: int, stage: int, first: bool, wins := 0, carry: Dictionary = {}) -> Dictionary:
 	var rates: Dictionary = book.materials
 	var bracket := band(region)
-	if stage == 5:
-		var portion := int(rates.boss_first[bracket] if first else rates.boss_repeat[bracket])
-		var bundle := {}
-		for raw: String in RAW: bundle[raw] = portion * int(rates.yield_factor[raw])
-		bundle.dust = int(rates.boss_dust_first[bracket] if first else rates.boss_dust_repeat[bracket])
-		return bundle
+	var weight := 1.0 if first else float(rates.weights[int(wins >= rates.cut[0]) + int(wins >= rates.cut[1])])
+	var portion := float(rates.first[bracket] if first else rates.repeat[bracket])
+	if stage == 5: portion = float(rates.boss_first[bracket] if first else rates.boss_repeat[bracket])
 	var index := region % RAW.size() if stage == 4 else stage - 1
-	var material: String = RAW[index]
-	var amount := int(rates.first[bracket] if first else rates.repeat[bracket]) * int(rates.yield_factor[material])
-	if not first and stage == 4 and material == "hide":
-		amount += floori(float(amount) / int(rates.hunt_divisor))
-	return {material: amount}
+	var bundle := {}
+	for raw: String in RAW:
+		if stage != 5 and raw != RAW[index]: continue
+		# A boss drop at the lowest rate is exactly 1/32 of a unit.
+		var units := roundi(portion * int(rates.yield_factor[raw]) * weight * 32) + int(carry.get(raw,0))
+		if units >= 32: bundle[raw] = floori(units / 32.0)
+		carry[raw] = units % 32
+	return bundle
 
 static func first_clear_wood(region: int, stage: int) -> int:
 	var number := region * Data.STAGES_PER_REGION + stage
@@ -221,11 +327,11 @@ static func migrate(s: Dictionary) -> void:
 		_migrate_currency(s)
 	if int(f.version) < 6:
 		_migrate_first_clear_wood(s)
-	# Keep the four- or five-person formation and all purchased building and hero ranks.
-	var old_fire := int(f.buildings.fire)
-	f.buildings.fire = [1, 3, 5][old_fire - 1]
-	s.camp = f.buildings.fire
-	f.version = FIRE_REBALANCE_VERSION
+	if int(f.version) < FIRE_REBALANCE_VERSION:
+		f.buildings.fire = [1, 3, 5][int(f.buildings.fire) - 1]
+		s.camp = f.buildings.fire
+	f.clock = clocks()
+	f.version = VERSION
 
 static func _migrate_first_clear_wood(s: Dictionary) -> void:
 	var f: Dictionary = s.five_class

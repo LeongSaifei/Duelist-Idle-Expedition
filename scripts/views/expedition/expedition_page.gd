@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## Preparation sends formation and departure requests to the gameplay modules.
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
+const TrainingPanel = preload("res://scripts/views/expedition/training_panel.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const MapCanvas = preload("res://scripts/views/expedition/expedition_page_canvas.gd")
 const FormationPresenter = preload("res://scripts/views/expedition/formation/expedition_formation_presenter.gd")
@@ -37,6 +38,9 @@ const DeploymentCard = preload("res://scripts/views/expedition/formation/expedit
 const MAP_OVERLAY_Z = Specs.MAP_OVERLAY_Z
 const Library=preload("res://scripts/views/shared/characters/character_library.gd")
 signal stage_selection_requested
+signal training_requested(command: String, args: Dictionary)
+var training_panel: TrainingPanel
+var training_button: Button
 signal team_selection_requested
 signal party_member_requested(id: String)
 signal party_remove_requested(id: String)
@@ -53,6 +57,7 @@ signal battle_speed_requested(speed: float)
 signal deployment_move_requested(hero_id: String, cell: Vector2i)
 signal deployment_bench_drop_requested(hero_id: String, cell: Vector2i)
 signal deployment_bench_quick_requested(hero_id: String)
+signal deployment_fixed_requested(hero_id: String)
 signal deployment_recall_requested(hero_id: String)
 signal deployment_reset_requested
 signal deployment_confirm_requested
@@ -251,6 +256,14 @@ func _ready() -> void:
 	arena_host.add_child(supply_slip)
 	_build_active_charm_badge()
 	_build_climate_resonance_pill()
+	training_button = Button.new()
+	training_button.name = "TeachingMaps"
+	UI.set_copy(training_button, GameText.battle_ui("training.title"))
+	UI.style_cedar_slip_button(training_button, 16, 8)
+	training_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	preparation_row.add_child(training_button)
+	preparation_row.move_child(training_button, start_button.get_index())
+	training_button.pressed.connect(_open_training)
 	_ambient_audio = ExpeditionAmbientAudio.new()
 	_ambient_audio.name = "ExpeditionAmbientAudio"
 	add_child(_ambient_audio)
@@ -258,6 +271,39 @@ func _ready() -> void:
 	resized.connect(_arrange);visibility_changed.connect(_on_page_visibility_changed)
 	get_window().visibility_changed.connect(_on_page_visibility_changed)
 	_arrange();_refresh_buttons();_sync_ambient_audio()
+
+
+func _open_training() -> void:
+	if _departing or battle_running or training_panel != null: return
+	close_formation()
+	close_dual_roster()
+	close_oil_slip()
+	close_supply_slip()
+	if chapter_popup != null: chapter_popup.hide()
+	training_requested.emit("open", {})
+
+
+func present_training(frame: Dictionary, feedback := "") -> void:
+	if frame.is_empty():
+		if training_panel == null: return
+		training_panel.set_process(false)
+		training_panel.hide()
+		training_panel.queue_free()
+		training_panel = null
+		_refresh_maintenance_layout()
+		if training_button.is_visible_in_tree(): training_button.grab_focus()
+		return
+	if training_panel == null:
+		training_panel = TrainingPanel.new()
+		training_panel.name = "TeachingMaps"
+		training_panel.z_index = MAP_OVERLAY_Z + 4
+		training_panel.action.connect(training_requested.emit)
+		arena_host.add_child(training_panel)
+		training_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		training_panel.set_motion_enabled(_motion_enabled)
+		map_view.hide()
+		dashboard.hide()
+	training_panel.present(frame, feedback)
 
 
 func _skin() -> void:
@@ -372,6 +418,7 @@ func _build_battle_layer() -> void:
 	battle_layer.deployment_move_requested.connect(func(hero_id: String, cell: Vector2i): deployment_move_requested.emit(hero_id, cell))
 	battle_layer.deployment_bench_drop_requested.connect(func(hero_id: String, cell: Vector2i): deployment_bench_drop_requested.emit(hero_id, cell))
 	battle_layer.deployment_bench_quick_requested.connect(func(hero_id: String): deployment_bench_quick_requested.emit(hero_id))
+	battle_layer.deployment_fixed_requested.connect(func(hero_id: String): deployment_fixed_requested.emit(hero_id))
 	battle_layer.deployment_recall_requested.connect(func(hero_id: String): deployment_recall_requested.emit(hero_id))
 	battle_layer.deployment_reset_requested.connect(func(): deployment_reset_requested.emit())
 	battle_layer.deployment_confirm_requested.connect(func(): deployment_confirm_requested.emit())
@@ -758,6 +805,9 @@ func close_formation() -> void:
 		sound_requested.emit("paper", -18.0)
 
 func handle_back() -> bool:
+	if training_panel != null:
+		training_panel.handle_back()
+		return true
 	if _departing:
 		_cancel_departure()
 		return true
@@ -797,6 +847,7 @@ func handle_back() -> bool:
 	return false
 
 func request_start_if_ready() -> bool:
+	if training_panel != null: return false
 	if battle_running or formation.visible or (dual_roster != null and dual_roster.visible) or not _locked_preview.is_empty():
 		return false
 	if chapter_popup != null and chapter_popup.visible:
@@ -939,6 +990,11 @@ func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	if battle_layer==null:return
 	# 空的快照 = 这一队回地图了（撤退 / 结算后返回），标签跟着消失。
 	var previously_fighting := is_team_fighting(team_index)
+	var prior: Dictionary = team_snaps.get(team_index, {})
+	var continuing: bool = bool(snapshot.get("core_v2", false)) and previously_fighting and TeamStatus.is_fighting(snapshot) \
+		and prior.get("encounter_id") == snapshot.get("encounter_id") and prior.get("stage_id") == snapshot.get("stage_id") \
+		and prior.get("wave") == snapshot.get("wave") and prior.get("paused") == snapshot.get("paused") \
+		and prior.get("playback_speed") == snapshot.get("playback_speed") and prior.get("wave_pause") == snapshot.get("wave_pause")
 	if snapshot.is_empty():
 		team_snaps.erase(team_index)
 	else:
@@ -949,9 +1005,17 @@ func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	team_status_changed.emit(team_index, snapshot)
 	if is_instance_valid(dual_roster) and dual_roster.visible:
 		dual_roster.present_team_status(team_index, snapshot)
+	if continuing:
+		# No phase or tab change. The board owns its own motion, effects and HUD.
+		if viewing_team == team_index:
+			battle_layer.set_snapshot(snapshot)
+		return
 	_refresh_tabs()
 	if viewing_team >= 0 and not team_snaps.has(viewing_team):
 		viewing_team = -1
+	elif team_index != viewing_team and previously_fighting and is_team_fighting(team_index):
+		# Keep the latest background frame for tab switches without replaying the visible board.
+		return
 	_render_view()
 
 
@@ -970,9 +1034,6 @@ func _render_view() -> void:
 		close_dual_roster()
 		close_oil_slip()
 		close_supply_slip()
-		map_view.hide()
-	else:
-		map_view.visible = not (maintenance_mode and not provider_available)
 	_position_team_tabs()
 	_refresh_maintenance_layout()
 	_sync_ambient_audio()
@@ -988,12 +1049,11 @@ func set_maintenance(enabled: bool) -> void:
 	_refresh_maintenance_layout()
 	if enabled and not provider_available:
 		UI.set_copy(status, GameText.battle_ui("expedition_page.set_maintenance.status_text"))
-		map_view.hide()
-	elif not enabled:map_view.visible=not battle_running
 func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
+	map_view.visible = not battle_running and not unavailable and training_panel == null
 	status.visible=not is_team_fighting(selected_team) and _locked_preview.is_empty() and not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
-	dashboard.visible=not battle_running and not unavailable
+	dashboard.visible=not battle_running and not unavailable and training_panel == null
 	arena_host.custom_minimum_size.y=56 if unavailable else 96
 	_arrange()
 func set_provider_available(value: bool, _team_index := 0) -> void:
@@ -1009,8 +1069,6 @@ func set_provider_available(value: bool, _team_index := 0) -> void:
 		team_maps.clear();team_prep.clear();team_snaps.clear()
 		selected_team=0;viewing_team=-1
 		_render_map();_render_view();reset_preparation()
-	else:
-		map_view.visible=not battle_running
 	map_view.set_available(value);_refresh_chapter_bar();_refresh_tabs();_refresh_maintenance_layout();_refresh_buttons()
 
 func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String,team_index:=0,supplies: Dictionary={}) -> void:
@@ -1041,6 +1099,7 @@ func set_compact(value: bool) -> void:
 	full_view.visible=not value;compact_view.visible=value
 func set_motion_enabled(value: bool) -> void:
 	_motion_enabled=value
+	if training_panel != null: training_panel.set_motion_enabled(value)
 	if map_view!=null:map_view.set_motion_enabled(value)
 	if dual_roster != null:
 		dual_roster.set_motion_enabled(value)
@@ -1255,6 +1314,8 @@ func set_ambient_audio_enabled(value: bool) -> void:
 		_sync_ambient_audio()
 
 func _on_page_visibility_changed() -> void:
+	if training_panel != null and not is_visible_in_tree():
+		training_requested.emit("exit", {})
 	_cancel_if_hidden()
 	_sync_ambient_audio()
 
@@ -1286,6 +1347,7 @@ func _show_loading_error(message: String) -> void:
 	status.show()
 
 func _request_start() -> void:
+	if training_panel != null: return
 	if not provider_available or _departing or battle_running:return
 	# 选中队伍尚未编入任何成员时，优先展开「双营点将卷」引导快速点将入营
 	if not _projection.is_empty() and party_entries.is_empty() and not _selected_team_locked() and _locked_preview.is_empty() and not _selected_details.is_empty() and dual_roster != null:
@@ -1344,6 +1406,7 @@ func finish_session_reset(_snapshot: Dictionary) -> void:
 
 
 func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	if training_panel != null: return training_panel.shortcut(event.keycode)
 	var focus_owner := viewport.gui_get_focus_owner()
 	var kc := event.keycode
 	if not battle_running and event.keycode == KEY_T:

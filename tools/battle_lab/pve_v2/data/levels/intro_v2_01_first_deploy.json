@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "id": "intro_v2_01_first_deploy",
+  "name": "入门 01 · 第一次布阵",
+  "description": "在左侧部署格放一名战士，点击开始。开战后，战士会自己接近步兵并攻击。换一个部署格再试，看看接敌时间有什么变化。",
+  "map": {
+    "width": 6,
+    "height": 3,
+    "terrain": [
+      "......",
+      "......",
+      "......"
+    ],
+    "deployment": [
+      "110000",
+      "110000",
+      "110000"
+    ]
+  },
+  "rules": {
+    "max_units": 1,
+    "timeout": 600,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "guard": {
+      "name": "见习步兵",
+      "class_id": "warrior",
+      "stats": {
+        "hp": 72,
+        "damage": 6,
+        "attack_interval": 1.2,
+        "range": 0.3
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "第一步",
+      "enemies": [
+        {
+          "id": "e2",
+          "template_id": "guard",
+          "cell": [
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "稍远的步兵",
+      "enemies": [
+        {
+          "id": "e3",
+          "template_id": "guard",
+          "cell": [
+            4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "初次接敌",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "guard",
+          "cell": [
+            4,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

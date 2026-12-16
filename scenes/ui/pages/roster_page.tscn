@@ -285,3 +285,9 @@ theme_override_constants/separation = 6
 [node name="RosterCopy" type="Node" parent="."]
 script = ExtResource("scene_copy")
 labels = ExtResource("copy_data")
+
+[editable path="Index"]
+[editable path="Details/Portrait"]
+[editable path="Details/Journal"]
+[editable path="Details/Journal/Body/Scroll/Content/Training"]
+[editable path="Details/Journal/Body/Scroll/Content/Equipment"]

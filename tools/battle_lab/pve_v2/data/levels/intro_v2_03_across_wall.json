@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "id": "intro_v2_03_across_wall",
+  "name": "入门 03 · 隔墙对射",
+  "description": "中间的墙需要绕行，箭可以从墙上方飞过。把射手放在左侧靠墙的一格，观察双方如何隔墙交火。用战士试一次，可以看到绕路的区别。",
+  "map": {
+    "width": 8,
+    "height": 5,
+    "terrain": [
+      "........",
+      "...#....",
+      "...#....",
+      "...#....",
+      "........"
+    ],
+    "deployment": [
+      "00000000",
+      "01100000",
+      "01100000",
+      "01100000",
+      "00000000"
+    ]
+  },
+  "rules": {
+    "max_units": 1,
+    "timeout": 600,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "bow": {
+      "name": "隔墙弓手",
+      "class_id": "archer",
+      "stats": {
+        "hp": 72,
+        "damage": 11,
+        "attack_interval": 1.55,
+        "range": 2.35
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "隔墙开火",
+      "enemies": [
+        {
+          "id": "e2",
+          "template_id": "bow",
+          "cell": [
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "墙边交火",
+      "enemies": [
+        {
+          "id": "e3",
+          "template_id": "bow",
+          "cell": [
+            5,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "隔墙交火",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "bow",
+          "cell": [
+            5,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

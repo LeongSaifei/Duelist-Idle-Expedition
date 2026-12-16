@@ -784,6 +784,7 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 		batch.commit()
 	_draw_finisher_burst(host, canvas, cell)
 	_draw_damage_popups(host, canvas, cell)
+	_draw_heals(host, canvas, cell)
 	if host.is_deploying():
 		host._draw_deployment_overlay(canvas, cell)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -926,6 +927,27 @@ static func _draw_finisher_burst(host: Control, canvas: CanvasItem, cell: Vector
 		var extent := cell.x * (1.38 if burst.boss else .84)
 		var color := Color("#e7b783") if burst.boss else Color("#bc9b73")
 		_draw_area_impact(canvas, center, extent, "blunt", color, 1.0 - t, true, .21)
+
+
+static func _draw_heals(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
+	var lanes := {}
+	for heal: Dictionary in host.snapshot.get("heals", []):
+		var duration := maxf(0.01, float(heal.duration))
+		var t := clampf(1.0 - float(heal.life) / duration, 0.0, 1.0)
+		var alpha := 1.0 - smoothstep(0.6, 1.0, t)
+		var lane := int(lanes.get(heal.target_id, 0))
+		lanes[heal.target_id] = lane + 1
+		var foot: Vector2 = heal.position * cell
+		var rise := t * cell.y * 0.45 if host._motion_enabled else 0.0
+		var at := (foot + Vector2(4, -0.72 * cell.y - rise - lane * 14)).round()
+		var ink := Color("96ffbc", alpha)
+		var shadow := Color("103a32", alpha)
+		var amount := str(roundi(float(heal.amount))) if float(heal.amount) >= 1.0 else "<1"
+		for delta: Vector2 in [Vector2.DOWN, Vector2.ZERO]:
+			var color := shadow if delta == Vector2.DOWN else ink
+			canvas.draw_rect(Rect2(at + delta + Vector2(-3, -5), Vector2(8, 2)), color)
+			canvas.draw_rect(Rect2(at + delta + Vector2(0, -8), Vector2(2, 8)), color)
+			UI.Typography.draw_text(canvas, UI.Typography.ACTION, at + delta + Vector2(7, 0), amount, 12, color)
 
 
 static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2) -> void:

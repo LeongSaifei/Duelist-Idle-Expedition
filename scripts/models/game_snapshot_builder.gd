@@ -302,11 +302,11 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 		var upgrade_cost := int(ClassRules.book.buildings.fire[next_camp]) if next_camp > camp else 0
 		common.class_materials = rates.keys()
 		common.party_next_camp = next_party_rank
-		common.level_cap = ClassRules.level_cap(camp, 2)
-		common.level_cap_max = 30
+		common.level_cap = ClassRules.level_cap(camp, 4)
+		common.level_cap_max = ClassRules.book.xp.size() + 1
 		common.camp.merge({"period": 3600, "gold_per_tick": rates.gold, "wood_per_tick": rates.wood,
 			"next_gold_per_tick": next_rates.gold, "next_wood_per_tick": next_rates.wood,
-			"next_level_cap": ClassRules.level_cap(next_camp, 2),
+			"next_level_cap": ClassRules.level_cap(next_camp, 4),
 			"upgrade": {"gold": 0, "wood": upgrade_cost, "iron": 0},
 			"action": model.availability("five_build", "fire")}, true)
 	return common

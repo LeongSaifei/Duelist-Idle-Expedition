@@ -23,6 +23,11 @@ var expedition_providers: Array = []
 ## 一队的快捷引用。旧调用点（冒烟测试、桌面菜单）还在用它判断"远征是否已接上"。
 var expedition_provider: ExpeditionProvider
 var _smoke_mode := false
+var _bench := OS.get_environment("DUELIST_BATTLE_PROFILE") == "1"
+var _samples := PackedInt64Array()
+var _submits := PackedInt64Array()
+var _last_runs := [0, 0]
+var _initial_misses := 0
 
 # Keep the team's existing shell entry points while relocating implementation.
 var expedition: VBoxContainer:
@@ -73,9 +78,13 @@ func _ready() -> void:
 		"display": DisplayServer.get_name(),
 	})
 	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else SaveStore.DEFAULT_PATH
+	if not smoke and OS.get_environment("DUELIST_BATTLE_TEST") == "1":
+		save_path = "user://battle_test_legacy.json" if OS.get_environment("DUELIST_BATTLE_CORE") == "legacy" else "user://battle_test_v2.json"
 	var storage := SaveStore.new(save_path, services.logger)
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
 	var model: Model = Model.new(services.actions) if smoke else ClassModel.new(services.actions)
+	if model is ClassModel and save_path != SaveStore.DEFAULT_PATH:
+		model.use_camp_clock = true
 	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
@@ -140,8 +149,48 @@ func _on_gameplay_action(action: String, _id: String, _domain: StringName, resul
 func _process(delta: float) -> void:
 	controller.tick(delta)
 	# 两队各自推进：不在一队身上等另一队，刷关的倒计时也各算各的。
+	var timed := _bench and expedition_providers.size() == 2
+	if timed:
+		for provider in expedition_providers:
+			timed = timed and provider.run.active() and not provider.paused
+	var started := Time.get_ticks_usec() if timed else 0
 	for provider in expedition_providers:
 		provider.tick(delta)
+	if timed:
+		_record_frame(Time.get_ticks_usec() - started)
+
+
+func _record_frame(elapsed: int) -> void:
+	var a: ExpeditionProvider = expedition_providers[0]
+	var b: ExpeditionProvider = expedition_providers[1]
+	var runs := [a.run.get_instance_id(), b.run.get_instance_id(), a._seed, b._seed, a.playback_speed, b.playback_speed]
+	var misses := a.run.underflows() + b.run.underflows()
+	if runs != _last_runs:
+		_samples.clear()
+		_submits.clear()
+		_initial_misses = 0
+		_last_runs = runs
+	_samples.append(elapsed)
+	_submits.append(a.board_submit_us + b.board_submit_us)
+	if _samples.size() == 600:
+		print("DUAL_FRAME ", JSON.stringify({"speeds": [a.playback_speed, b.playback_speed],
+			"startup_us": [a.startup_us, b.startup_us], "underflows": misses - _initial_misses,
+			"total_us": _distribution(_samples), "regular_submit_us": _distribution(_submits)}))
+		_samples.clear()
+		_submits.clear()
+		_initial_misses = misses
+
+
+func _distribution(samples: PackedInt64Array) -> Dictionary:
+	var total := 0
+	var over := 0
+	for us: int in samples:
+		total += us
+		if us > 5000:
+			over += 1
+	samples.sort()
+	return {"avg": total / float(samples.size()), "p95": samples[569],
+		"p99": samples[593], "max": samples[-1], "over_5ms": over}
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and controller != null:
@@ -157,6 +206,8 @@ func _exit_tree() -> void:
 	if expedition_controller != null:
 		expedition_controller.unbind_provider()
 	# Providers share this array. Empty it to release their peer references.
+	for provider in expedition_providers:
+		provider.run.close()
 	expedition_providers.clear()
 	expedition_provider = null
 	if controller != null:

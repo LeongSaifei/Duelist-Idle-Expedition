@@ -1,0 +1,54 @@
+{
+	"schema_version": 2,
+	"level_id": "artillery_boss_approaches",
+	"placements": [
+		{
+			"id": "p3",
+			"class_id": "archer",
+			"cell": [
+				4,
+				9
+			]
+		},
+		{
+			"id": "p4",
+			"class_id": "archer",
+			"cell": [
+				0,
+				5
+			]
+		},
+		{
+			"id": "p5",
+			"class_id": "archer",
+			"cell": [
+				12,
+				5
+			]
+		},
+		{
+			"id": "p6",
+			"class_id": "archer",
+			"cell": [
+				12,
+				2
+			]
+		},
+		{
+			"id": "p7",
+			"class_id": "archer",
+			"cell": [
+				0,
+				2
+			]
+		},
+		{
+			"id": "p10",
+			"class_id": "warrior",
+			"cell": [
+				5,
+				10
+			]
+		}
+	]
+}

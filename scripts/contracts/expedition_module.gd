@@ -40,6 +40,9 @@ func request_start() -> void:
 func request_deploy() -> void:
 	request_start()
 
+func toggle_deployment_fixed(_hero_id: String) -> Dictionary:
+	return {"ok": false, "reason": ""}
+
 func move_deployment(_hero_id: String, _cell: Vector2i) -> Dictionary:
 	return {"ok": false, "reason": ""}
 
