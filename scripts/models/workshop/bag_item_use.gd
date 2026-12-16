@@ -145,7 +145,34 @@ static func _run_supply(model: RefCounted, entry: Dictionary, target: String) ->
 	return Supplies.apply(model, String(entry.id), target)
 
 
+static func _gate_spoil(model: RefCounted, entry: Dictionary, target: String) -> Dictionary:
+	if target.is_empty(): return {"reason":GameText.npc_interactions("spoil.hint")}
+	var gate := _gate_gift(model, entry, target)
+	if not gate.is_empty(): return gate
+	var s: Dictionary = model.state
+	if BagShop.item_qty(s, entry.id) <= 1 or BagShop.is_item_locked(s, entry.id) or BagShop.is_curio_displayed(s, entry.id):
+		return {"reason":GameText.npc_interactions("spoil.reserve")}
+	var row := CampNpcs.entry_row(s, target)
+	if row.bond >= CampNpcs.BOND_THRESHOLDS.back(): return {"reason":GameText.npc_interactions("spoil.max")}
+	if row.spoil_day >= model.journey_day(): return {"reason":GameText.npc_interactions("spoil.daily")}
+	return {}
+
+static func _give_spoil(model: RefCounted, entry: Dictionary, target: String) -> Dictionary:
+	var npc := CampNpcs.npc_of(target)
+	var row := CampNpcs.entry_row(model.state, target)
+	var value := CampNpcs.UiCatalog.spoil_value(entry.id, npc.group)
+	var gain := mini(value.gain, int(CampNpcs.BOND_THRESHOLDS.back()) - int(row.bond))
+	BagShop.remove_item(model.state, entry.id, 1)
+	row.met = true
+	row.bond += gain
+	row.gifts += 1
+	row.spoil_day = model.journey_day()
+	CampNpcs.ensure_state(model.state).entries[target] = row
+	Codex.sync_from_progress(model.state)
+	return {"ok":true, "note":GameText.npc_interactions("spoil.sent") % [entry.name, npc.name, gain]}
+
 static func _handler(entry: Dictionary) -> Dictionary:
+	if entry.get("category") == "spoils": return {"run":_give_spoil, "gate":_gate_spoil}
 	var effect := ItemEffects.spec(String(entry.get("use_kind", "")))
 	return _handlers.get(effect.get("handler", ""), {})
 
@@ -183,7 +210,7 @@ static func apply(model: RefCounted, item_id: String, target: String) -> Diction
 		var stats: Dictionary = model.state.inventory.stats
 		stats.used_total = int(stats.get("used_total", 0)) + int(result.get("used", 1))
 		result.erase("used")
-		if def.use_kind == "gift_npc":
+		if def.use_kind == "gift_npc" or def.category == "spoils":
 			model._check_achievements()
 		model.notify_message(result.note)
 		model.notify_changed()

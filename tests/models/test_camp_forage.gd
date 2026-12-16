@@ -33,19 +33,20 @@ func run(_tree: SceneTree, check: Callable) -> void:
 	var wood_after_4 := int(m.state.wood)
 	check.call(bool(r4.ok) and (wood_after_4 - wood_after_1) >= (wood_after_1 - wood_before) * 2,
 		"forage chop: 4th rhythm combo doubles wood reward")
-	var paid_clicks := 0
-	for i in 520:
-		var before := int(m.state.wood)
-		var result: Dictionary = m.execute("forage_chop", "bamboo@%d@0" % (i + 1))
-		if result.ok and int(result.forage.wood) > 0 and int(m.state.wood) - before == int(result.forage.wood):
-			paid_clicks += 1
-	check.call(paid_clicks == 520, "forage chop: every click grants wood beyond the former daily cap")
-	var previous: Dictionary = m.export_state()
-	previous.camp_forage["chop_today"] = 12
+	for i in 10: m.execute("forage_chop", "cherry@1@0")
+	var capped := int(m.state.wood)
+	check.call(not m.execute("forage_chop", "cherry@1@0").ok and m.state.wood == capped, "chop: game day limit")
 	var restored := {}
-	var valid := ForageValidator.validate_slice(previous, restored)
-	check.call(valid and not restored.camp_forage.has("chop_today") and int(restored.camp_forage.total_chops) == 522,
-		"forage save: accepts an exhausted legacy chopping day and keeps lifetime records")
+	check.call(ForageValidator.validate_slice(m.export_state(), restored) and restored.camp_forage.game_chops == 12 and restored.camp_forage.real_chops == 12, "chop: quotas persist")
+	var other := Model.new()
+	other.state.camp_forage = restored.camp_forage
+	for d in 9:
+		other.state.game_seconds += 1200
+		for i in 12: other.execute("forage_chop", "cherry@1@0")
+	other.state.game_seconds += 1200
+	check.call(other.state.camp_forage.total_chops == 120 and not other.execute("forage_chop", "cherry@1@0").ok, "chop: real day limit")
+	other.state.camp_forage.chop_date -= 1
+	check.call(other.execute("forage_chop","cherry@1@0").ok and other.state.camp_forage.real_chops == 1, "chop: midnight reset")
 
 	# 2. Physical fish economy: catching fish enters fish_bag with ZERO auto-sell gold, and projects into Bag & Yorozuya
 	var gold_before := int(m.state.gold)

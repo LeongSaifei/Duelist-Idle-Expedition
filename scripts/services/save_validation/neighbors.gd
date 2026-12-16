@@ -55,6 +55,7 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 			return {}
 		if not Format.whole(row.get("talks", 0), 0, 1000000) or not Format.whole(row.get("gifts", 0), 0, 1000000) or not Format.whole(row.get("stories", 0), 0, 1000000):
 			return {}
+		if not Format.whole(row.get("spoil_day", 0), 0, 10000000): return {}
 		if not Format.whole(row.get("greet_day", 0), 0, 10000000) or not Format.whole(row.get("gift_day", 0), 0, 10000000) or not Format.whole(row.get("moment_day", 0), 0, 10000000):
 			return {}
 		if not Format.whole(row.get("play_day", 0), 0, 10000000) or not Format.whole(row.get("favor_day", 0), 0, 10000000):
@@ -90,6 +91,7 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 			"gifts": int(row.get("gifts", 0)),
 			"stories": int(row.get("stories", 0)),
 			"greet_day": int(row.get("greet_day", 0)),
+			"spoil_day": int(row.get("spoil_day", 0)),
 			"gift_day": int(row.get("gift_day", 0)),
 			"moment_day": int(row.get("moment_day", 0)),
 			"moment_tag": String(mtag),

@@ -12,6 +12,7 @@ const CodexItemCatalog = preload("res://scripts/models/codex/codex_item_catalog.
 
 func run(check: Callable) -> void:
 	_test_registration(check)
+	_test_repeat_value(check)
 	_test_quantity_and_rarity(check)
 	_test_regional_pool(check)
 	_test_stage_coverage(check)
@@ -21,6 +22,34 @@ func run(check: Callable) -> void:
 	_test_gates_and_invalid_stages(check)
 	_test_item_flow(check)
 
+
+func _test_repeat_value(check: Callable) -> void:
+	const Rewards = preload("res://scripts/models/expedition/expedition_rewards.gd")
+	var kept := 0
+	for win in 4096:
+		if Rewards.keep_duplicate({"seed":321,"wins":win}, 9, 5, "ancient_mirror"): kept += 1
+	check.call(kept > 400 and kept < 624, "duplicate curio retention near one eighth")
+	# Expected gold from the drop table alone, with all pools open and no sale bonus.
+	var high := 0.0
+	var low := INF
+	var peak := 0
+	for stage in Expedition.total_stages():
+		var entries := Drops.entries_for_stage(stage, false)
+		var weights := {}
+		for e in entries:
+			if e.has("weight"): weights[e.kind] = int(weights.get(e.kind, 0)) + int(e.weight)
+		var income := 0.0
+		for e in entries:
+			var chance := float(e.chance_bp) / 10000.0
+			if e.has("weight"): chance *= float(e.weight) / int(weights[e.kind])
+			var unit := Model.Data.price(int(BagShop.item_def(e.item_id).sell_base))
+			income += chance * (int(e.qty_min) + int(e.qty_max)) * 0.5 * unit
+		low = minf(low, income)
+		if income > high:
+			high = income
+			peak = stage + 1
+	print("ECON: repeat drop table %.2f to %.2f, peak stage %d" % [low, high, peak])
+	check.call(low > 0 and high < 150, "repeat loot expected value stays below half the first stage clear bonus")
 
 func _test_registration(check: Callable) -> void:
 	var errors: Array[String] = Drops.validate()
@@ -63,11 +92,12 @@ func _test_quantity_and_rarity(check: Callable) -> void:
 		var enemy: Dictionary = DropData.data.normal_enemies[visual]
 		var trace: Dictionary = enemy.trace
 		var relic: Dictionary = enemy.relic
-		rules_ok = rules_ok and int(trace.qty_min) == 10 and int(trace.qty_max) == 20
+		rules_ok = rules_ok and int(trace.qty_min) == 1 and int(trace.qty_max) == 3
 		rules_ok = rules_ok and int(relic.chance_bp) == 100
 		var anchor := BagShop.item_def(String(enemy.exclusive.item_id))
 		var trace_item := BagShop.item_def(String(trace.item_id))
-		var expected_price := maxi(1, roundi(int(anchor.sell_base) * 0.55 / 15.0))
+		var expected_price := 1
+		rules_ok = rules_ok and int(anchor.sell_base) <= 24
 		rules_ok = rules_ok and int(trace_item.sell_base) == expected_price
 		rules_ok = rules_ok and int(trace_item.buy_base) == ceili(expected_price * 2.5)
 	for visual: String in DropData.data.bosses:
@@ -75,7 +105,7 @@ func _test_quantity_and_rarity(check: Callable) -> void:
 		rules_ok = rules_ok and int(treasure.first_clear_chance_bp) == 100
 		rules_ok = rules_ok and int(treasure.repeat_chance_bp) == 100
 	check.call(rules_ok,
-		"expedition drops: bulk traces contain 10–20, all relics are 1 percent and bulk prices preserve average value")
+		"expedition drops: trace stacks contain 1–3, relics remain at 1 percent and common prices are capped")
 	var model := Model.new()
 	model.state.seed = 7321
 	var saw_bulk := false
@@ -87,9 +117,9 @@ func _test_quantity_and_rarity(check: Callable) -> void:
 			if String(row.get("kind", "")) != "trace":
 				continue
 			saw_bulk = true
-			quantities_ok = quantities_ok and int(row.get("qty", 0)) >= 10 and int(row.get("qty", 0)) <= 20
+			quantities_ok = quantities_ok and int(row.get("qty", 0)) >= 1 and int(row.get("qty", 0)) <= 3
 	check.call(saw_bulk and quantities_ok,
-		"expedition drops: actual trace rolls credit stacks between 10 and 20")
+		"expedition drops: actual trace rolls credit stacks between 1 and 3")
 
 
 func _test_regional_pool(check: Callable) -> void:

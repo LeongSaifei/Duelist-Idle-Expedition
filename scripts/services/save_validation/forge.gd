@@ -18,6 +18,13 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		var forge_data := _forge_block(source.get("forge", null), ids)
 		if forge_data.is_empty():
 			return false
+		if source.forge.has("smelt_job"):
+			var j: Variant = source.forge.smelt_job
+			if not j is Dictionary or j.get("target") not in ForgeWorkshop.SMELT_MATERIALS: return false
+			if not Format.whole(j.get("unit"), 1, 5) or not Format.whole(j.get("left"), 1, 1000000000000): return false
+			var work: Variant = j.get("progress")
+			if not (work is float or work is int) or not is_finite(work) or work < 0 or work > 1: return false
+			forge_data.smelt_job = {"target":j.target,"unit":int(j.unit),"left":int(j.left),"progress":float(work)}
 		result["forge"] = forge_data
 	else:
 		result["forge"] = ForgeWorkshop.default_state()

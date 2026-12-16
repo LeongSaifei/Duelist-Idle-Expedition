@@ -10,6 +10,14 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	if not source.has("five_class"): return true
 	var f: Variant = source.five_class
 	if not f is Dictionary or not Format.whole(f.get("version"),1,Rules.VERSION): return false
+	var queue: Variant = f.get("exchange_queue", [])
+	if not queue is Array or queue.size() > Rules.QUEUE_LIMIT: return false
+	for pair in queue:
+		if not pair is Array or pair.size() != 2: return false
+		if pair[0] not in Rules.RAW or pair[1] not in Rules.RAW or pair[0] == pair[1]: return false
+	var work: Variant = f.get("exchange_progress", 0)
+	if not (work is int or work is float) or not is_finite(work) or work < 0 or work > 1: return false
+	if queue.is_empty() and work != 0: return false
 	var old: bool = f.version==1
 	for field in ["members",("gear" if old else "inventory"),"buildings","training"]:
 		if not f.get(field) is Dictionary: return false

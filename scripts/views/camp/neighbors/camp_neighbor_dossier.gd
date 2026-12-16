@@ -36,6 +36,7 @@ const SEAL := Color("b03f2c")
 const SEAL_HI := Color("de5b45")
 const INDIGO_HI := Color("7ba6d4")
 const BAMBOO_HI := Color("a8cc93")
+const SPOIL_COPY := {"resident": "spoil.resident", "artisan": "spoil.artisan", "elder": "spoil.elder", "pet": "spoil.pet"}
 
 static var CREST_GLYPHS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/npc_interactions.json").data["camp_neighbor_dossier.crest_glyphs"])
 
@@ -55,6 +56,8 @@ var _tea_max := CampNpcs.TEA_SPIRIT_MAX
 var _beads_rect := Rect2()
 var _beads_hovered := false
 var _hovered_artifact: ArtifactBtn = null
+var _bond_hovered := false
+var _bond_perk_text := ""
 
 var _table_bg: Control
 var _crest_canvas: Control
@@ -198,6 +201,15 @@ func _ready() -> void:
 	_bond_title_label.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_bond_title_label.set_number_size(13)
 	_bond_title_label.set_ink(SEAL)
+	_bond_title_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bond_title_label.mouse_entered.connect(func():
+		_bond_hovered = true
+		if is_instance_valid(_hover_overlay):
+			_hover_overlay.queue_redraw())
+	_bond_title_label.mouse_exited.connect(func():
+		_bond_hovered = false
+		if is_instance_valid(_hover_overlay):
+			_hover_overlay.queue_redraw())
 	rank_col.add_child(_bond_title_label)
 
 	_bond_rank_sub = Label.new()
@@ -545,6 +557,12 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	var is_max := bool(info.get("bond_max", false))
 	_bond_frac = 1.0 if is_max else clampf(float(pts - fl) / float(maxi(1, nxt - fl)), 0.0, 1.0)
 	_bond_title_label.set_level(_bond_level, String(info.get("bond_title", GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.bond_title_label_text"))))
+	var perks: Dictionary = data.get("production_perks", {})
+	var group := String(info.get("group", ""))
+	var perk_key: String = SPOIL_COPY.get(group, "")
+	_bond_perk_text = GameText.npc_interactions(perk_key) % int(perks[group]) if not perk_key.is_empty() and perks.has(group) else ""
+	if _bond_hovered and is_instance_valid(_hover_overlay):
+		_hover_overlay.queue_redraw()
 	UI.set_copy(_bond_rank_sub, "")
 	_bond_rank_sub.hide()
 	_seals_canvas.queue_redraw()
@@ -927,6 +945,12 @@ func _draw_hover_slip() -> void:
 		anchor.position.x = _beads_rect.get_center().x
 		anchor.size.x = 0.0
 		Artifacts.draw_action_slip(_hover_overlay, anchor, txt, [], font)
+		return
+	if _bond_hovered and not _bond_perk_text.is_empty() and is_instance_valid(_bond_title_label):
+		anchor = HoverPlacement.rect_in(_hover_overlay, _bond_title_label)
+		anchor.position.x = anchor.get_center().x
+		anchor.size.x = 0.0
+		Artifacts.draw_action_slip(_hover_overlay, anchor, _bond_perk_text, [], font)
 		return
 	if _hovered_artifact == null or not is_instance_valid(_hovered_artifact) or not _hovered_artifact.visible:
 		return

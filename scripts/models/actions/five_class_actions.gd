@@ -58,6 +58,8 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 			if f.gather == id: return fail(GameText.five_class("material.selected"),"selected")
 		"five_exchange":
 			if id not in Rules.RAW or arg not in Rules.RAW or arg == id: return fail(GameText.five_class("material.invalid"))
+			if f.get("exchange_queue", []).size() >= Rules.QUEUE_LIMIT:
+				return fail(GameText.five_class("material.full"), "full")
 			materials[id] = int(Rules.book.materials.exchange[id][arg][0])
 		"five_first","five_buy","five_direct":
 			var key:=Rules.job(id)
@@ -134,6 +136,8 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 					if parts.size()!=3 or choice not in [0,1] or parts[2] not in ["1","2"]: return fail(GameText.five_class("action.resolve.19"))
 					if m.level<Rules.book.talent_levels[choice] or (choice==1 and d.paths[0]==0): return fail(GameText.five_class("action.resolve.20"),"level")
 					if d.paths[choice]==int(parts[2]): return fail(GameText.five_class("action.resolve.21"),"selected")
+					if int(d.paths[choice]) == 0:
+						materials.metals = 1
 				"five_guard":
 					if arg!="" and (not f.members.has(arg) or id==arg): return fail(GameText.five_class("action.resolve.22"))
 				"five_train":
@@ -145,7 +149,9 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 	if not apply or not result.ok: return result
 	match action:
 		"five_gather": f.gather = id
-		"five_exchange": Stock.add_material(s, arg, int(Rules.book.materials.exchange[id][arg][1]))
+		"five_exchange":
+			if not f.has("exchange_queue"): f.exchange_queue = []
+			f.exchange_queue.append([id, arg])
 		"five_first","five_buy","five_direct":
 			if d.is_empty():
 				var level := Rules.recruit_level(s.roster)

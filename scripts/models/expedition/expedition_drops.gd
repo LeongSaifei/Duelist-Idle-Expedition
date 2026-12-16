@@ -261,8 +261,8 @@ static func validate() -> Array[String]:
 			var spec: Dictionary = enemy.get(kind, {})
 			_check_spec(spec, "normal_enemies/%s/%s" % [visual, kind], ["chance_bp"], errors)
 			_register_item(spec, configured_items, errors)
-			if kind == "trace" and (int(spec.get("qty_min", 0)) != 10 or int(spec.get("qty_max", 0)) != 20):
-				errors.append("normal_enemies/%s/trace: bulk quantity must be 10–20" % visual)
+			if kind == "trace" and (int(spec.get("qty_min", 0)) != 1 or int(spec.get("qty_max", 0)) != 3):
+				errors.append("normal_enemies/%s/trace: bulk quantity must be 1–3" % visual)
 			if kind == "relic" and int(spec.get("chance_bp", 0)) != 100:
 				errors.append("normal_enemies/%s/relic: chance must be 1 percent" % visual)
 	for visual: String in bosses:

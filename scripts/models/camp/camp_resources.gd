@@ -1,10 +1,12 @@
 extends RefCounted
 ## 库存和资材收支。金币与木材保留顶层存储，账簿按原业务渠道记账。
 const Data = preload("res://scripts/models/game_data.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 const MAX_SAVED_BALANCE := 1_000_000_000_000
 
 
 static func material_amount(state: Dictionary, mat_id: String) -> int:
+	if mat_id == "metals": return int(state.metals)
 	if mat_id == "wood":
 		return int(state.wood)
 	return int(state.get("materials", {}).get(mat_id, 0))
@@ -24,7 +26,9 @@ static func add_material(state: Dictionary, mat_id: String, amount: int) -> void
 static func spend_material(state: Dictionary, mat_id: String, amount: int) -> bool:
 	if material_amount(state, mat_id) < amount:
 		return false
-	if mat_id == "wood":
+	if mat_id == "metals":
+		state.metals = int(state.metals) - amount
+	elif mat_id == "wood":
 		state.wood = int(state.wood) - amount
 	else:
 		state.materials[mat_id] = material_amount(state, mat_id) - amount
@@ -93,7 +97,7 @@ static func _append_material_shortfall(missing: Array[String], state: Dictionary
 		return
 	var have := material_amount(state, id)
 	if have < need:
-		missing.append("%s %d" % [Data.material_name(id), need - have])
+		missing.append("%s %d" % [Glossary.resource_name(id) if id == "metals" else Data.material_name(id), need - have])
 
 
 static func _shortfall_reason(missing: Array[String]) -> String:

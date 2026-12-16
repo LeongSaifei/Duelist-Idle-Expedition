@@ -24,6 +24,9 @@ static func _validate_block(source: Variant) -> Dictionary:
 	for key in ["day", "cat_fed_day", "wish_day"]:
 		if not Format.whole(source.get(key, 0), 0, 10000000):
 			return {}
+	if not Format.whole(source.get("game_chops", 0), 0, CampForage.GAME_CHOPS): return {}
+	if not Format.whole(source.get("real_chops", 0), 0, CampForage.REAL_CHOPS): return {}
+	if not Format.whole(source.get("chop_date", 0), 0, 10000000): return {}
 	for key in ["fish_today", "leaf_today"]:
 		if not Format.whole(source.get(key, 0), 0, 500):
 			return {}
@@ -92,6 +95,9 @@ static func _validate_block(source: Variant) -> Dictionary:
 		total_bag += int(bag[k])
 	return {
 		"day": maxi(1, int(source.get("day", 1))),
+		"game_chops": int(source.get("game_chops", 0)),
+		"real_chops": int(source.get("real_chops", 0)),
+		"chop_date": int(source.get("chop_date", 0)),
 		"fish_today": int(source.get("fish_today", 0)),
 		"leaf_today": int(source.get("leaf_today", 0)),
 		"fresh_fish": total_bag if not bag.is_empty() else int(source.get("fresh_fish", 0)),

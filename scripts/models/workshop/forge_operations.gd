@@ -10,19 +10,37 @@ const Data = preload("res://scripts/models/game_data.gd")
 static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches := 1) -> bool:
 	var state: Dictionary = model.state
 	var quote := ForgeWorkshop.smelt_quote(state, from_mat, to_mat, batches)
-	if not bool(quote.ok) or not bool(quote.fits_output):
+	if state.forge.has("smelt_job") or not bool(quote.ok) or not bool(quote.fits_output):
 		return false
 	var mats := {from_mat: int(quote.input)}
 	if not model._spend_workshop_resources(int(quote.gold), mats, GameText.forge_ui("forge_operations.smelt") % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):
 		return false
-	Rewards.grant(model, {"materials": {to_mat: int(quote.output)}}, "workshop",
-		{"note": GameText.forge_ui("forge_operations.smelt.note") % int(quote.output), "record_daily": false, "check_achievements": false})
+	state.forge.smelt_job = {"target":to_mat, "left":batches, "unit":int(quote.unit_out), "progress":0.0}
 	var block := ForgeWorkshop.ensure_state(state)
 	block.stats["smelts"] = int(block.stats.get("smelts", 0)) + 1
 	model._check_achievements()
 	model.notify_message(GameText.forge_ui("forge_operations.smelt_2") % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
 	model.notify_changed()
 	return true
+
+
+static func advance_smelt(model: RefCounted, seconds: float) -> void:
+	var state: Dictionary = model.state
+	var job: Dictionary = state.forge.get("smelt_job", {})
+	if job.is_empty() or seconds <= 0: return
+	var work := float(job.progress) + seconds / ForgeWorkshop.batch_seconds(state)
+	var ready := mini(int(job.left), floori(work + 1e-9))
+	var room := ForgeWorkshop.smelt_output_room(model.material_amount(job.target))
+	var done := mini(ready, floori(float(room) / int(job.unit)))
+	job.progress = clampf(work - done, 0.0, 1.0)
+	if done <= 0: return
+	var amount := done * int(job.unit)
+	var key := String(job.target)
+	job.left = int(job.left) - done
+	if job.left == 0: state.forge.erase("smelt_job")
+	Rewards.grant(model, {"materials": {key: amount}}, "workshop",
+		{"note": GameText.forge_ui("forge_operations.smelt.note") % amount, "record_daily": false, "check_achievements": false})
+	model.notify_changed()
 
 
 static func craft_inscription(model: RefCounted, kind: String) -> bool:

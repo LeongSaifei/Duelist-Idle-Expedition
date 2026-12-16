@@ -223,6 +223,9 @@ static func smelt_ratio(kind: String, level := 0) -> Dictionary:
 
 
 ## ── 熔炉转料汇率（确定性整比）─────────────────────────────────────────────────
+static func batch_seconds(state: Dictionary) -> int:
+	return maxi(2, 12 - 2 * doctrine_level(state, "smelting"))
+
 static func smelt_quote(state: Dictionary, from_mat: String, to_mat: String, batches := 1) -> Dictionary:
 	if not is_smelt_material(from_mat) or not is_smelt_material(to_mat) or from_mat == to_mat:
 		return {"ok": false}
@@ -752,6 +755,8 @@ static func snapshot(model: RefCounted) -> Dictionary:
 			"discount_pct": disc_pct,
 			"discount": discount,
 		},
+		"smelt_job": state.forge.get("smelt_job", {}).duplicate(),
+		"batch_seconds": batch_seconds(state),
 		"smelt_level": doctrine_level(state, "smelting"),
 		"smelt_gold": discounted_gold(state, SMELT_BASE_GOLD),
 		"smelt_ratios": {

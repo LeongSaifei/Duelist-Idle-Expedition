@@ -518,6 +518,7 @@
   "camp_topbar_ribbons.system_ambient_only": "仅雨火",
   "camp_topbar_ribbons.system_zen_on": "隐字",
   "camp_topbar_ribbons.system_zen_off": "显字",
+  "camp_forage.chop_left": "游戏日余 %d，今日余 %d",
   "camp_forage.ledger.chop": "摇林拾薪",
   "camp_forage.ledger.fish": "溪畔闲钓：%s",
   "camp_forage.ledger.leaf": "清扫落叶",
