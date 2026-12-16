@@ -3,6 +3,7 @@ extends "res://scripts/models/game_model.gd"
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
 const Operations = preload("res://scripts/models/actions/five_class_actions.gd")
+var use_camp_clock := false
 
 func _init(registry: ActionRegistry = null) -> void:
 	super(registry)
@@ -68,8 +69,14 @@ func _allowed(action: String) -> bool:
 		return not action.begins_with("five_")
 	return action not in ["upgrade", "forge", "breakthrough", "awaken", "spec", "recruit", "talent", "camp", "lobby"]
 
-static func _utc_day() -> int:
-	return floori(Time.get_unix_time_from_system() / 86400.0)
+## The isolated trial derives its calendar from persisted play time. Save timestamps stay real.
+func progression_time() -> float:
+	if use_camp_clock:
+		return float(state.created_at) + float(state.game_seconds) - Data.STARTING_DAY_SECONDS
+	return Time.get_unix_time_from_system()
+
+func _utc_day() -> int:
+	return floori(progression_time() / 86400.0)
 
 static func _advance_day(clock: Dictionary, day: int) -> void:
 	if day <= int(clock.day): return
@@ -172,11 +179,13 @@ func tick(delta: float) -> void:
 		return
 	if delta <= 0: return
 	var f:Dictionary=state.five_class
-	if f.get("festival_until",0)>0 and Time.get_unix_time_from_system()>=f.festival_until:
-		f.festival_until=0
-		notify_changed()
+	var day := int(f.clock.day)
 	var totals := _produce(delta)
-	if int(totals.gold) + int(totals.wood) + int(totals.gathered) + int(totals.xp) > 0: notify_changed()
+	var expired: bool = f.get("festival_until",0)>0 and progression_time()>=f.festival_until
+	if expired:
+		f.festival_until=0
+	if expired or (use_camp_clock and day != f.clock.day) or int(totals.gold) + int(totals.wood) + int(totals.gathered) + int(totals.xp) > 0:
+		notify_changed()
 
 func _effective_seconds(seconds: float, until: float) -> float:
 	var clock: Dictionary = state.five_class.clock
@@ -196,7 +205,7 @@ func _effective_seconds(seconds: float, until: float) -> float:
 
 func _produce(seconds: float, until := -1.0) -> Dictionary:
 	state.game_seconds += seconds
-	return _credit_production(_effective_seconds(seconds, Time.get_unix_time_from_system() if until < 0.0 else until))
+	return _credit_production(_effective_seconds(seconds, progression_time() if until < 0.0 or use_camp_clock else until))
 
 ## Convert effective production time into the same per-team XP and resource batches for all callers.
 func _credit_production(seconds: float) -> Dictionary:
@@ -317,4 +326,4 @@ func milestone_ready(n: int) -> bool:
 func camp_decor() -> Array:
 	var f:Dictionary=state.five_class
 	var decor:Dictionary=f.get("decor",{})
-	return [decor.get("color",false),decor.get("chime",false),Time.get_unix_time_from_system()<f.get("festival_until",0)]
+	return [decor.get("color",false),decor.get("chime",false),progression_time()<f.get("festival_until",0)]

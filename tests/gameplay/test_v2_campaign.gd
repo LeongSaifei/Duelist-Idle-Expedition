@@ -213,27 +213,63 @@ func _legacy_progression() -> void:
 func _trial_income() -> void:
 	const Trial := preload("res://tools/expedition_trial.gd")
 	var model := Model.new()
+	model.state.created_at = 20000 * 86400
 	var f: Dictionary = model.state.five_class
 	var start := model.export_state()
-	check(Trial.advance(model, -1).is_empty() and model.export_state() == start, "trial rejects unsupported intervals")
-	var first := Trial.advance(model, 1)
-	check(first.gold == 600 and first.wood == 120 and first.gathered == 2 and first.xp == 0, "trial before first clear")
+	check(Trial.advance_extra(model, 0.05, 60, []) == 0 and model.export_state() == start, "normal play rejects trial time")
+	model.use_camp_clock = true
+	check(Trial.advance_extra(model, 0.05, -1, []) == 0 and model.export_state() == start, "trial rejects invalid speed")
+	check(Trial.advance_extra(model, 0.05, 1, []) == 0 and model.export_state() == start, "reset has no backlog")
+	for i in 16:
+		Trial.advance_extra(model, 0.0625, 3600, [])
+		model.tick(0.0625)
+	check(model.state.game_seconds == start.game_seconds + 3600 and f.clock.seconds == 3600, "one accelerated second follows the camp and daily clocks")
+	check(model.state.gold == 600 and model.state.wood == 120 and model.state.materials.dust == start.materials.dust + 2, "trial before first clear")
 	check(model.state.cleared.is_empty() and model.member_by_id("rogue").level == 1, "trial never clears stages")
 	model.five_victory(0,1,0,false)
 	model.execute("five_gather","iron")
 	f.clock.seconds = 36000.0
 	f.clock.wins = [72,2]
-	var calendar := [model.state.last_seen, model.state.game_seconds, f.clock.day, f.clock.wins.duplicate(), f.clock.seconds]
-	var ten := Trial.advance(model, 10)
-	check(ten.gold == 6000 and ten.wood == 1200 and ten.gathered == 120 and ten.xp == 1000, "trial pays full effective production")
-	var month := Trial.advance(model, 300)
-	check(month.xp == 30000 and month.gathered == 3600 and month.gold == 180000, "trial uses selected raw material")
+	model.member_by_id("rogue").level = 20
+	f.members.rogue.xp = 0
+	model.sync_profiles()
+	f.festival_until = int(model.progression_time()) + 90
+	var reference := Model.new()
+	reference.use_camp_clock = true
+	reference.restore_state(model.export_state())
+	for i in 3600: reference.tick(1.0)
+	for i in 16:
+		Trial.advance_extra(model, 0.0625, 3600, [])
+		model.tick(0.0625)
+	check(model.state.gold == reference.state.gold and model.state.wood == reference.state.wood
+		and model.state.materials == reference.state.materials and f.members == reference.state.five_class.members,
+		"trial matches 3600 normal steps, including diminished returns, XP and selected material")
+	check(f.clock.wins == [72, 2] and f.festival_until == 0, "expire effects without resetting same-day wins")
 	check(model.member_by_id("rogue").level == 20 and f.members.rogue.breaks == 0 and f.members.rogue.xp > 0,
 		"trial banks experience without buying breakthroughs")
-	check(calendar == [model.state.last_seen, model.state.game_seconds, f.clock.day, f.clock.wins, f.clock.seconds],
-		"trial leaves the calendar, daily budget and repeat count intact")
-	var saved := preload("res://scripts/services/save_store.gd").validate(JSON.parse_string(JSON.stringify(model.export_state())))
-	check(saved.has("five_class") and saved.five_class.members.rogue.xp == f.members.rogue.xp, "trial balance and XP survive reload")
+	model.state.game_seconds = Setup.Data.STARTING_DAY_SECONDS + 86399.0
+	Trial.advance_extra(model, 0.05, 60, [])
+	model.tick(0.05)
+	check(f.clock.day == 20001 and f.clock.wins == [0, 0] and is_equal_approx(f.clock.seconds, 2.0), "cross midnight and renew daily limits")
+	check(model.state.last_seen == start.last_seen, "simulation cannot move real offline timestamps")
+	var provider := Provider.new(model)
+	provider.stage_index = 0
+	provider.request_start()
+	check(Trial.effective_rate(3600, [provider]) == 10, "combat bounds the selected speed")
+	var elapsed := float(provider.run.snapshot().elapsed)
+	provider.paused = true
+	Trial.advance_extra(model, 0.05, 10, [provider])
+	check(provider.run.snapshot().elapsed == elapsed, "combat pause still applies")
+	provider.paused = false
+	Trial.advance_extra(model, 0.05, 10, [provider])
+	check(provider.run.snapshot().elapsed > elapsed, "trial advances actual combat")
+	provider.run.close()
+	var storage := preload("res://scripts/services/save_store.gd").new("user://trial_clock_%d.json" % Time.get_ticks_usec())
+	check(storage.write(model.export_state()) == OK, "accelerated state passes production save validation")
+	var saved := storage.read()
+	check(saved.has("five_class") and saved.five_class.members.rogue.xp == f.members.rogue.xp
+		and absf(saved.game_seconds - model.state.game_seconds) < 0.000001, "trial calendar and XP survive reload")
+	DirAccess.remove_absolute(storage.path)
 
 
 func _progression_skills() -> void:

@@ -46,7 +46,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 	var wood:=0
 	var materials: Dictionary = {}
 	var index:=0
-	var now:=int(Time.get_unix_time_from_system())
+	var now:=int(model.progression_time())
 	if action in GEAR:
 		var result:=gear_action(model,action,parts,apply)
 		if apply and result.ok:

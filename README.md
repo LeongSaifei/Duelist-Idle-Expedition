@@ -40,11 +40,12 @@
 
 ## 本地战斗验收
 
-Windows 双击 [tools/launch-expedition-test.cmd](tools/launch-expedition-test.cmd) 启动独立测试档。首次启动会准备引擎和素材。默认 PvE v2，传入 `legacy` 可对照旧核心。
+Windows 双击根目录的 [launch-expedition-test.cmd](launch-expedition-test.cmd) 启动独立测试档，默认原速。传入 `legacy` 可对照旧核心。
 
 | 管理窗口按键 | 效果 |
 | --- | --- |
-| `F6` / `F7` / `F8` | 额外结算 1 / 10 / 300 小时的全额金币、木材和当前采集原料。首通后同时结算上阵与训练经验 |
+| `F6` | 恢复原速 |
+| `F7` / `F8` | 降一档 / 升一档。依次为 1、2、5、10、30、60、300、600、3600 倍 |
 | 战斗中按 `X` | 切换 1× / 2× 播放 |
 
-突破仍需手动支付。加速不代打、不消耗每日额度。普通启动不加载加速键。见[测试档与双队采样](docs/gameplay/battle/integration.md)。
+营历、生产、训练、每日额度和已开始的远征同步推进。战斗和续战倒计时期间测试倍率最高 10 倍，结束后恢复所选倍率。普通启动不加载加速键。

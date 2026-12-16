@@ -23,6 +23,18 @@ func _init(preparation_page: VBoxContainer, floating_status: Control) -> void:
 		page.training_requested.connect(_on_training)
 
 
+func training_active() -> bool:
+	return _practice != null and _practice.active()
+
+
+func training_buffered(seconds: float) -> bool:
+	return not training_active() or _practice.paused or _practice.has_playback_time(seconds * _practice.speed)
+
+
+func advance_training(seconds: float) -> void:
+	if training_active() and not _practice.paused: _on_training("tick", {"delta": seconds})
+
+
 func _stop_training() -> void:
 	if _practice == null: return
 	_practice.close()

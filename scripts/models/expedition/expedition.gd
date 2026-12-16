@@ -794,6 +794,10 @@ func active() -> bool:
 	return _stage >= 0 and not _finished and (_play != null or _sim != null or _pause > 0.0)
 
 
+func has_playback_time(seconds: float) -> bool:
+	return _play == null or _play.has_playback_time(seconds)
+
+
 func finished() -> bool:
 	return _finished
 

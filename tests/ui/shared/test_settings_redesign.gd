@@ -208,6 +208,11 @@ func run() -> void:
  # popup opening is checked above; do not claim OS menu-item input coverage.
  game.refs.ui_scale.select(2);game.refs.ui_scale.item_selected.emit(2);await frame()
  check(is_equal_approx(game.window_mode.ui_scale,.7) and game.refs.ui_scale.selected==2 and is_equal_approx(game.get_preferences().dock_scale,.7),"camp-size selection applies the supported size and matches saved preferences")
+ var dock: Window=game.window_mode.dock
+ var intended_dock:=Rect2i(dock.position,dock.size)
+ dock.size=Vector2i(202,64)
+ game.window_mode.tick(0.6)
+ check(dock.size==intended_dock.size and dock.position==intended_dock.position and is_equal_approx(game.window_mode.ui_scale,.7),"delayed boot resize recovers the scaled camp at the monitor bottom")
  await click(game.refs.reset_windows)
  check(game.window_mode.dock_anchored and game.window_mode.management_layouts.is_empty(),"layout reset still reaches WindowMode")
  game.management_window.size=Vector2i(1120,700);await frame()

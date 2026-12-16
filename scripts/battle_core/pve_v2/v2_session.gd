@@ -101,6 +101,13 @@ func begin(setup: Dictionary, options: Dictionary = {}, buffer_options: Dictiona
 	return immediate
 
 
+## Extra simulation steps must wait for the worker instead of discarding time on underflow.
+func has_playback_time(seconds: float) -> bool:
+	if _closed or _paused or _status not in ["combat", "victory_tail"]: return true
+	var state: Dictionary = _buffer.poll_state()
+	return state.producer_done or state.buffered >= ceili((_accumulator + seconds) / STEP)
+
+
 ## 推进表现层时间并返回本次消费的事件（事件来自被消费帧，按顺序）。
 ## 暂停/等待期间不消费；每个 1/60 秒消费一帧（1x，无倍速）。
 func advance(delta: float) -> Array[Dictionary]:

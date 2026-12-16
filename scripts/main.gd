@@ -83,6 +83,8 @@ func _ready() -> void:
 	var storage := SaveStore.new(save_path, services.logger)
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
 	var model: Model = Model.new(services.actions) if smoke else ClassModel.new(services.actions)
+	if model is ClassModel and save_path != SaveStore.DEFAULT_PATH:
+		model.use_camp_clock = true
 	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
