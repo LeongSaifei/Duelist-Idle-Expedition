@@ -162,6 +162,7 @@ var _motion_enabled := true
 var _current_speed := 1.0
 var _is_paused := false
 var _retreat_armed := false
+var _retreat_label_pressed := false
 var _retreat_arm_timer := 0.0
 var _primary_settle_button: Button
 
@@ -255,6 +256,7 @@ func _process(delta: float) -> void:
 func _disarm_retreat() -> void:
 	set_process(false)
 	_retreat_armed = false
+	_retreat_label_pressed = false
 	_retreat_arm_timer = 0.0
 	if abort_button != null:
 		UI.set_copy(abort_button, GameText.battle_ui("expedition_provider.request_stage_4"))
@@ -479,6 +481,23 @@ func _dim_side_hud() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not is_visible_in_tree():
 		return
+	# The confirmation is drawn outside the button's layout rectangle.
+	if _retreat_armed and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var gong := abort_button as ArtifactBtn
+		if gong != null and gong.is_visible_in_tree() and not gong.disabled and not _settling:
+			var point: Vector2 = gong.get_global_transform_with_canvas().affine_inverse() * event.position
+			var over_label := gong._whisper_rect(UI.Typography.CAPTION).has_point(point)
+			if event.pressed:
+				_retreat_label_pressed = over_label
+				if over_label:
+					get_viewport().set_input_as_handled()
+					return
+			elif _retreat_label_pressed:
+				_retreat_label_pressed = false
+				get_viewport().set_input_as_handled()
+				if over_label:
+					_on_primary_command_pressed()
+				return
 	if event is InputEventMouseMotion:
 		var at: Vector2 = (event as InputEventMouseMotion).position
 		_wake_side_hud(at.y <= 120.0 or _command_drawer_open or _team_drawer_open)
