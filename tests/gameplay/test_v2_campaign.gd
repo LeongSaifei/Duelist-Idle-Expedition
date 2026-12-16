@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the real campaign through the runtime interface, without laboratory assets.
+## Exercise the campaign and compare the exported teaching maps with their laboratory sources.
 const Setup = preload("res://scripts/models/expedition/v2_setup.gd")
 const Expedition = Setup.Expedition
 const Sim = preload("res://scripts/battle_core/pve_v2/v2_sim.gd")
@@ -19,6 +19,7 @@ func check(condition: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	_teaching_maps()
 	_trial_income()
 	var state := Setup.Five.fresh()
 	var party := ["knight", "cleric", "mage", "s11", "ranger"]
@@ -104,6 +105,50 @@ func _initialize() -> void:
 	_playback(party, roster, state.slots)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
+
+
+func _teaching_maps() -> void:
+	const Training := preload("res://scripts/models/expedition/training_battle.gd")
+	const Publisher := preload("res://tools/battle_lab/pve_v2/publish_training.gd")
+	var book := Training.catalogue()
+	var lab := Publisher.build()
+	check(book == JSON.parse_string(JSON.stringify(lab, "", true, true)), "rebuild teaching catalogue after editing lab data")
+	check(book.lessons.size() == 21 and Expedition.total_stages() == 50, "independent lesson and campaign counts")
+	for i in book.lessons.size():
+		var battle := Training.new()
+		battle.prepare(book, i, 1)
+		var before := battle.presentation()
+		check(before.phase == "deploy" and not battle.active() and not battle.launch(), "no auto-start or empty formation")
+		check(before.map.visual.theme == book.lessons[i].theme and before.map.terrain == book.lessons[i].map.terrain, "art preserves terrain")
+		check(battle.edit(Vector2i(-1,-1), "warrior", false) == "invalid", "reject outside cells")
+		var cell: Vector2i = before.deploy_cells[0]
+		check(battle.edit(cell, "archer", true) == "" and battle.presentation().units[0].fixed, "fixed archer")
+		battle.edit(cell, "archer", true)
+		check(battle.cells.is_empty(), "recall")
+		for n in int(before.limit):
+			var role: String = Training.HEROES.keys()[n % Training.HEROES.size()]
+			check(battle.edit(before.deploy_cells[n], role, false) == "", "valid placement")
+		if before.deploy_cells.size() > before.limit:
+			check(battle.edit(before.deploy_cells[-1], "mage", false) == "full", "lesson unit limit")
+		for wave in battle._setup.waves.size():
+			battle.preview_wave = wave
+			var sim := Sim.new()
+			var errors := sim.start_wave(battle._setup, wave)
+			check(errors.is_empty(), "training %d wave %d %s" % [i, wave, errors])
+			if errors.is_empty():
+				var actual: Array = sim.snapshot().units
+				var preview: Array = battle.presentation().units
+				check(actual.size() == preview.size(), "preview actor count")
+				for unit: Dictionary in actual:
+					var match_position := false
+					for shown: Dictionary in preview:
+						if shown.id == unit.id and shown.position == unit.position and shown.visual != "":
+							match_position = true
+					check(match_position, "lesson %d preview spawn for %s" % [i, unit.id])
+		check(not battle.active() and battle.launch(), "start on explicit request")
+		check(battle.presentation().reward.is_empty(), "practice has no reward")
+		battle.close()
+		check(not battle.active(), "release practice session")
 
 
 func _trial_income() -> void:

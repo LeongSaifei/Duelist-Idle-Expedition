@@ -8,7 +8,8 @@
 | 用途 | 调用链 | 说明 |
 | --- | --- | --- |
 | 正式养成远征 | expedition_provider.gd → expedition.gd → scripts/battle_core/pve_v2/v2_session.gd | v2_setup.gd 转换正式输入，开发开关可选旧同步核心 |
-| PvE v2 实验室 | tools/battle_lab/pve_v2/ → scripts/battle_core/pve_v2/ | 与正式游戏共享模拟器，独立使用实验室 21 关 |
+| 教学地图 | training_panel.gd → expedition_controller.gd → training_battle.gd | 从实验室发布 21 关，复用远征棋盘与 v2 模拟器 |
+| PvE v2 实验室 | tools/battle_lab/pve_v2/ → scripts/battle_core/pve_v2/ | 维护教学关卡源文件及实验阵容 |
 | v28 独立地图实验室 | `tools/battle_lab/` → `scripts/battle_core/point_circle/` | 独立布阵、地图 JSON 与缓冲播放验证；不替代玩家存档和正式养成模型 |
 | 旧 PvE 编辑器/测试器 | `tools/pve/` → `scripts/battle_core/battle_sim.gd` | 保留旧波次、复活与圆形核心验证流程；配置与正式远征分开 |
 
@@ -17,6 +18,12 @@
 正式模块契约为 `scripts/contracts/expedition_module.gd`。正式入口将两队 provider 交给 `ExpeditionController.bind_providers(list)`，独立接入可调用 `bind_provider(provider)`，界面发出选择与出发请求，模型负责合法性、战斗和奖励。准备状态、活动进度与战斗显示通过契约信号传递。具体方法与信号见 [接口清单](../../development/api/integration.md)。
 
 启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。旧同步核心保留 `placement.definition` 覆盖，相关适配见 `scripts/models/roster/stat_mapper.gd` 与 `expedition.gd`。关卡引用维护在[逐关配置](../../../data/expedition/stages/)，部署与兼容棋盘维护在[波次库](../../../data/expedition/waves.json)，地形维护在[棋盘库](../../../data/expedition/layouts.json)。地域、魔物席位和奖励曲线维护在[战役配置](../../../data/expedition/campaign.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
+
+## 教学地图
+
+远征右下方进入。入门 10 关、战术 6 关、首领 5 关，均可直接选。布阵时可预览各波，射手和法师可定点。点「开始练习」后从第一波开始，重新布阵保留当前站位。退出即销毁练习队，不读写正式编队、通关、奖励或图鉴。
+
+关卡以 [实验室源文件](../../../tools/battle_lab/pve_v2/data/levels/) 为准。修改后运行 `godot --headless --path . --script res://tools/battle_lab/pve_v2/publish_training.gd`，同步提交 [教学数据](../../../data/expedition/training.json)。发布脚本指定顺序和主题，标题与提示归 [战斗文案](../../../data/copy/battle_ui.json)。`test_v2_campaign` 核对发布结果、每波出生点和模拟器开战。
 
 ## PvE v2 正式远征
 
