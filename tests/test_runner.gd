@@ -2358,6 +2358,8 @@ func _test_expedition_payout() -> void:
 	while provider.run.active() and guard < 60 * 400:
 		provider.tick(1.0 / 60.0)
 		guard += 1
+	check(pushed[-1].get("encounter_id", -1) != last.get("encounter_id", -1),
+		"provider: replaying a seed creates a distinct encounter")
 	var repeat_gain := int(model.state.gold) - gold_before
 	check(repeat_gain == int(Expedition.reward_for(0, false).gold),
 		"provider: a repeat win pays the reduced payout")
@@ -2836,6 +2838,14 @@ func _test_progression_saves() -> void:
 
 
 func _test_class_camp_progression() -> void:
+	var previous := OS.get_environment("DUELIST_BATTLE_CORE")
+	for core in ["legacy", "v2"]:
+		OS.set_environment("DUELIST_BATTLE_CORE", core)
+		_check_camp_progression(core == "v2")
+	OS.set_environment("DUELIST_BATTLE_CORE", previous)
+
+
+func _check_camp_progression(v2: bool) -> void:
 	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
 	var model := ClassModel.new()
 	model.state.gold = 100000
@@ -2889,15 +2899,24 @@ func _test_class_camp_progression() -> void:
 			8:
 				check(member.level == 26 and model.execute("five_direct", "rogue").ok
 					and model.execute("five_build", "forge").ok and model.execute("five_upgrade", weapon).ok
-					and model.availability("five_tech", "rogue").code == "five.fire",
+					and model.availability("five_tech", "rogue").code == ("five.pending" if v2 else "five.fire"),
 					"camp progression: fire VIII opens purple and three stars, with character level and rank V bounded")
 				for rank in 5: model.execute("five_enhance", "rogue@weapon")
 				check(int(development.enhance.weapon) == 5 and model.availability("five_enhance", "rogue@weapon").code == "five.fire",
 					"camp progression: purple equipment cannot bypass the last reinforcement gate")
 			9:
-				check(member.level == 28 and model.execute("five_tech", "rogue").ok
-					and model.execute("five_ult", "rogue").ok and model.class_hall_entry("rogue5").gate.ok,
-					"camp progression: fire IX opens both rank V skills, and final recruits open at stage 40")
+				check(member.level == 28 and model.class_hall_entry("rogue5").gate.ok,
+					"camp progression: fire IX unlocks level 28 and final recruits")
+				if v2:
+					var gold := int(model.state.gold)
+					var dust := int(model.state.materials.dust)
+					for action in ["five_tech", "five_ult"]:
+						check(model.execute(action, "rogue").code == "five.pending", "pending skill stays blocked at fire IX")
+					check(model.state.gold == gold and model.state.materials.dust == dust and development.tech == 4 and development.ult == 4,
+						"blocked skill upgrades retain currency and ranks")
+				else:
+					check(model.execute("five_tech", "rogue").ok and model.execute("five_ult", "rogue").ok,
+						"legacy fire IX opens both rank V skills")
 			10:
 				check(member.level == 30 and model.execute("five_enhance", "rogue@weapon").ok
 					and model.camp_at_maximum() and model.availability("five_build", "fire").code == "five.max",

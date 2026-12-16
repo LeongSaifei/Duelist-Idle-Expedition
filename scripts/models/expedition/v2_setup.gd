@@ -1,5 +1,6 @@
 extends RefCounted
 ## Formal campaign -> immutable-by-ownership PvE input. Never imports laboratory files.
+const STAGE_SECONDS := 600
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const Priest = preload("res://scripts/battle_core/pve_v2/priest.gd")
@@ -38,6 +39,10 @@ static func _stats(member: Dictionary, arch: String, mods: Dictionary) -> Dictio
 		"attack_interval": base.attack_interval * growth.interval,
 		"range": Data.attack_range(Data.hero(arch), spec, mods),
 		"armor": Data.armor(int(member.level)) + float(spec.get("armor", 0)) + float(mods.get("armor", 0))}
+
+
+static func enemy_armor(stage_index: int, boss: bool) -> int:
+	return 3 * Expedition.region_of(stage_index) + (4 if boss else 0)
 
 
 static func _invalid() -> Dictionary:
@@ -98,7 +103,7 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 			var def := Expedition.encounter_stats(stage_index, waves.size(), raw, average, five_class)
 			var stats := {"hp": def.hp, "damage": def.damage, "range": def.range,
 				"attack_interval": def.attack_interval, "is_boss": boss,
-				"armor": 3 * Expedition.region_of(stage_index) + (4 if boss else 0)}
+				"armor": enemy_armor(stage_index, boss)}
 			templates[cid] = {"class_id": cid}
 			enemies.append({"id": "e%02d" % enemies.size(), "class_id": cid, "template_id": cid,
 				"cell": cell, "unit_id": "e%02d" % enemies.size(), "fixed": false, "position": Vector2(cell) + Vector2.ONE * 0.5,
@@ -107,4 +112,4 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 		waves.append({"enemies": enemies})
 	return {"ok": true, "errors": errors, "expedition": true, "map": map_data,
 		"placements": players, "classes": _classes(), "templates": templates, "waves": waves,
-		"rules": {"default_seed": random_seed, "total_ticks": 36000, "timeout": 600}}
+		"rules": {"default_seed": random_seed, "total_ticks": roundi(STAGE_SECONDS / Expedition.STEP), "timeout": STAGE_SECONDS}}

@@ -120,6 +120,7 @@
   "expedition_provider.preparation": " + %d [[icon:metals]]",
   "expedition_provider.preparation.reward_text_2": "已通关，[[term:VERBS/retry]]可得 %d [[icon:gold]]和 %d [[icon:wood]]",
   "expedition_provider.preparation.stage_text": "%s（%s）\n本关共 %d 波敌人\n%s",
+  "expedition_provider.over_capacity": "%s当前有 %d 人，出战上限为 %d 人，请先调整编队。",
   "expedition_provider.incomplete": "请将全队成员各部署一次。格子不足时请调整编队。",
   "expedition_provider.fixed_only": "仅射手和法师可在普通格切换固定。",
   "expedition_provider.hold": "固定",

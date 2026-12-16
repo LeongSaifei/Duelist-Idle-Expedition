@@ -564,6 +564,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 			"cell": cell,
 			"hp": float(def.get("hp", 100.0)),
 			"max_hp": float(def.get("hp", 100.0)),
+			"armor": float(def.get("armor", 0.0)),
 			"damage": float(def.get("damage", 0.0)),
 			"attack_interval": float(def.get("attack_interval", 1.0)),
 			"move_speed": float(def.get("move_speed", 0.0)),
@@ -594,6 +595,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 				"cell": Vector2i(int(ecell[0]), int(ecell[1])),
 				"hp": float(edef.get("hp", 100.0)),
 				"max_hp": float(edef.get("hp", 100.0)),
+				"armor": V2Setup.enemy_armor(stage_index, is_boss) if CoreSwitch.enabled() else 0,
 				"damage": float(edef.get("damage", 0.0)),
 				"attack_interval": float(edef.get("attack_interval", 1.0)),
 				"move_speed": float(edef.get("move_speed", 0.0)),
@@ -621,7 +623,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 		"boss_title": boss_title(stage_index) if stage_of(stage_index) == Data.DUEL_STAGE else "",
 		"elapsed": 0.0,
 		"wave_elapsed": 0.0,
-		"wave_seconds": wave_limit(stage_index),
+		"wave_seconds": float(V2Setup.STAGE_SECONDS) if CoreSwitch.enabled() else wave_limit(stage_index),
 		"finished": false,
 		"ally_names": ally_names,
 		"deploy_cells": cells_info.all,
@@ -1161,7 +1163,7 @@ func snapshot() -> Dictionary:
 		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
 		"swings": _swings.duplicate(), "swing_ticks": _swing_ticks.duplicate()}
 	if not _frame.is_empty():
-		base.merge({"core_v2": true, "wave_seconds": 600.0, "wave_elapsed": _elapsed,
+		base.merge({"core_v2": true, "wave_seconds": float(V2Setup.STAGE_SECONDS), "wave_elapsed": _elapsed,
 			"wave_active_time": _wave_elapsed, "wave_pause_total": 2.0, "wave_fade": _frame.fade,
 			"falls": _falls.duplicate(true), "heals": _heals.duplicate(true), "reason": _frame.reason}, true)
 	elif _sim == null:

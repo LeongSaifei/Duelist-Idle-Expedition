@@ -52,6 +52,7 @@ func _initialize() -> void:
 		var raw: Dictionary = Expedition.template_of(stage).waves[0].enemies[0]
 		var expected := Expedition.encounter_stats(stage, 0, raw, 1.0)
 		OS.set_environment("DUELIST_BATTLE_CORE", original_core)
+		check(Expedition.wave_limit(stage) == 250.0, "legacy per-wave limit")
 		expected.hp *= scale
 		check(Expedition.encounter_stats(stage, 0, raw, 1.0) == expected, "v2 stage %d HP only" % number)
 		var map := Expedition.map_of(stage)
@@ -71,6 +72,13 @@ func _initialize() -> void:
 			var untuned := Expedition.encounter_stats(stage, wave_index, enemy_row, average)
 			check(tuned.damage != untuned.damage and is_equal_approx(setup.waves[wave_index].enemies[target].stats.damage, tuned.damage),
 				"five-class damage override reaches v2 stage %d" % number)
+		check(setup.rules.total_ticks == 36000 and setup.rules.timeout == 600, "whole-stage timer")
+		var preview := Expedition.preview_deployment_snapshot(stage, party, roster, cells, state.slots)
+		check(preview.wave_seconds == 600.0, "v2 deployment uses whole-stage timer")
+		for j in setup.waves[0].enemies.size():
+			var foe: Dictionary = setup.waves[0].enemies[j]
+			var shown: Dictionary = preview.units[party.size() + j]
+			check(shown.armor == foe.stats.armor and shown.damage == foe.stats.damage and shown.hp == foe.stats.hp and shown.class_id == foe.class_id and shown.visual == foe.visual, "enemy preview matches opening wave")
 		layouts[map.id] = true
 		var rails := Bridges.bridge_guardrail_rects(map)
 		check(rails == Bridges.bridge_guardrail_rects(setup.map), "guardrails")
@@ -108,11 +116,202 @@ func _initialize() -> void:
 				check(enemy.stats.armor == 3 * Expedition.region_of(stage) + (4 if enemy.is_boss else 0), "armor")
 	print([layouts.size(), waves, enemies, bridges, fixed])
 	check([layouts.size(), waves, enemies, bridges, fixed] == [13, 140, 390, 31, 13], "campaign coverage")
+	_progression()
 	_fresh_party()
+	_save_compatibility()
+	_settlement()
 	_deployment()
 	_playback(party, roster, state.slots)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
+
+
+func _progression() -> void:
+	var model := Model.new()
+	var state := Setup.Five.fresh()
+	var left := ["rogue", "cleric", "knight", "ranger", "mage"]
+	var right := ["s7", "s8", "s9", "s10", "s11"]
+	state.roster.clear()
+	for id in left + right:
+		state.roster.append(Setup.Five.member(id, 1))
+		state.five_class.members[id] = Setup.Five.development(1)
+	model.state = state
+	model.sync_profiles()
+	var first := Provider.new(model, 0)
+	var second := Provider.new(model, 1)
+	first.stage_index = 0
+	second.stage_index = 0
+	var prior := {}
+	for fire in range(1, 11):
+		state.camp = fire
+		state.five_class.buildings.fire = fire
+		var cap: int = [3,3,4,4,5,5,5,5,5,5][fire - 1]
+		var levels: int = [20,20,20,20,20,20,23,26,28,30][fire - 1]
+		check(model.party_cap() == cap, "fire %d seats" % fire)
+		for breaks in 3:
+			check(Setup.Five.level_cap(fire, breaks) == mini(levels, 10 + 10 * breaks), "fire and breakthrough limits")
+		state.party = left.slice(0, cap)
+		state.party_b = right.slice(0, cap)
+		var cells := first._saved_placements_for_stage()
+		check(first._formation_gate(cells).ok and second._formation_gate(second._saved_placements_for_stage()).ok, "independent team caps")
+		for id in prior:
+			check(cells[id] == prior[id], "upgrading fire preserves deployment")
+		if fire == 1:
+			var old: Vector2i = cells.rogue
+			cells.rogue = cells.knight
+			cells.knight = old
+		PartyRosterRules.set_formation_for_map(model, first._current_map_id(), cells)
+		prior = cells
+	state.party = ["rogue"]
+	check(first.can_start(0).ok and first._formation_gate(first._saved_placements_for_stage()).ok, "one hero is sufficient")
+	state.party_b = ["rogue"]
+	check(not first.can_start(0).ok and not second.can_start(0).ok, "overlapping parties rejected")
+	first.request_start()
+	check(not first.run.active(), "cross-team duplicate cannot start")
+	state.party_b = []
+	state.party = ["rogue", "rogue"]
+	check(not first.can_start(0).ok, "same hero cannot fill two seats")
+	state.party = left.duplicate()
+	state.camp = 1
+	state.five_class.buildings.fire = 1
+	model.restore_state(model.export_state())
+	check(model.state.party == left, "restore keeps an over-cap five-class formation")
+	var gate := first.can_start(0)
+	check(not gate.ok and gate.reason.contains("5") and gate.reason.contains("3"), "size and cap shown")
+	first.request_start()
+	check(not first.run.active() and model.state.party == left, "over-cap start never trims party")
+	model.state.party = ["rogue","cleric"]
+	var dev: Dictionary = model.state.five_class.members.rogue
+	dev.copies = 3
+	dev.items.weapon = "test_weapon"
+	model.state.five_class.inventory.test_weapon = {"slot":"weapon", "style":0, "q":0}
+	model.sync_profiles()
+	var profile: Dictionary = model.member_by_id("rogue").five
+	var preview := Expedition.preview_deployment_snapshot(0, model.state.party, model.state.roster, {}, model.state.slots)
+	first.request_start()
+	check(first.run.active(), "under-cap start")
+	if first.run.active():
+		var unit: Dictionary = first.run._setup.placements[0].stats
+		var priest: Dictionary = first.run._setup.placements[1].stats
+		check(unit.hp == profile.hp and unit.armor == profile.def and unit.damage == profile.atk and unit.range == profile.range and unit.attack_interval == profile.interval, "exact panel stats")
+		check(preview.units[0].armor == unit.armor and preview.units[0].damage == unit.damage, "preview matches input")
+		check(priest.attack_interval == 1.5 and priest.heal_base == 12.0, "priest fixed interval and healing")
+		var damage := float(unit.damage)
+		dev.enhance.weapon = 2
+		model.sync_profiles()
+		check(first.run._setup.placements[0].stats.damage == damage, "live stats frozen")
+		first.abort_run()
+		first.request_start()
+		check(first.run.active() and first.run._setup.placements[0].stats.damage == model.member_by_id("rogue").five.atk and first.run._setup.placements[0].stats.damage > damage, "next run samples new stats")
+		first.abort_run()
+
+
+func _save_compatibility() -> void:
+	const Store = preload("res://scripts/services/save_store.gd")
+	const Switch = preload("res://scripts/models/expedition/core_switch.gd")
+	for version in range(5, Store.CURRENT_VERSION + 1):
+		var fixture := FileAccess.get_file_as_string("res://tests/fixtures/saves/v%d.json" % version)
+		var migrated := Store.validate(JSON.parse_string(fixture))
+		check(not migrated.is_empty(), "migrate v%d" % version)
+		if migrated.is_empty():
+			continue
+		var legacy := Model.new()
+		legacy.restore_state(migrated)
+		var old: Dictionary = legacy.state
+		check(old.party == migrated.party and old.party_b == migrated.party_b and old.cleared == migrated.cleared, "v%d retains teams and clears" % version)
+		var cells := Expedition.smart_default_placements(Expedition.map_of(0), old.party, old.roster, old.slots)
+		var setup := Setup.build(0, old.party, old.roster, 1, cells, old.slots, {})
+		check(setup.ok, "v%d can enter v2 without converting progression" % version)
+
+	var overrides := ["DUELIST_BATTLE_TEST", "DUELIST_BATTLE_CORE"]
+	var original := {}
+	for key in overrides:
+		if OS.has_environment(key):
+			original[key] = OS.get_environment(key)
+	OS.set_environment(overrides[0], "1")
+	for mode in ["legacy", " Legacy ", "v2", ""]:
+		OS.set_environment(overrides[1], mode)
+		var path := Switch.save_path(Store.DEFAULT_PATH)
+		check(path == ("user://battle_test_legacy.json" if mode in ["legacy", " Legacy "] else "user://battle_test_v2.json"), "isolated test save " + mode)
+	OS.unset_environment(overrides[0])
+	check(Switch.save_path(Store.DEFAULT_PATH) == Store.DEFAULT_PATH, "normal save path")
+	for key in overrides:
+		if original.has(key):
+			OS.set_environment(key, original[key])
+		else:
+			OS.unset_environment(key)
+
+	var model := Model.new()
+	model.state.party = ["rogue"]
+	model.state.party_b = ["cleric"]
+	model.five_victory(0, 1, 0, true)
+	model.five_victory(0, 1, 1, false)
+	var f: Dictionary = model.state.five_class
+	f.repeats = 5
+	f.uses = [1, 2]
+	model.dispatch(0, 0)
+	model.dispatch(1, 1)
+	var saved := model.export_state()
+	var store := Store.new("user://campaign-roundtrip-%d.json" % Time.get_ticks_usec())
+	check(store.write(saved) == OK, "persist split teams and completed stage")
+	var loaded := Store.new(store.path).read()
+	check(not loaded.is_empty(), "read campaign from disk")
+	if loaded.is_empty():
+		return
+	var restored := Model.new()
+	restored.restore_state(loaded)
+	var state: Dictionary = restored.state
+	check(state.party == saved.party and state.party_b == saved.party_b, "two parties survive disk roundtrip")
+	check(state.cleared == saved.cleared and state.gold == saved.gold and state.wins == saved.wins, "loading never replays clear")
+	check(state.five_class.uses == [1, 2] and state.five_class.repeat_wood_wins == f.repeat_wood_wins, "oil and daily quota survive")
+	var idle_start := int(state.last_seen)
+	var reserve: Dictionary = state.five_class.members.cleric.duplicate(true)
+	var active_level := int(restored.member_by_id("rogue").level)
+	var reserve_level := int(restored.member_by_id("cleric").level)
+	check(state.five_class.assignments == [0, 1], "both assignments persist until offline settlement")
+	restored.apply_offline(idle_start + 900)
+	check(restored.member_by_id("rogue").level == active_level + 1 and state.five_class.members.rogue.xp == 0, "offline grants XP on cleared stage")
+	check(state.five_class.assignments == [-1, -1] and state.five_class.members.cleric == reserve and restored.member_by_id("cleric").level == reserve_level, "offline closes both runs without XP on uncleared stage")
+	check(state.cleared == saved.cleared and state.wins == saved.wins, "offline cannot award first clear")
+	var after: Dictionary = state.five_class.members.duplicate(true)
+	restored.apply_offline(idle_start + 900)
+	check(state.five_class.members == after and restored.member_by_id("rogue").level == active_level + 1, "no repeated offline XP")
+	var gold := int(state.gold)
+	var reward := restored.five_victory(0, 1, 0, false)
+	check(reward.gold == 0 and state.gold == gold and reward.get("oil_drop", false), "reloaded victory is sixth repeat, no first gold")
+	DirAccess.remove_absolute(store.path)
+
+
+func _settlement() -> void:
+	var model := Model.new()
+	model.state = Setup.Five.fresh()
+	model.state.unlocked = 2
+	var f: Dictionary = model.state.five_class
+	f.uses[0] = 2
+	var provider := Provider.new(model)
+	provider.stage_index = 10
+	provider.auto_repeat = false
+	var expected := model.five_reward(2, 1, true)
+	var win := {"result": "victory", "mutual": true, "wave": 2, "waves": 3, "elapsed": 25.0}
+	provider._settle(win.duplicate())
+	var receipt: Dictionary = provider._last_snap.settlement
+	check(receipt.won and receipt.mutual and receipt.first_clear, "mutual victory grants first clear")
+	check(receipt.gold == expected.gold and receipt.wood == 80 and model.state.wood == 80, "first clear credit")
+	check(receipt.xp == expected.xp and receipt.xp > 0 and f.uses[0] == 1, "first XP and oil")
+	f.repeats = 5
+	provider._settle(win.duplicate())
+	receipt = provider._last_snap.settlement
+	check(not receipt.first_clear and receipt.gold == 0 and receipt.wood == 8 and model.state.wood == 88, "repeat income")
+	check(receipt.oil_drop and f.oil == 1 and f.uses[0] == 0 and f.repeat_wood_wins == 1, "sixth repeat oil and daily quota")
+	check(provider._last_snap.reward.wood == receipt.wood and not provider._last_snap.reward.first_clear, "repeat snapshot")
+	f.uses[0] = 2
+	var before := model.export_state().duplicate(true)
+	for reason in ["timeout", "wipe"]:
+		provider._settle({"result": "defeat", "defeat_reason": reason, "elapsed": 600.0})
+		receipt = provider._last_snap.settlement
+		check(not receipt.won and receipt.defeat_reason == reason and not receipt.auto, "defeat stops")
+		check(receipt.wood == 0 and receipt.gold == 0 and receipt.xp == 0 and receipt.materials.is_empty() and provider._last_snap.reward.is_empty(), "no phantom payout")
+		check(f.uses[0] == 2 and f.repeat_wood_wins == 1 and model.state.wood == before.wood and model.state.gold == before.gold and f.members == before.five_class.members, "loss preserves balances")
 
 
 func _deployment() -> void:
@@ -161,6 +360,11 @@ func _deployment() -> void:
 		provider.tick(0.05)
 		OS.delay_usec(1000)
 	check(model.expedition_cleared(Expedition.stage_id_at(0)), "first clear recorded")
+	var terminal := provider._last_snap.duplicate(true)
+	check(terminal.settlement.first_clear and terminal.settlement.xp > 0 and terminal.reward.xp == terminal.settlement.xp, "real v2 payout")
+	var balances: Dictionary = model.state.five_class.duplicate(true)
+	provider._settle(terminal)
+	check(model.state.five_class == balances, "duplicate terminal frame cannot pay twice")
 	check(provider._repeat_clock > 0.0, "auto countdown")
 	provider.tick(5.1)
 	check(provider.run.active() and provider.stage_index == 1, "first clear advances")
@@ -208,6 +412,8 @@ func _playback(party: Array, roster: Array, slots: Dictionary) -> void:
 	while run.active() and Time.get_ticks_msec() < limit:
 		run.tick(2.0 / 60.0)
 		var snap := run.snapshot()
+		if not seen.has(snap.wave):
+			check(snap.wave_seconds == 600.0 and snap.wave_elapsed == snap.elapsed, "wave change keeps cumulative time")
 		seen[snap.wave] = true
 		defeated += run.drain_codex_events().defeated.size()
 		OS.delay_usec(1000)

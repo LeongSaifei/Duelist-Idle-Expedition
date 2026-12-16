@@ -129,6 +129,8 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 		"position":Vector2(3.4,3),"launch_position":caster.position,"destination":victim.position}
 	state.projectiles = [projectile]
 	battle.set_snapshot(state)
+	# Publish lighting and actor tint before sampling, without advancing flight or hit age.
+	battle._process(0.0)
 	check(lights.lights.size() == 1 and lights.lights[0].priority == 1
 		and lights.lights[0].point.distance_to(held) < .01, "flight begins at the same anchor as the held light")
 	var ground: ShaderMaterial = battle._effects.materials.ground
@@ -147,6 +149,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 		"recipients":["victim"],"heavy":true,"heavy_recipients":["victim"]}
 	state.hits = [blast]
 	battle.set_snapshot(state)
+	battle._process(0.0)
 	var bystander: ShaderMaterial = battle._sprites.nearby.material
 	check(lights.lights.size() == 1 and lights.lights[0].priority == 2 and lights.lights[0].point == blast.position,
 		"flight hands off to one burst at the recorded impact")
@@ -165,6 +168,7 @@ func _check_dynamic_lighting(battle: Battle, map: Dictionary) -> void:
 		other.serial = serial
 		state.hits.append(other)
 	battle.set_snapshot(state)
+	battle._process(0.0)
 	check(lights.lights.size() == 6 and battle._effects.materials.ground.get_shader_parameter("combat_light_count") == 6
 		and battle._effects.materials.water.get_shader_parameter("combat_light_count") == 6, "ground and water share the capped emitter set")
 	battle.set_motion_enabled(false)
@@ -203,6 +207,7 @@ func _check_impact_layers(battle: Battle, map: Dictionary) -> void:
 	source.release_index = 1
 	target.hp = 60
 	battle.set_snapshot(state)
+	battle._process(0.0)
 	check(battle._shake_direction == Vector2.DOWN and is_equal_approx(battle._hitstop_remaining,.009),
 		"strongest contact determines the directional pulse and double speed shortens the pause")
 	check(battle._health_trails.target.current == .6 and battle._popups.front().age < 0.0,
