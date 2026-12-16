@@ -99,13 +99,18 @@ static func fill_slots(s: Dictionary) -> void:
 		if String(slot.get("name", "")) in ["", old_label, String(book.heroes[id].label)]:
 			slot.name = Data.visual_name(slot.visual)
 
-static func fresh() -> Dictionary:
-	var s := Data.starting_state()
+static func _progression() -> Dictionary:
 	var f := {"version":VERSION,"gather":"dust","gather_fraction":{"iron":0.0,"hide":0.0,"dust":0.0},"members":{},"buildings":{"fire":1,"tavern":1,"forge":1,"training":0,"tent":0},
 		"shop":[],"refresh_at":0,"first_used":false,"oil":0,"uses":[0,0],"training":{},
 		"assignments":[-1,-1],"fraction":[0.0,0.0],"repeats":0,"inventory":{},"serial":0,"claimed":[],
 		"repeat_wood_day":0,"repeat_wood_wins":0}
 	f.clock = clocks()
+	return f
+
+
+static func fresh() -> Dictionary:
+	var s := Data.starting_state()
+	var f := _progression()
 	s.five_class=f
 	s.roster=[]
 	s.party=["rogue","cleric"]
@@ -129,6 +134,83 @@ static func fresh() -> Dictionary:
 		s.codex.humans[s.slots[id].visual]={"recruited":true}
 	roll_shop(s)
 	return s
+
+
+## Allocate each old slot once. Match the actual portrait before falling back to its profession.
+static func _legacy_ids(slots: Dictionary) -> Dictionary:
+	var ids := {}
+	var free: Array = book.heroes.keys()
+	for old: String in Data.SLOTS:
+		for id: String in free:
+			if book.heroes[id].character_id == slots[old].visual:
+				ids[old] = id
+				free.erase(id)
+				break
+	for old: String in Data.SLOTS:
+		if ids.has(old): continue
+		var key := String(slots[old].archetype)
+		if not book.roles.has(key): key = "knight"
+		var target := old if free.has(old) and job(old) == key else ""
+		if target.is_empty():
+			for candidate: String in book.roles[key].ids:
+				if free.has(candidate):
+					target = candidate
+					break
+		if target.is_empty(): target = free.front()
+		ids[old] = target
+		free.erase(target)
+	return ids
+
+
+static func _rekey(source: Dictionary, ids: Dictionary) -> Dictionary:
+	var result := {}
+	for old: String in source:
+		result[ids.get(old, old)] = source[old]
+	return result
+
+
+## Only called for a validated pre-progression save. Keep the original available for backup.
+static func upgrade_legacy(value: Dictionary) -> Dictionary:
+	var s := value.duplicate(true)
+	if s.has("five_class"): return s
+	Data.restore_character_jobs(s)
+	var ids := _legacy_ids(s.slots)
+	var f := _progression()
+	s.five_class = f
+	s.slots = _rekey(s.slots, ids)
+	fill_slots(s)
+	var used := []
+	for slot: Dictionary in s.slots.values(): used.append(slot.visual)
+	for old: String in Data.SLOTS:
+		if s.slots.has(old): continue
+		var visual := Data._first_free_visual("warden", used)
+		s.slots[old] = {"visual":visual, "archetype":"warden", "name":Data.visual_name(visual,old)}
+		used.append(visual)
+	s.talents = _rekey(s.talents, ids)
+	for map_id: String in s.formations:
+		s.formations[map_id] = _rekey(s.formations[map_id], ids)
+	for item: Dictionary in s.get("forge", {}).get("inscriptions", []):
+		item.owner = ids.get(item.owner, item.owner)
+	s.camp = clampi(int(s.camp), 1, building_max("fire"))
+	for field: String in Data.PARTY_KEYS:
+		for i: int in s[field].size(): s[field][i] = ids[s[field][i]]
+		while s.camp < building_max("fire") and s[field].size() > book.camp_progression.party_slots[s.camp - 1]:
+			s.camp += 1
+	f.buildings.fire = s.camp
+	f.first_used = s.roster.size() > 2
+	for m: Dictionary in s.roster:
+		m.id = ids[m.id]
+		m.archetype = job(m.id)
+		if not m.spec.is_empty() and Data.spec_of(m.archetype, m.spec).is_empty(): m.spec = ""
+		var d := development(m.level)
+		if m.gear > 0:
+			var rank := ceili(6.0 * m.gear / Data.MAX_GEAR)
+			d.enhance.weapon = rank
+			d.items.weapon = new_item(f, "weapon", 0, ceili(rank / 2.0) - 1, m.archetype)
+		f.members[m.id] = d
+	roll_shop(s)
+	return s
+
 
 static func cleared_stage(s: Dictionary, number: int) -> bool:
 	if number <= 0: return true

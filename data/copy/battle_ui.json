@@ -1,5 +1,9 @@
 {
   "training.title": "教学地图",
+  "training.tips": "教学提示",
+  "training.map": "返回选关",
+  "training.enter": "前往布阵",
+  "training.stage": "第 %d 关　%s",
   "training.exit": "返回远征",
   "training.group0": "入门",
   "training.group1": "战术",

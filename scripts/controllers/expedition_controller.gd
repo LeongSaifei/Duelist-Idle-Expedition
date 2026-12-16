@@ -87,7 +87,9 @@ func _on_training(command: String, args: Dictionary) -> void:
 			elif _practice_elapsed < 1.0 / 30.0 and _practice.active(): return
 			_practice_elapsed = 0.0
 		_: return
-	page.present_training(_practice.presentation(), feedback)
+	var frame := _practice.presentation()
+	if command == "open": frame.locations = Training.locations(_lessons)
+	page.present_training(frame, feedback)
 
 
 ## 单队入口：保留给只接一队的旧调用点（测试、别的模块）。

@@ -300,7 +300,8 @@ func present_training(frame: Dictionary, feedback := "") -> void:
 		training_panel.action.connect(training_requested.emit)
 		arena_host.add_child(training_panel)
 		training_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		training_panel.board.set_motion_enabled(_motion_enabled)
+		training_panel.set_motion_enabled(_motion_enabled)
+		map_view.hide()
 		dashboard.hide()
 	training_panel.present(frame, feedback)
 
@@ -805,7 +806,7 @@ func close_formation() -> void:
 
 func handle_back() -> bool:
 	if training_panel != null:
-		training_requested.emit("exit", {})
+		training_panel.handle_back()
 		return true
 	if _departing:
 		_cancel_departure()
@@ -1033,9 +1034,6 @@ func _render_view() -> void:
 		close_dual_roster()
 		close_oil_slip()
 		close_supply_slip()
-		map_view.hide()
-	else:
-		map_view.visible = not (maintenance_mode and not provider_available)
 	_position_team_tabs()
 	_refresh_maintenance_layout()
 	_sync_ambient_audio()
@@ -1051,10 +1049,9 @@ func set_maintenance(enabled: bool) -> void:
 	_refresh_maintenance_layout()
 	if enabled and not provider_available:
 		UI.set_copy(status, GameText.battle_ui("expedition_page.set_maintenance.status_text"))
-		map_view.hide()
-	elif not enabled:map_view.visible=not battle_running
 func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
+	map_view.visible = not battle_running and not unavailable and training_panel == null
 	status.visible=not is_team_fighting(selected_team) and _locked_preview.is_empty() and not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
 	dashboard.visible=not battle_running and not unavailable and training_panel == null
 	arena_host.custom_minimum_size.y=56 if unavailable else 96
@@ -1072,8 +1069,6 @@ func set_provider_available(value: bool, _team_index := 0) -> void:
 		team_maps.clear();team_prep.clear();team_snaps.clear()
 		selected_team=0;viewing_team=-1
 		_render_map();_render_view();reset_preparation()
-	else:
-		map_view.visible=not battle_running
 	map_view.set_available(value);_refresh_chapter_bar();_refresh_tabs();_refresh_maintenance_layout();_refresh_buttons()
 
 func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String,team_index:=0,supplies: Dictionary={}) -> void:
@@ -1104,7 +1099,7 @@ func set_compact(value: bool) -> void:
 	full_view.visible=not value;compact_view.visible=value
 func set_motion_enabled(value: bool) -> void:
 	_motion_enabled=value
-	if training_panel != null: training_panel.board.set_motion_enabled(value)
+	if training_panel != null: training_panel.set_motion_enabled(value)
 	if map_view!=null:map_view.set_motion_enabled(value)
 	if dual_roster != null:
 		dual_roster.set_motion_enabled(value)

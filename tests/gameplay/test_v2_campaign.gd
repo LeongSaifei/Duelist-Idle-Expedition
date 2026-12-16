@@ -20,6 +20,7 @@ func check(condition: bool, message: String) -> void:
 
 func _initialize() -> void:
 	_teaching_maps()
+	_legacy_progression()
 	_trial_income()
 	var state := Setup.Five.fresh()
 	var party := ["knight", "cleric", "mage", "s11", "ranger"]
@@ -114,7 +115,13 @@ func _teaching_maps() -> void:
 	var lab := Publisher.build()
 	check(book == JSON.parse_string(JSON.stringify(lab, "", true, true)), "rebuild teaching catalogue after editing lab data")
 	check(book.lessons.size() == 21 and Expedition.total_stages() == 50, "independent lesson and campaign counts")
+	var locations := Training.locations(book)
+	check(locations.size() == book.lessons.size(), "one route marker per lesson")
 	for i in book.lessons.size():
+		var entry: Dictionary = locations[i]
+		check(entry.id == book.lessons[i].id and entry.route_index == i and entry.available, "selectable route order")
+		check(not entry.label.is_empty() and not entry.landmark_id.is_empty() and entry.duel == (i >= 16), "lesson landmarks")
+		check(not entry.has("reward") and entry.waves == book.lessons[i].waves.size(), "practice has no campaign rewards")
 		var battle := Training.new()
 		battle.prepare(book, i, 1)
 		var before := battle.presentation()
@@ -149,6 +156,58 @@ func _teaching_maps() -> void:
 		check(battle.presentation().reward.is_empty(), "practice has no reward")
 		battle.close()
 		check(not battle.active(), "release practice session")
+
+
+func _legacy_progression() -> void:
+	const Storage := preload("res://scripts/services/save_store.gd")
+	const Controller := preload("res://scripts/controllers/game_controller.gd")
+	const Preferences := preload("res://scripts/services/preferences_store.gd")
+	var path := "user://legacy_progression_%d.json" % Time.get_ticks_usec()
+	var prefs := Preferences.new(path + ".cfg")
+	var storage := Storage.new(path)
+	var old := Setup.Data.starting_state(413)
+	old.gold = 315
+	old.wood = 719
+	old.roster[0].level = 24
+	old.roster[0].gear = 6
+	old.party_b = [old.roster[2].id]
+	old.formations = {"field": {old.party[0]: [1, 2]}}
+	old.forge.inscriptions = [{"uid": 1, "kind": "ironwall", "tier": 1, "owner": old.party_b[0]}]
+	old.forge.next_uid = 2
+	check(storage.write(old) == OK, "write pre-progression archive")
+	var original := storage.read()
+	var model := Model.new()
+	var game := Controller.new(model, storage, prefs)
+	storage.writable = false
+	game.load_progress()
+	check(not model.state.has("five_class"), "do not convert read-only archives")
+	storage.writable = true
+	game.load_progress()
+	var s: Dictionary = model.state
+	check(s.has("five_class") and storage.read().has("five_class"), "playable load enables progression")
+	if not s.has("five_class"): return
+	check(s.gold == 315 and s.wood == 719 and s.roster.size() == 3, "no new-game grants on migration")
+	check(s.roster[0].level == 24 and s.five_class.members[s.party[0]].breaks == 1, "retain levels and earned breaks")
+	check(s.five_class.members[s.party[0]].enhance.weapon == 4, "carry old equipment progression")
+	check(s.formations.field[s.party[0]] == [1, 2] and s.forge.inscriptions[0].owner == s.party_b[0], "preserve assignments")
+	for i in s.roster.size():
+		check(s.slots[s.roster[i].id].visual == original.slots[original.roster[i].id].visual, "retain recruited portrait")
+	var files := DirAccess.get_files_at("user://")
+	var backup := ""
+	for file: String in files:
+		if file.begins_with(path.get_file() + Storage.PROGRESSION_PREFIX): backup = "user://" + file
+	check(not backup.is_empty() and Storage.new(backup).read() == original, "recoverable pre-progression save")
+	check(storage.latest_reset_backup().is_empty(), "migration does not replace reset history")
+	check(storage.write(model.export_state()) == OK, "save migrated model")
+	game.load_progress()
+	check(model.state.five_class.inventory == s.five_class.inventory and model.state.party == s.party, "idempotent reload")
+	var stale := Storage.new(path)
+	var changed := model.export_state()
+	changed.gold += 1
+	check(storage.write(changed) == OK and stale.replace_with_backup(original, s, true) == ERR_BUSY, "respect concurrent saves")
+	check(storage.read().gold == 316, "preserve newer session")
+	for file: String in [path, path + ".bak", backup]:
+		if not file.is_empty() and FileAccess.file_exists(file): DirAccess.remove_absolute(file)
 
 
 func _trial_income() -> void:

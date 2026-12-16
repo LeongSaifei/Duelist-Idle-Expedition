@@ -24,6 +24,23 @@ static func catalogue() -> Dictionary:
 	return raw
 
 
+## Borrow only the landscape and landmark fields. Practice has no campaign gates or drops.
+static func locations(book: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for index: int in book.lessons.size():
+		var spec: Dictionary = book.lessons[index]
+		var duel := index >= 16
+		var region := index - 12 if duel else floori(index / 4.0)
+		var source := map_location(region * 5 + (4 if duel else index % 4), false)
+		var key := "training.name%d" % index
+		result.append({"id": spec.id, "label": GameText.battle_ui(key), "route_index": index,
+			"stage": index + 1, "region_index": region, "region_name": source.region_name,
+			"region_color": source.region_color, "landmark_id": source.landmark_id,
+			"landmark_kind": source.landmark_kind, "duel": duel, "waves": spec.waves.size(),
+			"available": true, "unlocked": true, "cleared": false})
+	return result
+
+
 static func _unpack_definitions(source: Dictionary) -> Dictionary:
 	var definitions := source.duplicate(true)
 	for key: String in definitions:

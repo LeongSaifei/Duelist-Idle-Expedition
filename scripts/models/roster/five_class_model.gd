@@ -13,6 +13,9 @@ func _init(registry: ActionRegistry = null) -> void:
 func initial_state() -> Dictionary:
 	return Rules.fresh()
 
+func upgrade_legacy(value: Dictionary) -> Dictionary:
+	return Rules.upgrade_legacy(value)
+
 func restore_state(value: Dictionary) -> void:
 	if not value.has("five_class"):
 		super(value)

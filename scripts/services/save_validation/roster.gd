@@ -88,7 +88,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	# 形状不对就整份丢掉重roll（天赋是体验向的，不值得让存档因此报废）。
 	var talents: Dictionary = {}
 	if source.get("talents") is Dictionary:
-		for slot_id in Data.SLOTS:
+		for slot_id in allowed:
 			var key := String(slot_id)
 			var entry: Variant = source.talents.get(key, null)
 			if not entry is Dictionary:

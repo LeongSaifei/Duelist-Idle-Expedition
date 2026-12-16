@@ -33,6 +33,35 @@ var observed_maps := 0
 func _on_map_observer(_texture: Texture2D, _locations: Array, _selected: String) -> void:
 	observed_maps += 1
 
+func _check_training_route(page: Control) -> void:
+	var selected: String = page.map_view.selected_id
+	page.training_button.pressed.emit()
+	await _frames()
+	var panel: Control = page.training_panel
+	check(panel.route.get_script() == page.map_view.get_script() and panel.route.locations.size() == 21,
+		"teaching map uses expedition landmarks and scrolling")
+	check(not page.map_view.is_visible_in_tree() and panel.route.size == page.arena_host.size
+		and not panel._paper.visible and not panel.board.visible, "only the full-size teaching map is active")
+	var target: String = panel.route.locations.back().id
+	panel.route.ensure_location_visible(target, true)
+	var marker: Button = panel.route.marker_for(target)
+	marker.pressed.emit()
+	panel._tips.pressed.emit()
+	await _frames()
+	check(panel._paper.visible and panel._lesson == 20 and not panel.board.visible, "a marker selects without starting")
+	page.handle_back()
+	check(not panel._paper.visible and panel.route.visible, "back dismisses the optional hint first")
+	marker.double_clicked.emit()
+	await _frames()
+	check(not panel.route.visible and panel.board.size == page.arena_host.size and panel._start.disabled
+		and panel._frame.phase == "deploy", "double click opens full-size deployment without combat")
+	page.handle_back()
+	check(panel.route.visible and panel.route.selected_id == target, "return to the selected lesson")
+	page.handle_back()
+	await _frames()
+	check(page.training_panel == null and page.map_view.is_visible_in_tree() and page.map_view.selected_id == selected,
+		"exit restores campaign selection")
+
 func _run() -> void:
 	_check_paladin_contact()
 	var model := Model.new()
@@ -128,6 +157,7 @@ func _run() -> void:
 		page.present_party(model.snapshot()))
 	page.present_party(model.snapshot())
 	await _frames(4)
+	await _check_training_route(page)
 
 	# 独立拟物案台器物校验（双队风动军旗座 · 雕刻虎符 · 釉彩陶瓷药瓶 · 木柄朱泥方印，无机械底盒与冗余文字）
 	check(page.team_picker_pill.get_theme_stylebox("panel") is StyleBoxEmpty, "ui: team picker pill dismantles rectangular toolbar chrome into transparent artifact tray")

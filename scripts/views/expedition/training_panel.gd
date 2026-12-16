@@ -1,14 +1,17 @@
-extends PanelContainer
-## Expedition practice uses the live expedition board, including biome art, animated actors and impacts.
+extends Control
+## Training uses the expedition route and the same full-size board as ordinary battles.
 const UI := preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const CopyFormat := preload("res://scripts/contracts/copy_format.gd")
+const Route := preload("res://scripts/views/expedition/world/expedition_map.gd")
 const Board := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const GROUPS := [0, 10, 16, 21]
 const ROLES := ["warrior", "tank", "mage", "priest", "archer"]
 signal action(command: String, args: Dictionary)
 
+var route: Route
 var board: Board
 var _surface: Control
-var _lessons: VBoxContainer
+var _groups: HBoxContainer
 var _tabs: Array[Button] = []
 var _roles := {}
 var _waves: Array[Button] = []
@@ -17,8 +20,12 @@ var _hint: Label
 var _status: Label
 var _count: Label
 var _feedback: Label
-var _deploy: VBoxContainer
-var _play: VBoxContainer
+var _tips: Button
+var _paper: PanelContainer
+var _back: Button
+var _enter: Button
+var _deploy: HBoxContainer
+var _play: HBoxContainer
 var _fixed: Button
 var _pause: Button
 var _speed: Button
@@ -27,6 +34,9 @@ var _start: Button
 var _selected := "warrior"
 var _lesson := -1
 var _frame := {}
+var _locations := []
+var _on_route := true
+var _motion := true
 
 
 static func _copy(key: String) -> String:
@@ -41,7 +51,7 @@ func _button(parent: Control, caption: String, callback: Callable, primary := fa
 	UI.Typography.apply(b, &"caption", 14)
 	if primary: UI.style_war_order_button(b, "vermilion", 9, 7)
 	else: UI.style_tablet_button(b, 6, 4)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(108, 48) if primary else Vector2(60, 34)
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	return b
@@ -49,7 +59,6 @@ func _button(parent: Control, caption: String, callback: Callable, primary := fa
 
 func _text(parent: Control, value: String, heading := false) -> Label:
 	var label := Label.new()
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UI.Typography.apply(label, &"heading" if heading else &"body", 17 if heading else 14)
 	UI.set_ink(label, Color("7e3925") if heading else Color("48311e"))
 	UI.set_copy(label, value)
@@ -67,78 +76,180 @@ func _column(parent: Control, width := 0) -> VBoxContainer:
 
 func _row(parent: Control) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	UI.set_spacing(row, 5)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.set_spacing(row, 7)
 	parent.add_child(row)
 	return row
 
 
-func _space(parent: Control) -> void:
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	parent.add_child(spacer)
+func _strip(parent: Control) -> HBoxContainer:
+	var paper := PanelContainer.new()
+	UI.set_panel_style(paper, UI.padded_ornament("f4e9d1", "b6a17c", 12, 7, "panel"))
+	parent.add_child(paper)
+	return _row(paper)
+
+
+func _bar(bottom: bool) -> HBoxContainer:
+	var bar := _row(self)
+	bar.z_index = 10
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE if bottom else Control.PRESET_TOP_WIDE)
+	bar.offset_left = 18
+	bar.offset_right = -18
+	if bottom:
+		bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		bar.offset_bottom = -18
+		bar.offset_top = -18
+	else:
+		bar.offset_top = 16
+		bar.offset_bottom = 16
+	UI.set_spacing(bar, 10)
+	return bar
 
 
 func _ready() -> void:
 	set_process(false)
-	UI.set_panel_style(self, UI.padded_ornament("f4e9d1", "b6a17c", 14, 12, "panel"))
-	var layout := _row(self)
-	UI.set_spacing(layout, 14)
-	var left := _column(layout, 182)
-	_text(left, _copy("title"), true)
-	var groups := _row(left)
-	for i in 3:
-		var tab := _button(groups, _copy("group%d" % i), _choose.bind(GROUPS[i]))
-		_tabs.append(tab)
-	_lessons = _column(left)
-	UI.set_spacing(_lessons, 3)
-	_space(left)
-	_button(left, _copy("exit"), _send.bind("exit"))
-	var center := _column(layout)
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status = _text(center, "", true)
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var field := Control.new()
-	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	field.clip_contents = true
-	center.add_child(field)
+	clip_contents = true
+	route = Route.new()
+	var empty := Label.new()
+	empty.name = "EmptyState"
+	route.add_child(empty)
+	add_child(route)
+	route.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	route.set_available(true)
+	route.location_requested.connect(_select_map)
+	route.quick_launch_requested.connect(_open_location)
+	route.blank_clicked.connect(_hide_tips)
 	board = Board.new()
-	field.add_child(board)
+	board.hide()
+	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	board.set_camera_enabled(false)
 	_surface = Control.new()
-	field.add_child(_surface)
+	_surface.hide()
+	add_child(_surface)
 	_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_surface.gui_input.connect(_on_board)
 	_surface.draw.connect(_draw_marks)
-	_feedback = _text(center, _copy("help"))
-	_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var right := _column(layout, 212)
-	_title = _text(right, "", true)
-	_hint = _text(right, "")
-	_deploy = _column(right)
-	_text(_deploy, _copy("preview"))
-	var waves := _row(_deploy)
+	board.camera_changed.connect(func(_zoom: float) -> void: _surface.queue_redraw())
+	var top := _bar(false)
+	_back = _button(top, _copy("exit"), _go_back)
+	_groups = _row(top)
+	for i in 3:
+		_tabs.append(_button(_groups, _copy("group%d" % i), _choose.bind(GROUPS[i])))
+	top.add_spacer(false)
+	_tips = _button(top, _copy("tips"), _toggle_tips)
+	var heading := _strip(self)
+	var plaque := heading.get_parent() as PanelContainer
+	plaque.z_index = 10
+	plaque.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	plaque.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	plaque.offset_top = 16
+	_status = _text(heading, _copy("title"), true)
+	_paper = PanelContainer.new()
+	_paper.z_index = 11
+	_paper.hide()
+	UI.set_panel_style(_paper, UI.padded_ornament("f4e9d1", "b6a17c", 18, 14, "panel"))
+	add_child(_paper)
+	_paper.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_paper.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_paper.offset_top = 68
+	_paper.offset_right = -18
+	var notes := _column(_paper, 248)
+	UI.set_spacing(notes, 10)
+	_hint = _text(notes, "", true)
+	for label: Label in [_hint, _text(notes, _copy("help")), _text(notes, _copy("notice"))]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var bottom := _bar(true)
+	_deploy = _row(bottom)
+	var roster := _strip(_deploy)
+	for role: String in ROLES:
+		var pick := _button(roster, _copy(role), _select_role.bind(role))
+		pick.custom_minimum_size = Vector2(56, 42)
+		_roles[role] = pick
+	_fixed = _button(roster, _copy("mobile"), _toggle_fixed)
+	_fixed.toggle_mode = true
+	_button(roster, _copy("clear"), _send.bind("clear"))
+	_count = _text(roster, "", true)
+	_play = _row(bottom)
+	_pause = _button(_play, _copy("pause"), _send.bind("pause"))
+	_speed = _button(_play, _copy("speed") % 1, _send.bind("speed"))
+	_button(_play, _copy("retry"), _send.bind("retry"))
+	bottom.add_spacer(false)
+	_title = _text(_strip(bottom), "", true)
+	_enter = _button(bottom, _copy("enter"), _enter_board, true)
+	_start = _button(bottom, _copy("begin"), _send.bind("begin"), true)
+	_next = _button(bottom, _copy("next"), _next_lesson, true)
+	var preview := _row(self)
+	preview.z_index = 9
+	preview.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	preview.offset_left = 18
+	preview.offset_top = -122
+	preview.offset_bottom = -82
+	var waves := _strip(preview)
+	_text(waves, _copy("preview"))
 	for wave in 3:
 		_waves.append(_button(waves, _copy("wave") % (wave + 1), _preview.bind(wave)))
-	_count = _text(_deploy, "", true)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	UI.set_spacing(grid, 5, 5)
-	_deploy.add_child(grid)
-	for role: String in ROLES:
-		_roles[role] = _button(grid, _copy(role), _select_role.bind(role))
-	_fixed = _button(grid, _copy("mobile"), _toggle_fixed)
-	_fixed.toggle_mode = true
-	_button(_deploy, _copy("clear"), _send.bind("clear"))
-	_play = _column(right)
-	var commands := _row(_play)
-	_pause = _button(commands, _copy("pause"), _send.bind("pause"))
-	_speed = _button(commands, _copy("speed") % 1, _send.bind("speed"))
-	_button(_play, _copy("retry"), _send.bind("retry"))
-	_space(right)
-	_text(right, _copy("notice"))
-	_start = _button(right, _copy("begin"), _send.bind("begin"), true)
-	_next = _button(right, _copy("next"), _next_lesson, true)
+	_feedback = _text(waves, "")
+	_deploy.visibility_changed.connect(func() -> void: preview.visible = _deploy.visible)
+
+
+func set_motion_enabled(value: bool) -> void:
+	_motion = value
+	route.set_motion_enabled(value and _on_route)
+	board.set_motion_enabled(value and not _on_route)
+
+
+func _toggle_tips() -> void:
+	_paper.visible = not _paper.visible
+
+
+func _hide_tips() -> void:
+	_paper.hide()
+
+
+func _select_map(id: String) -> void:
+	for row: Dictionary in _locations:
+		if row.id == id:
+			_choose(row.route_index)
+			return
+
+
+func _open_location(id: String) -> void:
+	_select_map(id)
+	if id == _frame.stage_id: _enter_board()
+
+
+func _enter_board() -> void:
+	if not _on_route: return
+	_hide_tips()
+	_on_route = false
+	route.hide()
+	board.show()
+	_surface.show()
+	set_motion_enabled(_motion)
+	present(_frame, "", true)
+
+
+func _go_back() -> void:
+	_hide_tips()
+	if _on_route:
+		_send("exit")
+		return
+	_on_route = true
+	set_process(false)
+	board.hide()
+	_surface.hide()
+	route.show()
+	set_motion_enabled(_motion)
+	if _frame.phase != "deploy": _send("retry")
+	else: present(_frame, "", true)
+	route.ensure_location_visible(_frame.stage_id, true)
+
+
+func handle_back() -> void:
+	if _paper.visible: _hide_tips()
+	else: _go_back()
 
 
 func _send(command: String) -> void:
@@ -147,9 +258,11 @@ func _send(command: String) -> void:
 
 func _choose(index: int) -> void:
 	if index != _lesson: action.emit("lesson", {"index": index})
+	elif _on_route: route.ensure_location_visible(_frame.stage_id, true, true)
 
 
 func _next_lesson() -> void:
+	_hide_tips()
 	_choose(_lesson + 1)
 
 
@@ -169,11 +282,11 @@ func _select_role(role: String) -> void:
 	_fixed.disabled = role not in ["archer", "mage"]
 	if _fixed.disabled: _fixed.set_pressed_no_signal(false)
 	_toggle_fixed()
-	UI.set_copy(_feedback, _copy("help"))
+	UI.set_copy(_feedback, "")
 
 
 func _on_board(event: InputEvent) -> void:
-	if _frame.get("phase") != "deploy" or not event is InputEventMouseButton: return
+	if _on_route or _frame.get("phase") != "deploy" or not event is InputEventMouseButton: return
 	if not event.pressed or event.button_index != MOUSE_BUTTON_LEFT: return
 	var rect := board._board_rect()
 	if not rect.has_point(event.position): return
@@ -182,66 +295,69 @@ func _on_board(event: InputEvent) -> void:
 	action.emit("place", {"cell": cell, "role": _selected, "fixed": _fixed.button_pressed})
 
 
-func _list(index: int) -> void:
-	var group := 0 if index < GROUPS[1] else (1 if index < GROUPS[2] else 2)
-	for child: Node in _lessons.get_children():
-		_lessons.remove_child(child)
-		child.queue_free()
-	for i in range(GROUPS[group], GROUPS[group + 1]):
-		var b := _button(_lessons, "%02d  %s" % [i + 1, _copy("name%d" % i)], _choose.bind(i))
-		if i == index: UI.style_seal_button(b, 6, 4, true)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.set_meta("index", i)
-	UI.set_copy(_title, _copy("name%d" % index))
-	UI.set_copy(_hint, _copy("hint%d" % index))
+func _show_lesson() -> void:
+	UI.set_copy(_title, _copy("stage") % [_lesson + 1, _copy("name%d" % _lesson)])
+	UI.set_copy(_hint, _copy("hint%d" % _lesson))
 	_fixed.set_pressed_no_signal(false)
-	_select_role("archer" if index in [2, 6, 12] else "warrior")
+	_select_role("archer" if _lesson in [2, 6, 12] else "warrior")
+	for i in _tabs.size():
+		if _lesson >= GROUPS[i] and _lesson < GROUPS[i + 1]:
+			UI.style_seal_button(_tabs[i], 6, 4, true)
+		else:
+			UI.style_tablet_button(_tabs[i], 6, 4)
 
 
-func present(frame: Dictionary, feedback: String) -> void:
+func present(frame: Dictionary, feedback: String, force := false) -> void:
+	if frame.has("locations"): _locations = frame.locations
 	var fresh: bool = _lesson != frame.lesson
 	var deploying: bool = frame.phase == "deploy"
 	var finished: bool = frame.finished
-	var switching: bool = fresh or _frame.get("phase") != frame.phase or _frame.get("finished") != finished
+	var switching: bool = force or fresh or _frame.get("phase") != frame.phase or _frame.get("finished") != finished
 	var refresh: bool = switching or _frame.get("paused") != frame.paused or _frame.get("speed") != frame.speed
 	var progress: bool = refresh or _frame.get("wave") != frame.wave or int(_frame.get("elapsed", 0)) != int(frame.elapsed)
 	_frame = frame
 	_lesson = frame.lesson
-	if fresh: _list(_lesson)
+	if fresh: _show_lesson()
 	if switching:
-		_start.visible = deploying
-		_deploy.visible = deploying
-		_play.visible = not deploying
-		_next.visible = finished and frame.result == "victory" and _lesson + 1 < GROUPS[-1]
+		UI.set_copy(_back, _copy("exit" if _on_route else "map"))
+		_groups.visible = _on_route
+		_enter.visible = _on_route
+		_start.visible = not _on_route and deploying
+		_deploy.visible = _start.visible
+		_play.visible = not _on_route and not deploying
+		_next.visible = _play.visible and finished and frame.result == "victory" and _lesson + 1 < GROUPS[-1]
 		_pause.visible = not finished
 		_speed.visible = not finished
-		for i in _tabs.size():
-			_tabs[i].disabled = (not deploying and not finished) or (_lesson >= GROUPS[i] and _lesson < GROUPS[i + 1])
-		for b: Button in _lessons.get_children():
-			b.disabled = not deploying and not finished
-		if deploying: board.reset_camera()
+	if _on_route:
+		UI.set_copy(_status, _copy("title"))
+		route.set_map(null, _locations, frame.stage_id)
+		return
+	if switching:
+		board.set_camera_enabled(not deploying)
+		_surface.mouse_filter = Control.MOUSE_FILTER_STOP if deploying else Control.MOUSE_FILTER_IGNORE
 	if deploying:
+		if switching: board.reset_camera()
 		for w in _waves.size():
 			_waves[w].visible = w < frame.waves
 			_waves[w].disabled = w == frame.wave
 		_start.disabled = frame.used == 0
 		UI.set_copy(_status, _copy("mode"))
 		UI.set_copy(_count, _copy("deploy") % [frame.used, frame.limit])
-		UI.set_copy(_feedback, _copy(feedback if feedback != "" else "help"))
+		UI.set_copy(_feedback, _copy(feedback) if not feedback.is_empty() else "")
 	elif refresh:
-		var state := String(frame.result) if finished else ("paused" if frame.paused else "time")
-		UI.set_copy(_status, _copy(state))
 		UI.set_copy(_pause, _copy("resume" if frame.paused else "pause"))
 		UI.set_copy(_speed, _copy("speed") % frame.speed)
 	if progress and not deploying:
-		UI.set_copy(_feedback, _copy("progress") % [frame.wave + 1, frame.waves, int(frame.elapsed)])
+		var state := String(frame.result) if finished else ("paused" if frame.paused else "time")
+		var timing := _copy("progress") % [frame.wave + 1, frame.waves, int(frame.elapsed)]
+		UI.set_copy(_status, CopyFormat.meta(_copy(state), timing))
 	board.set_snapshot(frame)
 	_surface.queue_redraw()
 	set_process(not deploying and not finished and not frame.paused and is_visible_in_tree())
 
 
 func shortcut(key: int) -> bool:
-	if not _frame.get("active", false): return false
+	if _on_route or not _frame.get("active", false): return false
 	var focused := get_viewport().gui_get_focus_owner()
 	if key == KEY_SPACE and focused is Button and is_ancestor_of(focused): return false
 	if key == KEY_SPACE: _send("pause")
