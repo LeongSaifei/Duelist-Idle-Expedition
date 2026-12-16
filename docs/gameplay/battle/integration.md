@@ -7,7 +7,8 @@
 
 | 用途 | 调用链 | 说明 |
 | --- | --- | --- |
-| 正式养成远征 | `scripts/models/expedition/expedition_provider.gd` → `expedition.gd` → `scripts/battle_core/point_circle/sim.gd` | Provider 连接准备、地图与结算；Expedition 生成单位、组织波次并交给 v28 同步核心 |
+| 正式养成远征 | expedition_provider.gd → expedition.gd → scripts/battle_core/pve_v2/v2_session.gd | v2_setup.gd 转换正式输入，开发开关可选旧同步核心 |
+| PvE v2 实验室 | tools/battle_lab/pve_v2/ → scripts/battle_core/pve_v2/ | 与正式游戏共享模拟器，独立使用实验室 21 关 |
 | v28 独立地图实验室 | `tools/battle_lab/` → `scripts/battle_core/point_circle/` | 独立布阵、地图 JSON 与缓冲播放验证；不替代玩家存档和正式养成模型 |
 | 旧 PvE 编辑器/测试器 | `tools/pve/` → `scripts/battle_core/battle_sim.gd` | 保留旧波次、复活与圆形核心验证流程；配置与正式远征分开 |
 
@@ -15,7 +16,47 @@
 
 正式模块契约为 `scripts/contracts/expedition_module.gd`。正式入口将两队 provider 交给 `ExpeditionController.bind_providers(list)`，独立接入可调用 `bind_provider(provider)`，界面发出选择与出发请求，模型负责合法性、战斗和奖励。准备状态、活动进度与战斗显示通过契约信号传递。具体方法与信号见 [接口清单](../../development/api/integration.md)。
 
-启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。单单位数值映射保留 `placement.definition` 覆盖，相关适配见 `scripts/models/roster/stat_mapper.gd` 与 `expedition.gd`。关卡引用维护在[逐关配置](../../../data/expedition/stages/)，部署与兼容棋盘维护在[波次库](../../../data/expedition/waves.json)，地形维护在[棋盘库](../../../data/expedition/layouts.json)。地域、魔物席位和奖励曲线维护在[战役配置](../../../data/expedition/campaign.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
+启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。旧同步核心保留 `placement.definition` 覆盖，相关适配见 `scripts/models/roster/stat_mapper.gd` 与 `expedition.gd`。关卡引用维护在[逐关配置](../../../data/expedition/stages/)，部署与兼容棋盘维护在[波次库](../../../data/expedition/waves.json)，地形维护在[棋盘库](../../../data/expedition/layouts.json)。地域、魔物席位和奖励曲线维护在[战役配置](../../../data/expedition/campaign.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
+
+## PvE v2 正式远征
+
+正式 50 关按原 ID、布局、桥栏、波次和奖励运行。实验室与旧编辑器的示例关卡不写入正式目录。两队分别按地图布局保存站位和定点选项。每名队员必须按角色 ID 部署一次，同职业可重复。弓手、法师可在普通格切换定点，在 F 格强制定点。换位同时检查双方落点。
+
+开战按成员面板传入原始攻击、生命与护甲。普通攻击按现有五职业油剂标志增加 6%。有效护甲取护甲减破甲且最低为零，伤害乘以 100 / (100 + 有效护甲)。牧师按 1.5 秒间隔、12 × 面板攻击 / 角色基础攻击计算治疗基数，再按饱和与缺血量结算。专属技能、装备特殊效果及急救包复活暂不参与模拟，保留旧档和重置。两套补给库存与扣次另行讨论。
+
+- 每队以 60 Hz 生成缓存，默认预填 60 步、容量 180 步。暂停停止消费。单次最多推进 8 步，欠载时等待。整关限时 600 秒，只计有效战斗时间。每波收尾冻结 0.5 秒，非末波再重整 2 秒，中点换景并恢复单位。末波清场后同归于尽或被残余弹道击倒按惨胜处理。
+- 图鉴按播放进度登记遭遇与击败。撤退关闭线程并丢弃未来事件，异常返回备战。终局沿用原 Provider 处理结算和连战。离线收益不重演模拟。
+- 画面常规 20 Hz 加前摇与释放推送。位置为格坐标，左上为原点，格心加 0.5。身份由 team、encounter_id、stage_id、wave 和单位 id 共同确定。红方 p0 起，hero_id 指向角色，蓝方 e00 起，每波重新编号。画面只读。
+- core_v2 快照中 swings 和 swing_ticks 对应出手序号和逻辑步。hits 与 damage_popups 按 serial 去重。heals 含 source_id、target_id、from、position、amount、life、duration。falls 含 id、team、class_id、visual、position、boss、serial、life，单位移出后仍可播放死亡。wave_fade 从 0 到 1 表示逐渐隐藏。unit_stats 的 healing、kills、deaths、fallen_wave 分别为有效治疗、击杀、阵亡与首次倒下波次，未倒下为 -1。沿用现有职业素材、治疗数字和死亡演出。专属技能图标、特效、音效及职业专属治疗动作待美术确认。
+
+### 首批时长校准
+
+正式 PvE v2 使用从 1 开始的关卡号，在原始关卡、区域、等级与波次缩放之后乘以下表中的敌方生命系数。布阵预览与实战共用 encounter_stats。敌方攻击与护甲、奖励、旧同步核心及实验室数据保持不变。
+
+| 关卡 | 生命系数 |
+|---|---:|
+| 1、2、5 | 0.70 |
+| 6、7、8、9、11、12、16、17 | 0.65 |
+| 21、26 | 0.60 |
+| 其余 37 关 | 1.00 |
+
+第 3、4 关保留新手队的原始门槛。平衡评估同时记录有效秒和从开战到结算的播放秒，只用同一阵容、同一种子、同一站位下双方胜利的样本计算通关时长偏差。
+
+### 棋盘提交与同步成本
+
+战斗推进、事件消费与结算仍在各自的时间线上。两队常规推送相位相差半个推送周期。当前棋盘额外接收前摇和出手变化。未观看的队伍仍按 20 Hz 更新，切换时可直接使用最新快照。没有绑定界面的独立 Provider 保持原推送行为。
+
+界面复用同一场次的角色名字，并按精灵与格子尺寸缓存画布、缩放及脚底锚点。常规帧由已有的画面循环更新光照和着色，切波、暂停及结算仍立即更新。当生命、单位身份、阶段和控制状态都不变时，只同步进度条和相机控件，检查卡打开时仍刷新完整 HUD。
+
+棋盘基准的 PARTS 按同帧记录推进与事件、快照转换、精灵同步、其余棋盘逻辑、HUD、其他前台信号及后台信号。各段平均值可以相加，各段分位数和最大值不能相加。BOARD 的 signal 是同步信号总计，已经包含在 total 中。统计不含后续画面循环和 GPU 耗时。
+
+### 本地对照与计时
+
+运行 tools/launch-expedition-test.cmd 默认使用 v2，加参数 legacy 使用原同步核心。脚本只为当前进程配置 DUELIST_BATTLE_TEST、DUELIST_BATTLE_CORE、DUELIST_BATTLE_PROFILE。两组测试分别使用独立 APPDATA 和文件名。正常启动仍按原存档路径运行。
+
+固定速度和观察队伍，每 600 个双队同时活动帧输出 DUAL_FRAME。total_us 覆盖同帧两个 Provider 的推进、事件、快照、同步信号与棋盘提交。regular_submit_us 是常规信号耗时子集。另列开战预填 startup_us 和缓存欠载 underflows。切速或新场次重新采样。异步绘制与 GPU 另测。tools/benchmark_dual_expedition.gd 只测模型的 1× / 2× 基线，不含棋盘和额外推送。tools/benchmark_expedition_board.gd 实例化两个 Provider、正式控制器、浮窗与棋盘，按 60 Hz 目标节拍推进，统计同步调用和缓存欠载。两者均预热 120 帧，随后统计 600 帧。墙钟时间过长表示实际吞吐低于目标。脚本使用内存测试阵容，不写入养成进度。
+
+新核心的正式入口测试为 tests/gameplay/test_v2_campaign.gd。原版逐波限时、养成阶梯、合成队伍反馈与急救包直接修改模拟器的用例，在各自执行期间指定 legacy，结束时恢复环境。部署、结算、连战、撤退和双队界面继续走默认核心。
 
 ## 查看核心 API
 

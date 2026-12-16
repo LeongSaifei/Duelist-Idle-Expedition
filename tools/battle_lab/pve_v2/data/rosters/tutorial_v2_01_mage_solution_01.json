@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "level_id": "tutorial_v2_01_mage",
+  "placements": [
+    {
+      "cell": [
+        2,
+        4
+      ],
+      "class_id": "mage",
+      "id": "p1"
+    },
+    {
+      "cell": [
+        1,
+        4
+      ],
+      "class_id": "tank",
+      "id": "p2"
+    },
+    {
+      "cell": [
+        0,
+        3
+      ],
+      "class_id": "tank",
+      "id": "p3"
+    },
+    {
+      "cell": [
+        0,
+        5
+      ],
+      "class_id": "tank",
+      "id": "p4"
+    }
+  ]
+}

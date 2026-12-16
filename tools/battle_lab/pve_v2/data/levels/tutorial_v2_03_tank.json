@@ -1,0 +1,120 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_03_tank",
+  "name": "教学③：稳住宽阔前线（坦克）",
+  "description": "一、二、三名近战群攻法坦逐波推进。前排承伤，后排保持距离。法坦采用短射程法师攻击，普通溅射半径 0.8 格。15 格连续部署区，所有职业可选。",
+  "map": {
+    "width": 9,
+    "height": 7,
+    "terrain": [
+      "...###...",
+      "...###...",
+      ".........",
+      ".........",
+      ".........",
+      "...###...",
+      "...###..."
+    ],
+    "deployment": [
+      "000000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "111000000",
+      "000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 4,
+    "timeout": 600.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "melee_splash_tank": {
+      "class_id": "mage",
+      "name": "近战群攻法坦",
+      "description": "短射程局部群伤：射程0.15格，攻击落点周围0.8格会受到溅射；150生命、21伤害、0.8秒间隔、零前摇。",
+      "stats": {
+        "hp": 150,
+        "damage": 21,
+        "attack_interval": 0.8,
+        "range": 0.15,
+        "windup": 0,
+        "backswing": 0.15,
+        "move_speed": 1.8,
+        "radius": 0.3,
+        "projectile_speed": 64,
+        "aoe_radius": 0.8
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "单名法坦试探",
+      "enemies": [
+        {
+          "id": "e4",
+          "template_id": "melee_splash_tank",
+          "cell": [
+            7,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "双路近身溅射",
+      "enemies": [
+        {
+          "id": "e5",
+          "template_id": "melee_splash_tank",
+          "cell": [
+            7,
+            1
+          ]
+        },
+        {
+          "id": "e6",
+          "template_id": "melee_splash_tank",
+          "cell": [
+            7,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "教学演练",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "melee_splash_tank",
+          "cell": [
+            7,
+            1
+          ]
+        },
+        {
+          "id": "e2",
+          "template_id": "melee_splash_tank",
+          "cell": [
+            7,
+            3
+          ]
+        },
+        {
+          "id": "e3",
+          "template_id": "melee_splash_tank",
+          "cell": [
+            7,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "level_id": "tutorial_v2_02_archer_lanes",
+  "placements": [
+    {
+      "cell": [
+        4,
+        3
+      ],
+      "class_id": "mage",
+      "id": "p1"
+    },
+    {
+      "cell": [
+        6,
+        3
+      ],
+      "class_id": "mage",
+      "id": "p2"
+    },
+    {
+      "cell": [
+        4,
+        9
+      ],
+      "class_id": "mage",
+      "id": "p3"
+    },
+    {
+      "cell": [
+        6,
+        9
+      ],
+      "class_id": "archer",
+      "id": "p4"
+    }
+  ]
+}

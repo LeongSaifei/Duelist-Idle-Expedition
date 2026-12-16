@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "level_id": "intro_v2_07_hold_position",
+  "placements": [
+    {
+      "id": "p1",
+      "class_id": "archer",
+      "cell": [
+        3,
+        2
+      ],
+      "fixed": true
+    },
+    {
+      "id": "p2",
+      "class_id": "warrior",
+      "cell": [
+        3,
+        3
+      ]
+    }
+  ]
+}

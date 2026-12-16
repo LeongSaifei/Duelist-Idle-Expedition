@@ -1,4 +1,11 @@
 {
+  "pending.effect": "暂未接入战斗",
+  "pending.skills": "英雄专属效果暂未接入战斗，当前按职业规则行动。",
+  "pending.talents": "天赋效果暂未接入战斗，已选分支保留。",
+  "pending.weapon": "攻击加成生效，武器特效暂未接入战斗。",
+  "pending.armor": "生命和护甲加成生效，护具特效暂未接入战斗。",
+  "pending.trinket": "仅持续攻速生效，每强化两次提升一次。其余饰品效果暂未接入战斗。",
+  "pending.cleric": "治疗间隔固定，饰品效果暂未接入战斗。",
   "panel.setup.1": "职业养成",
   "panel.setup.3": "返回居所",
   "panel.setup.4": "角色",

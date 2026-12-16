@@ -1,0 +1,349 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_01_mage",
+  "name": "教学①：汇流与范围压制（法师）",
+  "description": "护卫和短弓手从小队逐波增加到密集弓群。前排牵制护卫，法师持续用范围伤害清理聚集的敌人。所有敌人均需多次法师命中，开战后不能操作。",
+  "map": {
+    "width": 11,
+    "height": 9,
+    "terrain": [
+      "...........",
+      ".....##....",
+      ".....##....",
+      "...........",
+      "...........",
+      "...........",
+      ".....##....",
+      ".....##....",
+      "..........."
+    ],
+    "deployment": [
+      "00000000000",
+      "00000000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "11100000000",
+      "00000000000",
+      "00000000000"
+    ]
+  },
+  "rules": {
+    "max_units": 4,
+    "timeout": 600.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "guard": {
+      "class_id": "warrior",
+      "name": "重装护卫",
+      "description": "生命60、伤害8、攻击间隔0.7秒、射程0.3格。",
+      "stats": {
+        "hp": 60,
+        "damage": 8,
+        "attack_interval": 0.7,
+        "range": 0.3,
+        "windup": 0,
+        "backswing": 0.15,
+        "move_speed": 0.95,
+        "radius": 0.3,
+        "projectile_speed": 0,
+        "aoe_radius": 0
+      }
+    },
+    "bow": {
+      "class_id": "archer",
+      "name": "支援弓手",
+      "description": "生命27、伤害5、攻击间隔0.7秒、射程1.6格。",
+      "stats": {
+        "hp": 27,
+        "damage": 5,
+        "attack_interval": 0.7,
+        "range": 1.6,
+        "windup": 0.15,
+        "backswing": 0.15,
+        "move_speed": 1.1,
+        "radius": 0.3,
+        "projectile_speed": 6,
+        "aoe_radius": 0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "前锋与短弓小队",
+      "enemies": [
+        {
+          "id": "e319",
+          "template_id": "guard",
+          "cell": [
+            7,
+            4
+          ]
+        },
+        {
+          "id": "e320",
+          "template_id": "bow",
+          "cell": [
+            8,
+            3
+          ]
+        },
+        {
+          "id": "e321",
+          "template_id": "bow",
+          "cell": [
+            8,
+            5
+          ]
+        },
+        {
+          "id": "e322",
+          "template_id": "bow",
+          "cell": [
+            8,
+            4
+          ]
+        },
+        {
+          "id": "e323",
+          "template_id": "bow",
+          "cell": [
+            9,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "两队弓手汇流",
+      "enemies": [
+        {
+          "id": "e324",
+          "template_id": "guard",
+          "cell": [
+            7,
+            3
+          ]
+        },
+        {
+          "id": "e325",
+          "template_id": "guard",
+          "cell": [
+            7,
+            5
+          ]
+        },
+        {
+          "id": "e326",
+          "template_id": "bow",
+          "cell": [
+            8,
+            2
+          ]
+        },
+        {
+          "id": "e327",
+          "template_id": "bow",
+          "cell": [
+            8,
+            3
+          ]
+        },
+        {
+          "id": "e328",
+          "template_id": "bow",
+          "cell": [
+            8,
+            5
+          ]
+        },
+        {
+          "id": "e329",
+          "template_id": "bow",
+          "cell": [
+            8,
+            6
+          ]
+        },
+        {
+          "id": "e330",
+          "template_id": "bow",
+          "cell": [
+            8,
+            4
+          ]
+        },
+        {
+          "id": "e331",
+          "template_id": "bow",
+          "cell": [
+            9,
+            4
+          ]
+        },
+        {
+          "id": "e332",
+          "template_id": "bow",
+          "cell": [
+            10,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "护卫与支援弓群",
+      "enemies": [
+        {
+          "id": "e301",
+          "template_id": "guard",
+          "cell": [
+            7,
+            3
+          ]
+        },
+        {
+          "id": "e302",
+          "template_id": "guard",
+          "cell": [
+            7,
+            4
+          ]
+        },
+        {
+          "id": "e303",
+          "template_id": "guard",
+          "cell": [
+            7,
+            5
+          ]
+        },
+        {
+          "id": "e304",
+          "template_id": "bow",
+          "cell": [
+            8,
+            2
+          ]
+        },
+        {
+          "id": "e305",
+          "template_id": "bow",
+          "cell": [
+            8,
+            3
+          ]
+        },
+        {
+          "id": "e306",
+          "template_id": "bow",
+          "cell": [
+            8,
+            5
+          ]
+        },
+        {
+          "id": "e307",
+          "template_id": "bow",
+          "cell": [
+            8,
+            6
+          ]
+        },
+        {
+          "id": "e308",
+          "template_id": "bow",
+          "cell": [
+            9,
+            2
+          ]
+        },
+        {
+          "id": "e309",
+          "template_id": "bow",
+          "cell": [
+            9,
+            3
+          ]
+        },
+        {
+          "id": "e310",
+          "template_id": "bow",
+          "cell": [
+            9,
+            5
+          ]
+        },
+        {
+          "id": "e311",
+          "template_id": "bow",
+          "cell": [
+            9,
+            6
+          ]
+        },
+        {
+          "id": "e312",
+          "template_id": "bow",
+          "cell": [
+            10,
+            2
+          ]
+        },
+        {
+          "id": "e313",
+          "template_id": "bow",
+          "cell": [
+            10,
+            3
+          ]
+        },
+        {
+          "id": "e314",
+          "template_id": "bow",
+          "cell": [
+            10,
+            5
+          ]
+        },
+        {
+          "id": "e315",
+          "template_id": "bow",
+          "cell": [
+            10,
+            6
+          ]
+        },
+        {
+          "id": "e316",
+          "template_id": "bow",
+          "cell": [
+            8,
+            4
+          ]
+        },
+        {
+          "id": "e317",
+          "template_id": "bow",
+          "cell": [
+            9,
+            4
+          ]
+        },
+        {
+          "id": "e318",
+          "template_id": "bow",
+          "cell": [
+            10,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

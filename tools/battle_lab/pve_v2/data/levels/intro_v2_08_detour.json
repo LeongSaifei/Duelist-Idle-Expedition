@@ -1,0 +1,109 @@
+{
+  "schema_version": 2,
+  "id": "intro_v2_08_detour",
+  "name": "入门 08 · 看着近，走起来远",
+  "description": "前两波分别熟悉南口哨兵和墙后弓手，最后一波两名弓手同时出现。重弓手隔着墙也能射击。往南口附近布阵能缩短第一段路，避免开局在墙边挨太多箭。",
+  "map": {
+    "width": 8,
+    "height": 7,
+    "terrain": [
+      "...#....",
+      "...#....",
+      "...#....",
+      "...#....",
+      "...#....",
+      "........",
+      "........"
+    ],
+    "deployment": [
+      "00000000",
+      "01100000",
+      "01100000",
+      "01100000",
+      "01100000",
+      "00000000",
+      "00000000"
+    ]
+  },
+  "rules": {
+    "max_units": 1,
+    "timeout": 600,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "bow": {
+      "name": "墙后重弓手",
+      "class_id": "archer",
+      "stats": {
+        "hp": 80,
+        "damage": 20,
+        "range": 2.5
+      }
+    },
+    "lower": {
+      "name": "南口哨兵",
+      "class_id": "archer",
+      "stats": {
+        "hp": 80,
+        "damage": 13,
+        "range": 2.5
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "南口哨兵",
+      "enemies": [
+        {
+          "id": "e3",
+          "template_id": "lower",
+          "cell": [
+            1,
+            5
+          ],
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "墙后弓手",
+      "enemies": [
+        {
+          "id": "e4",
+          "template_id": "bow",
+          "cell": [
+            4,
+            1
+          ],
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "比较实际追击距离",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "bow",
+          "cell": [
+            4,
+            1
+          ],
+          "fixed": true
+        },
+        {
+          "id": "e2",
+          "template_id": "lower",
+          "cell": [
+            1,
+            5
+          ],
+          "fixed": true
+        }
+      ]
+    }
+  ]
+}

@@ -452,6 +452,9 @@ static func _solve_attack(
 		var cursor := 0
 		if heap_eligible:
 			_heapify_candidate_indices(anchor_indices, lower_by_vertex)
+		elif t.has_method("_sort_candidate_indices"):
+			# Allow deterministic terrain variants to break equal bounds by vertex ID.
+			t._sort_candidate_indices(anchor_indices, lower_by_vertex)
 		else:
 			_sort_candidate_indices(anchor_indices, lower_by_vertex)
 		# ONE processing loop for both queues.  Neither returns on the first

@@ -157,6 +157,7 @@ def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> li
         ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_perf_budget", "architecture/test_perf_budget", r"PERF_BUDGET_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_expedition_dual_roster", "gameplay/test_expedition_dual_roster", f"RESULT: {CHECKS}$"),
+        ("test_v2_campaign", "gameplay/test_v2_campaign", f"RESULT: {CHECKS}$"),
         ("test_settings_redesign", "ui/shared/test_settings_redesign", f"RESULT: {CHECKS} \\(headless\\)$"),
         ("test_offline_receipt", "ui/camp/test_offline_receipt", f"OFFLINE_RECEIPT: {CHECKS} \\(headless\\)$"),
         ("test_camp_management_ui", "ui/camp/test_camp_management_ui", f"CAMP_MANAGEMENT_UI: {CHECKS} \\(headless\\)$"),

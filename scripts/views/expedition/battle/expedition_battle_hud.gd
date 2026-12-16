@@ -811,6 +811,7 @@ static func _sync_deploy_bench(host: Control, snapshot: Dictionary) -> void:
 		if not entry is Dictionary:
 			continue
 		var card  := DeployBenchCard.new(host._library, entry, host._motion_enabled)
+		card.fixed_requested.connect(func(hid: String): host.deployment_fixed_requested.emit(hid))
 		card.quick_deploy_requested.connect(func(hid: String):
 			host.sound_requested.emit("plaque_tap", -15.0)
 			host.deployment_bench_quick_requested.emit(hid))
@@ -880,6 +881,10 @@ static func _sync_playback_speed(host: Control, snapshot: Dictionary) -> void:
 
 
 static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionary) -> void:
+	if _unchanged_combat_hud(host, snapshot, previous):
+		host.wave_bar.value = clampf(float(snapshot.get("progress", 0.0)), 0.0, 1.0) * 100.0
+		_sync_camera_reset_state(host)
+		return
 	_apply_battle_palette(host, snapshot.get("map", {}))
 	var expedition_team := int(snapshot.get("team", 0))
 	host.team_flag.texture = UIIcons.team_banner(expedition_team, TEAM_FLAG_SIZE)
@@ -919,7 +924,8 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		if host.deploy_action_dock != null:
 			host.deploy_action_dock.visible = true
 		host.abort_button.visible = true
-		host.abort_button.disabled = pcount <= 0
+		var deployment_error := String(snapshot.get("deployment_error", ""))
+		host.abort_button.disabled = pcount <= 0 or not deployment_error.is_empty()
 		if host.pause_redeploy_button != null:
 			host.pause_redeploy_button.visible = false
 		if phase_changed:
@@ -934,8 +940,8 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 			host.deploy_dock.visible = true
 			var fixed_cells: Array = snapshot.get("fixed_cells", [])
 			if host.deploy_hint_label != null:
-				host.deploy_hint_label.visible = not fixed_cells.is_empty()
-				UI.set_copy(host.deploy_hint_label, GameText.battle_ui("expedition_battle_hud.update_hud.host_deploy_hint_label_text"))
+				host.deploy_hint_label.visible = not fixed_cells.is_empty() or not deployment_error.is_empty()
+				UI.set_copy(host.deploy_hint_label, deployment_error if not deployment_error.is_empty() else GameText.battle_ui("expedition_battle_hud.update_hud.host_deploy_hint_label_text"))
 			_sync_deploy_bench(host, snapshot)
 		_refresh_inspect_card(host)
 		return
@@ -1232,3 +1238,23 @@ static func settlement_cue(settlement: Dictionary, won: bool) -> String:
 		"timeout": return "timeout_drum"
 		"wipe": return "wipe_drum"
 		_: return "defeat_drum"
+
+## Ordinary movement or attack edges do not change the party panel or commands.
+static func _unchanged_combat_hud(host: Control, snap: Dictionary, prev: Dictionary) -> bool:
+	if not snap.get("core_v2", false) or not prev.get("core_v2", false) or not snap.get("active", false):
+		return false
+	if snap.get("paused", false) or snap.get("wave_pause", false) or float(snap.get("wave_seconds", 0.0)) - float(snap.get("wave_elapsed", 0.0)) <= 5.0:
+		return false
+	if host.unit_inspect_card != null and host.unit_inspect_card.visible:
+		return false
+	for key in ["stage_id", "encounter_id", "team", "paused", "playback_speed", "wave", "wave_pause", "active", "dual_active"]:
+		if snap.get(key) != prev.get(key):
+			return false
+	var units: Array = snap.units
+	var old: Array = prev.units
+	if units.size() != old.size():
+		return false
+	for i in units.size():
+		if units[i].id != old[i].id or units[i].hp != old[i].hp or units[i].max_hp != old[i].max_hp:
+			return false
+	return true

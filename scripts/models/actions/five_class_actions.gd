@@ -1,5 +1,6 @@
 extends RefCounted
 ## 复核报价，执行职业养成、招募、装备与营地操作。
+const CoreSwitch = preload("res://scripts/models/expedition/core_switch.gd")
 const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
 const Stock = preload("res://scripts/models/camp/camp_resources.gd")
 const ACTIONS: Array[String] = ["five_gather","five_exchange","five_first","five_buy","five_direct","five_refresh","five_tech","five_ult","five_break","five_refund","five_path","five_guard","five_build","five_train","five_untrain","five_oil","five_apply","five_decor","five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock"]
@@ -100,6 +101,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 					gold = int(Rules.book.breakthrough.gold[index])
 					materials.dust = int(Rules.book.breakthrough.dust[index])
 				"five_tech","five_ult":
+					if CoreSwitch.enabled(): return fail(GameText.five_class("pending.effect"), "pending")
 					var skill:=action.trim_prefix("five_")
 					index=int(d[skill])
 					if index>=5: return fail(GameText.five_class("action.resolve.17"),"max")
@@ -192,6 +194,16 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 	var raw: String = Rules.book.materials.slots[slot]
 	var factor := int(Rules.book.materials.recipe_factor[raw])
 	var recipe: Dictionary = Rules.book.gear_recipe
+	if slot == "trinket" and CoreSwitch.enabled():
+		# Gifts also consume a unique stage reward. Free inventory management stays available.
+		var target_style := -1
+		match action:
+			"five_craft", "five_gift":
+				if uid.is_valid_int(): target_style = int(uid)
+			"five_upgrade": target_style = int(item.get("style", -1))
+			"five_enhance": target_style = int(f.inventory.get(equipped, {}).get("style", -1))
+		if target_style >= 0 and (target_style != 1 or Rules.job(id) == "cleric"):
+			return fail(GameText.five_class("pending.effect"), "pending")
 	match action:
 		"five_craft","five_gift":
 			if not uid.is_valid_int(): return fail(GameText.five_class("action.gear_action.2"))

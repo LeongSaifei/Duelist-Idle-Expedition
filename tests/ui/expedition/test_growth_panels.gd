@@ -11,6 +11,7 @@ const Game = preload("res://scenes/ui/game_view.tscn")
 
 
 func run(tree: SceneTree, check: Callable) -> void:
+	check_class_growth(check)
 	var game := Game.instantiate()
 	tree.root.add_child(game)
 	await tree.process_frame
@@ -775,3 +776,52 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(hall.current_floor == 1, "ResidenceHallStage debounces rapid mouse-wheel ticks so one flick moves exactly one floor")
 	game.queue_free()
 	await tree.process_frame
+
+func check_class_growth(check: Callable) -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	var model := ClassModel.new()
+	model.state.gold = 10000
+	model.state.materials.dust = 1000
+	model.state.materials.iron = 1000
+	model.state.materials.hide = 1000
+	var f: Dictionary = model.state.five_class
+	var d: Dictionary = f.members.rogue
+	model.grant_team_xp(0, 100000)
+	check.call(d.tech == 1 and d.ult == 1, "growth: free skill unlocks")
+	if not model.class_snapshot().core_enabled:
+		check.call(model.execute("five_tech", "rogue").ok, "growth: legacy upgrades")
+		return
+	d.tech = 2
+	d.spent.tech = 100
+	d.paths = [1, 0]
+	var uid := ClassModel.Rules.new_item(f, "trinket", 0, 0, "rogue")
+	d.items.trinket = uid
+	f.buildings.forge = 2
+	d.enhance.trinket = 1
+	model.restore_state(model.state.duplicate(true))
+	d = model.state.five_class.members.rogue
+	check.call(d.tech == 2 and d.spent.tech == 100 and d.paths == [1, 0] and d.enhance.trinket == 1,
+		"growth: retain paid skills, paths and enhancement on restore")
+	var before: Dictionary = model.state.duplicate(true)
+	for pair: Array in [
+		["five_tech", "rogue"], ["five_ult", "rogue"],
+		["five_craft", "rogue@trinket@2"], ["five_gift", "rogue@trinket@0@5"],
+		["five_upgrade", "rogue@trinket@" + uid], ["five_enhance", "rogue@trinket"],
+		["five_craft", "cleric@trinket@1"],
+	]:
+		check.call(model.availability(pair[0], pair[1]).code == "five.pending", "growth: disabled " + pair[0])
+		check.call(not model.execute(pair[0], pair[1]).ok, "growth: reject " + pair[0])
+	check.call(model.state == before, "growth: no side effects on refused purchases")
+	check.call(model.execute("five_refund", "rogue@tech").ok and d.tech == 1 and model.state.gold == 10080, "growth: explicit refund")
+	for slot: String in ["weapon", "armor", "trinket"]:
+		var target := "rogue@" + slot
+		var made: Dictionary = model.execute("five_craft", target + "@1")
+		check.call(made.ok, "growth: craft " + slot)
+		if made.ok:
+			check.call(model.execute("five_wear", target + "@" + made.uid).ok, "growth: wear " + slot)
+			check.call(model.execute("five_enhance", target).ok, "growth: enhance " + slot)
+
+	var base: Dictionary = before.roster[0].five
+	var current: Dictionary = model.state.roster[0].five
+	check.call(current.atk > base.atk and current.hp > base.hp and current.def > base.def and current.interval < base.interval,
+		"growth: retain attack, health, armor and speed bonuses")

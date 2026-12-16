@@ -396,8 +396,18 @@ static func hero_visual_id(hero_id: String, archetype: String, slots: Dictionary
 	return Data.visual_of(archetype) if visual.is_empty() else visual
 
 
+# Authored stage numbers (one-based). Shared by preview and formal waves only.
+const V2_HP_BY_STAGE := {
+	1: 0.70, 2: 0.70, 5: 0.70,
+	6: 0.65, 7: 0.65, 8: 0.65, 9: 0.65, 11: 0.65, 12: 0.65, 16: 0.65, 17: 0.65,
+	21: 0.60, 26: 0.60,
+}
+const CoreSwitch = preload("res://scripts/models/expedition/core_switch.gd")
+
 static func hero_class_id(hero_id: String, roster: Array, slots: Dictionary = {}) -> String:
 	var arch := hero_archetype(hero_id, roster, slots)
+	if CoreSwitch.enabled() and _member(roster, hero_id).has("five"):
+		return "priest" if arch == "cleric" else StatMapper.battle_class(arch)
 	return StatMapper.battle_class(arch, hero_visual_id(hero_id, arch, slots))
 
 
@@ -409,6 +419,8 @@ static func smart_default_placements(map_data: Dictionary, party: Array, roster:
 	var all_cells: Array[Vector2i] = info.all
 	var fixed_cells: Array[Vector2i] = info.fixed
 	if all_cells.is_empty():
+		if CoreSwitch.enabled():
+			return out
 		for i in mini(party.size(), SLOTS.size()):
 			out[String(party[i])] = SLOTS[i]
 		return out
@@ -441,7 +453,7 @@ static func smart_default_placements(map_data: Dictionary, party: Array, roster:
 			return da < db
 		return a.y < b.y)
 	ranged_candidates.append_array(back_sorted)
-	for i in mini(party.size(), SLOTS.size()):
+	for i in party.size():
 		var hid := String(party[i])
 		var cid := hero_class_id(hid, roster, slots)
 		var pool := ranged_candidates if is_ranged_class(cid) else melee_candidates
@@ -467,7 +479,7 @@ static func resolve_placements(map_data: Dictionary, party: Array, roster: Array
 	var out := {}
 	var taken := {}
 	var active_ids: Array[String] = []
-	for i in mini(party.size(), SLOTS.size()):
+	for i in party.size():
 		active_ids.append(String(party[i]))
 	for hid in active_ids:
 		if not saved.has(hid):
@@ -512,7 +524,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 	var ally_names := {}
 	var total_level := 0
 	var count := 0
-	for i in mini(party.size(), SLOTS.size()):
+	for i in party.size():
 		var hid := String(party[i])
 		var member := _member(roster, hid)
 		if not member.is_empty():
@@ -524,14 +536,16 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 				total_level += int(m.get("level", 1))
 				count += 1
 	var avg_level := float(total_level) / float(maxi(1, count))
-	for i in mini(party.size(), SLOTS.size()):
+	for i in party.size():
 		var hid := String(party[i])
 		var member := _member(roster, hid)
 		var arch := hero_archetype(hid, roster, slots)
 		var visual := hero_visual_id(hid, arch, slots)
-		var cid := StatMapper.battle_class(arch, visual)
+		var cid := hero_class_id(hid, roster, slots)
 		var def := StatMapper.expedition_definition(arch, member, visual, unit_mods.get(hid, {}))
-		var cell: Vector2i = resolved.get(hid, SLOTS[i])
+		if CoreSwitch.enabled():
+			def.merge(V2Setup._stats(member, arch, unit_mods.get(hid, {})), true)
+		var cell: Vector2i = resolved.get(hid, SLOTS[i % SLOTS.size()])
 		var hero_name := Data.visual_name(visual, String(Data.hero(arch).get("name", hid)))
 		var job_name := String(Data.hero(arch).get("job", cid))
 		var uid := "p%d" % i
@@ -620,7 +634,97 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 	return snap
 
 
-func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, custom_placements: Dictionary = {}, slots: Dictionary = {}, unit_mods: Dictionary = {}, supply_options: Dictionary = {}) -> Array[String]:
+const Session = preload("res://scripts/battle_core/pve_v2/v2_session.gd")
+const V2Setup = preload("res://scripts/models/expedition/v2_setup.gd")
+var _play: Session
+var _setup := {}
+var _frame := {}
+var _heals: Array[Dictionary] = []
+var _falls: Array[Dictionary] = []
+var runtime_error := ""
+var _underflows := 0
+var _stage_labels := {}
+
+
+func underflows() -> int:
+	return _play.underflows() if _play != null else _underflows
+
+
+func close() -> void:
+	if _play != null:
+		_underflows = _play.underflows()
+		_play.close()
+		_play = null
+
+
+func _install_wave() -> void:
+	_wave = int(_frame.wave_index) - 1
+	_visuals.clear()
+	_bosses.clear()
+	_unit_meta.clear()
+	_hits.clear()
+	_damage_popups.clear()
+	_heals.clear()
+	_falls.clear()
+	_swings.clear()
+	_swing_ticks.clear()
+	for row: Dictionary in _setup.placements + _setup.waves[_wave].enemies:
+		var uid := String(row.id)
+		var visual := String(row.visual)
+		_visuals[uid] = visual
+		var meta: Dictionary = row.stats.duplicate()
+		meta.erase("hp")
+		meta["max_hp"] = row.stats.hp
+		meta["class_id"] = row.class_id
+		_unit_meta[uid] = meta
+		if row.has("hero_id"):
+			var hid := String(row.hero_id)
+			var member := _member(_roster, hid)
+			var hero := Data.hero(hero_archetype(hid, _roster, _slots))
+			meta.merge({"hero_id": hid, "name": Data.visual_name(visual, String(hero.get("name", hid))),
+				"job": hero.get("job", row.class_id), "level": member.level, "gear_level": member.get("gear", 0)})
+			if not _stats.has(uid):
+				_stats[uid] = {"unit_id": uid, "hero_id": hid, "visual": visual,
+					"damage_dealt": 0.0, "damage_taken": 0.0, "fallen_wave": -1,
+					"healing": 0.0, "kills": 0, "deaths": 0}
+		else:
+			if row.is_boss:
+				_bosses[uid] = true
+			meta["name"] = Data.visual_name(visual, visual)
+			_codex_seen.append(visual)
+
+
+func _tick_v2(delta: float) -> void:
+	var events := _play.advance(delta)
+	if _play.get_status() == "error":
+		runtime_error = str(_play.get_errors())
+		close()
+		_stage = -1
+		return
+	_frame = _play.playback_snapshot(true)
+	if int(_frame.wave_index) != _wave + 1:
+		_install_wave()
+	_elapsed = float(_frame.total_time)
+	_wave_elapsed = float(_frame.wave_active_time)
+	_pause = float(_frame.wait_remaining) if _frame.phase == "reorganize" else 0.0
+	_consume_events(events)
+	if _play.get_status() == "finished":
+		var victory := _play.get_result() == "victory"
+		_mutual = victory
+		for unit: Dictionary in _frame.units:
+			if unit.team == "red" and unit.hp > 0:
+				_mutual = false
+		_finish("victory" if victory else "defeat")
+		close()
+
+
+func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, custom_placements: Dictionary = {}, slots: Dictionary = {}, unit_mods: Dictionary = {}, supply_options: Dictionary = {}, fixed: Dictionary = {}) -> Array[String]:
+	close()
+	_stage = -1
+	_sim = null
+	_frame = {}
+	_setup = {}
+	runtime_error = ""
 	var errors: Array[String] = []
 	if stage_index < 0 or stage_index >= total_stages():
 		errors.append(GameText.battle_ui("expedition_provider.stage_gate.reason"))
@@ -635,10 +739,13 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 	if not errors.is_empty():
 		return errors
 	_stage = stage_index
+	_underflows = 0
+	_stage_labels = {"name": stage_name_at(_stage), "id": stage_id_at(_stage),
+		"reward": reward_for(_stage, true), "waves": wave_count(_stage)}
 	_stage_map = stage_map
 	_party = party.duplicate()
 	_roster = roster.duplicate(true)
-	_class_combat = ClassCombat.new() if _member(_roster,String(_party[0])).has("five") else null
+	_class_combat = ClassCombat.new() if not CoreSwitch.enabled() and _member(_roster,String(_party[0])).has("five") else null
 	_unit_mods = unit_mods.duplicate(true) if unit_mods is Dictionary else {}
 	_slots = slots.duplicate(true)
 	_custom_placements = resolve_placements(_stage_map, _party, _roster, _slots, custom_placements) if not custom_placements.is_empty() else {}
@@ -663,6 +770,21 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 	_stats.clear()
 	_codex_seen.clear()
 	_codex_defeated.clear()
+	if CoreSwitch.enabled():
+		var cells := custom_placements if not custom_placements.is_empty() else smart_default_placements(stage_map, party, roster, slots)
+		_setup = V2Setup.build(stage_index, party, roster, random_seed, cells, slots, unit_mods, fixed)
+		if not _setup.ok:
+			_stage = -1
+			return _setup.errors
+		_play = Session.new()
+		errors = _play.begin(_setup)
+		if not errors.is_empty():
+			close()
+			_stage = -1
+			return errors
+		_frame = _play.playback_snapshot(true)
+		_install_wave()
+		return errors
 	var started := _start_wave(0, random_seed)
 	if not started.is_empty():
 		_stage = -1
@@ -670,7 +792,7 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 
 
 func active() -> bool:
-	return _stage >= 0 and not _finished and (_sim != null or _pause > 0.0)
+	return _stage >= 0 and not _finished and (_play != null or _sim != null or _pause > 0.0)
 
 
 func finished() -> bool:
@@ -703,6 +825,14 @@ func tick(delta: float) -> void:
 		if float(_damage_popups[i]["life"]) <= 0.0:
 			_damage_popups.remove_at(i)
 	if _finished:
+		return
+	for effects: Array in [_heals, _falls]:
+		for i in range(effects.size() - 1, -1, -1):
+			effects[i].life -= budget
+			if effects[i].life <= 0:
+				effects.remove_at(i)
+	if _play != null:
+		_tick_v2(budget)
 		return
 	_elapsed += budget
 	if _pause > 0.0:
@@ -880,13 +1010,30 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 
 
 func _drain() -> void:
-	for event in _sim.drain_events():
+	_consume_events(_sim.drain_events())
+
+
+func _consume_events(events: Array) -> void:
+	for event: Dictionary in events:
 		var kind := String(event.get("type", event.get("kind", "")))
-		if kind == "damage":
+		if kind == "heal" and _play != null:
+			var src := String(event.get("source_id", ""))
+			var amount := float(event.get("amount", 0.0))
+			if _stats.has(src):
+				_stats[src].healing += amount
+			if amount > 0:
+				_damage_serial += 1
+				var heal := event.duplicate()
+				heal.merge({"serial": _damage_serial, "life": DAMAGE_POPUP_LIFE, "duration": DAMAGE_POPUP_LIFE,
+					"from": event.get("source_position", event.get("position", Vector2.ZERO))})
+				_heals.append(heal)
+		elif kind == "damage":
 			var amount := maxf(0.0, float(event.get("amount", 0.0)))
 			var src := String(event.get("source_id", ""))
 			var dst := String(event.get("target_id", ""))
 			if _stats.has(src):
+				if _play != null and event.get("lethal", false) and amount > 0:
+					_stats[src].kills += 1
 				_stats[src]["damage_dealt"] = float(_stats[src]["damage_dealt"]) + amount
 			if _stats.has(dst):
 				_stats[dst]["damage_taken"] = float(_stats[dst]["damage_taken"]) + amount
@@ -910,6 +1057,15 @@ func _drain() -> void:
 			_events.append(event)
 			if kind == "death":
 				var victim := String(event.get("unit_id", event.get("id", "")))
+				if _play != null:
+					if _stats.has(victim):
+						_stats[victim].deaths += 1
+					_damage_serial += 1
+					var fall: Dictionary = _unit_meta.get(victim, {}).duplicate()
+					fall.merge({"id": victim, "team": event.team, "position": event.position,
+						"visual": _visuals.get(victim, ""), "boss": _bosses.has(victim),
+						"hp": 0, "phase": "dead", "serial": _damage_serial, "life": 0.5}, true)
+					_falls.append(fall)
 				for pi in range(_damage_popups.size() - 1, -1, -1):
 					if String(_damage_popups[pi].get("target_id", "")) == victim:
 						_damage_popups[pi]["lethal"] = true
@@ -972,20 +1128,23 @@ func attack_serial() -> int:
 
 func windup_ids() -> Array[String]:
 	var ids: Array[String] = []
+	for unit: Dictionary in _frame.get("units", []):
+		if unit.get("phase") == "windup":
+			ids.append(unit.id)
 	return _sim.windup_ids() if _sim != null else ids
 
 
 func snapshot() -> Dictionary:
-	var waves := wave_count(_stage)
+	var waves := int(_stage_labels.get("waves", 0))
 	var base := {"active": active(), "stage": _stage, "wave": _wave, "waves": waves,
 		"elapsed": _elapsed, "finished": _finished, "result": _result,
 		# 同归于尽打下来的关：结算要显示成"惨胜"，成就系统据此判定。
 		"mutual": _mutual,
-		"reward": reward_for(_stage, true) if _stage >= 0 else {},
+		"reward": _stage_labels.reward.duplicate() if _stage >= 0 else {},
 		# 地图原样交出去：界面要照 deployment 画部署带、照 terrain 画墙与固定位。
 		"map": _stage_map.duplicate(true),
-		"stage_id": stage_id_at(_stage) if _stage >= 0 else "",
-		"stage_name": stage_name_at(_stage) if _stage >= 0 else "",
+		"stage_id": _stage_labels.id if _stage >= 0 else "",
+		"stage_name": _stage_labels.name if _stage >= 0 else "",
 		"region": region_of(maxi(0, _stage)), "stage_no": stage_of(maxi(0, _stage)),
 		"duel": is_duel(_stage) if _stage >= 0 else false,
 		# 首领的名字（古树守望者 / 琥珀石像 / 星陨看守者），结算与 HUD 用它。
@@ -1002,12 +1161,16 @@ func snapshot() -> Dictionary:
 		"damage_popups": _damage_popups.duplicate(true),
 		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
 		"swings": _swings.duplicate(), "swing_ticks": _swing_ticks.duplicate()}
-	if _sim == null:
+	if not _frame.is_empty():
+		base.merge({"core_v2": true, "wave_seconds": 600.0, "wave_elapsed": _elapsed,
+			"wave_active_time": _wave_elapsed, "wave_pause_total": 2.0, "wave_fade": _frame.fade,
+			"falls": _falls.duplicate(true), "heals": _heals.duplicate(true), "reason": _frame.reason}, true)
+	elif _sim == null:
 		base["units"] = []
 		base["projectiles"] = []
 		return base
-	var snap: Dictionary = _sim.snapshot()
-	var units: Array = snap.get("units", [])
+	var snap: Dictionary = _sim.snapshot() if _frame.is_empty() else _frame
+	var units: Array = snap.get("units", []).duplicate(true)
 	for unit in units:
 		var id := String(unit.get("id", ""))
 		# 战斗核心不认识美术，交给界面渲染时补一个 visual 字段。
@@ -1015,13 +1178,17 @@ func snapshot() -> Dictionary:
 		# 首领标记：界面据此放大贴图、把血条换成金色。
 		unit["boss"] = _bosses.has(id)
 		var meta: Dictionary = _unit_meta.get(id, {})
-		for mk in meta:
-			if not unit.has(mk) or (meta[mk] is String and not String(meta[mk]).is_empty()):
-				unit[mk] = meta[mk]
+		# Simulation owns dynamic fields. The wave metadata adds display-only keys.
+		if not _frame.is_empty():
+			unit.merge(meta)
+		else:
+			for mk in meta:
+				if not unit.has(mk) or (meta[mk] is String and not String(meta[mk]).is_empty()):
+					unit[mk] = meta[mk]
 	if _finished and _result == "defeat":
 		base["defeat_reason"] = _defeat_reason(units)
 	base["units"] = units
-	base["projectiles"] = snap.get("projectiles", [])
+	base["projectiles"] = snap.get("projectiles", []).duplicate(true)
 	for shot: Dictionary in base.projectiles:
 		shot["source_visual"] = _visuals.get(shot.get("source_id", ""), "")
 	return base
@@ -1054,6 +1221,8 @@ static func encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary
 	var hp_scale := float(enemy.get("hp", 1.0)) * (1.0 + LEVEL_HP_STEP * steps) * scale * ENEMY_HP_TUNE * pow(WAVE_HP_DECAY, wave_index)
 	var damage_scale := float(enemy.get("dmg", 1.0)) * (1.0 + LEVEL_DMG_STEP * steps) * scale * ENEMY_DMG_TUNE
 	result.hp *= maxf(0.1, hp_scale)
+	if CoreSwitch.enabled():
+		result.hp *= float(V2_HP_BY_STAGE.get(stage_index + 1, 1.0))
 	result.damage *= maxf(0.1, damage_scale)
 	return result
 

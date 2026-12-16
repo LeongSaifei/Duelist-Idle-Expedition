@@ -106,10 +106,16 @@ func _run() -> void:
 		_test_migration()
 		_test_saves()
 	if _want_suite(selected, "expedition"):
+		# These fixtures pin the original numeric ladder, direct tick loop,
+		# partial synthetic roster and per-wave timeout. Run them on that engine.
+		# The separately wired test_v2_campaign exercises the default worker.
+		var prior_core := OS.get_environment("DUELIST_BATTLE_CORE")
+		OS.set_environment("DUELIST_BATTLE_CORE", "legacy")
 		_test_expedition()
 		_test_expedition_ladder()
-		_test_battle_sync()
 		_test_battle_feedback()
+		OS.set_environment("DUELIST_BATTLE_CORE", prior_core)
+		_test_battle_sync()
 		_test_battle_animation()
 		_test_expedition_payout()
 		_test_expedition_abort()
@@ -2746,8 +2752,8 @@ func _test_expedition_deployment() -> void:
 	check(bool(recall_one.ok) and model.party_of(0) == ["knight", "ranger"] and not provider._deploy_cells.has("knight"),
 		"deploy: recalling a deployed hero stages them on the bench while preserving current-team membership")
 	var recall_last := provider.recall_deployed_hero("ranger")
-	check(not bool(recall_last.ok) and provider._deploy_cells.has("ranger"),
-		"deploy: team one preserves at least one deployed hero on the board")
+	check(bool(recall_last.ok) and provider._deploy_cells.is_empty() and not provider.can_start(0, true).ok,
+		"deploy: team one may recall the last hero but cannot start with missing members")
 	var foreign_res := provider.deploy_bench_hero("cleric", provider._deploy_cells.get("ranger", Vector2i(0, 2)))
 	check(not bool(foreign_res.ok) and model.party_of(0) == ["knight", "ranger"],
 		"deploy: heroes outside the current team cannot be deployed from the in-stage bench")

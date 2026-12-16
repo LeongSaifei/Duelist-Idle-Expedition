@@ -1,0 +1,96 @@
+{
+  "schema_version": 2,
+  "id": "tutorial_v2_00_targeting",
+  "name": "教学：谁先吸引火力（索敌）",
+  "description": "外围两层可部署，最多2人。让坦克起手比战士更靠近中央弓手，先锁定承伤，再由战士输出。敌人开火后，只要原目标存活且仍在射程内便保持攻击；等距按方向角选敌。敌人可移动。",
+  "map": {
+    "width": 7,
+    "height": 7,
+    "terrain": [
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      "......."
+    ],
+    "deployment": [
+      "1111111",
+      "1111111",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1111111",
+      "1111111"
+    ]
+  },
+  "rules": {
+    "max_units": 2,
+    "timeout": 600.0,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "central_archer": {
+      "class_id": "archer",
+      "name": "中央精英弓手",
+      "description": "单体远程，每1秒攻击一次，伤害35；可移动，非固定点位。",
+      "stats": {
+        "hp": 300,
+        "damage": 35,
+        "attack_interval": 1.0,
+        "range": 3.2,
+        "windup": 0.2,
+        "backswing": 0.15,
+        "move_speed": 1.5,
+        "radius": 0.3,
+        "projectile_speed": 7.0,
+        "aoe_radius": 0.0
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "观察起手索敌",
+      "enemies": [
+        {
+          "id": "e2",
+          "template_id": "central_archer",
+          "cell": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "维持承伤站位",
+      "enemies": [
+        {
+          "id": "e3",
+          "template_id": "central_archer",
+          "cell": [
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "承伤与输出",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "central_archer",
+          "cell": [
+            3,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

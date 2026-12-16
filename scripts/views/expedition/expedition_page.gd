@@ -53,6 +53,7 @@ signal battle_speed_requested(speed: float)
 signal deployment_move_requested(hero_id: String, cell: Vector2i)
 signal deployment_bench_drop_requested(hero_id: String, cell: Vector2i)
 signal deployment_bench_quick_requested(hero_id: String)
+signal deployment_fixed_requested(hero_id: String)
 signal deployment_recall_requested(hero_id: String)
 signal deployment_reset_requested
 signal deployment_confirm_requested
@@ -372,6 +373,7 @@ func _build_battle_layer() -> void:
 	battle_layer.deployment_move_requested.connect(func(hero_id: String, cell: Vector2i): deployment_move_requested.emit(hero_id, cell))
 	battle_layer.deployment_bench_drop_requested.connect(func(hero_id: String, cell: Vector2i): deployment_bench_drop_requested.emit(hero_id, cell))
 	battle_layer.deployment_bench_quick_requested.connect(func(hero_id: String): deployment_bench_quick_requested.emit(hero_id))
+	battle_layer.deployment_fixed_requested.connect(func(hero_id: String): deployment_fixed_requested.emit(hero_id))
 	battle_layer.deployment_recall_requested.connect(func(hero_id: String): deployment_recall_requested.emit(hero_id))
 	battle_layer.deployment_reset_requested.connect(func(): deployment_reset_requested.emit())
 	battle_layer.deployment_confirm_requested.connect(func(): deployment_confirm_requested.emit())
@@ -939,6 +941,11 @@ func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	if battle_layer==null:return
 	# 空的快照 = 这一队回地图了（撤退 / 结算后返回），标签跟着消失。
 	var previously_fighting := is_team_fighting(team_index)
+	var prior: Dictionary = team_snaps.get(team_index, {})
+	var continuing: bool = bool(snapshot.get("core_v2", false)) and previously_fighting and TeamStatus.is_fighting(snapshot) \
+		and prior.get("encounter_id") == snapshot.get("encounter_id") and prior.get("stage_id") == snapshot.get("stage_id") \
+		and prior.get("wave") == snapshot.get("wave") and prior.get("paused") == snapshot.get("paused") \
+		and prior.get("playback_speed") == snapshot.get("playback_speed") and prior.get("wave_pause") == snapshot.get("wave_pause")
 	if snapshot.is_empty():
 		team_snaps.erase(team_index)
 	else:
@@ -949,9 +956,17 @@ func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	team_status_changed.emit(team_index, snapshot)
 	if is_instance_valid(dual_roster) and dual_roster.visible:
 		dual_roster.present_team_status(team_index, snapshot)
+	if continuing:
+		# No phase or tab change. The board owns its own motion, effects and HUD.
+		if viewing_team == team_index:
+			battle_layer.set_snapshot(snapshot)
+		return
 	_refresh_tabs()
 	if viewing_team >= 0 and not team_snaps.has(viewing_team):
 		viewing_team = -1
+	elif team_index != viewing_team and previously_fighting and is_team_fighting(team_index):
+		# Keep the latest background frame for tab switches without replaying the visible board.
+		return
 	_render_view()
 
 

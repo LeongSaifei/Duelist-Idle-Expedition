@@ -1,0 +1,85 @@
+{
+  "schema_version": 2,
+  "id": "intro_v2_02_frontline",
+  "name": "入门 02 · 谁先挨打",
+  "description": "让坦克站在靠近敌方弓手的一格，己方射手站在坦克后面。弓手会从不同距离开火，观察每波首箭打中谁。重试时可以交换两人的站位。",
+  "map": {
+    "width": 7,
+    "height": 5,
+    "terrain": [
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      "......."
+    ],
+    "deployment": [
+      "0000000",
+      "1110000",
+      "1110000",
+      "1110000",
+      "0000000"
+    ]
+  },
+  "rules": {
+    "max_units": 2,
+    "timeout": 600,
+    "default_seed": 7
+  },
+  "enemy_templates": {
+    "bow": {
+      "name": "练习弓手",
+      "class_id": "archer",
+      "stats": {
+        "hp": 144,
+        "damage": 22,
+        "attack_interval": 5.5,
+        "range": 2.35
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "name": "近处观察首箭",
+      "enemies": [
+        {
+          "id": "e2",
+          "template_id": "bow",
+          "cell": [
+            4,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "name": "弓手后撤",
+      "enemies": [
+        {
+          "id": "e3",
+          "template_id": "bow",
+          "cell": [
+            6,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "name": "前排和后排",
+      "enemies": [
+        {
+          "id": "e1",
+          "template_id": "bow",
+          "cell": [
+            5,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}
