@@ -717,6 +717,7 @@ static func _refresh_start_button_theme(host: Control) -> void:
 		art_btn.set_variant(variant)
 		art_btn.set_ambient(dark_ui, Color(String(colors[3])))
 		art_btn.whisper_text = host.start_button.text
+		art_btn.action_caption = host.start_button.text
 		art_btn.accessibility_name = host.start_button.text
 		var glyph := GameText.battle_ui("expedition_artifacts.seal_march")
 		if not host._locked_preview.is_empty():

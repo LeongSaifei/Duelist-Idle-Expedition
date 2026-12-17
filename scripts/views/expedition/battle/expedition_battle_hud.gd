@@ -257,7 +257,7 @@ static func _build_hud(host: Control) -> void:
 	host.corner_left_dock.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	host.corner_left_dock.offset_left = 14
 	host.corner_left_dock.offset_top = 10
-	host.corner_left_dock.offset_right = 176
+	host.corner_left_dock.offset_right = 214
 	host.corner_left_dock.offset_bottom = 54
 	host.corner_left_dock.visible = false
 	host.add_child(host.corner_left_dock)
@@ -269,11 +269,14 @@ static func _build_hud(host: Control) -> void:
 	host.corner_left_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.corner_left_dock.add_child(host.corner_left_row)
 
-	host.map_button = _battle_artifact("BattleMapScroll", "map_scroll_corner", "normal", GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), Vector2(46, 42))
-	host.map_button.whisper_above = false
+	host.map_button = _battle_artifact("BattleMapScroll", "map_scroll_corner", "normal", GameText.battle_ui("expedition.return_map"), Vector2(108, 42))
+	host.map_button.whisper_text = ""
 	host.map_button.pressed.connect(func():
 		host.sound_requested.emit("paper", -16.5)
-		host.battle_view_requested.emit(-1))
+		if host._is_deploying:
+			host.deployment_cancel_requested.emit()
+		else:
+			host.battle_view_requested.emit(-1))
 	host.corner_left_row.add_child(host.map_button)
 
 	host.team_drawer_row = HBoxContainer.new()
@@ -836,6 +839,8 @@ static func _set_deploy_commands(host: Control, deploying: bool) -> void:
 		return
 	host._disarm_retreat()
 	host._is_deploying = deploying
+	UI.set_copy(host.map_button, GameText.battle_ui("expedition_provider.request_stage_3" if deploying else "expedition.return_map"))
+	host.map_button.accessibility_name = host.map_button.text
 	UI.set_copy(host.reset_cam_button, GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_reset_button_text") if deploying else GameText.battle_ui("expedition_battle_hud.build_hud.host_reset_cam_button_text"))
 	host.pause_button.disabled = deploying
 	host.abort_button.disabled = false

@@ -51,7 +51,6 @@ signal start_requested
 signal expand_requested
 signal stage_location_requested(id: String)
 signal abort_requested
-signal close_requested
 signal battle_pause_toggled
 signal battle_speed_requested(speed: float)
 signal deployment_move_requested(hero_id: String, cell: Vector2i)
@@ -517,12 +516,6 @@ func _on_team_card_pressed(index: int) -> void:
 	FormationPresenter._on_team_card_pressed(self, index)
 
 func _on_tab_viewed(index: int) -> void:
-	# 单队处于战前布阵态时点击「← 舆图」直接取消布阵并解锁编队，不留僵尸布阵态
-	if index == -1 and viewing_team >= 0 and team_snaps.size() == 1:
-		var cur_snap: Dictionary = team_snaps.get(viewing_team, {})
-		if String(cur_snap.get("phase", "")) == "deploy":
-			deployment_cancel_requested.emit()
-			return
 	# 切换前队伍可能已返回舆图。
 	_show_team_view(index if team_snaps.has(index) else -1)
 
@@ -541,12 +534,33 @@ func focus_team(index: int) -> void:
 		return
 	_on_tab_viewed(index)
 
-func view_team_from_camp(index: int) -> void:
-	if TeamStatus.kind(team_snaps.get(index, {})) == TeamStatus.Kind.IDLE:
+## Map navigation changes the camera only. Team snapshots remain available from their flags.
+func open_map() -> void:
+	if training_panel != null:
+		training_requested.emit("exit", {})
+	if _departing:
+		_cancel_departure()
+	close_formation()
+	close_dual_roster()
+	close_oil_slip()
+	close_supply_slip()
+	if chapter_popup != null:
+		chapter_popup.hide()
+	if viewing_team >= 0:
 		_show_team_view(-1)
-		_set_selected_team(index, true)
-	else:
+	if not _locked_preview.is_empty():
+		_locked_preview = {}
+		_show_stage()
+		_refresh_buttons()
+
+func view_team_from_camp(index: int) -> void:
+	if training_panel != null:
+		training_requested.emit("exit", {})
+	if team_snaps.has(index):
 		_show_team_view(index)
+	else:
+		open_map()
+		_set_selected_team(index, true)
 
 func _set_selected_team(index: int, announce: bool) -> void:
 	var next_team := clampi(index, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
@@ -822,7 +836,8 @@ func handle_back() -> bool:
 			return true
 		if battle_layer != null and battle_layer.has_method("disarm_retreat_if_armed") and battle_layer.disarm_retreat_if_armed():
 			return true
-		return false
+		open_map()
+		return true
 	if supply_slip != null and supply_slip.visible:
 		close_supply_slip()
 		sound_requested.emit("paper", -18.0)

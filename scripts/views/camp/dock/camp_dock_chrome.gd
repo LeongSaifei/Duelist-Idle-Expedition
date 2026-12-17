@@ -297,18 +297,20 @@ static func arrange_center_tabs(host: Control) -> void:
 		top_tabs.append(host.nav.bag)
 	top_tabs.append(host.nav.codex)
 	top_tabs.append(host.nav.expedition)
-	var seg_w: float = (host.TAB_WIDTH * 2.0) / float(top_tabs.size())
+	var seg_w: float = (host.TAB_WIDTH * 2.0 - 104.0) / float(top_tabs.size() - 1)
 	for i in range(top_tabs.size()):
 		var btn: Button = top_tabs[i]
 		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		var x0 := roundf(rail_left + seg_w * float(i))
-		var x1 := roundf(rail_left + seg_w * float(i + 1))
+		var is_map: bool = btn == host.nav.expedition
+		var x1 := roundf(cx + host.TAB_WIDTH) if is_map else roundf(rail_left + seg_w * float(i + 1))
 		var bw := x1 - x0
 		btn.position = Vector2(x0, 4.0)
 		btn.size = Vector2(bw, 24.0)
 		var font := btn.get_theme_font("font")
-		var text_w := ceilf(UI.Typography.text_width(font, btn.text, 12)) if font != null else 24.0
-		var icon_gap := UI.Typography.inline_gap(12)
+		var px := btn.get_theme_font_size("font_size")
+		var text_w := ceilf(UI.Typography.text_width(font, btn.text, px)) if font != null else 24.0
+		var icon_gap := UI.Typography.inline_gap(px)
 		var content_w := 14.0 + icon_gap + text_w
 		var pad_x := maxf(4.0, floorf((bw - content_w) * 0.5))
 		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
@@ -318,7 +320,7 @@ static func arrange_center_tabs(host: Control) -> void:
 				sb.content_margin_right = pad_x
 				sb.content_margin_top = 0.0
 				sb.content_margin_bottom = 0.0
-		if btn == host.nav.expedition:
+		if is_map:
 			host._expedition_caption.position.x = pad_x + 14.0 + icon_gap
 			host._expedition_caption.arrange()
 
@@ -576,7 +578,8 @@ static func style_chrome(host: Control) -> void:
 	if host.nav.has("bag"):
 		chrome_btns.append(host.nav.bag)
 	for button in chrome_btns:
-		UI.apply_sky_ink(button, Color("f4ead6"), 12, 0.38, 0.78)
+		var px := 14 if button == host.nav.expedition else 12
+		UI.apply_sky_ink(button, Color("f4ead6"), px, 0.38, 0.78)
 		button.add_theme_color_override("font_focus_color", Color("fff9ec"))
 		button.add_theme_color_override("font_hover_color", Color("fff9ec"))
 		button.add_theme_color_override("font_pressed_color", Color("ffe7b5"))
@@ -584,7 +587,7 @@ static func style_chrome(host: Control) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.expand_icon = true
-		button.add_theme_constant_override("h_separation", UI.Typography.inline_gap(12))
+		button.add_theme_constant_override("h_separation", UI.Typography.inline_gap(px))
 		button.add_theme_constant_override("icon_max_width", 14)
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		UI.set_icon_surface(button, &"dark")

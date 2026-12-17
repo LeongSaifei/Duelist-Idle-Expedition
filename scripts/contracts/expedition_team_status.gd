@@ -18,6 +18,12 @@ static func kind(snapshot: Dictionary) -> Kind:
 
 
 static func label(snapshot: Dictionary) -> String:
+	if snapshot.get("phase", "") == "deploy":
+		return GameText.battle_ui("expedition.team_deploy")
+	if snapshot.get("paused", false) and is_fighting(snapshot):
+		return GameText.battle_ui("training.paused")
+	if not snapshot.get("settlement", {}).is_empty() and kind(snapshot) == Kind.IDLE:
+		return GameText.battle_ui("expedition.team_report")
 	match kind(snapshot):
 		Kind.STAGE:
 			return String(snapshot.get("stage_name", GameText.battle_ui("expedition_provider.stage_name")))

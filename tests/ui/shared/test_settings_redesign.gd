@@ -151,6 +151,18 @@ func run() -> void:
  game.render(model.snapshot())
  await check_welcome(game)
  game._navigate("settings")
+ game.pages.settings.find_child("CloudSaveButton",true,false).pressed.emit()
+ await frame()
+ var lobby=game.pages.pvp.race
+ check(lobby.is_visible_in_tree() and lobby._back.text==GameText.battle_ui("race.back_settings"),"account entry names settings as the return destination")
+ lobby._back.pressed.emit()
+ check(game.active_page=="settings" and game.management_window.visible,"account back returns directly to settings")
+ game.nav.pvp.pressed.emit()
+ game.pages.pvp.find_child("OnlineRace",true,false).pressed.emit()
+ check(lobby.is_visible_in_tree() and lobby._back.text==GameText.battle_ui("race.back"),"dojo entry retains its own destination")
+ game._handle_back_action(true,true)
+ check(game.active_page=="pvp" and not lobby.visible,"Escape from the dojo account page reveals the dojo")
+ game._navigate("settings")
  game.management_window.size=Vector2i(1920,1080);await frame()
  var page=game.pages.settings
  check(page.selected_section==0 and page.sections[0].visible and not page.sections[4].visible,"ordinary settings open first, developer controls stay out of the initial screen")

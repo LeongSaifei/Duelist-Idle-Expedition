@@ -436,6 +436,8 @@ func _screen_at_position(position: Vector2i) -> int:
 	return _screen(dock)
 
 func open_management(_dock: Window, _management: Window) -> void:
+	if DisplayServer.get_name() != "headless" and management.mode == Window.MODE_MINIMIZED:
+		management.mode = Window.MODE_WINDOWED
 	refresh()
 	management.show()
 	management.call_deferred("grab_focus")

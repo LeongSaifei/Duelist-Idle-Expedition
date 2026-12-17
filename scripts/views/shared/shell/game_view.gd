@@ -68,6 +68,7 @@ var selected_visual: String:
 	set(value): pages.roster.selected_visual = value
 var events: Array[String] = []
 var active_page := "expedition"
+var _return_page := ""
 var management_window: Window
 var dialog_window: Window
 var seasonal_showcase_window: Window
@@ -378,6 +379,11 @@ func _register_back_handlers(router: InputRouter) -> void:
 			_navigate("camp")
 			return true
 		return false)
+	router.register_back_handler(&"linked_page", InputRouter.PRIORITY_PAGE_FALLBACK, func() -> bool:
+		if not management_window.visible or _return_page.is_empty():
+			return false
+		_navigate(_return_page, "resume" if _return_page == "expedition" else "")
+		return true)
 	router.register_back_handler(&"window_close", InputRouter.PRIORITY_WINDOW, func() -> bool:
 		if management_window.visible:
 			_return_to_camp()
@@ -555,7 +561,7 @@ func _bind_scene() -> void:
 		expedition.bag_curio_requested.connect(_open_bag_item)
 	if expedition.has_signal("shop_requested"):
 		expedition.shop_requested.connect(func(tab: String):
-			_navigate("camp")
+			_navigate("camp", "", true)
 			if pages.has("camp") and pages.camp.has_method("open_shop_station"):
 				pages.camp.open_shop_station(tab, true))
 	refs.filter.item_selected.connect(_filter_roster)
@@ -1130,7 +1136,7 @@ func _dispatch_npc_interact(npc_id: String, verb: String) -> void:
 
 
 func _open_bag_item(item_id: String) -> void:
-	_navigate("bag")
+	_navigate("bag", "", true)
 	if pages.has("bag") and pages.bag.has_method("select_item_by_id") and not item_id.is_empty():
 		pages.bag.select_item_by_id(item_id)
 
@@ -1217,7 +1223,7 @@ func _build_codex_panel() -> Node:
 func open_codex_entry(volume: String, visual_id: String) -> void:
 	if modal != null and modal.visible:
 		return
-	_navigate("codex", volume)
+	_navigate("codex", volume, true)
 	if codex_page != null:
 		codex_page.open_entry(volume, visual_id)
 
@@ -1243,8 +1249,6 @@ func _emit_save() -> void:
 	save_requested.emit()
 
 func _close_management() -> void:
-	if not modal.visible and active_page == "expedition":
-		expedition.close_requested.emit()
 	_return_to_camp()
 
 
@@ -1253,6 +1257,7 @@ func _return_to_camp() -> void:
 		dialog_window.grab_focus()
 		return
 	var was_open := management_window.visible
+	_return_page = ""
 	_roster_drawer_pinned = false
 	if refs.has("roster_browser") and refs.roster_browser.has_method("set_drawer_open"):
 		refs.roster_browser.set_drawer_open(false, false)
@@ -1326,7 +1331,7 @@ func _open_party_management(team: int = 0, member_id: String = "") -> void:
 	if modal.visible:return
 	roster_team = team
 	_filter_roster(1)
-	_navigate("roster")
+	_navigate("roster", "", true)
 	var target := member_id
 	if target.is_empty():
 		var party: Array = presentation.get("party", [])
@@ -1363,31 +1368,20 @@ func _sync_expedition_frame() -> void:
 func _open_forge_station(station_key: String, focus_member := "", target_mat := "") -> void:
 	if modal.visible:
 		return
-	_navigate("forge")
+	_navigate("forge", "", true)
 	if pages.forge.has_method("open_station"):
 		pages.forge.open_station(station_key, focus_member, target_mat)
 
 
 func _toggle_navigate(key: String) -> void:
-	if modal.visible or _services().pages.mount_page(key) == null:
+	if modal.visible:
 		return
-	if management_window.visible and active_page == key:
-		if key == "camp" and not pages.camp.active_drawer.is_empty():
-			pages.camp.open_drawer("")
-			return
-		if key == "forge" and pages.forge.has_method("is_drawer_open") and pages.forge.is_drawer_open():
-			pages.forge.handle_escape()
-			return
-		if key == "shop" and pages.has("shop") and pages.shop.has_method("is_drawer_open") and pages.shop.is_drawer_open():
-			pages.shop.handle_escape()
-			return
-		if key == "roster" and refs.has("roster_browser") and refs.roster_browser.drawer_open:
-			refs.roster_browser.set_drawer_open(false, true)
-			return
-		if key == "codex" and codex_page != null and codex_page.is_detail_open():
-			codex_page.close_detail()
-			return
-		_return_to_camp()
+	var minimized := DisplayServer.get_name() != "headless" and management_window.mode == Window.MODE_MINIMIZED
+	if management_window.visible and active_page == key and not minimized:
+		if key == "expedition" and not expedition.map_view.visible:
+			_navigate(key)
+		else:
+			_handle_back_action(true, true)
 		return
 	_navigate(key)
 
@@ -1395,7 +1389,7 @@ func _open_expedition_team_from_dock(team: int) -> void:
 	if modal.visible:
 		return
 	expedition.view_team_from_camp(team)
-	_navigate("expedition")
+	_navigate("expedition", "team")
 
 
 func _open_floating_reminder(reminder_id: String) -> void:
@@ -1538,7 +1532,7 @@ func show_npc_interaction_result(result: Dictionary) -> void:
 		var line := CampNpcs.feedback_line(result, env)
 		camp_dock.villagers.show_speech_bubble(npc_id, line, verb in ["gift", "wish_gift", "favor", "moment"] or bool(result.get("leveled_up", false)) or bool(result.get("play_great", false)))
 
-func _navigate(key: String, initial_volume := "") -> void:
+func _navigate(key: String, initial_volume := "", linked := false) -> void:
 	if key == "shop" and pages.has("camp") and pages.camp.has_method("open_drawer"):
 		if modal.visible:
 			return
@@ -1547,10 +1541,11 @@ func _navigate(key: String, initial_volume := "") -> void:
 		return
 	if modal.visible or _services().pages.mount_page(key) == null:
 		return
+	_return_page = active_page if linked and active_page != key and management_window.visible else ""
+	if key == "expedition" and initial_volume.is_empty():
+		expedition.open_map()
 	if key == "codex" and not initial_volume.is_empty():
 		codex_page.prepare_initial_volume(initial_volume)
-	if key == "pvp" and initial_volume == "online":
-		pages.pvp.open_online()
 	if window_mode.concealed:
 		_set_concealed(false)
 	var prev_page := active_page
@@ -1582,6 +1577,8 @@ func _navigate(key: String, initial_volume := "") -> void:
 	registry.open_page(key, page_changed)
 	_adapt_layout()
 	window_mode.open_management(get_window(), management_window)
+	if key == "pvp" and initial_volume == "online":
+		pages.pvp.open_online(true)
 	_sync_audio_context()
 	_apply_fps_cap()
 	if page_changed:
@@ -1844,8 +1841,10 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 				return
 			if not management_window.visible or viewport.gui_get_focus_owner() is LineEdit:
 				return
-			# Preserve formation slot right-click removal in expedition!
+			# Let the board and squad editors handle camera drag and unit removal first.
 			if active_page == "expedition":
+				if expedition.battle_running or expedition.training_panel != null or expedition.dual_roster.is_visible_in_tree():
+					return
 				var click_pos: Vector2 = mb.position
 				if expedition.party_panel != null and expedition.party_panel.is_visible_in_tree() and expedition.party_panel.get_global_rect().has_point(click_pos):
 					return

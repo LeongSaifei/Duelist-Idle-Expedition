@@ -39,6 +39,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(game.active_page == "expedition" and page.viewing_team == 1 and b._deploying and model.party_of(1).is_empty(),
 		"party: empty second team enters in-stage deployment directly without map formation drawer")
+	game.management_window.close_requested.emit()
+	game.nav.expedition.pressed.emit()
+	check.call(game.management_window.visible and page.viewing_team == -1 and page.map_view.visible and b._deploying,
+		"navigation: the expedition shortcut reopens the map without discarding a deployment")
+	game.camp_dock.expedition_team_requested.emit(1)
+	check.call(page.viewing_team == 1 and b._deploying and page.battle_layer.is_deploying(),
+		"navigation: team shortcut resumes the deployment even before combat")
 	# New bench contract: in-stage bench strictly lists only current team's members (never Team 1 or unassigned heroes).
 	var bench_row: HBoxContainer = page.battle_layer.deploy_bench_row
 	var has_team1_member := false
@@ -48,9 +55,17 @@ func run(tree: SceneTree, check: Callable) -> void:
 			break
 	check.call(not has_team1_member and bench_row.get_child_count() == 0,
 		"party: empty second team in-stage bench excludes Team 1 and unassigned heroes")
-	page.deployment_cancel_requested.emit()
+	var cancel_caption: String = page.battle_layer.map_button.text
+	page.battle_layer.map_button.pressed.emit()
 	check.call(page.selected_team == 1 and b.stage_index == 1 and page.viewing_team == -1,
 		"party: cancelling deployment keeps the same team and selected destination on the map")
+	page.party_member_requested.emit("knight")
+	check.call(game.active_page == "roster", "navigation: member details open the residence")
+	if game.refs.roster_browser.is_drawer_open():
+		game._handle_back_action(true, true)
+	game._handle_back_action(true, true)
+	check.call(game.management_window.visible and game.active_page == "expedition" and page.map_view.visible
+		and page.selected_team == 1 and b.stage_index == 1, "navigation: leaving member details restores the same team and map")
 
 	# Assign cleric to Team 2 via roster action, then verify in-stage bench lists cleric and allows recall/redeploy.
 	check.call(model.execute("party_assign", "cleric@1@-1").ok and model.party_of(1) == ["cleric"] and model.party_of(0) == ["knight", "ranger"],
@@ -97,6 +112,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(a.run.active() and b.run.active() and page.viewing_team == 1
 		and a.run._party == ["knight", "ranger"] and b.run._party == ["cleric"],
 		"party: two distinct lineups fight concurrently")
+	check.call(not page.team_cards[0].action_caption.is_empty() and not page.roster_pill_button.action_caption.is_empty()
+		and not page.start_button.action_caption.is_empty(), "navigation: the map names its existing actions without hovering")
+	game._close_management()
+	check.call(not game.management_window.visible and a.run.active() and b.run.active(),
+		"navigation: closing the management window leaves both battles running")
+	game.floating_status.expedition_requested.emit()
+	check.call(game.management_window.visible and page.map_view.visible and page.viewing_team == -1,
+		"navigation: floating expedition shortcut also opens the map")
+	game.floating_status.team_requested.emit(1)
+	check.call(page.viewing_team == 1 and game._handle_back_action(true, true) and page.map_view.visible
+		and game.management_window.visible and a.run.active() and b.run.active(),
+		"navigation: Escape from a battle returns to the map without stopping either team")
+	page.team_cards[0].pressed.emit()
+	check.call(not cancel_caption.is_empty() and page.battle_layer.map_button.text != cancel_caption,
+		"navigation: cancel deployment and return to map are visibly distinct actions")
+	page.battle_layer.map_button.pressed.emit()
+	check.call(page.viewing_team == -1 and page.map_view.visible and a.run.active() and b.run.active(),
+		"navigation: labelled battle map control returns to the same map")
 	page._on_tab_viewed(0)
 	page.abort_requested.emit()
 	check.call(not a.run.active() and not model.expedition_party_locked(0)
@@ -105,8 +138,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(model.execute("party", "ranger").ok and not model.execute("party", "ranger@1").ok,
 		"party: an idle team can release a member but a fighting team cannot accept one")
 	game._close_management()
+	check.call(b.run.active() and model.expedition_party_locked(1) and not game.management_window.visible,
+		"party: closing the map keeps the remaining team in combat")
+	game._open_expedition_team_from_dock(1)
+	page.abort_requested.emit()
 	check.call(not b.run.active() and not model.expedition_party_locked(1),
-		"party: explicitly closing the expedition window stops the remaining team")
+		"party: explicit retreat releases the remaining team")
 	check.call(model.execute("party", "ranger@1").ok, "party: after retreat the transfer can complete")
 	check.call(not model.execute("party", "knight").ok, "party: team one keeps an eligible member")
 	check.call(model.execute("party_slot", "ranger@0@1").ok and model.party_of(1) == ["ranger", "cleric"],

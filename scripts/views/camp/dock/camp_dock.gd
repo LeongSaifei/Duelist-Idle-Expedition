@@ -9,7 +9,7 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 ## Scene strip composition. Seasonal background and facility textures are replaceable.
 const TOP := 32.0
 const RAIL := 0.0
-const TAB_WIDTH := 96.0
+const TAB_WIDTH := DockLayout.TAB_WIDTH
 const TAB_COUNT := 2
 const UTILITY_BTN_SIZE := 24.0
 const UTILITY_GAP := 4.0

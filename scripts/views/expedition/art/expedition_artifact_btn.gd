@@ -24,6 +24,7 @@ var motion_enabled := true
 
 ## Small action label shown on hover or in persistent states such as the armed gong.
 var whisper_text := ""
+var action_caption := ""
 var force_whisper := false
 var whisper_above := true
 var whisper_accent := Color("f7e4b2")
@@ -308,6 +309,14 @@ func _draw() -> void:
 	var tex_sz := Vector2(tex.get_size()) * pixel_scale
 	var cx := roundf(size.x * 0.5)
 	var art_cy := roundf(size.y * 0.5)
+	if not action_caption.is_empty():
+		art_cy -= 8.0
+	if artifact_kind == "map_scroll_corner":
+		cx = roundf(tex_sz.x * 0.5)
+		var strip := Rect2(3, art_cy - 15, size.x - 5, 30)
+		draw_rect(Rect2(strip.position + Vector2(0, 2), strip.size), Color("20150e", 0.32))
+		draw_rect(strip, Color("523b29", 0.94) if _hovered else Color("30251e", 0.89))
+		draw_centered_copy(self, Typography.CAPTION, Vector2((size.x + tex_sz.x) * 0.5 - 3, art_cy), text, 13, Color("fff1ce"))
 
 	# 1. Layered grounded tabletop shadow resting on unified optical baseline
 	var sh_rx := minf(tex_sz.x * 0.36, size.x * 0.42)
@@ -412,7 +421,7 @@ func _draw() -> void:
 		var gap := 3.0
 		var total_w := float(pip_max) * dot_sz + float(maxi(0, pip_max - 1)) * gap
 		var px0 := roundf(cx - total_w * 0.5)
-		var py := roundf(size.y - 5.0)
+		var py := roundf(size.y - (17.0 if not action_caption.is_empty() else 5.0))
 		for i in pip_max:
 			var px := px0 + float(i) * (dot_sz + gap)
 			var filled := i < pip_count
@@ -421,9 +430,16 @@ func _draw() -> void:
 			if filled:
 				draw_rect(Rect2(px + 1.0, py + 1.0, 1.0, 1.0), Color("fff7dc"))
 
+	if not action_caption.is_empty():
+		var ink := Color("fff2cd") if dark_surface else Color("3e291c")
+		var shade := Color("201609", 0.68) if dark_surface else Color("fff4df", 0.78)
+		var baseline := Vector2(cx, size.y - 7.0)
+		draw_centered_copy(self, Typography.CAPTION, baseline + Vector2.DOWN, action_caption, 12, shade)
+		draw_centered_copy(self, Typography.CAPTION, baseline, action_caption, 12, ink)
+
 	# 6. The visible confirmation label also receives clicks while the gong is armed.
 	var whisper_a := 1.0 if force_whisper else _hover_t
-	if whisper_a > 0.05 and not whisper_text.is_empty():
+	if whisper_a > 0.05 and not whisper_text.is_empty() and whisper_text != action_caption:
 		var font := Typography.CAPTION
 		var whisper_rect := _whisper_rect(font)
 		if whisper_rect.has_area():

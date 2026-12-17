@@ -801,6 +801,9 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 		check.call(sb is StyleBoxEmpty and sb.content_margin_left >= 6.0 and is_equal_approx(tab.position.y, 4.0) and is_equal_approx(tab.size.y, 24.0), "topbar: center tab centers tightly on cy=16 optical baseline (%s)" % tab.name)
 
 	# 2. Right system zone pruned cleanly to 2 legible full-color 16x16 glyphs (compact + settings menu)
+	check.call(dock.nav.expedition.size.x >= 100 and dock._expedition_caption.size.x > 48
+		and dock.nav.expedition.get_global_rect().encloses(dock._expedition_caption.get_global_rect()),
+		"topbar: the expedition map has a stable full caption inside the original button")
 	check.call(dock.refs.compact_dock.visible and is_instance_valid(dock._system_menu_btn) and dock._system_menu_btn.visible, "topbar: right system strip displays exactly 2 primary utility glyphs")
 	check.call(not dock.refs.hide_dock.visible and not dock.nav.settings.visible and not dock.refs.quit.visible and not dock.refs.save.visible, "topbar: secondary system actions fold cleanly inside the system menu")
 	check.call(dock.refs.hide_dock.position.y < 32.0 and dock.refs.hide_dock.position.x > dock.refs.gold.position.x, "topbar: legacy hidden utility actions remain anchored in top-right header for smoke contract")

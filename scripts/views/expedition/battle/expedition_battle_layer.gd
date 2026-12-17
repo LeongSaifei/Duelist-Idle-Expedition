@@ -473,7 +473,7 @@ func _dim_side_hud() -> void:
 	if not keep_corners:
 		var corner_tw := TweenSlots.restart_tween(self, &"corner_dim_tween").set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		if corner_left_dock != null:
-			corner_tw.tween_property(corner_left_dock, "modulate:a", 0.46, 0.32)
+			corner_tw.tween_property(corner_left_dock, "modulate:a", 0.84, 0.32)
 		if corner_right_dock != null:
 			corner_tw.tween_property(corner_right_dock, "modulate:a", 0.46, 0.32)
 

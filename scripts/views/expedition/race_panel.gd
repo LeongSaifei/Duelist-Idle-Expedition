@@ -23,6 +23,7 @@ var _lib := Library.new(true)
 var _body: VBoxContainer
 var _status: Label
 var _title: Label
+var _back: Button
 var _refresh: Button
 var _screen := ""
 var _stage := 0
@@ -43,7 +44,7 @@ func _ready() -> void:
 	size_flags_horizontal = SIZE_EXPAND_FILL
 	UI.set_spacing(self, 9)
 	var top := _row(self)
-	_button(top, _t("back"), back.emit)
+	_back = _button(top, _t("back"), back.emit)
 	_title = _label(top, "", 20, RED)
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -57,6 +58,15 @@ func _ready() -> void:
 func _t(key: String) -> String:
 	var path := "race." + key
 	return GameText.battle_ui(path)
+
+func set_back_destination(from_settings: bool) -> void:
+	UI.set_copy(_back, _t("back_settings" if from_settings else "back"))
+
+func stop_replay() -> bool:
+	if int(_data.get("watch", -1)) < 0:
+		return false
+	_emit("stop")
+	return true
 
 func _row(parent: Control, gap := 10) -> HBoxContainer:
 	var box := HBoxContainer.new()
@@ -137,6 +147,7 @@ func present(data: Dictionary) -> void:
 	var phase := str(_room.get("phase", "login" if data.user.is_empty() else "lobby"))
 	if int(data.watch) >= 0:
 		phase = "watch"
+	_back.visible = phase != "watch"
 	var heading := _t("title")
 	if not _room.is_empty():
 		heading = CopyFormat.join_meta([_t("number") % _room.code, _cat.maps[str(int(_room.stage))], _t(phase)])
