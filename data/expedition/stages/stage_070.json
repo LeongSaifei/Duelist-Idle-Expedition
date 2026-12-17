@@ -1,0 +1,16 @@
+{
+  "id": "stage_070",
+  "region": 13,
+  "slot": 5,
+  "board": "layout_braided_channels",
+  "waves": "wave_stage_070",
+  "art": {
+    "theme": "art_reed_marsh",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_marsh_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

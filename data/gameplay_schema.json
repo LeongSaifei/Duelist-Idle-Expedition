@@ -1171,31 +1171,6 @@
       "wave_pause": {
         "$number": "float",
         "min": 0
-      },
-      "region_damp": {
-        "$number": "float",
-        "min": 0
-      },
-      "level_hp_step": {
-        "$number": "float",
-        "min": 0
-      },
-      "level_damage_step": {
-        "$number": "float",
-        "min": 0
-      },
-      "enemy_hp_multiplier": {
-        "$number": "float",
-        "min": 0.001
-      },
-      "enemy_damage_multiplier": {
-        "$number": "float",
-        "min": 0
-      },
-      "wave_hp_decay": {
-        "$number": "float",
-        "min": 0.001,
-        "max": 1.0
       }
     },
     "rewards": {
@@ -1256,7 +1231,11 @@
                   "$number": "float",
                   "min": 0
                 },
-                "boss?": "bool"
+                "boss?": "bool",
+                "armor": {
+                  "$number": "int",
+                  "min": 0
+                }
               }
             ]
           }
@@ -1294,7 +1273,11 @@
               "$number": "float",
               "min": 0
             },
-            "boss?": "bool"
+            "boss?": "bool",
+            "armor": {
+              "$number": "int",
+              "min": 0
+            }
           }
         ]
       }

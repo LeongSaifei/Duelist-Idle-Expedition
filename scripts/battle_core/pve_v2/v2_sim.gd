@@ -146,6 +146,8 @@ var _wave_index := 0
 var _wave_count := 0
 var _wave_id := ""
 var _wave_name := ""
+const CampaignSkills = preload("res://scripts/battle_core/pve_v2/campaign_skills.gd")
+var _monster_skills: CampaignSkills
 var _wave_outcome := ""
 var _reason := ""
 var _phase := "combat"
@@ -159,11 +161,13 @@ var _tank_bosses: Dictionary = {}
 var _priest_bosses: Dictionary = {}
 var _healers: Priest
 var _base_map: Dictionary = {}
+const HeroKits = preload("res://scripts/battle_core/pve_v2/hero_kits.gd")
+const Effects = preload("res://scripts/battle_core/pve_v2/v2_effects.gd")
+var effects: Effects
 var _expedition := false
-
-func _uses_priest_ai(unit: Dictionary) -> bool:
-	return unit.get("class_id") == Priest.ID and (class_combat == null or not class_combat.profiles.has(unit.id))
-
+var _tent_tick := -1
+var _tent_level := 0
+var _regen_units: Array[Dictionary] = []
 var _blocking_bosses := 0
 
 
@@ -277,26 +281,36 @@ func start_wave(setup: Dictionary, wave_index: int, options: Dictionary = {}) ->
 	_close_stage()
 	_reset_terrain()
 	_units = new_units
-	class_combat = null
-	if _expedition and not setup.get("profiles", {}).is_empty():
-		class_combat = preload("res://scripts/battle_core/point_circle/five_class_combat.gd").new()
-		class_combat.profiles = setup.profiles.duplicate(true)
-		class_combat.terrain = _terrain
-		class_combat.record_healing = true
-		class_combat.bosses = impact_bosses.duplicate()
+	_monster_skills = null
+	effects = Effects.new() if _expedition else null
+	if effects != null:
+		effects.bind(new_units)
+	_regen_units.clear()
+	_tent_level = 0
 	var priests: Array[Dictionary] = []
 	for unit in new_units:
-		if _uses_priest_ai(unit):
+		if _expedition and unit.team == TEAM_RED:
+			_tent_level = maxi(_tent_level, int(unit.get("tent_level", 0)))
+		if unit["class_id"] == Priest.ID:
 			priests.append(unit)
+	_tent_tick = _ticks_for_seconds(8.0) - 1 if _tent_level > 0 else -1
 	_healers = Priest.new(priests) if not priests.is_empty() else null
 	_artillery = artillery
 	_units_by_id = {}
 	for unit in _units:
 		_units_by_id[String(unit["id"])] = unit
-	if class_combat != null:
-		class_combat.bind_wave(_units_by_id, class_combat.profiles)
 	_projectiles = []
 	_events = []
+	class_combat = null
+	if _expedition:
+		var profiles := {}
+		for unit in new_units:
+			if unit.has("kit_profile"):
+				profiles[unit.id] = unit.kit_profile
+		if not profiles.is_empty():
+			class_combat = HeroKits.new()
+			class_combat.setup(self, profiles)
+			_monster_skills = CampaignSkills.new(class_combat, _terrain)
 	_next_projectile_number = 1
 	_tick = 0
 	_time = 0.0
@@ -352,6 +366,12 @@ func _wave_snapshot(data: Dictionary) -> Dictionary:
 			var draw_body: Vector2 = unit_out.get("body_size", Vector2.ZERO) as Vector2
 			draw_radius = minf(draw_body.x, draw_body.y) * 0.5
 		unit_out["radius"] = draw_radius
+		if _monster_skills != null and unit_out.team == TEAM_BLUE:
+			_monster_skills.snapshot(_units_by_id[unit_out.id], unit_out, _tick)
+		if effects != null:
+			effects.project(_units_by_id[unit_out.id], unit_out, _tick)
+			if class_combat != null:
+				class_combat.project(unit_out)
 	if not _artillery.is_empty():
 		data["artillery"] = _artillery_snapshot()
 	if not _mage_bosses.is_empty():
@@ -463,7 +483,7 @@ func probe_unit(unit_id: String) -> Dictionary:
 	var edge := INF
 	var route: Dictionary = {"reachable": false, "distance": INF, "path": []}
 	var target_value = _units_by_id.get(target_id, null) if not target_id.is_empty() else null
-	var support := _uses_priest_ai(unit)
+	var support: bool = unit["class_id"] == Priest.ID
 	if support:
 		result["support"] = true
 	if target_value is Dictionary:
@@ -509,15 +529,15 @@ func _simulate_tick(tick: int) -> void:
 		_simulate_victory_tail(tick)
 		return
 
+	if effects != null:
+		effects.advance(self, tick)
+	if class_combat != null:
+		class_combat.advance()
+		_flush_skills(tick)
 	_advance_phases(tick)
 	_update_targets_and_movement(tick)
 	_begin_windups(tick)
 	var pending_damage: Array = []
-	if class_combat != null:
-		class_combat.before_skills()
-		_flush_skills(tick)
-		class_combat.tick_skills()
-		_flush_skills(tick)
 	_resolve_releases(tick, pending_damage)
 	if not _artillery.is_empty():
 		_step_artillery(tick, pending_damage)
@@ -528,15 +548,15 @@ func _simulate_tick(tick: int) -> void:
 	for boss in _priest_bosses.values():
 		boss.step(self, tick, pending_damage)
 	_advance_projectiles(tick, pending_damage)
+	if _monster_skills != null:
+		_monster_skills.step(_units, tick, pending_damage)
 	_apply_damage(pending_damage, tick)
 	if class_combat != null:
 		_flush_skills(tick)
-		class_combat.tick_ults()
+		class_combat.finish_actions()
 		_flush_skills(tick)
-		for event: Dictionary in class_combat.healing:
-			event.kind = Priest.HEAL_KIND
-			_emit(tick, "heal", event)
-		class_combat.healing.clear()
+	if tick == _tent_tick or not _regen_units.is_empty():
+		_resolve_recovery(tick)
 	if _healers != null:
 		_healers.heal_after_damage(self, tick)
 	for boss in _warrior_bosses.values():
@@ -764,7 +784,7 @@ func _live_target_in_dict(projectile: Dictionary) -> Variant:
 
 
 func _unit_can_attack(unit: Dictionary, target: Dictionary) -> bool:
-	return not _uses_priest_ai(unit) and not bool(target.get("untargetable", false)) and super._unit_can_attack(unit, target)
+	return (class_combat == null or not class_combat.constrained(unit)) and not unit.get("stunned", false) and (_healers == null or unit.get("class_id") != Priest.ID) and not bool(target.get("untargetable", false)) and super._unit_can_attack(unit, target)
 
 
 func _fire_warrior_rain(source_id: String, destination: Vector2, radius: float, damage: float, tick: int) -> void:
@@ -778,7 +798,6 @@ func _fire_warrior_rain(source_id: String, destination: Vector2, radius: float, 
 
 
 func _attack_kind(unit: Dictionary) -> String:
-	if unit.class_id == Priest.ID and not _uses_priest_ai(unit): return "arrow"
 	if unit.has(MageBoss.MINION_SECONDARY_DAMAGE_FIELD):
 		return "fireball"
 	return super._attack_kind(unit)
@@ -884,23 +903,94 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 	_refresh_boss_obstacles()
 
 
-# The class resolver owns armor, shields and oil. Legacy parties use the basic formula.
+# Resolve each recipient separately, including
+# multiple simultaneous impacts, before the parent records the damage and death.
 func _damage_amount(entry: Dictionary, target: Dictionary) -> float:
-	if class_combat != null:
-		return minf(float(target.hp), super._damage_amount(entry, target))
 	if not _expedition:
 		return super._damage_amount(entry, target)
 	var source: Dictionary = _units_by_id[entry.source_id]
 	var raw := float(entry.amount)
-	if source.team == TEAM_RED and source.get("oil", false) and entry.kind in ["melee", "arrow", "fireball"]:
+	if _monster_skills != null and entry.kind == "arrow" and target.team == TEAM_BLUE and _monster_skills.deflects_arrow(target):
+		raw *= 0.55
+	if class_combat == null and source.team == TEAM_RED and source.get("oil", false) and entry.kind in ["melee", "arrow", "fireball"]:
 		raw *= 1.06
 	var armor := maxf(0.0, float(target.get("armor", 0.0)) - float(source.get("armor_penetration", 0.0)))
-	return minf(float(target.hp), raw * 100.0 / (100.0 + armor))
+	if entry.kind != "share" and raw > 0.0 and target.get("first_hit_guard", false):
+		raw *= 0.70
+		target.first_hit_guard = false
+	var amount := raw
+	if entry.kind != "share":
+		amount *= float(source.get("power_factor", 1.0))
+		if class_combat != null:
+			if entry.kind in ["arrow", "melee", "fireball"] and source.has("energy"):
+				var release := int(entry.get("release_tick", _tick))
+				if source.get("last_energy_release", -2) != release:
+					source["last_energy_release"] = release
+					effects.gain(source, float(source.get("release_energy", 0)))
+			var scaled := entry.duplicate()
+			scaled.amount = amount
+			amount = class_combat.mitigate(scaled, target)
+		else:
+			amount *= 100.0 / (100.0 + armor)
+		if not target.effects.is_empty():
+			amount = effects.redirect(self, target, entry, amount)
+	elif class_combat != null:
+		amount = class_combat.strip(target, amount)
+	if not target.effects.is_empty():
+		amount = effects.absorb(self, target, amount)
+	amount = minf(float(target.hp), amount)
+	entry.actual = amount
+	var remaining := float(target.hp) - amount
+	if amount > 0.0 and remaining > 0.0 and remaining < target.max_hp * 0.5 and target.get("low_hp_regen", false):
+		target.low_hp_regen = false
+		target["regen_tick"] = _tick + _ticks_for_seconds(2.0)
+		target["regen_left"] = 2
+		_regen_units.append(target)
+	return amount
+
+
+# Environmental and equipment recovery do not build priest saturation or revive.
+func _recover(unit: Dictionary, percent: int, tick: int, kind: String) -> void:
+	if unit.hp <= 0 or unit.hp >= unit.max_hp:
+		return
+	var amount := minf(unit.max_hp - unit.hp, ceilf(unit.max_hp * percent / 100.0))
+	unit.hp += amount
+	_emit(tick, "heal", {"source_id": unit.id, "target_id": unit.id, "position": unit.position,
+		"from": unit.position, "amount": amount, "kind": kind})
+
+
+func _resolve_recovery(tick: int) -> void:
+	for index in range(_regen_units.size() - 1, -1, -1):
+		var unit := _regen_units[index]
+		if tick >= unit.regen_tick:
+			_recover(unit, 4, tick, "armor_regen")
+			unit.regen_left -= 1
+			unit.regen_tick += _ticks_for_seconds(2.0)
+		if unit.hp <= 0 or unit.regen_left <= 0:
+			_regen_units.remove_at(index)
+	if tick != _tent_tick:
+		return
+	_tent_tick = -1
+	var patient := {}
+	for unit in _units:
+		if unit.team != TEAM_RED or unit.hp <= 0 or unit.hp >= unit.max_hp:
+			continue
+		if patient.is_empty() or unit.hp * patient.max_hp < patient.hp * unit.max_hp:
+			patient = unit
+	if not patient.is_empty():
+		_recover(patient, int(HeroKits.CATALOG.data.camp_progression.tent_pct[_tent_level]), tick, "camp_tent")
 
 
 func _apply_direct_damage(pending: Array, tick: int) -> void:
 	if not _priest_bosses.is_empty() and not pending.is_empty():
 		pending = PriestBoss.resolve_damage(self, pending, _priest_bosses, tick)
+	if effects != null and not effects.active.is_empty() and not pending.is_empty():
+		for hit: Dictionary in pending:
+			super._apply_damage([hit], tick)
+			if hit.has("_share"):
+				super._apply_damage([hit._share], tick)
+				hit.erase("_share")
+		return
 	super._apply_damage(pending, tick)
 
 
@@ -947,7 +1037,10 @@ func _emit(tick: int, event_type: String, data: Dictionary) -> Dictionary:
 	if _expedition:
 		if event_type == "damage":
 			data["lethal"] = float(_units_by_id[data.target_id].hp) <= 0.0
-		elif event_type == "attack":
+		elif event_type == "heal" and data.get("kind") == Priest.HEAL_KIND and data.amount > 0:
+			var actor: Dictionary = _units_by_id[data.source_id]
+			effects.gain(actor, float(actor.get("release_energy", 0)))
+		if event_type == "attack":
 			data["attack_seq"] = _units_by_id[data.source_id].release_index
 	if event_type == "damage" and not _tank_bosses.is_empty() and data.get("kind") == TankBoss.POISON:
 		var boss = _tank_bosses.get(data["source_id"])
@@ -1023,7 +1116,7 @@ func _has_pending_team_damage(team: String) -> bool:
 ## 索敌：与父类同一骨架（attackable 带 -> bounded 路线带 -> stage 协议），
 ## 只把末尾的 RNG 抽样换成 _deterministic_pick()。
 func _select_enemy_id(unit: Dictionary, unit_index: int = -1) -> String:
-	if _healers != null and _uses_priest_ai(unit):
+	if _healers != null and unit["class_id"] == Priest.ID:
 		return Priest.select_target(self, unit)
 	if unit.get("boss") in [Artillery.PROFILE, TankBoss.PROFILE, PriestBoss.PROFILE, WarriorBoss.PROFILE, WarriorBoss.CLONE, "warrior_totem"]:
 		_stage_selected_attackable = false
@@ -1111,7 +1204,6 @@ func _select_enemy_id(unit: Dictionary, unit_index: int = -1) -> String:
 ##    稳定自然 id 键。禁止 atan2、禁止 RNG。
 func _begin_windups(tick: int) -> void:
 	for unit in _units:
-		if class_combat != null and class_combat.constrained(unit): continue
 		if float(unit["hp"]) <= 0.0:
 			continue
 		var phase := String(unit["phase"])
@@ -1139,6 +1231,8 @@ func _begin_windups(tick: int) -> void:
 
 ## 候选必须比当前目标近超过 epsilon，之后才按通常的等距规则决胜。
 func _windup_target_id(unit: Dictionary, target: Dictionary) -> String:
+	if class_combat != null and class_combat.preferred(unit, "") == target.id:
+		return target.id
 	var cutoff := _edge_distance(unit, target) - _target_epsilon
 	var ids: Array[String] = []
 	var distances: Array = []

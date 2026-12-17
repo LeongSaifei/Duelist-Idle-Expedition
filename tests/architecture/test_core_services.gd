@@ -605,16 +605,16 @@ func _test_expedition_catalog() -> void:
 		return
 	var campaign := GameplayCatalog.tables("expedition").duplicate(true)
 	var layouts := GameplayCatalog.tables("expedition_layouts")
-	var specific: Dictionary = campaign.stage_templates[0].duplicate(true)
+	var specific: Dictionary = ExpeditionCatalog.stage_template(campaign, 10).duplicate(true)
 	specific.waves[0].enemies[0].hp = 7.5
-	campaign.stage_overrides = {"stage_011": specific}
+	campaign.stage_overrides["stage_011"] = specific
 	check(ExpeditionCatalog.stage_template(campaign, 10).waves[0].enemies[0].hp == 7.5 and ExpeditionCatalog.stage_template(campaign, 0) == campaign.stage_templates[0], "stage override changes only its canonical ID")
 	ExpeditionCatalog.validate(campaign, layouts, errors)
-	check(errors.is_empty(), "stage-specific wave validates against its own layout")
+	check(errors.is_empty(), "stage-specific wave validates against its own layout: " + str(errors))
 	campaign.stage_overrides["stage_999"] = specific
 	ExpeditionCatalog.validate(campaign, layouts, errors)
 	check("\n".join(errors).contains("stage_999"), "unknown stage override is rejected")
-	campaign.erase("stage_overrides")
+	campaign.stage_overrides.erase("stage_999")
 	errors.clear()
 	campaign.stage_templates[0].waves[0].enemies[0].cell = [0, 2]
 	campaign.stage_templates.back().waves[0].enemies[0].boss = false

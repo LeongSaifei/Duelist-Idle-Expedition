@@ -50,7 +50,12 @@ class ContentPipelineTests(unittest.TestCase):
         errors, stats = check_content_pipeline.validate_repo()
         self.assertEqual(errors, [])
         self.assertEqual(stats["npcs"], 36)
-        self.assertEqual(stats["stages"], 50)
+        self.assertEqual(stats["stages"], 100)
+        directory = Path(__file__).resolve().parents[1] / "data/expedition/stages"
+        self.assertEqual(
+            sorted(stage.stem for stage in directory.glob("stage_*.json")),
+            [f"stage_{number:03d}" for number in range(1, 101)],
+        )
         self.assertGreaterEqual(stats["forage_entries"], 30)
         self.assertGreaterEqual(stats["drop_enemies"], 45)
 

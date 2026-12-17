@@ -1,0 +1,16 @@
+{
+  "id": "stage_082",
+  "region": 16,
+  "slot": 2,
+  "board": "layout_clock_gate",
+  "waves": "wave_stage_082",
+  "art": {
+    "theme": "art_frost_forest",
+    "effects": {
+      "profile": "day"
+    }
+  },
+  "landmark": "expedition_frostwood_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

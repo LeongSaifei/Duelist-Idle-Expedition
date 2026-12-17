@@ -2,7 +2,7 @@
   "id": "stage_020",
   "region": 3,
   "slot": 5,
-  "board": "camp_road",
+  "board": "layout_delta_fan",
   "waves": "wave_stage_020",
   "art": {
     "theme": "art_reed_marsh",

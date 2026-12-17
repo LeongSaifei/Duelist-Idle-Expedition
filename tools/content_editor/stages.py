@@ -160,16 +160,17 @@ def validate_template(template, base, store):
         for e in wave["enemies"]:
             if (
                 not isinstance(e, dict)
-                or set(e) - {"class_id", "cell", "hp", "dmg", "boss"}
+                or set(e) - {"class_id", "cell", "hp", "dmg", "armor", "boss"}
                 or e.get("class_id") not in CLASSES
             ):
                 raise ValueError("敌人类型或字段无效")
             if (
                 not number(e.get("hp"), 0.001)
                 or not number(e.get("dmg"), 0)
+                or type(e.get("armor")) is not int or e["armor"] < 0
                 or type(e.get("boss", False)) is not bool
             ):
-                raise ValueError("请检查敌人的生命、伤害倍率和首领标记")
+                raise ValueError("请检查敌人的生命、攻击、护甲和首领标记")
             if (
                 not isinstance(e.get("cell"), list)
                 or len(e["cell"]) != 2

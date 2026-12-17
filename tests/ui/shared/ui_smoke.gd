@@ -8,6 +8,7 @@ var ui: Control
 var checks := 0
 var failures := 0
 var keyboard_input := false
+var capture_dir := ""
 
 func select_hall_member(slot_id: String) -> void:
 	var hall = ui.pages.roster.hall_stage
@@ -314,6 +315,27 @@ func frame() -> void:
 	await ui.get_tree().process_frame
 	await ui.get_tree().process_frame
 
+# Windows DisplayServer.warp_mouse uses client pixels, while Control and
+# Viewport use logical coordinates. Measure the actual client origin so
+# opening a second native window does not reuse the dock's offset.
+func _place_pointer(viewport: Viewport, point: Vector2) -> void:
+	if OS.get_name() != "Windows" or not viewport is Window:
+		viewport.warp_mouse(point)
+		return
+	var transform := viewport.get_final_transform()
+	var client := (transform * point).round()
+	var origin := Vector2(DisplayServer.mouse_get_position()) - (transform * viewport.get_mouse_position()).round()
+	var expected := origin + client
+	viewport.warp_mouse(point)
+	var actual := Vector2(DisplayServer.mouse_get_position())
+	if actual.distance_to(expected) > 2.0:
+		# Correct a different native origin only if the warp actually moved.
+		DisplayServer.warp_mouse(client)
+		var landed := Vector2(DisplayServer.mouse_get_position())
+		if landed != actual and landed.distance_to(expected) > 2.0:
+			DisplayServer.warp_mouse(client + expected - landed)
+
+
 func click(button: Control, wait_after := true, hover_only := false, local_point := Vector2.INF, expected_hit: Control = null) -> void:
 	if button == ui.refs.quit or button == ui.refs.hide_dock:
 		var ribbons = ui.camp_dock._topbar_ribbons
@@ -369,14 +391,24 @@ func click(button: Control, wait_after := true, hover_only := false, local_point
 	var hovered: Control
 	var hit := false
 	for attempt in range(8):
-		position = button.get_global_rect().get_center() if local_point == Vector2.INF else button.get_global_transform() * local_point
+		var point := button.size * 0.5 if local_point == Vector2.INF else local_point
+		position = button.get_global_transform_with_canvas() * point
 		if native_display:
 			if attempt > 0:
 				button.get_window().grab_focus()
-				viewport.warp_mouse(position + Vector2(2, 0))
+				_place_pointer(viewport, position + Vector2(2, 0))
 				await frame()
-			viewport.warp_mouse(position)
+			_place_pointer(viewport, position)
 			await ui.get_tree().create_timer(0.08).timeout
+			# Re-read the transform after layout/hover animations. An external
+			# pointer movement during the wait must not count as a successful hit.
+			point = button.size * 0.5 if local_point == Vector2.INF else local_point
+			position = button.get_global_transform_with_canvas() * point
+			if viewport.get_mouse_position().distance_to(position) > 2.0:
+				_place_pointer(viewport, position)
+				await ui.get_tree().process_frame
+				if viewport.get_mouse_position().distance_to(position) > 2.0:
+					continue
 		var motion := InputEventMouseMotion.new()
 		motion.window_id = button.get_window().get_window_id()
 		motion.position = position
@@ -386,6 +418,10 @@ func click(button: Control, wait_after := true, hover_only := false, local_point
 		if hit:
 			break
 	if not hit:
+		print("UI_MOUSE_DIAG rect=", button.get_global_rect(), " local=", viewport.get_mouse_position(),
+			" client_target=", viewport.get_final_transform() * position, " screen=", DisplayServer.mouse_get_position(), " window=", button.get_window().position,
+			" size=", button.get_window().size, " viewport=", viewport.get_visible_rect(),
+			" transform=", button.get_global_transform_with_canvas(), " dpi=", DisplayServer.screen_get_dpi(button.get_window().current_screen))
 		var actual := str(hovered.get_path()) if is_instance_valid(hovered) else "none"
 		check(false, "Mouse did not reach %s at %s (hovered %s, window focused %s)" % [
 			target.get_path(), position, actual, button.get_window().has_focus()])
@@ -1123,6 +1159,11 @@ func _test_uniform_camp_scale() -> void:
 	var saved_metrics: Callable = ui.window_mode.screen_metrics
 	for dpi in [1.5, 2.0]:
 		var usable := Rect2i(0, 0, 2560, 1400)
+		if not keyboard_input and DisplayServer.get_name() != "headless":
+			# Keep the simulated resolution, but anchor the dock to the real
+			# bottom edge. Windows clips physical pointer positions off screen.
+			var host := DisplayServer.screen_get_usable_rect(ui.get_window().current_screen)
+			usable.position = Vector2i(host.position.x, host.end.y - usable.size.y)
 		ui.window_mode.screen_metrics = func(_screen): return {"usable": usable, "scale": dpi}
 		ui.window_mode.dock_anchored = true
 		ui.window_mode.set_scale(0.0)
@@ -1360,9 +1401,14 @@ func capture(filename: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	await RenderingServer.frame_post_draw
-	DirAccess.make_dir_recursive_absolute("res://.local/artifacts")
-	var result: Error = active_viewport().get_texture().get_image().save_png("res://.local/artifacts/" + filename)
-	check(result == OK, "screenshot " + filename)
+	if capture_dir.is_empty():
+		capture_dir = ProjectSettings.globalize_path("user://ui-smoke/%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+		print("UI_SMOKE_CAPTURE_DIR ", capture_dir)
+	var path := capture_dir.path_join(filename)
+	var result := DirAccess.make_dir_recursive_absolute(capture_dir)
+	if result == OK:
+		result = active_viewport().get_texture().get_image().save_png(path)
+	check(result == OK and FileAccess.file_exists(path), "screenshot %s (%s, %d)" % [path, error_string(result), result])
 
 func _test_achievement_book() -> void:
 	var model = app.controller.model
@@ -1374,6 +1420,9 @@ func _test_achievement_book() -> void:
 	await click(ui.nav.achievements)
 	check(ui.active_page == "achievements" and ui.management_window.visible, "camp achievement entrance opens its own management page")
 	var book = ui.achievement_page
+	if book == null:
+		check(false, "achievement page must be mounted before inspecting badges")
+		return
 	check(book.cards.size() == Data.ACHIEVEMENTS.size(), "every achievement has a badge, progress and status card")
 	# 美术图标只覆盖**公开**成就。秘闻刻意不进美术清单（文件名就是剧透），
 	# 它们靠 badge 自己画的封印显示，未解锁时还要把奖励藏起来。
@@ -1385,7 +1434,9 @@ func _test_achievement_book() -> void:
 	for id in public_ids:
 		var badge = book.cards[id].badge
 		check(badge.ARTWORK.has(id), "generated samurai artwork exists for " + str(id))
-		designs[badge.ARTWORK[id].resource_path] = true
+		var path := String(badge.ARTWORK.get(id, ""))
+		check(not path.is_empty() and ResourceLoader.exists(path, "Texture2D"), "badge texture exists for " + str(id))
+		designs[path] = true
 	check(designs.size() == public_ids.size(),
 		"all %d public achievements use distinct generated samurai images" % public_ids.size())
 	var sealed_ok := true

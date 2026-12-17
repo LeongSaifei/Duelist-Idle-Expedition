@@ -2,8 +2,8 @@
   "id": "stage_045",
   "region": 8,
   "slot": 5,
-  "board": "camp_road",
-  "waves": "wave_slot_5",
+  "board": "layout_wide_ford",
+  "waves": "wave_stage_045",
   "art": {
     "theme": "art_cinder_caldera",
     "effects": {

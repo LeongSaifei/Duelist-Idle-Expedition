@@ -1,0 +1,16 @@
+{
+  "id": "stage_084",
+  "region": 16,
+  "slot": 4,
+  "board": "layout_moon_glen",
+  "waves": "wave_stage_084",
+  "art": {
+    "theme": "art_frost_forest",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_frostwood_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

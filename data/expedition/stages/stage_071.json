@@ -1,0 +1,13 @@
+{
+  "id": "stage_071",
+  "region": 14,
+  "slot": 1,
+  "board": "layout_mist_walk",
+  "waves": "wave_stage_071",
+  "art": {
+    "theme": "art_fungal_karst"
+  },
+  "landmark": "expedition_fungal_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

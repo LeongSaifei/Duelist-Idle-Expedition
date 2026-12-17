@@ -1,0 +1,16 @@
+{
+  "id": "stage_083",
+  "region": 16,
+  "slot": 3,
+  "board": "layout_headwaters",
+  "waves": "wave_stage_083",
+  "art": {
+    "theme": "art_winter_shrine",
+    "effects": {
+      "profile": "morning"
+    }
+  },
+  "landmark": "expedition_frostwood_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

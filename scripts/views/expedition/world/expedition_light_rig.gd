@@ -10,6 +10,7 @@ var materials: Dictionary={}
 var clock:=0.0
 var camera:=0.0
 var map_origin:=Vector2.ZERO
+var biome_repeat := Vector2(1.0e8, 0.0)
 var biome_edges:=Vector2(968,1948)
 var biome_boundaries:=PackedFloat32Array([968,1948,1.0e8,1.0e8,1.0e8,1.0e8,1.0e8,1.0e8,1.0e8])
 var biome_origins:=PackedFloat32Array([0,980,1960,2940,3920,4900,5880,6860,7840,8820])
@@ -27,6 +28,7 @@ var _biomes_ref: RefCounted
 
 func configure_biomes(biomes: RefCounted) -> void:
 	_biomes_ref = biomes
+	biome_repeat = biomes.repeat_at
 	biome_edges=biomes.edges;biome_boundaries=biomes.boundaries;biome_origins=biomes.origins
 	biome_tones.clear();biome_zenith.clear();biome_horizon.clear()
 	biome_ambient.clear();biome_sun.clear();biome_night.clear();biome_sun_energy.clear()
@@ -57,6 +59,7 @@ func _apply(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("camera_x",camera)
 	material.set_shader_parameter("map_origin",map_origin)
 	material.set_shader_parameter("biome_edges",biome_edges)
+	material.set_shader_parameter("biome_repeat", biome_repeat)
 	material.set_shader_parameter("biome_boundaries",biome_boundaries)
 	material.set_shader_parameter("biome_origins",biome_origins)
 	material.set_shader_parameter("biome_count",10)

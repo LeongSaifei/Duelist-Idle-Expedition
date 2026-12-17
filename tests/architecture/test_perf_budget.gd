@@ -157,8 +157,8 @@ func _check_stage_a_contracts_and_dtos() -> void:
 	d1.merge_delta(d2)
 	_check(d1.amount_of(&"gold") == 100 and d1.amount_of(&"wood") == 40 and d1.amount_of(&"stone") == 15,
 		"stageA: EconomyDelta Dictionary[StringName, int] merges cleanly")
-	_check(GameCatalogViewScript.neighbor_ids().size() == 36 and GameCatalogViewScript.total_expedition_stages() == 50,
-		"stageA: GameCatalogView read-only contract facade exposes 36 neighbors and 50 stages")
+	_check(GameCatalogViewScript.neighbor_ids().size() == 36 and GameCatalogViewScript.total_expedition_stages() == 100,
+		"stageA: GameCatalogView read-only contract facade exposes 36 neighbors and 100 stages")
 
 
 func _check_stage_b_engine_services() -> void:

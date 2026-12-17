@@ -2,7 +2,7 @@
   "id": "stage_050",
   "region": 9,
   "slot": 5,
-  "board": "camp_road",
+  "board": "layout_staggered_isles",
   "waves": "wave_stage_050",
   "art": {
     "theme": "art_ashen_fortress",

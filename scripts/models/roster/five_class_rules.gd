@@ -28,6 +28,12 @@ static func development(level: int) -> Dictionary:
 		"spent":{"tech":0,"ult":0},"spent_dust":{"tech":0,"ult":0},"paths":[0,0],"enhance":{"weapon":0,"armor":0,"trinket":0},
 		"items":{"weapon":"","armor":"","trinket":""},"guard":""}
 
+static func next_style(slot: String, style: int, role: String) -> int:
+	var next := (style + 1) % (2 if slot == "weapon" else 3)
+	if slot == "trinket" and role == "cleric" and next == 1 and preload("res://scripts/models/expedition/core_switch.gd").enabled():
+		return 2
+	return next
+
 static func star(copies: int) -> int:
 	return 3 if copies>=9 else (2 if copies>=3 else 1)
 
@@ -67,7 +73,7 @@ static func profile(m: Dictionary, f: Dictionary) -> Dictionary:
 	p.hp = roundi(float(h.hp) * _growth(n, growth.hp) * star_bonus * (1.0 + hp_pct))
 	p.atk = roundi(float(h.atk) * _growth(n, growth.atk) * star_bonus * (1.0 + attack_pct))
 	p.def = int(h.armor)+floori(n/10.0)*int(book.roles[key].armor_step)+armor_add
-	if p.trinket == 1: p.interval /= 1.0 + float(p.ti)/100.0
+	if p.trinket == 1 and (key != "cleric" or not preload("res://scripts/models/expedition/core_switch.gd").enabled()): p.interval /= 1.0 + float(p.ti)/100.0
 	p.level_cap = level_cap(int(f.buildings.fire), int(d.breaks))
 	return p
 
@@ -268,6 +274,11 @@ static func add_xp(m: Dictionary, d: Dictionary, amount: int, fire: int) -> void
 
 static func band(region: int) -> int:
 	return 0 if region<2 else (1 if region<6 else 2)
+
+static func first_clear_xp(region: int, stage: int) -> int:
+	if region >= Data.ExpeditionCatalog.REGIONS_PER_ACT:
+		return int(book.income.return_clear_xp[stage - 1])
+	return int(book.income.xp[band(region)])
 
 static func all_built(f: Dictionary) -> bool:
 	for key: String in book.buildings:

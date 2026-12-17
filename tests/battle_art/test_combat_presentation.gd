@@ -255,13 +255,21 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	var pending := []
 	var spell := {"aoe_radius":1.1,"damage":2.,"source_id":"0","team":"red","spawn_tick":0}
 	sim._units_by_id["5"].hp=1.
-	for x in [4.5,6.5,.5]:
+	var centers := [4.5, 6.5, 0.5]
+	for i in centers.size():
+		spell["id"] = "proj_%d" % i
+		var x: float = centers[i]
 		sim._explode(spell,Vector2(x,.5),1,pending)
 	sim._apply_damage(pending,1)
 	expedition._sim=sim
 	expedition._drain()
 	var hits := expedition._hits
-	check(hits.size() == 3 and hits[0].get("release_tick", -1) == 0, "expedition preserves projectile release tick in the hit snapshot")
+	check(hits.size() == 3, "each projectile records one impact including a miss")
+	if hits.size() != 3:
+		return
+	for i in hits.size():
+		check(hits[i].get("projectile_id") == "proj_%d" % i, "impact preserves projectile identity and order %d" % i)
+	check(hits[0].get("release_tick", -1) == 0, "expedition preserves projectile release tick in the hit snapshot")
 	check(hits.size()==3 and hits[0].recipients==["4","5"] and hits[1].recipients==["6"],
 		"simultaneous blasts keep their individual damage recipients, including a shared lethal target")
 	check(hits[2].position==Vector2(.5,.5) and hits[2].recipients.is_empty(),"a miss records the actual landing point without tagging a nearby ally")
@@ -269,11 +277,15 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	for id in ["4","5","6","0"]:
 		units.append(actor(id,"Humans/Knight/Bulwark",Vector2(4,3),"red" if id=="0" else "blue"))
 	battle.set_snapshot({"map":art_map,"units":units,"hits":[hits[0],hits[2]]})
+	# Actor shader parameters are published during the presentation tick.
+	battle._process(1.0 / 60.0)
 	for id in ["4","5","6","0"]:
-		var lit := float(battle._sprites[id].material.get_shader_parameter("ember_rim"))>.0
-		check(lit==(id in ["4","5"]),"overlapping figures use the recorded blast membership for "+id)
+		var rim: Variant = battle._sprites[id].material.get_shader_parameter("ember_rim")
+		check(rim is float and (rim > 0.0 if id in ["4","5"] else is_zero_approx(rim)),
+			"overlapping figures use the recorded blast membership for "+id)
 	battle._process(expedition.SPELL_HIT_LIFE+.01)
-	check(is_zero_approx(battle._sprites["5"].material.get_shader_parameter("ember_rim")),"the spell rim expires between snapshots")
+	var expired: Variant = battle._sprites["5"].material.get_shader_parameter("ember_rim")
+	check(expired is float and is_zero_approx(expired), "the spell rim expires between snapshots")
 
 func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	battle.clear()

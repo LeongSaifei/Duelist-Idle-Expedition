@@ -2,8 +2,8 @@
   "id": "stage_015",
   "region": 2,
   "slot": 5,
-  "board": "camp_road",
-  "waves": "wave_slot_5",
+  "board": "layout_watch_lines",
+  "waves": "wave_stage_015",
   "art": {
     "theme": "art_moonlit_shrine"
   },

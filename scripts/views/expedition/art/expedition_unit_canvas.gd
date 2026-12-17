@@ -192,9 +192,9 @@ static func _sync_sprites(host: Control) -> void:
 			host._sprites[id] = sprite
 			if is_instance_valid(host._actors):host._actors.add_child(sprite)
 			else:host.add_child(sprite)
-		elif id != host._dragging_unit_id:
+		elif camera_delta != Vector2.ZERO and id != host._dragging_unit_id:
 			sprite.position += camera_delta
-		_place(host, sprite, unit, cell)
+		_place(host, sprite, unit, cell, board)
 		_play(host, sprite, id, unit)
 	for id in host._sprites.keys():
 		if seen.has(id):
@@ -247,10 +247,20 @@ static func _make_sprite(host: Control, unit: Dictionary) -> AnimatedSprite2D:
 	return sprite
 
 
-static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
+static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2, board := Rect2()) -> void:
 	var id =_unit_key(host, unit)
 	var position: Vector2=unit.get("position",Vector2.ZERO)
-	var target: Vector2 = host._board_rect().position + host._grounded_position(position, position) * cell
+	var origin: Vector2 = board.position if board.has_area() else host._board_rect().position
+	# Reproject the cached footing every snapshot so zoom and pan stay live.
+	var actor := sprite as MovingSprite
+	var grounded: Vector2
+	if actor != null and actor.previous_board_position == position:
+		grounded = actor.grounded_position
+	else:
+		grounded = host._grounded_position(position, position)
+		if actor != null:
+			actor.grounded_position = grounded
+	var target := origin + grounded * cell
 	var resized: bool=not is_equal_approx(float(sprite.get_meta("cell_size",0.0)),cell.y)
 	var first_pose  = not host._sprite_targets.has(id)
 	if id == host._dragging_unit_id:
@@ -261,13 +271,11 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 		host._display_board_positions[id] = position
 	host._sprite_targets[id]=target
 	host._board_targets[id] = position
-	sprite.set_meta("cell_size",cell.y)
+	if first_pose or resized:
+		sprite.set_meta("cell_size", cell.y)
 	# The idle canvas and pivot only depend on the sprite's art and cell size.
-	if first_pose or resized or not sprite.has_meta("ground_anchor"):
+	if first_pose or resized or not sprite.has_meta("idle_offset"):
 		_cache_pose(host, sprite, unit, cell, id)
-	var anchor: Vector2 = sprite.get_meta("ground_anchor")
-	var canvas_size: Vector2 = sprite.get_meta("idle_canvas")
-	var actor := sprite as MovingSprite
 	if actor:
 		var alive: bool = float(unit.get("hp", 1.0)) > 0.0 and unit.get("phase") != "dead"
 		var dragging: bool = id == host._dragging_unit_id
@@ -284,23 +292,20 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 			actor.face_attack(unit, host.snapshot.get("units", []), cell)
 	# Idle art defines the grounded pivot; action canvases keep their authored motion.
 	# Mirroring the anchor as well as the texture avoids horizontal foot sliding.
-	if sprite.flip_h:anchor.x=canvas_size.x-anchor.x
-	var base_off  := canvas_size * 0.5 - anchor
-	var stride_bob := Vector2.ZERO
-	var stride_tilt := 0.0
+	var base_off: Vector2 = sprite.get_meta("idle_offset_flipped" if sprite.flip_h else "idle_offset")
+	var rec: Vector2 = host._recoil.get(id, Vector2.ZERO) if host._motion_enabled else Vector2.ZERO
+	var stride := Vector2.ZERO
 	if host._motion_enabled and actor != null and actor.sparse_move and not host._was_dead.has(id) and float(host._attack_hold.get(id, 0.0)) <= 0.0:
-		var sp := actor.sparse_stride_pose()
-		stride_bob = Vector2(0.0, sp.x)
-		stride_tilt = sp.y
-	sprite.rotation = stride_tilt
-	var inv_scale := Vector2(1.0 / maxf(0.01, absf(sprite.scale.x)), 1.0 / maxf(0.01, absf(sprite.scale.y)))
-	var grounded_base_off := base_off + stride_bob * inv_scale
-	sprite.set_meta("base_offset", grounded_base_off)
-	var rec: Vector2 = host._recoil.get(id, Vector2.ZERO)
-	if host._motion_enabled and not rec.is_zero_approx():
-		sprite.offset = grounded_base_off + rec * inv_scale
-	else:
-		sprite.offset = grounded_base_off
+		stride = actor.sparse_stride_pose()
+	sprite.rotation = stride.y
+	var recoil_offset := Vector2.ZERO
+	if stride.x != 0.0 or not rec.is_zero_approx():
+		var inv_scale := Vector2(1.0 / maxf(0.01, absf(sprite.scale.x)), 1.0 / maxf(0.01, absf(sprite.scale.y)))
+		base_off.y += stride.x * inv_scale.y
+		if not rec.is_zero_approx():
+			recoil_offset = rec * inv_scale
+	sprite.set_meta("base_offset", base_off)
+	sprite.offset = base_off + recoil_offset
 	sprite.z_index=0
 	if float(unit.get("hp",1.0))>0.0 and host._was_dead.has(id):
 		host._was_dead.erase(id);host._fade.erase(id);host._combo.erase(id);host._attack_hold.erase(id)
@@ -389,12 +394,15 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 			# starts playback at the same contact frame used by damage or projectile spawn.
 			host._actor_motion.stagger_hold.erase(id)
 			host._actor_motion.dash_hold.erase(id)
-			sprite.set_meta("preparing_attack", true)
+			if not sprite.has_meta("preparing_attack"):
+				sprite.set_meta("preparing_attack", true)
 			host._attack_hold.erase(id)
 			host._actions[id] = action
 			host._finished.erase(id)
-			sprite.animation = action
-			sprite.pause()
+			if sprite.animation != action:
+				sprite.animation = action
+			if sprite.is_playing():
+				sprite.pause()
 			_pose_windup(sprite, contact, float(unit.windup_progress))
 			return
 	if sprite.has_meta("preparing_attack"):
@@ -668,8 +676,12 @@ static func _draw_health_bar(host: Control, canvas: CanvasItem, unit: Dictionary
 	if unit.has("energy"):
 		var energy := clampf(float(unit.energy)/100.0,0.0,1.0)
 		canvas.draw_rect(Rect2(ink.position+Vector2(0,height+1),Vector2(ink.size.x*energy,1)), Color("c69e58"))
-		var guard := clampf(float(unit.get("shield",0))/maxf(1,float(unit.max_hp)),0.0,1.0)
-		if guard>0: canvas.draw_rect(Rect2(ink.position-Vector2(0,1),Vector2(ink.size.x*guard,1)),Color("9cdae4"))
+	elif unit.has("skill_charge"):
+		var charge := clampf(float(unit.skill_charge), 0.0, 1.0)
+		canvas.draw_rect(Rect2(ink.position + Vector2(0, height + 1), Vector2(ink.size.x * charge, 2)), Color("ffbb55"))
+	var guard := clampf(float(unit.get("shield", 0)) / maxf(1, float(unit.max_hp)), 0.0, 1.0)
+	if guard > 0:
+		canvas.draw_rect(Rect2(ink.position - Vector2(0, 1), Vector2(ink.size.x * guard, 1)), Color("9cdae4"))
 	if ratio<=.25:
 		# A warm leading pixel keeps even the last sliver legible on dark ground.
 		canvas.draw_rect(Rect2(ink.position+Vector2(filled-1,0),Vector2.ONE),Color("e19a7e"))
@@ -692,7 +704,7 @@ static func _draw_health_bar(host: Control, canvas: CanvasItem, unit: Dictionary
 
 
 static func _show_health_bar(host: Control, unit: Dictionary) -> bool:
-	return (bool(unit.get("boss",false))
+	return (bool(unit.get("boss",false)) or unit.has("skill_charge") or float(unit.get("shield", 0)) > 0.0
 		or float(unit.get("hp",0.0)) < float(unit.get("max_hp",1.0))
 		or float(host._health_trails.get(_unit_key(host, unit),{}).get("hit_time",0.0)) > 0.0)
 
@@ -780,5 +792,6 @@ static func _cache_pose(host: Control, sprite: AnimatedSprite2D, unit: Dictionar
 	sprite.scale=Vector2.ONE*factor
 	host._figures[id]=figure
 	sprite.set_meta("head_height",maxf(0.0,anchor.y-bounds.position.y)*factor)
-	sprite.set_meta("ground_anchor", anchor)
-	sprite.set_meta("idle_canvas", canvas_size)
+	sprite.set_meta("idle_offset", canvas_size * 0.5 - anchor)
+	anchor.x = canvas_size.x - anchor.x
+	sprite.set_meta("idle_offset_flipped", canvas_size * 0.5 - anchor)

@@ -1,0 +1,13 @@
+{
+  "id": "stage_096",
+  "region": 19,
+  "slot": 1,
+  "board": "layout_citadel",
+  "waves": "wave_stage_096",
+  "art": {
+    "theme": "art_ashen_fortress"
+  },
+  "landmark": "expedition_ashen_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

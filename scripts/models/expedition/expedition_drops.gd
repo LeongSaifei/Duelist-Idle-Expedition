@@ -5,6 +5,7 @@ const DropData = preload("res://data/expedition/drops.json")
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const CharacterNames = preload("res://scripts/models/roster/character_names.gd")
+const REGIONS_PER_ACT := Expedition.ExpeditionCatalog.REGIONS_PER_ACT
 const NORMAL_KINDS: Array[String] = ["exclusive", "trace", "relic"]
 const BOSS_KINDS: Array[String] = ["souvenir", "rumor", "treasure"]
 const POOL_KINDS: Array[String] = ["common", "boss_usables", "regional"]
@@ -59,7 +60,8 @@ static func sources_for_item(item_id: String) -> Array[Dictionary]:
 		var reg := int(region_row.get("region", -1))
 		for spec: Dictionary in region_row.get("entries", []):
 			if String(spec.get("item_id", "")) == item_id:
-				out.append({"kind": "regional", "region": reg, "tier": String(spec.get("tier", ""))})
+				for index in range(reg, DataRegionCount.count(), REGIONS_PER_ACT):
+					out.append({"kind": "regional", "region": index, "tier": String(spec.get("tier", ""))})
 	return out
 
 
@@ -125,7 +127,7 @@ static func entries_for_stage(stage_index: int, first_clear: bool) -> Array[Dict
 		if pool_kind == "regional":
 			raw_entries = []
 			for region_row: Dictionary in pool.get("regions", []):
-				if int(region_row.get("region", -1)) == region:
+				if int(region_row.get("region", -1)) == region % REGIONS_PER_ACT:
 					raw_entries = region_row.get("entries", [])
 					break
 		for raw: Dictionary in raw_entries:
@@ -282,13 +284,13 @@ static func validate() -> Array[String]:
 	if regional_chance != 2000:
 		errors.append("regional: any_drop_chance_bp must be 2000")
 	var region_rows: Array = regional.get("regions", [])
-	if region_rows.size() != DataRegionCount.count():
-		errors.append("regional: expected one pool per region")
+	if region_rows.size() != REGIONS_PER_ACT:
+		errors.append("regional: expected one pool per biome")
 	var seen_regions := {}
 	for region_row: Dictionary in region_rows:
 		var region := int(region_row.get("region", -1))
 		var path := "regional/%d" % region
-		if region < 0 or region >= DataRegionCount.count() or seen_regions.has(region):
+		if region < 0 or region >= REGIONS_PER_ACT or seen_regions.has(region):
 			errors.append(path + ": invalid or duplicate region")
 		seen_regions[region] = true
 		var specs: Array = region_row.get("entries", [])

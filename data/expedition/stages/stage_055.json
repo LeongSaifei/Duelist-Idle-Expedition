@@ -1,0 +1,16 @@
+{
+  "id": "stage_055",
+  "region": 10,
+  "slot": 5,
+  "board": "layout_diagonal_reach",
+  "waves": "wave_stage_055",
+  "art": {
+    "theme": "art_overgrown",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

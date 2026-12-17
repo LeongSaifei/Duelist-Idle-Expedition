@@ -1,0 +1,13 @@
+{
+  "id": "stage_053",
+  "region": 10,
+  "slot": 3,
+  "board": "layout_headwaters",
+  "waves": "wave_stage_053",
+  "art": {
+    "theme": "art_overgrown"
+  },
+  "landmark": "expedition_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

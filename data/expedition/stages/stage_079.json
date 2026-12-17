@@ -1,0 +1,13 @@
+{
+  "id": "stage_079",
+  "region": 15,
+  "slot": 4,
+  "board": "layout_hook_bend",
+  "waves": "wave_stage_079",
+  "art": {
+    "theme": "art_crystal_depths"
+  },
+  "landmark": "expedition_crystal_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

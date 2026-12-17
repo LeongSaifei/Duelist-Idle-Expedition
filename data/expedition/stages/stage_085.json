@@ -1,0 +1,16 @@
+{
+  "id": "stage_085",
+  "region": 16,
+  "slot": 5,
+  "board": "layout_delta_fan",
+  "waves": "wave_stage_085",
+  "art": {
+    "theme": "art_frost_forest",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_frostwood_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

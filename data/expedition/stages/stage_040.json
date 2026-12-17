@@ -2,8 +2,8 @@
   "id": "stage_040",
   "region": 7,
   "slot": 5,
-  "board": "camp_road",
-  "waves": "wave_slot_5",
+  "board": "layout_twin_basins",
+  "waves": "wave_stage_040",
   "art": {
     "theme": "art_snow_pass",
     "effects": {

@@ -1,6 +1,6 @@
 extends Control
-## 「地志卷」十大远征地域名所图会 · 16-bit 浮世绘像素风景画引擎（Codex 6.0）
-## 10 幅一域一景原生整数像素木版画（左页 120×52 横幅贴画 / 右页 224×112 2× NEAREST 阔幅画窗），
+## 「地志卷」远征地域名所图会 · 16-bit 浮世绘像素风景画引擎（Codex 6.0）
+## 十种地貌共用原生整数像素木版画（左页 120×52 横幅贴画 / 右页 224×112 2× NEAREST 阔幅画窗），
 ## 支持三阶工艺（未至古籍水墨舆图拓影 / 已抵淡彩名所初稿 / 踏破全彩泥金霞纹）与地域活态微粒。
 
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
@@ -55,7 +55,7 @@ func _init() -> void:
 
 
 func configure(idx: int, state_tier: String) -> void:
-	region_index = clampi(idx, 0, 9)
+	region_index = maxi(0, idx) % REGION_PARTICLES.size()
 	tier = state_tier
 	_rebuild_texture()
 	_sync_process()
@@ -131,7 +131,7 @@ func _draw() -> void:
 
 
 static func stage_texture(idx: int, state_tier: String, day_bucket := 0) -> ImageTexture:
-	var r := clampi(idx, 0, 9)
+	var r := maxi(0, idx) % REGION_PARTICLES.size()
 	var key := "rst|%d|%s|%d" % [r, state_tier, day_bucket]
 	if _stage_cache.has(key):
 		return _stage_cache[key]
@@ -142,7 +142,7 @@ static func stage_texture(idx: int, state_tier: String, day_bucket := 0) -> Imag
 
 
 static func card_texture(idx: int, state_tier: String) -> ImageTexture:
-	var r := clampi(idx, 0, 9)
+	var r := maxi(0, idx) % REGION_PARTICLES.size()
 	var key := "rcd|%d|%s" % [r, state_tier]
 	if _card_cache.has(key):
 		return _card_cache[key]

@@ -638,6 +638,19 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	if won:
 		_present_loot(host, data)
 		var b_tags: Array[String] = []
+		var casts := 0
+		var absorbed := 0.0
+		var shared := 0.0
+		for row: Dictionary in ustats:
+			casts += int(row.get("cast_count", 0))
+			absorbed += float(row.get("absorbed", 0))
+			shared += float(row.get("shared", 0))
+		if casts > 0 or absorbed > 0 or shared > 0:
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.effects") % [casts, roundi(absorbed), roundi(shared)])
+		if int(data.get("xp", 0)) > 0:
+			b_tags.append(GameText.five_class("reward.xp") % int(data.xp))
+		if bool(data.get("oil_drop", false)):
+			b_tags.append(GameText.five_class("battle.oil").strip_edges())
 		if bool(data.get("fortune_used", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_2"))
 		var oil_u: Dictionary = data.get("oil_used", {}) if data.get("oil_used") is Dictionary else {}
@@ -650,6 +663,8 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			host.settle_bonus_lbl.set_description(CopyFormat.join_meta(b_tags))
 		if first:
 			UI.set_copy(host.settle_note, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text") if int(data.get("metals_overflow", 0)) > 0 else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_2"))
+		elif int(data.get("xp", 0)) > 0:
+			UI.set_copy(host.settle_note, "")
 		else:
 			var pct  := int(round(float(data.get("rate", 1.0)) * 100.0))
 			UI.set_copy(host.settle_note, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_3") % pct)

@@ -57,6 +57,10 @@ python3 tools/run_qa.py --full --native
 
 原生键盘冒烟使用隔离存档，从功绩绘马、居所楼层、本阵主殿和远征双队编成等实际入口检查操作。默认的 `Godot --path . -- --smoke-test` 使用原生窗口鼠标输入，加 `--keyboard-smoke` 可复测键盘路径。两种完整运行都应输出 `UI_SMOKE_COMPLETE`、`failures=0` 并以 0 退出。可加 `--expedition-only` 单测正式远征地图的选关和出发按钮，测试会接收出发信号以免进入战斗；`--layout-only --interact` 在模拟屏幕尺寸下验证视口交互。
 
+界面冒烟按进程在 `user://ui-smoke/` 下分目录保存 PNG。日志的 `UI_SMOKE_CAPTURE_DIR` 给出实际目录，QA 结束时复制到本轮输出目录的 `desktop/ui-smoke/`。截图保存失败仍计入失败。鼠标命中失败时请检查 `UI_MOUSE_DIAG` 的控件矩形、视口及屏幕坐标，复测时避免移动鼠标。
+
+Windows 上若 Godot 在隔离项目中无法读取根证书库，可以只在运行 QA 的进程内设置 `DUELIST_QA_WINDOWS_ROOTS=1`。此时 `tools/run_qa.py` 将 Windows ROOT 库中适用 TLS 服务器认证的公开证书写入本次临时用户目录，供该隔离项目加载。该选项不更改系统证书、游戏配置或 QA 错误判定。执行进程还需能在其临时目录和应用数据目录读写文件。
+
 ## 自动生成的门禁清单
 
 <!-- GENERATED:BEGIN:qa_gates -->
@@ -145,7 +149,7 @@ python3 tools/run_qa.py --full --native
 | 本阵庭院、五厅室内与来访者 | `Godot --path . --script tests/ui/camp/test_camp_management_ui.gd`（隔离模型；原生鼠标扩建/档案、键盘刷新/远征；可加 `--headless`） |
 | 锻造坊契约、工位折帖、音效与联动 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_forge_workshop.gd` 与 `tests/ui/shop_codex/test_forge_workshop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/previews/preview_forge_workshop.gd -- --smoke-test` |
 | 行囊、商铺与零套利交易 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_bag_shop.gd` 与 `tests/ui/shop_codex/test_bag_shop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/previews/preview_bag_shop.gd -- --smoke-test` |
-| 远征战利品与胜利结算 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_expedition_drops.gd`，覆盖 40 种普通魔物／10 种首领／10 区共享拾遗／180 件物品、逐击杀三层独立多掉、普通遗留 10–20 个、秘藏 1%、区域三档有效概率与单件上限、确定性、首通、实际入账、堆叠上限、寄售与物品卷；表和接口见[掉落专题](../gameplay/EXPEDITION_DROPS.md) |
+| 远征战利品与胜利结算 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_expedition_drops.gd`，覆盖 40 种普通魔物／10 种首领／20 区共享拾遗／180 件物品、逐击杀三层独立多掉、普通遗留 10–20 个、秘藏 1%、区域三档有效概率与单件上限、确定性、首通、实际入账、堆叠上限、寄售与物品卷；表和接口见[掉落专题](../gameplay/EXPEDITION_DROPS.md) |
 | 四种远征功能物品 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_expedition_supplies.gd`，覆盖预备／取消／切关、成功开战、30% 救援与跨波一次、寄售预留、货签真实生成、节庆胜败边界、每日共宴与存档拒脏；另用隔离存档复核行装菜单、货签菜单和庭院共宴 |
 | 离线收益开场、全资源与减少动态 | `Godot --path . --script tests/ui/camp/test_offline_receipt.gd`（隔离模型；金额动画、重开、八资源、动画中继续与减少动态；可加 `--headless`） |
 | 场景配乐、角色招式与分轨静音 | [音频验收路线](audio.md#验收)覆盖同职业辨声、图鉴与实战开关、跨窗口续播与混战优先级 |

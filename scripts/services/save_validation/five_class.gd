@@ -51,7 +51,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	for id in f.training:
 		if not f.members.has(id) or not Format.whole(f.training[id],0,1): return false
 	for i in 2:
-		if not Format.whole(f.uses[i],0,3) or not Format.whole(f.assignments[i],-1,49): return false
+		if not Format.whole(f.uses[i],0,3) or not Format.whole(f.assignments[i], -1, Rules.Data.REGIONS.size() * Rules.Data.STAGES_PER_REGION - 1): return false
 		if not (f.fraction[i] is float or f.fraction[i] is int) or not is_finite(f.fraction[i]) or f.fraction[i]<0 or f.fraction[i]>=1: return false
 	if not old and not _valid_items(f): return false
 	if int(f.version) >= 6 and (not Format.whole(f.get("repeat_wood_day"), 0, 10000000)

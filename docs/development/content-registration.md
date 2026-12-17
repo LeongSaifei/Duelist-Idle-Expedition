@@ -97,7 +97,7 @@
 
 ## 5. 远征魔物 · 泥底潜影
 
-泥底潜影的外观 ID 是 `Monsters/Swamp/Infiltrator`。在[战役配置](../../data/expedition/campaign.json)中，第一区域的 `region_enemy_visuals[0].warrior` 指向它。第一关模板的波次使用 `class_id: "warrior"` 并给出出生格、生命和伤害倍率。二者在开战时关联。
+泥底潜影的外观 ID 是 `Monsters/Swamp/Infiltrator`。在[战役配置](../../data/expedition/campaign.json)中，第一区域的 `region_enemy_visuals[0].warrior` 指向它。第一关的战士席位在[波次库](../../data/expedition/waves.json)指定出生格、基础生命、攻击和护甲。开战时按形象读取魔物记录的 expedition_combat，取得射程、攻速、移速、技能与冷却。
 
 - **加一款魔物形象**：按角色素材流程接入 `Monsters/<魔物>` 的动画和正式名，再在目标区域的 `region_enemy_visuals` 绑定已有战斗职业。全局默认映射在 `enemy_visuals`。改变区域映射会影响该区域使用此职业的普通敌人。[外观选择](../../scripts/models/expedition/expedition.gd)
 - **加敌人或换首领**：改变出场数量、位置或强度，编辑波次库中对应模板的 `waves[].enemies[]`。首领需由波次标记 `boss`，并由对应区域的 `boss_visuals` 选择形象。若确需新增战斗职业，还要扩展战斗内核支持的 `class_id` 和行为。[波次与出场校验](../../scripts/models/expedition/expedition_catalog.gd)
@@ -106,7 +106,7 @@
 
 ## 6. 正式远征关卡 · 第十一关
 
-每关有独立文件，现有 50 关在 [data/expedition/stages/](../../data/expedition/stages/)。独立战斗测试用例在 [data/pve/levels/](../../data/pve/levels/)。游戏和网页验证共用关卡解析器，按地域、关位与稳定的 `stage_###` 读取正式记录。当前按每地域五个关位编排。增加关位或改变顺序属于战役结构改动，需一并核对关卡解析、解锁与奖励、舆图和旧档。存档继续使用原 ID。
+每关有独立文件，现有 100 关在 [data/expedition/stages/](../../data/expedition/stages/)。独立战斗测试用例在 [data/pve/levels/](../../data/pve/levels/)。游戏和网页验证共用关卡解析器，按地域、关位与稳定的 `stage_###` 读取正式记录。当前按每地域五个关位编排。增加关位或改变顺序属于战役结构改动，需一并核对关卡解析、解锁与奖励、舆图和旧档。存档继续使用原 ID。
 
 [第十一关](../../data/expedition/stages/stage_011.json) 记录地域、关位、解锁规则、结算规则、棋盘、波次、外观和舆图地标。它使用 `layout_moated_islet`、`wave_slot_1`、神社主题与黄昏光照。
 

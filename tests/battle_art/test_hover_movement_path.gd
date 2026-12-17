@@ -128,6 +128,47 @@ func _run() -> void:
 	var close_prev := view.hover_movement_preview()
 	_check(bool(close_prev.get("in_range", false)) and (close_prev.get("waypoints", []) as Array).is_empty(), "unit already in attack range reports in_range with empty walk path")
 
+	var healer := {"id":"pr", "class_id":"priest", "team":"red", "position":Vector2(2.5, 2.5), "range":2.6, "hp":100, "max_hp":100}
+	var ally := {"id":"a", "team":"red", "position":Vector2(3.5, 2.5), "hp":100, "max_hp":100}
+	var other := {"id":"b", "team":"red", "position":Vector2(4.5, 2.5), "hp":100, "max_hp":100}
+	var enemy := {"id":"foe", "team":"blue", "position":Vector2(2.6, 2.5), "hp":1, "max_hp":100}
+	var frame := {"phase":"deploy", "map":synthetic_map, "units":[healer, ally, other, enemy]}
+	view.set_snapshot(frame)
+	view._hovered_unit_id = "pr"
+	_check(not view.hover_movement_preview().valid, "healthy priest waits with healthy allies in range")
+	ally.hp = 60
+	other.hp = 25
+	view.set_snapshot(frame)
+	_check(view.hover_movement_preview().get("target_id") == "b", "healer prioritizes lowest allied HP ratio over nearby enemy")
+	other.hp = 80
+	view.set_snapshot(frame)
+	_check(view.hover_movement_preview().get("target_id") == "a", "health alone invalidates cached target")
+	frame.bench_members = [{"id":"reserve", "deploy_targets":[Vector2i(1, 2)]}]
+	view.set_snapshot(frame)
+	view._bench_drag = {"hero_id":"reserve", "class_id":"priest", "range":2.6}
+	view._drag_hover_cell = Vector2i(1, 2)
+	_check(view.hover_movement_preview().get("target_id") == "a", "bench drag retains priest role")
+	view._bench_drag = {}
+	const Presenter = preload("res://scripts/views/expedition/formation/expedition_deployment_presenter.gd")
+	var swap := Presenter.movement_preview_for(view, "pr", ally.position)
+	_check(swap.get("target_id") == "a" and swap.target_pos == healer.position, "preview follows swapped patient to priest origin")
+	frame.phase = "combat"
+	healer.target_id = "b"
+	view.set_snapshot(frame)
+	view._hovered_unit_id = "pr"
+	_check(view.hover_movement_preview().get("target_id") == "b", "live priest follows allied lock")
+	healer.target_id = "foe"
+	view.set_snapshot(frame)
+	_check(view.hover_movement_preview().get("target_id") == "a", "priest rejects hostile lock")
+	ally.hp = 0
+	other.position = Vector2(7.5, 2.5)
+	view.set_snapshot(frame)
+	var route := view.hover_movement_preview()
+	_check(route.get("target_id") == "b" and not route.in_range, "priest routes to distant injured ally")
+	other.hp = 0
+	view.set_snapshot(frame)
+	_check(not view.hover_movement_preview().valid, "isolated priest never targets enemy")
+
 	# 4. 鼠标离开清理悬停态
 	view._on_mouse_exited()
 	_check(not bool(view.hover_movement_preview().get("valid", false)), "mouse_exited clears hover movement preview")

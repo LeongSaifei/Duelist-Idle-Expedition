@@ -2,7 +2,7 @@
   "id": "stage_035",
   "region": 6,
   "slot": 5,
-  "board": "camp_road",
+  "board": "layout_braided_channels",
   "waves": "wave_stage_035",
   "art": {
     "theme": "art_frost_forest",

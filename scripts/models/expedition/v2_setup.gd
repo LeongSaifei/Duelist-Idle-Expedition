@@ -1,5 +1,6 @@
 extends RefCounted
 ## Formal campaign -> immutable-by-ownership PvE input. Never imports laboratory files.
+const STAGE_SECONDS := 600
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const Priest = preload("res://scripts/battle_core/pve_v2/priest.gd")
@@ -26,9 +27,21 @@ static func _stats(member: Dictionary, arch: String, mods: Dictionary) -> Dictio
 		var p: Dictionary = member.five
 		var stats := {"hp": float(p.hp), "damage": float(p.atk), "armor": float(p.def),
 			"range": float(p.range), "attack_interval": float(p.interval), "oil": bool(mods.get("five_oil", false))}
+		var energy: Array = Five.book.roles[arch].energy
+		var bonus := float(p.ti) if p.get("trinket", -1) == 0 else 0.0
+		stats["initial_energy"] = int(energy[0]) + bonus
+		stats["release_energy"] = int(energy[1])
+		stats["energy_rate"] = int(energy[2])
+		stats["tent_level"] = int(p.get("tent", 0))
+		match int(p.get("armor", -1)):
+			0: stats["first_hit_guard"] = true
+			1: stats["low_hp_regen"] = true
+			2: stats["aid_received_pct"] = 10
 		if arch == "cleric":
-			stats.projectile_speed = float(Config.classes().mage.projectile_speed)
-			stats.windup = float(Config.classes().mage.windup)
+			if p.get("trinket", -1) == 2:
+				stats["aid_given_pct"] = float(p.get("ti", 0))
+			stats.heal_base = Priest.HEAL * float(p.atk) / float(Five.book.heroes[member.id].atk)
+			stats.attack_interval = Priest.INTERVAL
 		return stats
 	# Pre-five-class saves use their original growth values, without effective-HP conversion.
 	var base := Mapper.baseline(Mapper.battle_class(arch))
@@ -38,6 +51,10 @@ static func _stats(member: Dictionary, arch: String, mods: Dictionary) -> Dictio
 		"attack_interval": base.attack_interval * growth.interval,
 		"range": Data.attack_range(Data.hero(arch), spec, mods),
 		"armor": Data.armor(int(member.level)) + float(spec.get("armor", 0)) + float(mods.get("armor", 0))}
+
+
+static func enemy_armor(stage_index: int, boss: bool) -> int:
+	return 3 * Expedition.region_of(stage_index) + (4 if boss else 0)
 
 
 static func _invalid() -> Dictionary:
@@ -59,10 +76,8 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 	if party.is_empty() or party.size() != placements.size():
 		return _invalid()
 	var players := []
-	var profiles := {}
 	var seen := {}
 	var occupied := {}
-	var total := 0
 	for id: String in party:
 		var member := Expedition._member(roster, id)
 		if member.is_empty() or seen.has(id) or not placements.get(id) is Vector2i:
@@ -74,21 +89,22 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 			return _invalid()
 		seen[id] = true
 		occupied[cell] = true
-		total += int(member.level)
 		var held := Expedition.terrain_at(map_data, cell) == "F" or bool(fixed.get(id, false))
 		if held and not Expedition.is_ranged_class(cid):
 			return _invalid()
-		if member.has("five"):
-			var profile: Dictionary = member.five.duplicate(true)
-			profile.oil = bool(unit_mods.get(id, {}).get("five_oil", false))
-			profiles["p%d" % players.size()] = profile
 		players.append({"id": "p%d" % players.size(), "hero_id": id, "class_id": cid,
 			"visual": Expedition.hero_visual_id(id, arch, slots), "cell": cell, "team": "red",
 			"position": Vector2(cell) + Vector2.ONE * 0.5, "fixed": held,
 			"stats": _stats(member, arch, unit_mods.get(id, {}))})
+	for player: Dictionary in players:
+		var profile: Dictionary = Expedition._member(roster, player.hero_id).get("five", {})
+		if not profile.is_empty():
+			player.stats["kit_profile"] = profile.duplicate(true)
+		var ally := party.find(profile.get("guard", ""))
+		if ally >= 0:
+			player.stats["guard_id"] = players[ally].id
 	var waves := []
 	var templates := {}
-	var average := float(total) / party.size()
 	for wave: Dictionary in Expedition.template_of(stage_index).waves:
 		var enemies := []
 		occupied.clear()
@@ -99,10 +115,10 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 			occupied[cell] = true
 			var cid := Expedition.enemy_class_id(stage_index, raw)
 			var boss := bool(raw.get("boss", false))
-			var def := Expedition.encounter_stats(stage_index, waves.size(), raw, average, not party.is_empty() and Expedition._member(roster, String(party[0])).has("five"))
+			var def := Expedition.encounter_stats(stage_index, waves.size(), raw)
 			var stats := {"hp": def.hp, "damage": def.damage, "range": def.range,
-				"attack_interval": def.attack_interval, "is_boss": boss,
-				"armor": 3 * Expedition.region_of(stage_index) + (4 if boss else 0)}
+				"attack_interval": def.attack_interval, "is_boss": boss, "armor": def.armor,
+				"move_speed": def.move_speed, "ability": def.ability, "first": def.first, "cooldown": def.cooldown}
 			templates[cid] = {"class_id": cid}
 			enemies.append({"id": "e%02d" % enemies.size(), "class_id": cid, "template_id": cid,
 				"cell": cell, "unit_id": "e%02d" % enemies.size(), "fixed": false, "position": Vector2(cell) + Vector2.ONE * 0.5,
@@ -110,5 +126,5 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 				"is_boss": boss, "stats": stats})
 		waves.append({"enemies": enemies})
 	return {"ok": true, "errors": errors, "expedition": true, "map": map_data,
-		"placements": players, "profiles": profiles, "classes": _classes(), "templates": templates, "waves": waves,
-		"rules": {"default_seed": random_seed, "total_ticks": 36000, "timeout": 600}}
+		"placements": players, "classes": _classes(), "templates": templates, "waves": waves,
+		"rules": {"default_seed": random_seed, "total_ticks": roundi(STAGE_SECONDS / Expedition.STEP), "timeout": STAGE_SECONDS}}

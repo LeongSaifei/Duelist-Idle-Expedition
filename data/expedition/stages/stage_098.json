@@ -1,0 +1,16 @@
+{
+  "id": "stage_098",
+  "region": 19,
+  "slot": 3,
+  "board": "layout_snow_shelf",
+  "waves": "wave_stage_098",
+  "art": {
+    "theme": "art_ashen_fortress",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_ashen_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

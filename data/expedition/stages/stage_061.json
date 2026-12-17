@@ -1,0 +1,16 @@
+{
+  "id": "stage_061",
+  "region": 12,
+  "slot": 1,
+  "board": "layout_clock_gate",
+  "waves": "wave_stage_061",
+  "art": {
+    "theme": "art_shrine",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_ruins_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

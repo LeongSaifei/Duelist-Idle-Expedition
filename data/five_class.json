@@ -1540,19 +1540,6 @@
       162
     ]
   },
-  "expedition_damage": {
-    "stage_019": {
-      "4": {
-        "archer": 0.43,
-        "mage": 0.39
-      }
-    },
-    "stage_020": {
-      "1": {
-        "boss": 0.52
-      }
-    }
-  },
   "income": {
     "gold": [
       600,
@@ -1573,6 +1560,13 @@
       200,
       400,
       800
+    ],
+    "return_clear_xp": [
+      100,
+      100,
+      100,
+      100,
+      200
     ],
     "expedition_wood": {
       "first_from": 11,

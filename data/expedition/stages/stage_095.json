@@ -1,0 +1,16 @@
+{
+  "id": "stage_095",
+  "region": 18,
+  "slot": 5,
+  "board": "layout_staggered_isles",
+  "waves": "wave_stage_095",
+  "art": {
+    "theme": "art_cinder_caldera",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_basalt_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "stage_064",
+  "region": 12,
+  "slot": 4,
+  "board": "layout_clock_gate",
+  "waves": "wave_stage_064",
+  "art": {
+    "theme": "art_overgrown",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_ruins_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

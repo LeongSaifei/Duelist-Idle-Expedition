@@ -1,0 +1,13 @@
+{
+  "id": "stage_065",
+  "region": 12,
+  "slot": 5,
+  "board": "layout_tidal_inlet",
+  "waves": "wave_stage_065",
+  "art": {
+    "theme": "art_moonlit_shrine"
+  },
+  "landmark": "expedition_ruins_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

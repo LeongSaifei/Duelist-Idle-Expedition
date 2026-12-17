@@ -100,7 +100,7 @@ func _settlement(region: int, stage: int, first: bool, clock: Dictionary, team: 
 	if not first: clock.wins[team] = wins + 1
 	return {
 		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0, "metals": 0,
-		"xp": int(Rules.book.income.xp[band]) if first else _repeat_xp(wins + 1) - _repeat_xp(wins),
+		"xp": Rules.first_clear_xp(region, stage) if first else _repeat_xp(wins + 1) - _repeat_xp(wins),
 		"materials": Rules.stage_materials(region, stage, first, total, clock.drops),
 	}
 
@@ -274,6 +274,9 @@ func class_hourly_income(fire := -1) -> Dictionary:
 func class_catalog() -> Dictionary:
 	return Rules.book.duplicate(true)
 
+func class_next_style(slot: String, style: int, role: String) -> int:
+	return Rules.next_style(slot, style, role)
+
 func class_snapshot() -> Dictionary:
 	var rows:Dictionary={}
 	for m in state.roster: rows[m.id]=m.duplicate(true)
@@ -287,7 +290,7 @@ func class_snapshot() -> Dictionary:
 				payments[slot].append({"id":id, "name":Operations.Bag.item_def(id).name, "qty":qty})
 	var salvage := {}
 	for uid: String in state.five_class.inventory: salvage[uid] = Rules.salvage(state.five_class.inventory[uid])
-	return {"payments":payments, "salvage":salvage,
+	return {"core_enabled":preload("res://scripts/models/expedition/core_switch.gd").enabled(), "payments":payments, "salvage":salvage,
 		"gold":state.gold,"wood":state.wood,"materials":state.materials.duplicate(),"unlocked":state.unlocked,"band":Rules.band(state.unlocked),"roster":rows,
 		"party":state.party.duplicate(),"party_b":state.party_b.duplicate(),"cleared":state.cleared.duplicate(),
 		"rates":class_hourly_income(),"party_cap":party_cap(),

@@ -1,0 +1,13 @@
+{
+  "id": "stage_080",
+  "region": 15,
+  "slot": 5,
+  "board": "layout_oxbow",
+  "waves": "wave_stage_080",
+  "art": {
+    "theme": "art_crystal_depths"
+  },
+  "landmark": "expedition_crystal_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

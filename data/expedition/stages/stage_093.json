@@ -1,0 +1,13 @@
+{
+  "id": "stage_093",
+  "region": 18,
+  "slot": 3,
+  "board": "layout_mist_walk",
+  "waves": "wave_stage_093",
+  "art": {
+    "theme": "art_basalt_rift"
+  },
+  "landmark": "expedition_basalt_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

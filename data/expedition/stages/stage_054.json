@@ -1,0 +1,13 @@
+{
+  "id": "stage_054",
+  "region": 10,
+  "slot": 4,
+  "board": "layout_fork_grove",
+  "waves": "wave_stage_054",
+  "art": {
+    "theme": "art_summer_grove"
+  },
+  "landmark": "expedition_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

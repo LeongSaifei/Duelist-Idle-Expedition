@@ -2,7 +2,7 @@
   "id": "stage_025",
   "region": 4,
   "slot": 5,
-  "board": "camp_road",
+  "board": "layout_oxbow",
   "waves": "wave_stage_025",
   "art": {
     "theme": "art_fungal_karst",

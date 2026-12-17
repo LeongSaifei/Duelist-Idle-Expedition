@@ -44,7 +44,8 @@ func _replace_locked(previous: Dictionary, initial: Dictionary, progression: boo
 	while FileAccess.file_exists(prefix + "%d-%d.json" % [now, sequence]):
 		sequence += 1
 	var backup = get_script().new(prefix + "%d-%d.json" % [now, sequence])
-	var result: Error = backup.write(previous)
+	# A progression migration archives the existing session, including its offline clock.
+	var result: Error = backup._write(previous, progression)
 	if result != OK:
 		last_write_phase = "reset_backup"
 		warning = GameText.settings_ui("save_store.replace_with_backup.warning_2")
@@ -337,16 +338,20 @@ func _begin_write(state: Dictionary) -> Error:
 
 
 func write(state: Dictionary) -> Error:
+	return _write(state, false)
+
+
+func _write(state: Dictionary, preserve_last_seen: bool) -> Error:
 	var checked := _begin_write(state)
 	if checked != OK:
 		return checked
-	var result := _write_locked(state)
+	var result := _write_locked(state, preserve_last_seen)
 	_release_write_lock()
 	return result
 
 
-func _write_locked(state: Dictionary) -> Error:
-	var payload := _encode(state)
+func _write_locked(state: Dictionary, preserve_last_seen := false) -> Error:
+	var payload := _encode(state, "", preserve_last_seen)
 	last_write_phase = "stage_primary"
 	var error := _stage_file(path, payload)
 	if error != OK:
@@ -374,10 +379,11 @@ func _write_locked(state: Dictionary) -> Error:
 	return error
 
 
-static func _encode(state: Dictionary, indent := "") -> PackedByteArray:
+static func _encode(state: Dictionary, indent := "", preserve_last_seen := false) -> PackedByteArray:
 	# Only the top-level timestamp changes. Encoding is synchronous.
 	var saved := state.duplicate()
-	saved.last_seen = maxi(int(saved.last_seen), int(Time.get_unix_time_from_system()))
+	if not preserve_last_seen:
+		saved.last_seen = maxi(int(saved.last_seen), int(Time.get_unix_time_from_system()))
 	return JSON.stringify(saved, indent, true, true).to_utf8_buffer()
 
 

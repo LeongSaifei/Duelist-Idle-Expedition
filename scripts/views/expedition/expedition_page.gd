@@ -112,6 +112,7 @@ var arena_host: Control
 var dashboard: VBoxContainer
 var party_panel: HBoxContainer
 var stage_seal: Label
+var stage_tactic: Label
 var wave_count: Label
 var stage_name: Label
 var reward_label: RichTextLabel
@@ -385,7 +386,7 @@ func _refresh_chapter_bar() -> void:
 	var unlocked := bool(active_info.get("unlocked", true))
 	UI.set_copy(chapter_label, str(active_info.get("region_name", "")))
 	if chapter_crest != null:
-		chapter_crest.texture = UIIcons.region_crest(_chapter_region_idx, 30, unlocked)
+		chapter_crest.texture = UIIcons.region_crest(_chapter_region_idx % REGION_UI_THEMES.size(), 30, unlocked)
 	if chapter_beads != null:
 		chapter_beads.queue_redraw()
 	_sync_chapter_trigger_size()
@@ -719,6 +720,9 @@ func _show_stage() -> void:
 	UI.set_copy(stage_seal, str(entry.get("terrain_name", "")))
 	# 地形直见于地图画面，关札内隐藏冗余地形名
 	stage_seal.visible = false
+	var tactic := String(entry.get("description", ""))
+	UI.set_copy(stage_tactic, tactic)
+	stage_tactic.visible = not tactic.is_empty() and not previewing
 	wave_count.visible = not entry.is_empty()
 	var reward: Dictionary = entry.get("reward", {})
 	reward_label.visible = not reward.is_empty()
@@ -901,7 +905,7 @@ func present_party(projection: Dictionary) -> void:
 ## Map scrolling, deployment and settlement follow the displayed region.
 func music_region() -> String:
 	var viewed: Dictionary = team_snaps.get(viewing_team, {})
-	return "region_%d" % int(viewed.get("region", _chapter_region_idx))
+	return "region_%d" % (int(viewed.get("region", _chapter_region_idx)) % REGION_UI_THEMES.size())
 
 func is_music_route_moving() -> bool:
 	return viewing_team < 0 and map_view.is_route_moving()

@@ -34,13 +34,6 @@ static var _battle: Dictionary = _campaign.get("battle", Catalog.EMPTY_DICTIONAR
 static var BATTLE_TEMPO: float = _battle.get("tempo", 0.0)
 static var WAVE_SECONDS: float = _battle.get("wave_seconds", 0.0)
 static var WAVE_PAUSE: float = _battle.get("wave_pause", 0.0)
-static var REGION_DAMP: float = _battle.get("region_damp", 0.0)
-static var LEVEL_HP_STEP: float = _battle.get("level_hp_step", 0.0)
-static var LEVEL_DMG_STEP: float = _battle.get("level_damage_step", 0.0)
-static var ENEMY_HP_TUNE: float = _battle.get("enemy_hp_multiplier", 0.0)
-static var ENEMY_DMG_TUNE: float = _battle.get("enemy_damage_multiplier", 0.0)
-static var WAVE_HP_DECAY: float = _battle.get("wave_hp_decay", 0.0)
-
 static var _layouts := Catalog.tables("expedition_layouts")
 static var MAPS: Dictionary = _layouts.get("maps", Catalog.EMPTY_DICTIONARY)
 static var STAGE_TEMPLATES: Array = _campaign.get("stage_templates", Catalog.EMPTY_ARRAY)
@@ -70,7 +63,6 @@ static func layout_id_at(index: int) -> String:
 const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 3)]
 
 const ClassCombat = preload("res://scripts/battle_core/point_circle/five_class_combat.gd")
-const ClassRules = preload("res://scripts/models/roster/five_class_rules.gd")
 var _class_combat: ClassCombat
 var _sim: RefCounted = null
 var _stage := -1
@@ -162,6 +154,8 @@ static func stage_name_at(index: int) -> String:
 		numeral = digits[number]
 	elif number < 100:
 		numeral = (digits[number / 10] if number >= 20 else "") + GameText.battle_ui("expedition.stage_name_at") + (digits[number % 10] if number % 10 > 0 else "")
+	elif number == 100:
+		numeral = GameText.battle_ui("expedition.stage_name_at.hundred")
 	return Glossary.team_status("stage") % numeral
 
 
@@ -206,7 +200,7 @@ static func _prepare_map_rows() -> void:
 				if visual.is_empty() or visuals.has(visual):
 					continue
 				visuals.append(visual)
-				monsters.append({"visual": visual, "boss": boss, "name": CharacterNames.title(visual)})
+				monsters.append({"visual": visual, "boss": boss, "name": boss_title(index) if boss else CharacterNames.title(visual)})
 		monsters.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.boss and not b.boss)
 		var location := {
 			"id": stage_id_at(index), "label": stage_name_at(index), "route_index": index,
@@ -394,12 +388,6 @@ static func hero_visual_id(hero_id: String, archetype: String, slots: Dictionary
 	return Data.visual_of(archetype) if visual.is_empty() else visual
 
 
-# Authored stage numbers (one-based). Shared by preview and formal waves only.
-const V2_HP_BY_STAGE := {
-	1: 0.70, 2: 0.70, 5: 0.70,
-	6: 0.65, 7: 0.65, 8: 0.65, 9: 0.65, 11: 0.65, 12: 0.65, 16: 0.65, 17: 0.65,
-	21: 0.60, 26: 0.60,
-}
 const CoreSwitch = preload("res://scripts/models/expedition/core_switch.gd")
 
 static func hero_class_id(hero_id: String, roster: Array, slots: Dictionary = {}) -> String:
@@ -520,21 +508,6 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 	var resolved := resolve_placements(map_data, party, roster, slots, placements)
 	var units: Array = []
 	var ally_names := {}
-	var total_level := 0
-	var count := 0
-	for i in party.size():
-		var hid := String(party[i])
-		var member := _member(roster, hid)
-		if not member.is_empty():
-			total_level += int(member.get("level", 1))
-			count += 1
-	if count == 0 and not roster.is_empty():
-		for m in roster:
-			if m is Dictionary:
-				total_level += int(m.get("level", 1))
-				count += 1
-	var avg_level := float(total_level) / float(maxi(1, count))
-	var five_class := not party.is_empty() and _member(roster, String(party[0])).has("five")
 	for i in party.size():
 		var hid := String(party[i])
 		var member := _member(roster, hid)
@@ -564,6 +537,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 			"cell": cell,
 			"hp": float(def.get("hp", 100.0)),
 			"max_hp": float(def.get("hp", 100.0)),
+			"armor": float(def.get("armor", 0.0)),
 			"damage": float(def.get("damage", 0.0)),
 			"attack_interval": float(def.get("attack_interval", 1.0)),
 			"move_speed": float(def.get("move_speed", 0.0)),
@@ -581,7 +555,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 			var ecell: Array = enemy.cell
 			var eid := "e%02d" % order
 			var ecid := String(enemy.class_id)
-			var edef := encounter_stats(stage_index, 0, enemy, avg_level, five_class)
+			var edef := encounter_stats(stage_index, 0, enemy)
 			var is_boss := bool(enemy.get("boss", false))
 			var evis := enemy_visual(stage_index, ecid, is_boss)
 			units.append({
@@ -595,6 +569,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 				"hp": float(edef.get("hp", 100.0)),
 				"max_hp": float(edef.get("hp", 100.0)),
 				"damage": float(edef.get("damage", 0.0)),
+				"armor": edef.armor,
 				"attack_interval": float(edef.get("attack_interval", 1.0)),
 				"move_speed": float(edef.get("move_speed", 0.0)),
 				"aoe_radius": float(edef.get("aoe_radius", 0.0)),
@@ -621,7 +596,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 		"boss_title": boss_title(stage_index) if stage_of(stage_index) == Data.DUEL_STAGE else "",
 		"elapsed": 0.0,
 		"wave_elapsed": 0.0,
-		"wave_seconds": wave_limit(stage_index),
+		"wave_seconds": float(V2Setup.STAGE_SECONDS) if CoreSwitch.enabled() else wave_limit(stage_index),
 		"finished": false,
 		"ally_names": ally_names,
 		"deploy_cells": cells_info.all,
@@ -689,7 +664,7 @@ func _install_wave() -> void:
 		else:
 			if row.is_boss:
 				_bosses[uid] = true
-			meta["name"] = Data.visual_name(visual, visual)
+			meta["name"] = boss_title(_stage) if row.is_boss else Data.visual_name(visual, visual)
 			_codex_seen.append(visual)
 
 
@@ -947,7 +922,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		# 而不是"你能不能清掉这三波"——用户口径是后者。
 		##
 		# 现在每一波都是独立的一场：双方满血开打，清掉这一波才进下一波。
-		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同、后一波按 WAVE_HP_DECAY 略微减量），
+		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同），
 		# 不再靠惩罚玩家的血量来制造推进感。
 		_visuals["p%d" % i] = hero_visual
 		if not _stats.has("p%d" % i):
@@ -961,11 +936,10 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 			}
 		placements.append(unit)
 	var order := 0
-	var average_level := _average_level()
 	for enemy in wave.enemies:
 		var cell: Array = enemy.cell
 		var unit_id := "e%02d" % order
-		var edef := encounter_stats(_stage, index, enemy, average_level, _class_combat != null)
+		var edef := encounter_stats(_stage, index, enemy)
 		var is_boss := bool(enemy.get("boss", false))
 		placements.append({"id": unit_id, "team": "blue",
 			"class_id": enemy_class_id(_stage, enemy),
@@ -974,6 +948,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		_unit_meta[unit_id] = {
 			"name": boss_title(_stage) if is_boss else "",
 			"damage": float(edef.get("damage", 0.0)),
+			"armor": edef.armor,
 			"attack_interval": float(edef.get("attack_interval", 1.0)),
 			"move_speed": float(edef.get("move_speed", 0.0)),
 			"aoe_radius": float(edef.get("aoe_radius", 0.0)),
@@ -1007,7 +982,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 			_class_combat.terrain=sim._terrain
 			_class_combat.bosses=sim.impact_bosses
 			for body in sim._units_by_id.values():
-				if body.team=="blue": body.armor=3*region_of(_stage)+(4 if _bosses.has(body.id) else 0)
+				if body.team == "blue": body.armor = _unit_meta[body.id].armor
 			_class_combat.bind_wave(sim._units_by_id, profiles)
 	return started
 
@@ -1019,7 +994,14 @@ func _drain() -> void:
 func _consume_events(events: Array) -> void:
 	for event: Dictionary in events:
 		var kind := String(event.get("type", event.get("kind", "")))
-		if kind == "heal" and _play != null:
+		if kind in ["cast", "absorb", "share", "interrupt", "cleanse", "dispel", "displace"] and _play != null:
+			var actor_id := String(event.source_id)
+			if _stats.has(actor_id):
+				var totals: Dictionary = _stats[actor_id]
+				var field := "absorbed" if kind == "absorb" else ("shared" if kind == "share" else kind + "_count")
+				var credit := float(event.amount) if kind in ["absorb", "share"] else 1.0
+				totals[field] = float(totals.get(field, 0)) + credit
+		elif kind == "heal" and _play != null:
 			var src := String(event.get("source_id", ""))
 			var amount := float(event.get("amount", 0.0))
 			if _stats.has(src):
@@ -1165,7 +1147,7 @@ func snapshot() -> Dictionary:
 		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
 		"swings": _swings.duplicate(), "swing_ticks": _swing_ticks.duplicate()}
 	if not _frame.is_empty():
-		base.merge({"core_v2": true, "wave_seconds": 600.0, "wave_elapsed": _elapsed,
+		base.merge({"core_v2": true, "wave_seconds": float(V2Setup.STAGE_SECONDS), "wave_elapsed": _elapsed,
 			"wave_active_time": _wave_elapsed, "wave_pause_total": 2.0, "wave_fade": _frame.fade,
 			"falls": _falls.duplicate(true), "heals": _heals.duplicate(true), "reason": _frame.reason}, true)
 	elif _sim == null:
@@ -1210,47 +1192,25 @@ func _defeat_reason(units: Array) -> String:
 	return "wipe"
 
 
-## 敌方数值：职业基准 × 关卡给的倍数 × 队伍平均等级系数。
-## 保留波次模板的基础强度，攻击形态按实际出现的造型校正。
-static func encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary, average_level: float, five_class := false) -> Dictionary:
-	var result: Dictionary = Config.classes()[str(enemy.class_id)].duplicate()
-	var class_id := enemy_class_id(stage_index, enemy)
-	if class_id != String(enemy.class_id):
-		StatMapper.apply_attack_shape(result, class_id)
-	var steps := maxf(0.0, average_level - 1.0)
-	var region: Dictionary = Data.REGIONS[region_of(stage_index)]
-	var region_scale := pow(float(region.hp) / maxf(1.0, float(Data.REGIONS[0].hp)), REGION_DAMP)
-	var scale := float(template_of(stage_index).get("scale", 1.0)) * region_scale
-	var hp_scale := float(enemy.get("hp", 1.0)) * (1.0 + LEVEL_HP_STEP * steps) * scale * ENEMY_HP_TUNE * pow(WAVE_HP_DECAY, wave_index)
-	var damage := float(enemy.get("dmg", 1.0))
-	if five_class:
-		var stages: Dictionary = ClassRules.book.expedition_damage
-		var overrides: Dictionary = stages.get(stage_id_at(stage_index), {}).get(str(wave_index + 1), {})
-		var target := "boss" if enemy.get("boss", false) else String(enemy.class_id)
-		damage = float(overrides.get(target, damage))
-	var damage_scale := damage * (1.0 + LEVEL_DMG_STEP * steps) * scale * ENEMY_DMG_TUNE
-	result.hp *= maxf(0.1, hp_scale)
-	if CoreSwitch.enabled():
-		result.hp *= float(V2_HP_BY_STAGE.get(stage_index + 1, 1.0))
-	result.damage *= maxf(0.1, damage_scale)
+## The authored wave is the sole source of enemy strength, independent of the active party.
+## Keep historical arguments for the catalogue and saved-party preview callers.
+static func encounter_stats(stage_index: int, _wave_index: int, enemy: Dictionary, _average_level := 1.0, _five_class := false) -> Dictionary:
+	var visual := enemy_visual(stage_index, String(enemy.class_id), bool(enemy.get("boss", false)))
+	var combat: Dictionary = CharacterNames.records[visual].expedition_combat
+	var result: Dictionary = Config.classes()[enemy_class_id(stage_index, enemy)].duplicate()
+	var scale := float(template_of(stage_index).scale)
+	result.hp = float(enemy.hp) * scale
+	result.damage = float(enemy.dmg) * scale
+	result.armor = V2Setup.enemy_armor(stage_index, bool(enemy.get("boss", false))) if CoreSwitch.enabled() else int(enemy.armor)
+	result.range = float(combat.reach)
+	result.attack_interval = float(combat.interval)
+	result.move_speed = float(combat.speed)
+	result.ability = String(combat.ability)
+	result.first = float(combat.first)
+	result.cooldown = float(combat.cooldown)
 	return result
 
 
-func _average_level() -> float:
-	var total := 0
-	var count := 0
-	for hero_id in _party:
-		var member := _member(_roster, String(hero_id))
-		if member.is_empty():
-			continue
-		total += int(member.get("level", 1))
-		count += 1
-	return float(total) / float(maxi(1, count))
-
-
-## 传给战斗核心的"职业配置"只用来通过契约校验、并给敌人当数值基准。
-## 我方每个单位的真实数值通过 placement.definition 单独携带，
-## 这样同职业的两个角色（守卫/统领、法师/圣骑士）不会互相覆盖。
 func _definitions() -> Dictionary:
 	return Config.classes()
 

@@ -87,7 +87,7 @@ func set_active(value: bool) -> void:
 
 
 func set_region(region_idx: int, in_battle := false) -> void:
-	var clamped := clampi(region_idx, 0, REGION_MIXES.size() - 1)
+	var clamped := maxi(0, region_idx) % REGION_MIXES.size()
 	if clamped == _region_idx and in_battle == _in_battle and active:
 		return
 	_region_idx = clamped

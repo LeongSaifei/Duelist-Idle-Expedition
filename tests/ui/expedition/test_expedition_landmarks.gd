@@ -75,12 +75,14 @@ func run() -> void:
 	for index in Expedition.total_stages():
 		var candidate := destination(map, index)
 		var definition: Dictionary = candidate.definitions[candidate.landmark_id()]
-		correct_binding = correct_binding and str(definition.stage_id) == Expedition.stage_id_at(index)
+		correct_binding = correct_binding and str(definition.stage_id) == Expedition.stage_id_at(index % 50)
+		correct_binding = correct_binding and candidate.landmark_id() == Expedition.stage_record(index).landmark
+		check(map.biomes.dominant(map.route_point(index).x) == Expedition.region_of(index) % 10, "correct biome at %d" % index)
 		unique_art[str(candidate.atlas_region())] = true
 		pixel_sampling = pixel_sampling and (
 			candidate.illustration.texture.get_size() == candidate.illustration.size
 			and candidate.illustration.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST)
-	check(unique_art.size() == Expedition.total_stages(), "all fifty real stages resolve to their own landmark regions")
+	check(unique_art.size() == 50 and Expedition.total_stages() == 100, "each act uses the fifty landmark atlas cells")
 	check(correct_binding, "recycled landmark controls retain each stage's exact art identity across chapters")
 	check(pixel_sampling, "every landmark draws a size-matched pixel atlas tile")
 	for extent in [32, 121]:
@@ -93,7 +95,7 @@ func run() -> void:
 	for index in Expedition.total_stages():
 		var foot: Vector2=map.route_point(index)
 		grounded=grounded and absf(terrain.surface_y(foot.x)-foot.y)<.1
-	check(grounded,"all fifty landmark foundations meet the continuous walking surface across ten regions")
+	check(grounded,"all landmark foundations meet the continuous walking surface across twenty regions")
 	var world_sample: float=map.route_point(7).x+47
 	var before_pan: float=terrain.surface_y(world_sample)
 	map.set_scroll_offset(map.scroll_offset+37)
@@ -101,13 +103,14 @@ func run() -> void:
 	var same_ecotones:=true
 	for id in ["distant_ridges","valley_terrain"]:
 		same_ecotones=same_ecotones and map.world.materials[id].get_shader_parameter("biome_edges")==map.biomes.edges
+		same_ecotones = same_ecotones and map.world.materials[id].get_shader_parameter("biome_repeat") == map.biomes.repeat_at
 	check(same_ecotones,"panorama and terrain receive identical world-space biome boundaries")
 	var gateway: Button=destination(map,6)
 	check(gateway._has_point(gateway.size*.5) and not gateway._has_point(gateway.art_rect.position+Vector2(.4,.4)), "open gateways keep clickable centers and transparent outside corners")
 	check(map.world.layers.has("distant_ridges") and map.world.layers.has("valley_terrain") and map.world.layers.values().all(func(layer):return layer.mouse_filter == Control.MOUSE_FILTER_IGNORE), "panorama and terrain layers preserve map input")
 	check(map.ground_aprons != null and map.foundation_fringe.front and map.leaves != null, "terrain foundations, front grass overlap and windborne leaves are separate scene layers")
 	var numbered: Array = provider.map_presentation().locations.map(func(entry):return str(entry.label))
-	check(numbered[0] == "第一关" and numbered[9] == "第十关" and numbered[14] == "第十五关" and numbered[49] == "第五十关" and numbered.count("第一关") == 1, "stage captions number the complete route continuously across chapters")
+	check(numbered[0] == "第一关" and numbered[9] == "第十关" and numbered[14] == "第十五关" and numbered[49] == "第五十关" and numbered[50] == "第五十一关" and numbered[99] == "第一百关" and numbered.count("第一关") == 1, "stage captions number the complete route continuously across chapters")
 	var selections: Array=[];page.stage_location_requested.connect(func(id):selections.append(id))
 	for i in range(4):
 		await click(destination(map,5+i))
@@ -151,18 +154,28 @@ func run() -> void:
 		window.warp_mouse(at);await frames(3);press(held,at,true);press(held,at,false);await frames()
 		check(selections.size()==count+2,"the edge of a landmark's name strip remains clickable")
 	var selected_id: String=map.selected_id
-	await click(page.team_button);await frames(8)
-	check(page.formation.visible and map.selected_id==selected_id,"native click opens the in-place formation shelf without losing the prepared destination")
-	page.close_formation();await frames(4)
+	await click(page.roster_pill_button);await frames(8)
+	check(page.dual_roster.visible and map.selected_id==selected_id,"team picker opens the dual roster without losing the prepared destination")
+	page.close_dual_roster();await frames(4)
 	check(page.visible and map.selected_id==selected_id,"closing the formation shelf preserves the prepared destination")
+	# The portrait strip is retained for the legacy layout. Exercise it separately.
+	var strip_visible: bool = page.party_panel.visible
+	var island := page.party_panel.get_parent() as Control
+	var island_visible := island.visible
+	island.show()
+	page.party_panel.show()
+	await frames()
 	var member_id: String=page.party_cards[0].member_id
 	await click(page.party_cards[0]);await frames(5)
-	check(game.active_page=="roster" and game.selected_hero==member_id,"real mouse click on portrait opens that exact party member")
+	check(game.active_page=="roster" and game.selected_hero==member_id,"portrait opens that exact party member")
+	page.party_panel.visible = strip_visible
+	island.visible = island_visible
 	game._navigate("expedition");await frames(8)
 	var lit_marker: Button = destination(map, 8)
 	var foot_before: Vector2 = lit_marker.foot()
+	preload("res://scripts/views/shared/widgets/ui_theme.gd").set_keyboard_focus_visible(true)
 	lit_marker.grab_focus()
-	await frames(12)
+	await create_timer(.24).timeout
 	check(lit_marker.emphasis > .9 and lit_marker.foot() == foot_before, "focus lights the landmark while its ground anchor stays fixed")
 	check(not lit_marker.has_node("LandmarkShadow"), "landmarks have no separate dark projection behind the art")
 	page.set_motion_enabled(false)
@@ -197,7 +210,8 @@ func run() -> void:
 	await create_timer(.25).timeout
 	check(not page._departing and starts.size() == starts_after_cancel and not provider.run.active(),
 		"closing preparation or deployment prevents a delayed battle start")
-	check(model.export_state()==before,"pointer preparation, map refresh and cancellation do not mutate gameplay state")
+	Provider.Supplies.bind_stage(before, provider.team, Expedition.stage_id_at(6))
+	check(model.export_state()==before,"map selection only binds supplies, cancellation does not consume them")
 	starts.clear()
 	window.size=Vector2i(1120,700);await frames(10)
 	check(window.get_visible_rect().encloses(page.start_button.get_global_rect()),"minimum window keeps the primary button inside the visible viewport")

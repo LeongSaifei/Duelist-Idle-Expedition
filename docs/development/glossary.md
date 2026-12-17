@@ -608,6 +608,16 @@ NPC 的日程与互动见 [营地邻里](../gameplay/CAMP_NPCS.md)。
 | `REGIONS/7` | 雪岭 |
 | `REGIONS/8` | 岩谷 |
 | `REGIONS/9` | 古垒 |
+| `REGIONS/10` | 风隙 |
+| `REGIONS/11` | 赤坡 |
+| `REGIONS/12` | 钟庭 |
+| `REGIONS/13` | 沉湾 |
+| `REGIONS/14` | 雾沼 |
+| `REGIONS/15` | 镜渊 |
+| `REGIONS/16` | 暮林 |
+| `REGIONS/17` | 雪隘 |
+| `REGIONS/18` | 焰峡 |
+| `REGIONS/19` | 烬城 |
 
 <!-- glossary:regions:end -->
 

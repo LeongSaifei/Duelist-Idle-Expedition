@@ -1,8 +1,10 @@
 extends RefCounted
 ## Validates campaign routes against the same deployment rules used to start a wave.
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
+const CampaignSkills = preload("res://scripts/battle_core/pve_v2/campaign_skills.gd")
 const Names = preload("res://scripts/models/roster/character_names.gd")
 const STAGES_PER_REGION := 5
+const REGIONS_PER_ACT := 10
 const DUEL_STAGE := 5
 const MAX_UNITS := 5
 
@@ -135,13 +137,30 @@ static func validate(campaign: Dictionary, layouts: Dictionary, errors: Array[St
 static func _check_visuals(campaign: Dictionary, errors: Array[String]) -> void:
 	if campaign.regions.is_empty() or campaign.boss_visuals.size() != campaign.regions.size():
 		errors.append(CAMPAIGN_PATH + "/boss_visuals: expected one boss visual per region")
-	var seen := {}
 	if campaign.region_enemy_visuals.size() != campaign.regions.size():
 		errors.append(CAMPAIGN_PATH + "/region_enemy_visuals: expected one enemy table per region")
-	var encounters: Array = campaign.boss_visuals.duplicate()
-	for lineup: Dictionary in campaign.region_enemy_visuals:
-		encounters.append_array(lineup.values())
+		return
+	if campaign.boss_visuals.size() != campaign.regions.size():
+		return
+	# Each act uses the full roster once, with different escorts in the second act.
+	for start in range(0, campaign.regions.size(), REGIONS_PER_ACT):
+		var encounters := []
+		for i in range(start, mini(start + REGIONS_PER_ACT, campaign.regions.size())):
+			encounters.append(campaign.boss_visuals[i])
+			encounters.append_array(campaign.region_enemy_visuals[i].values())
+		_check_act(encounters, errors)
+
+
+static func _check_act(encounters: Array, errors: Array[String]) -> void:
+	var seen := {}
 	for id: String in encounters:
 		if not id.begins_with("Monsters/") or not Names.NAMES.has(id) or seen.has(id):
 			errors.append(CAMPAIGN_PATH + "/visuals: unknown or repeated monster " + id)
 		seen[id] = true
+		var profile: Dictionary = Names.records.get(id, {}).get("expedition_combat", {})
+		if not profile.get("ability") in CampaignSkills.ABILITIES:
+			errors.append(CAMPAIGN_PATH + "/visuals: invalid enemy ability " + id)
+		for key in ["interval", "reach", "speed", "first", "cooldown"]:
+			var value: Variant = profile.get(key)
+			if not (value is float or value is int) or not is_finite(float(value)) or float(value) <= 0.0:
+				errors.append(CAMPAIGN_PATH + "/visuals: invalid " + key + " on " + id)

@@ -1,0 +1,13 @@
+{
+  "id": "stage_052",
+  "region": 10,
+  "slot": 2,
+  "board": "layout_wide_ford",
+  "waves": "wave_stage_052",
+  "art": {
+    "theme": "art_summer_grove"
+  },
+  "landmark": "expedition_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

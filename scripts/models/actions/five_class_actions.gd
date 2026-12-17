@@ -229,6 +229,10 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 	var factor := int(Rules.book.materials.recipe_factor[raw])
 	var recipe: Dictionary = Rules.book.gear_recipe
 	var level := int(model.member_by_id(id).level)
+	if slot == "trinket" and Rules.job(id) == "cleric" and preload("res://scripts/models/expedition/core_switch.gd").enabled():
+		var speed := action in ["five_craft","five_gift"] and uid == "1"
+		if action == "five_wear": speed = item.get("style", -1) == 1
+		if speed: return fail(GameText.five_class("pending.effect"), "priest_speed")
 	var payment := ""
 	var quantity := 0
 	match action:
@@ -299,7 +303,7 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 		"five_wear": d.items[slot]=uid
 		"five_style":
 			if quantity > 0 and not Bag.remove_item(s, payment, quantity): return fail(GameText.five_class("gear.style_stock"), "stock")
-			item.style = (int(item.style) + 1) % (2 if slot == "weapon" else 3)
+			item.style = Rules.next_style(slot, int(item.style), Rules.job(id))
 		"five_upgrade": item.q+=1
 		"five_lock": item.locked=not item.get("locked",false)
 		"five_salvage":
