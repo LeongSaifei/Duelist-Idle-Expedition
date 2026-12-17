@@ -171,10 +171,22 @@ func _test_occasion_previews(check: Callable) -> void:
 	check.call(not model.availability(CampContract.ACTION_DECREE, "bogus").ok, "CampHub: invalid Hearth Decree ID is rejected")
 	var prod_harvest: Dictionary = CampProdScript.production_factors(model.state, {}, {}, {}, {})
 	check.call(float(prod_harvest.gold) >= 1.099 and float(prod_harvest.material) >= 1.079, "CampHub: 'harvest' decree boosts camp gold/wood (+10%) and specialty materials (+8%)")
+	var StatMapperScript = preload("res://scripts/models/roster/stat_mapper.gd")
+	var knight_member: Dictionary = model.member_by_id("knight")
+	var harvest_mods: Dictionary = ForgeScript.combat_mods_for(model.state, "knight", "knight", 0)
+	var harvest_precise: Dictionary = Data.stats_precise(knight_member, harvest_mods)
+	var harvest_def: Dictionary = StatMapperScript.definition("knight", knight_member, harvest_mods)
 	var sw_martial: Dictionary = model.execute(CampContract.ACTION_DECREE, "martial")
 	check.call(sw_martial.ok and CampHub.active_decree(model.state) == "martial", "CampHub: switching Hearth Decree to 'martial' succeeds free of charge")
 	var martial_totals: Dictionary = ForgeScript.combat_mods_for(model.state, "knight", "knight", 0)
-	check.call(float(martial_totals.get("atk_pct", 0.0)) >= 0.039 and float(martial_totals.get("def_pct", 0.0)) >= 0.039, "CampHub: 'martial' decree registers +4% combat attack and defense modifiers in ForgeWorkshop pipeline")
+	var martial_precise: Dictionary = Data.stats_precise(knight_member, martial_totals)
+	var martial_def: Dictionary = StatMapperScript.definition("knight", knight_member, martial_totals)
+	check.call(float(martial_totals.get("atk_mult", 1.0)) >= 1.039 and float(martial_totals.get("def_mult", 1.0)) >= 1.039
+		and float(martial_precise.atk) > float(harvest_precise.atk) * 1.039
+		and float(martial_precise.def) > float(harvest_precise.def) * 1.039
+		and float(martial_def.damage) > float(harvest_def.damage) * 1.039
+		and float(martial_def.hp) > float(harvest_def.hp) * 1.039,
+		"CampHub: 'martial' decree boosts real combat atk/def and StatMapper damage/hp by +4%")
 	var cost_before_talent: int = model.effective_recruit_cost()
 	var sw_talent: Dictionary = model.execute(CampContract.ACTION_DECREE, "talent")
 	check.call(sw_talent.ok and CampHub.active_decree(model.state) == "talent", "CampHub: switching Hearth Decree to 'talent' succeeds")

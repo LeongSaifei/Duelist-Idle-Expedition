@@ -774,6 +774,60 @@ func _test_snapshot_revisions() -> void:
 	check(model.snapshot().gold == saved.gold and model.snapshot_revisions().common > locked_revisions.common,
 		"restoring a save refreshes affected cached projections")
 
+	# Issue #41: camp_forage, inventory, camp_hub & displayed_curios cache invalidation.
+	var c_model := Model.new()
+	c_model.state.camp = 6
+	var s0 := c_model.snapshot()
+	var r0 := c_model.snapshot_revisions()
+	check(int(s0.bag.counts.get("fish", 0)) == 0, "cache #41: initial bag has zero fish")
+	c_model.execute("forage_fish", "1@0@2@600@0")
+	var s1 := c_model.snapshot()
+	var r1 := c_model.snapshot_revisions()
+	check(int(s1.bag.counts.get("fish", 0)) == 1 and r1.bag > r0.bag and r1.shop > r0.shop
+		and (s1.shop.sell_rows as Array).any(func(row: Dictionary) -> bool: return String(row.get("kind", "")) == "fish"),
+		"cache #41: fishing invalidates bag and shop caches immediately")
+
+	var fish_id := String((s1.camp_forage.fish_bag as Dictionary).keys()[0])
+	c_model.execute("forage_toggle_lock_fish", fish_id)
+	var s2 := c_model.snapshot()
+	var r2 := c_model.snapshot_revisions()
+	check(r2.bag > r1.bag and r2.shop > r1.shop
+		and not (s2.shop.sell_rows as Array).any(func(row: Dictionary) -> bool: return String(row.get("kind", "")) == "fish"),
+		"cache #41: locking fish invalidates bag and shop caches immediately")
+
+	check(not bool(s2.camp_npcs.get("has_red_knot", true)), "cache #41: neighbors initially reports no red_string_knot")
+	Model.BagShop.add_item(c_model.state, "red_string_knot", 1)
+	var s3 := c_model.snapshot()
+	var r3 := c_model.snapshot_revisions()
+	check(bool(s3.camp_npcs.get("has_red_knot", false)) and r3.neighbors > r2.neighbors,
+		"cache #41: acquiring red_string_knot invalidates neighbors snapshot cache")
+
+	var cost_harvest := int(s3.recruit_cost)
+	var power_harvest := int(s3.members["knight"].power)
+	c_model.execute("camp_decree", "talent")
+	var s4 := c_model.snapshot()
+	var r4 := c_model.snapshot_revisions()
+	check(int(s4.recruit_cost) < cost_harvest and r4.roster > r3.roster,
+		"cache #41: switching to talent decree invalidates roster cache and updates recruit_cost")
+	c_model.execute("camp_decree", "martial")
+	var s5 := c_model.snapshot()
+	var r5 := c_model.snapshot_revisions()
+	check(int(s5.members["knight"].power) > power_harvest
+		and float(s5.members["knight"].forge_mods.atk_mult) > 1.039
+		and r5.roster > r4.roster,
+		"cache #41: switching to martial decree invalidates roster cache and updates member combat power")
+
+	var m_model := Model.new()
+	m_model.state.metals = 0
+	Model.BagShop.add_item(m_model.state, "trinket_rare_moonorb", 1)
+	m_model.tick(1.0)
+	var mult_before: float = m_model._production_clock.metal_multiplier
+	m_model.execute("bag_display_curio", "trinket_rare_moonorb")
+	m_model.tick(1.0)
+	var mult_after: float = m_model._production_clock.metal_multiplier
+	check(mult_after > mult_before + 0.01,
+		"cache #41: displaying metal_speed curio invalidates CampProduction.Clock modifier cache immediately")
+
 
 func _test_notification_service_and_logger() -> void:
 	var svc := AppServices.new()

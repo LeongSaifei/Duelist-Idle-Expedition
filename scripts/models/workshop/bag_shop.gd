@@ -520,10 +520,9 @@ static func harvest_liquidation_ceiling(camp: int, seconds: float, weather: floa
 	var periods := floori(seconds / Data.CAMP_PERIOD)
 	var mat_ticks := floori(float(periods) / Data.MATERIAL_EVERY_N_CAMP_TICKS)
 	var harvest := (1.0 + 0.45 + float(curio_bonus.sandglass_bonus)) * weather
-	var camp_bonus := (1.0 + CampNpcs.BOND_BLESSING_CAP + 0.35 + float(curio_bonus.camp_prod)) * harvest
-	var material_bonus := (1.0 + ForgeWorkshop.MAX_DOCTRINE_LEVEL * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL) * (1.0 + 0.35 + float(curio_bonus.mat_prod)) * harvest
-	var value := ceili(periods * Data.camp_gold(camp) * camp_bonus)
-	value += ceili(periods * Data.camp_wood(camp) * camp_bonus) * highest_material_sale("wood")
+	var coins_max := 1.0 + CampNpcs.BOND_BLESSING_CAP + 0.08 + 0.35 + float(curio_bonus.camp_prod) + 0.12 + 0.10 + 0.08
+	var material_bonus := 1.35 * (1.0 + ForgeWorkshop.MAX_DOCTRINE_LEVEL * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL) * (1.0 + 0.18 + 0.35 + float(curio_bonus.mat_prod) + 0.12 + 0.08) * harvest
+	var value := ceili(periods * Data.camp_gold(camp) * 1.35 * coins_max * harvest) + ceili(periods * Data.camp_wood(camp) * 1.30 * coins_max * harvest) * highest_material_sale("wood")
 	if includes_materials:
 		for id: String in ["iron", "hide", "dust", "ash", "amber"]:
 			value += ceili(mat_ticks * Data.material_income(id, camp) * material_bonus) * highest_material_sale(id)
@@ -639,11 +638,11 @@ static func ensure_daily_offers(state: Dictionary, current_day: int, calendar_ct
 static func reroll_daily_offers(state: Dictionary, current_day: int, calendar_ctx: Dictionary = {}) -> Array:
 	var sh := ensure_shop(state)
 	var day_n := maxi(1, current_day)
-	if int(sh.get("day", 0)) != day_n:
+	var new_day := int(sh.get("day", 0)) != day_n
+	if new_day:
+		sh["purchased_today"] = {}
 		sh["day"] = day_n
-		sh["restock_count"] = 0
-	else:
-		sh["restock_count"] = mini(MAX_DAILY_RESTOCKS, int(sh.get("restock_count", 0)) + 1)
+	sh["restock_count"] = mini(MAX_DAILY_RESTOCKS, 1 if new_day else int(sh.get("restock_count", 0)) + 1)
 	sh["offers"] = _roll_daily_offers(state, day_n, int(sh.restock_count), calendar_ctx)
 	return sh["offers"]
 

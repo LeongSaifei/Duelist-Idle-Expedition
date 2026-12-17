@@ -109,6 +109,8 @@ static func gate(model: RefCounted, item_id: String, target: String) -> Dictiona
 	var parsed := _parse_team_stage(target)
 	if parsed.is_empty():
 		return {"reason": GameText.interface("expedition_supplies.stage_target")}
+	if model != null and model.has_method("expedition_party_locked") and model.expedition_party_locked(int(parsed.team)):
+		return {"reason": GameText.interface("expedition_supplies.team_locked")}
 	if bool(parsed.cancel):
 		return {}
 	if not SUPPLY_IDS.has(item_id):
@@ -133,7 +135,11 @@ static func apply(model: RefCounted, item_id: String, target: String) -> Diction
 		var order_note := GameText.interface("expedition_supplies.order_note_supplies") if target == "supplies" else GameText.interface("expedition_supplies.order_note_gifts")
 		return {"ok": true, "used": 0, "note": order_note}
 	var parsed := _parse_team_stage(target)
+	if parsed.is_empty():
+		return {"ok": false, "reason": GameText.interface("expedition_supplies.stage_target")}
 	var team := int(parsed.team)
+	if model != null and model.has_method("expedition_party_locked") and model.expedition_party_locked(team):
+		return {"ok": false, "reason": GameText.interface("expedition_supplies.team_locked")}
 	var stage_id := String(parsed.stage_id)
 	var inv := ensure_state(state)
 	if String((inv.expedition_prep[team] as Dictionary).get("stage", "")) != stage_id:

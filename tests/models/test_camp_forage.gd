@@ -137,3 +137,9 @@ func run(_tree: SceneTree, check: Callable) -> void:
 	var bad_stock := {"camp_forage": {"day": 1, "fish_bag": {"crucian_carp": 9999}}}
 	check.call(not ForageValidator.validate_slice(bad_stock, bad_out),
 		"forage save: validator rejects out-of-range fish_bag stack")
+
+	# 7. Weather tag classification regression (#72): heavy rain (6) -> rain, crimson tempest (32) -> storm, dry dust haze (21) -> clear
+	check.call(CampForage._weather_tag(6) == "rain"
+		and CampForage._weather_tag(32) == "storm"
+		and CampForage._weather_tag(21) == "clear",
+		"forage weather #72: classifies heavy rain (6) as rain, crimson tempest (32) as storm, and dust haze (21) as clear")

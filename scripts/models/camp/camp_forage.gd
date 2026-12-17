@@ -188,9 +188,9 @@ static func best_gift_fish_for(state: Dictionary, npc_id: String) -> String:
 static func _weather_tag(weather_id: int) -> String:
 	if weather_id in [4, 11, 14, 16, 17, 20, 22, 24, 26]:
 		return "snow"
-	if weather_id in [5, 8, 9, 10, 21]:
+	if weather_id in [5, 8, 9, 10, 32]:
 		return "storm"
-	if weather_id in [2, 7, 15, 23]:
+	if weather_id in [2, 6, 7, 15, 23]:
 		return "rain"
 	if weather_id in [3, 13]:
 		return "fog"

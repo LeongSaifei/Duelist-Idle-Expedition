@@ -489,7 +489,7 @@ func _check_paladin_contact() -> void:
 		"the default cleric appearance is ranged")
 	check(Expedition.hero_class_id("cleric", roster, slots) == "tank", "the restored Paladin uses the melee class")
 	var attack := Expedition.StatMapper.expedition_definition("knight", roster[0], PALADIN, {"range_add": 1.0})
-	check(is_equal_approx(attack.range,.45) and attack.aoe_radius == 0.0 and attack.projectile_speed == 0.0, "reach modifiers never turn the sword thrust into a projectile")
+	check(is_equal_approx(attack.range, 1.45) and attack.aoe_radius == 0.0 and attack.projectile_speed == 0.0, "reach modifiers extend melee reach without turning the sword thrust into a projectile")
 	for index in Expedition.total_stages():
 		var map := Expedition.map_of(index)
 		var fixed: Array = Expedition.deployable_cells(map).fixed

@@ -283,6 +283,7 @@
   "bag_item_use.charge_effects.temper_forge.note": "已[[term:VERBS/use]][[term:ITEMS/temper_sand]]，接下来 %d 次[[term:VERBS/inscribe]]或[[term:VERBS/refine]]的专属资材消耗减半。",
   "expedition_supplies.order_target": "请选择下次特惠改摆补给或礼盒。",
   "expedition_supplies.stage_target": "请从远征行装中选择队伍与关卡。",
+  "expedition_supplies.team_locked": "先结束当前[[term:PAGE_NAMES/expedition]]，再调整行装。",
   "expedition_supplies.festival_required": "花见食盒只能在节庆期间预备。",
   "expedition_supplies.order_cancelled": "货签已撤下，未消耗物品。",
   "expedition_supplies.order_note_supplies": "已挂货签：下次摇铃补货或次日刷新时，特惠摊中间两席将全摆补给，届时消耗 1 枚。",

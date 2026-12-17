@@ -78,7 +78,7 @@ static func definition(hero_id: String, member: Dictionary, combat_mods := {}) -
 	var range_base := base_hero if member_arch == hero_id else Data.hero(member_arch)
 	var range_spec := spec if member_arch == hero_id else Data.spec_of(member_arch, String(member.get("spec", "")))
 	result["range"] = snappedf(Data.attack_range(range_base, range_spec, combat_mods) + HURT_RADIUS, 0.01)
-	result["hp"] = snappedf(float(result.hp) * float(mult.hp) * (1.0 + armor_total / 100.0), 0.01)
+	result["hp"] = snappedf(float(result.hp) * float(mult.hp) * (1.0 + armor_total / 100.0) * float(combat_mods.get("def_mult", 1.0)), 0.01)
 	result["damage"] = snappedf(float(result.damage) * float(mult.damage), 0.01)
 	var interval: float = float(result.attack_interval) * float(mult.interval)
 	var floor_interval: float = float(result.windup) + float(result.backswing)
@@ -92,8 +92,12 @@ static func expedition_definition(hero_id: String, member: Dictionary, visual: S
 	var override := expedition_class_override(visual)
 	if not override.is_empty() and not member.has("five"):
 		apply_attack_shape(result, override)
-		if override in ["archer", "mage"]:
-			result.range = snappedf(float(result.range) + float(combat_mods.get("range_add", 0.0)), 0.01)
+		var range_add := float(combat_mods.get("range_add", 0.0))
+		if range_add != 0.0:
+			result.range = snappedf(float(result.range) + range_add, 0.01)
+		var aoe_add := float(combat_mods.get("aoe_radius_add", 0.0))
+		if float(result.aoe_radius) > 0.0 and aoe_add > 0.0:
+			result.aoe_radius = snappedf(float(result.aoe_radius) + aoe_add, 0.01)
 	return result
 
 

@@ -53,6 +53,10 @@ func _test_medkit(check: Callable) -> void:
 	var provider := Provider.new(model)
 	provider.request_stage(stage_id)
 	provider.request_start()
+	var mid_cancel: Dictionary = model.execute("bag_use", Supplies.MEDKIT + "@0:" + stage_id + ":cancel")
+	check.call(not bool(mid_cancel.get("ok", true))
+		and bool(Supplies.preparation_snapshot(model, 0, stage_id).medkit),
+		"expedition supplies #40: cannot cancel prepared medkit while team is locked in battle")
 	var sim: RefCounted = provider.run._sim
 	var first := _first_red(sim)
 	var max_hp := float(first.max_hp)
@@ -119,6 +123,28 @@ func _test_order(check: Callable) -> void:
 	check.call(bool(cancel.get("ok", false)) and BagShop.item_qty(model.state, Supplies.ORDER) == 1
 		and Supplies.order_for(model.state).is_empty(),
 		"expedition supplies: cancelling an ungenerated order does not consume the tag")
+
+	# Issue #40: reserving merchant_order_tag on a fresh/new day before any purchase and clicking restock must honor the order.
+	var fresh := Model.new()
+	fresh.state.gold = 100000
+	BagShop.add_item(fresh.state, Supplies.ORDER, 2)
+	BagShop.snapshot_shop(fresh)
+	check.call(bool(fresh.execute("bag_use", Supplies.ORDER + "@gifts").ok),
+		"expedition supplies #40: fresh-day order reservation succeeds after read-only snapshot")
+	check.call(bool(fresh.execute("shop_restock", "").ok)
+		and BagShop.item_qty(fresh.state, Supplies.ORDER) == 1
+		and Supplies.order_for(fresh.state).is_empty()
+		and int(fresh.state.shop.get("restock_count", 0)) == 1
+		and _ordered_offers(fresh.state.shop.offers, "gifts"),
+		"expedition supplies #40: fresh-day paid restock consumes order once and produces ordered gift slots")
+	fresh.state.game_seconds += Data.Calendar.CYCLE
+	BagShop.snapshot_shop(fresh)
+	fresh.execute("bag_use", Supplies.ORDER + "@supplies")
+	check.call(bool(fresh.execute("shop_restock", "").ok)
+		and BagShop.item_qty(fresh.state, Supplies.ORDER) == 0
+		and int(fresh.state.shop.get("restock_count", 0)) == 1
+		and _ordered_offers(fresh.state.shop.offers, "supplies"),
+		"expedition supplies #40: next-day first paid restock preserves order tag and resets daily restock counter to 1")
 
 
 func _test_feast(check: Callable) -> void:

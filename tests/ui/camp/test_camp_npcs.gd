@@ -1040,15 +1040,19 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 
 	var marry_no_knot := r_model.execute("npc_interact", "blacksmith_genzo@marry")
 	BagShop.add_item(r_model.state, "red_string_knot", 1)
-	var atk_before := float(ForgeWorkshop.combat_mods_for(r_model.state, "knight", "knight", 0).get("atk_pct", 0.0))
+	var mods_before: Dictionary = ForgeWorkshop.combat_mods_for(r_model.state, "knight", "knight", 0)
+	var atk_before := float(mods_before.get("atk_mult", 1.0))
+	var def_before := float(mods_before.get("def_mult", 1.0))
 	var marry_ok := r_model.execute("npc_interact", "blacksmith_genzo@marry")
-	var atk_after := float(ForgeWorkshop.combat_mods_for(r_model.state, "knight", "knight", 0).get("atk_pct", 0.0))
+	var mods_after: Dictionary = ForgeWorkshop.combat_mods_for(r_model.state, "knight", "knight", 0)
+	var atk_after := float(mods_after.get("atk_mult", 1.0))
+	var def_after := float(mods_after.get("def_mult", 1.0))
 	var sg_ok := r_model.execute("npc_interact", "blacksmith_genzo@spouse_gift")
 	var sg_dup := r_model.execute("npc_interact", "blacksmith_genzo@spouse_gift")
 	check.call(not bool(marry_no_knot.ok) and bool(marry_ok.ok) and bool(marry_ok.get("married_now", false))
 		and CampNpcs.Romance.is_spouse(r_model.state, "blacksmith_genzo")
 		and BagShop.item_qty(r_model.state, "red_string_knot") == 0
-		and atk_after > atk_before + 0.05 and bool(sg_ok.ok) and not bool(sg_dup.ok),
+		and atk_after > atk_before + 0.05 and def_after > def_before + 0.05 and bool(sg_ok.ok) and not bool(sg_dup.ok),
 		"npc 4.0: marriage consumes red_string_knot, activates craft spouse synergy & daily spouse gift")
 
 	# SaveStore persistence & tamper guard for romance/spouse fields

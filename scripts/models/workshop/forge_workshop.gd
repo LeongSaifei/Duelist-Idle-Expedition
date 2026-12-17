@@ -9,7 +9,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const Modifiers = preload("res://scripts/models/modifier_pipeline.gd")
 const COMBAT_BASE := {
-	"tempering_bonus": 0.0, "hp_mult": 1.0, "atk_mult": 1.0,
+	"tempering_bonus": 0.0, "hp_mult": 1.0, "atk_mult": 1.0, "def_mult": 1.0,
 	"interval_mult": 1.0, "armor": 0.0, "range_add": 0.0,
 	"move_speed_add": 0.0, "backswing_sub": 0.0, "aoe_radius_add": 0.0,
 }
@@ -20,6 +20,7 @@ const EFFECT_STATS := {
 }
 
 const Data = preload("res://scripts/models/game_data.gd")
+const StatMapper = preload("res://scripts/models/roster/stat_mapper.gd")
 const CampResources = preload("res://scripts/models/camp/camp_resources.gd")
 const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 
@@ -360,13 +361,13 @@ static func inscription_label(item: Dictionary) -> String:
 	return CopyFormat.inscription_name(String(def.name), int(item.get("tier", 1)))
 
 
-static func inscription_effect_text(state: Dictionary, kind: String, tier: int, archetype := "") -> String:
+static func inscription_effect_text(state: Dictionary, kind: String, tier: int, archetype := "", visual := "") -> String:
 	var def := inscription_def(kind)
 	if def.is_empty():
 		return ""
 	var rows := []
 	var t := clampi(tier, 1, MAX_INSCRIPTION_TIER)
-	_append_inscription_effects(rows, kind, def.tiers[t - 1], engraving_power_mult(state), "mage" if archetype.is_empty() else archetype)
+	_append_inscription_effects(rows, kind, def.tiers[t - 1], engraving_power_mult(state), "mage" if archetype.is_empty() else archetype, visual)
 	return _combat_effect_text(rows, false)
 
 
@@ -478,24 +479,45 @@ static func _active_oil(state: Dictionary, team: int) -> Dictionary:
 
 
 ## ── 战斗属性汇总（零侵入战斗内核，输出给 Data.stats_precise & StatMapper）──────
-static func combat_mods_for(state: Dictionary, member_id: String, archetype: String, team := -1) -> Dictionary:
-	return combat_profile(state, member_id, archetype, team).totals
+static func combat_mods_for(state: Dictionary, member_id: String, archetype: String, team := -1, visual := "") -> Dictionary:
+	return combat_profile(state, member_id, archetype, team, visual).totals
 
 
-static func combat_profile(state: Dictionary, member_id: String, archetype: String, team := -1) -> Dictionary:
-	var entries := combat_modifier_entries(state, member_id, archetype, team)
+static func combat_profile(state: Dictionary, member_id: String, archetype: String, team := -1, visual := "") -> Dictionary:
+	var entries := combat_modifier_entries(state, member_id, archetype, team, visual)
 	return {"totals": Modifiers.evaluate(COMBAT_BASE, entries), "entries": entries}
 
 
-static func combat_modifier_entries(state: Dictionary, member_id: String, archetype: String, team := -1) -> Array:
+static func _resolve_visual(state: Dictionary, member_id: String, archetype: String, visual := "") -> String:
+	if not visual.is_empty():
+		return visual
+	if member_id.is_empty():
+		return ""
+	var slots: Variant = state.get("slots", {})
+	if slots is Dictionary and (slots as Dictionary).get(member_id) is Dictionary:
+		var slot_entry: Dictionary = (slots as Dictionary)[member_id]
+		var slot_arch := String(slot_entry.get("archetype", ""))
+		if slot_arch.is_empty() or archetype.is_empty() or slot_arch == archetype:
+			return String(slot_entry.get("visual", ""))
+	return ""
+
+
+static func _has_aoe_splash(archetype: String, visual := "") -> bool:
+	if archetype.is_empty():
+		return true
+	return StatMapper.battle_class(archetype, visual) == "mage"
+
+
+static func combat_modifier_entries(state: Dictionary, member_id: String, archetype: String, team := -1, visual := "") -> Array:
 	var rows := [Modifiers.entry(&"tempering", &"tempering_bonus", &"add", tempering_gear_bonus(state))]
+	var resolved_visual := _resolve_visual(state, member_id, archetype, visual)
 	var item := inscription_of_member(state, member_id)
 	if not item.is_empty():
 		var kind := String(item.get("kind", ""))
 		var def := inscription_def(kind)
 		if not def.is_empty():
 			var tier := clampi(int(item.get("tier", 1)), 1, MAX_INSCRIPTION_TIER)
-			_append_inscription_effects(rows, kind, def.tiers[tier - 1], engraving_power_mult(state), archetype)
+			_append_inscription_effects(rows, kind, def.tiers[tier - 1], engraving_power_mult(state), archetype, resolved_visual)
 	if team >= 0:
 		var oil := _active_oil(state, team)
 		var kind := String(oil.get("id", ""))
@@ -504,28 +526,28 @@ static func combat_modifier_entries(state: Dictionary, member_id: String, archet
 	var spouse := CampNpcs.Romance.spouse_bonuses(state)
 	if not spouse.is_empty():
 		if float(spouse.get("combat_atk", 0.0)) > 0.0:
-			rows.append(Modifiers.entry(&"spouse", &"atk_pct", &"add", float(spouse.combat_atk)))
+			rows.append(Modifiers.entry(&"spouse", &"atk_mult", &"pct", float(spouse.combat_atk)))
 		if float(spouse.get("combat_def", 0.0)) > 0.0:
-			rows.append(Modifiers.entry(&"spouse", &"def_pct", &"add", float(spouse.combat_def)))
+			rows.append(Modifiers.entry(&"spouse", &"def_mult", &"pct", float(spouse.combat_def)))
 		if float(spouse.get("combat_hp", 0.0)) > 0.0:
-			rows.append(Modifiers.entry(&"spouse", &"hp_pct", &"add", float(spouse.combat_hp)))
+			rows.append(Modifiers.entry(&"spouse", &"hp_mult", &"pct", float(spouse.combat_hp)))
 		if float(spouse.get("combat_spd", 0.0)) > 0.0:
-			rows.append(Modifiers.entry(&"spouse", &"spd_pct", &"add", float(spouse.combat_spd)))
+			rows.append(Modifiers.entry(&"spouse", &"interval_mult", &"mul", 1.0 / (1.0 + float(spouse.combat_spd))))
 	var hub_block: Variant = state.get("camp_hub", {})
 	if hub_block is Dictionary and String((hub_block as Dictionary).get("decree", "harvest")) == "martial":
-		rows.append(Modifiers.entry(&"camp_decree", &"atk_pct", &"add", 0.04))
-		rows.append(Modifiers.entry(&"camp_decree", &"def_pct", &"add", 0.04))
+		rows.append(Modifiers.entry(&"camp_decree", &"atk_mult", &"pct", 0.04))
+		rows.append(Modifiers.entry(&"camp_decree", &"def_mult", &"pct", 0.04))
 	return rows
 
 
 static func _append_inscription_effects(rows: Array, kind: String, effect: Dictionary,
-		power: float, archetype: String) -> void:
+		power: float, archetype: String, visual := "") -> void:
 	var source := StringName("inscription/" + kind)
 	_append_combat_effects(rows, source, effect, power)
 	if effect.has("backswing_sub"):
 		rows.append(Modifiers.entry(source, &"backswing_sub", &"add", float(effect.backswing_sub) * power))
 	if effect.has("aoe_radius_add"):
-		if archetype in ["mage", "cleric"]:
+		if _has_aoe_splash(archetype, visual):
 			rows.append(Modifiers.entry(source, &"aoe_radius_add", &"add", float(effect.aoe_radius_add) * power))
 		elif effect.has("no_aoe_atk_pct"):
 			rows.append(Modifiers.entry(source, &"atk_mult", &"pct", float(effect.no_aoe_atk_pct) * power))
@@ -540,13 +562,14 @@ static func _append_combat_effects(rows: Array, source: StringName, effect: Dict
 		rows.append(Modifiers.entry(source, &"interval_mult", &"mul", maxf(0.65, 1.0 - float(effect.interval_red) * power)))
 
 
-static func member_inscription_snapshot(state: Dictionary, member_id: String, archetype: String) -> Dictionary:
+static func member_inscription_snapshot(state: Dictionary, member_id: String, archetype: String, visual := "") -> Dictionary:
 	var item := inscription_of_member(state, member_id)
 	if item.is_empty():
 		return {}
 	var kind := String(item.get("kind", ""))
 	var tier := clampi(int(item.get("tier", 1)), 1, MAX_INSCRIPTION_TIER)
 	var def := inscription_def(kind)
+	var resolved_visual := _resolve_visual(state, member_id, archetype, visual)
 	return {
 		"uid": int(item.get("uid", 0)),
 		"kind": kind,
@@ -554,7 +577,7 @@ static func member_inscription_snapshot(state: Dictionary, member_id: String, ar
 		"label": inscription_label(item),
 		"tier": tier,
 		"accent": String(def.get("accent", "a87c4f")),
-		"effect_text": inscription_effect_text(state, kind, tier, archetype),
+		"effect_text": inscription_effect_text(state, kind, tier, archetype, resolved_visual),
 	}
 
 
@@ -584,11 +607,13 @@ static func snapshot(model: RefCounted) -> Dictionary:
 		var def := inscription_def(kind)
 		var owner_name := ""
 		var owner_arch := ""
+		var owner_visual := ""
 		var owner_locked := false
 		if not owner.is_empty():
 			var h: Dictionary = model.hero_of(owner)
 			owner_name = String(h.get("name", owner))
 			owner_arch = String(h.get("archetype", ""))
+			owner_visual = String(h.get("visual_id", ""))
 			owner_locked = model.member_expedition_locked(owner)
 		var upgrade_offer: Dictionary = model.availability("forge_upgrade_inscription", str(uid))
 		var salvage_offer: Dictionary = model.availability("forge_salvage_inscription", str(uid))
@@ -605,8 +630,8 @@ static func snapshot(model: RefCounted) -> Dictionary:
 			"owner": owner,
 			"owner_name": owner_name,
 			"owner_locked": owner_locked,
-			"effect_text": inscription_effect_text(state, kind, tier, owner_arch),
-			"next_effect_text": inscription_effect_text(state, kind, tier + 1, owner_arch) if tier < MAX_INSCRIPTION_TIER else "",
+			"effect_text": inscription_effect_text(state, kind, tier, owner_arch, owner_visual),
+			"next_effect_text": inscription_effect_text(state, kind, tier + 1, owner_arch, owner_visual) if tier < MAX_INSCRIPTION_TIER else "",
 			"next_cost": next_cost,
 			"upgrade_action": upgrade_offer,
 			"salvage_yield": inscription_salvage_yield(state, raw),
