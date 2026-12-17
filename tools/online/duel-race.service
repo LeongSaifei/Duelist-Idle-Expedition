@@ -5,6 +5,7 @@ After=network.target expedition.service
 [Service]
 DynamicUser=yes
 StateDirectory=duel-race
+LoadCredential=email-key:/etc/duel-race/email-key
 WorkingDirectory=/opt/duel-race/game
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=LD_LIBRARY_PATH=/opt/duel-race/lib

@@ -14,6 +14,8 @@
 | macOS | 将 Godot 4.7.2 放入「应用程序」，双击 [Start-Game.command](Start-Game.command)。 |
 | Godot 编辑器 | 导入 [project.godot](project.godot)，按 `F5` 运行主场景 `scenes/main.tscn`。 |
 
+首次启动可用邮箱和密码注册、登录或先离线游玩。已有本机存档时，按 `5` 打开**设置**<!-- term:PAGE_NAMES/settings -->，从“账号与云存档”登录。旧账号仍可使用用户名登录。
+
 居所 → 角色养成。锻造坊 → 角色装备。本阵内，主殿管理营地，库房安排资源生产，招贤馆查看招募名单。新旅团从两名角色开始，旧旅团首次载入时自动备份并迁移。只有独立测试档提供 F6–F12 时间控制。
 
 ## 项目入口

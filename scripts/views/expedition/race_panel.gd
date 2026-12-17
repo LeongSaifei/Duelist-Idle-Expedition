@@ -9,6 +9,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Battle = preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 const Actor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
+const AccountForm = preload("res://scripts/views/shared/widgets/account_form.gd")
 const SLOTS := ["weapon", "armor", "trinket"]
 const INK := Color("342820")
 const MUTED := Color("725738")
@@ -31,7 +32,8 @@ var _slot := ""
 var _board: Battle
 var _detail: Label
 var _motion := true
-var _entries := {}
+var _account: AccountForm
+var _invite: LineEdit
 var _buttons := {}
 var _watch_caption: Label
 var _watched_wave := -1
@@ -104,19 +106,6 @@ func _button(parent: Control, caption: String, callback: Callable, primary := fa
 	parent.add_child(btn)
 	return btn
 
-func _field(parent: Control, key: String, length: int, secret := false) -> LineEdit:
-	var field := LineEdit.new()
-	field.name = key
-	field.placeholder_text = _t(key)
-	field.max_length = length
-	field.secret = secret
-	field.custom_minimum_size.y = 42
-	field.size_flags_horizontal = SIZE_EXPAND_FILL
-	field.context_menu_enabled = not secret
-	parent.add_child(field)
-	_entries[key] = field
-	return field
-
 func _emit(key: String, args: Dictionary = {}) -> void:
 	action.emit(key, args)
 
@@ -161,9 +150,11 @@ func present(data: Dictionary) -> void:
 	if _screen == screen:
 		if phase == "plan":
 			_update_plan()
+		elif phase == "login":
+			_account.set_busy(data.message == "busy_wait")
 		return
 	_screen = screen
-	_entries.clear()
+	_account = null
 	_buttons.clear()
 	_picked = ""
 	_slot = ""
@@ -199,22 +190,9 @@ func _login() -> void:
 		_label(left, _t(key), 16, INK, true)
 	var right := _paper(row)
 	_label(right, _t("account"), 20)
-	_field(right, "username", 24)
-	var password := _field(right, "password", 128, true)
-	password.text_submitted.connect(func(_value: String): _auth("login"))
-	_label(right, _t("session"), 13, MUTED, true)
-	var actions := _row(right)
-	_button(actions, _t("login"), _auth.bind("login"), true, "Login").size_flags_horizontal = SIZE_EXPAND_FILL
-	_button(actions, _t("register"), _auth.bind("register"), false, "Register").size_flags_horizontal = SIZE_EXPAND_FILL
-
-func _auth(key: String) -> void:
-	var user := String(_entries.username.text).strip_edges()
-	var password := String(_entries.password.text)
-	if user.length() < 3 or password.length() < 10:
-		UI.set_copy(_status, _t("invalid_user"))
-		return
-	_entries.password.clear()
-	_emit(key, {"username": user, "password": password})
+	_account = AccountForm.new()
+	_account.action.connect(action.emit)
+	right.add_child(_account)
 
 func _lobby() -> void:
 	var row := _row(_body, 16)
@@ -235,8 +213,14 @@ func _lobby() -> void:
 	_button(create, _t("create"), _create, true, "Create").size_flags_horizontal = SIZE_EXPAND_FILL
 	_select_map(_stage)
 	var enter := _row(left)
-	var code := _field(enter, "invite", 6)
-	code.text_submitted.connect(func(_input_text: String): _join())
+	_invite = LineEdit.new()
+	_invite.name = "invite"
+	_invite.placeholder_text = _t("invite")
+	_invite.max_length = 6
+	_invite.custom_minimum_size.y = 42
+	_invite.size_flags_horizontal = SIZE_EXPAND_FILL
+	enter.add_child(_invite)
+	_invite.text_submitted.connect(func(_input_text: String): _join())
 	_button(enter, _t("join"), _join, true, "Join")
 	_label(left, _t("step_2"), 14, MUTED, true)
 	var right := _paper(row, 1.0, "efe1c3")
@@ -263,7 +247,7 @@ func _create() -> void:
 	_emit("create", {"stage": _stage})
 
 func _join() -> void:
-	var code := String(_entries.invite.text).strip_edges().to_upper()
+	var code := _invite.text.strip_edges().to_upper()
 	if code.length() != 6:
 		UI.set_copy(_status, _t("invite"))
 		return

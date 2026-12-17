@@ -25,6 +25,14 @@ func _measure() -> void:
 		quit(1)
 		return
 	var timings := {"camp_first_frame": Time.get_ticks_msec()}
+	var welcome := view.modal.find_child("WelcomeAccount", true, false) as Control
+	if welcome != null:
+		if not welcome.is_visible_in_tree() or not view.refs.modal_ok.is_visible_in_tree():
+			push_error("The first-launch account form must offer an offline start.")
+			quit(1)
+			return
+		view.refs.modal_ok.pressed.emit()
+		await process_frame
 	for key in deferred_pages:
 		var started := Time.get_ticks_msec()
 		view._navigate(key)

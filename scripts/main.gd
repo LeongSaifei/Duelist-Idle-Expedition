@@ -80,6 +80,8 @@ func _ready() -> void:
 	})
 	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else BattleCoreSwitch.save_path(SaveStore.DEFAULT_PATH)
 	var storage := SaveStore.new(save_path, services.logger)
+	var first_launch := save_path == SaveStore.DEFAULT_PATH and not FileAccess.file_exists(save_path) \
+		and not FileAccess.file_exists(save_path + ".bak")
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
 	var model: Model = Model.new(services.actions) if smoke else ClassModel.new(services.actions)
 	if model is ClassModel and save_path != SaveStore.DEFAULT_PATH:
@@ -119,6 +121,8 @@ func _ready() -> void:
 		_run_release_smoke.call_deferred()
 	elif smoke:
 		_run_smoke.call_deferred()
+	elif first_launch and storage.writable and storage.warning.is_empty() and not controller._is_economy_test_active():
+		GameModalController.show_welcome(view)
 
 ## 建 `Data.EXPEDITION_TEAMS` 个 provider 并让它们互相认识。
 ## 每队一个实例（而不是一个实例跑多条 lane）是刻意的：队伍编号只在"取哪份编队"和

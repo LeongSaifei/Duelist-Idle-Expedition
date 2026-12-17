@@ -7,10 +7,24 @@ const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 
-static func show_modal(view: Control, title: String, body: String, accept := "", callback := Callable(), cancel := false, receipt := false) -> void:
+static func show_welcome(view: Control) -> void:
+	var form := preload("res://scripts/views/shared/widgets/account_form.gd").new()
+	form.name = "WelcomeAccount"
+	form.welcome = true
+	view.refs.modal_body.get_parent().add_child(form)
+	form.action.connect(view.online_requested.emit)
+	form.finished.connect(view._close_modal)
+	form.signed_in.connect(func(): UI.set_copy(view.refs.modal_ok, GameText.battle_ui("race.local")))
+	view.online_updated.connect(form.present_welcome)
+	view.online_requested.emit("welcome", {})
+	show_modal(view, GameText.battle_ui("race.welcome"), "", GameText.battle_ui("race.offline"), Callable(), false, false, true)
+	form.identifier.grab_focus()
+
+
+static func show_modal(view: Control, title: String, body: String, accept := "", callback := Callable(), cancel := false, receipt := false, welcome := false) -> void:
 	var refs: Dictionary = view.refs
 	refs.offline_receipt.visible = receipt
-	refs.modal_body.visible = not receipt
+	refs.modal_body.visible = not receipt and not welcome
 	UI.Typography.apply(refs.modal_title, &"heading" if receipt else &"display")
 	if receipt:
 		if is_instance_valid(view.camp_dock) and refs.offline_receipt.has_method("set_camp_context"):
@@ -99,6 +113,12 @@ static func show_modal(view: Control, title: String, body: String, accept := "",
 
 static func close_modal(view: Control) -> void:
 	var refs: Dictionary = view.refs
+	var form: Control = refs.modal_body.get_parent().get_node_or_null("WelcomeAccount")
+	if form != null:
+		view.online_updated.disconnect(form.present_welcome)
+		form.get_parent().remove_child(form)
+		form.queue_free()
+		view.online_requested.emit("finish_welcome", {})
 	refs.offline_receipt.finish_animation()
 	view.modal.visible = false
 	view.dialog_window.hide()

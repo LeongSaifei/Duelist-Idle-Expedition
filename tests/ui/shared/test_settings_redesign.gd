@@ -104,6 +104,38 @@ func check_camp_time(game: Control, prefs: Array) -> void:
  game.apply_preferences(restored)
  check(game.camp_dock.daylight.x<.02,"ten real minutes after the selected night phase the camp reaches daylight")
 
+func check_welcome(game: Control) -> void:
+ var intents: Array[String]=[]
+ var mounted: bool=game.pages.has("pvp")
+ var record:=func(k: String,_args: Dictionary):intents.append(k)
+ game.online_requested.connect(record)
+ GameModalController.show_welcome(game)
+ await frame()
+ var form=game.modal.find_child("WelcomeAccount",true,false)
+ check(game.modal.visible and form!=null and form._password.secret,"first launch shows a masked account form")
+ check(form.size.y<=game.refs.modal_scroll.size.y and form.size.x<=game.refs.modal_scroll.size.x,"the welcome form fits inside the dialog")
+ check(game.pages.has("pvp")==mounted and (not mounted or game.pages.pvp.race==null),"the welcome form does not create the race lobby")
+ form.identifier.text="legacy_name"
+ form._password.text="test-password"
+ form._register.pressed.emit()
+ check(intents==["welcome"] and not form._notice.text.is_empty(),"registration needs an email")
+ form._login.pressed.emit()
+ check(intents.back()=="login" and form._password.text.is_empty(),"old usernames can still log in")
+ form.identifier.text="player+game@example.org"
+ form._password.text="test-password"
+ form._register.pressed.emit()
+ check(intents.back()=="register" and form._password.text.is_empty(),"email registration clears the password")
+ game.online_updated.emit({"user":"P-12345678","revision":1,"stamp":1234,"message":""})
+ check(form._resume.visible and game.modal.visible and intents.back()=="register","cloud download requires an explicit choice")
+ form._resume.pressed.emit()
+ check(intents.back()=="restore_welcome","the selected cloud revision can be requested")
+ game.online_updated.emit({"user":"P-12345678","revision":1,"stamp":1234,"message":"loaded"})
+ check(not game.modal.visible and intents.back()=="finish_welcome","successful restore dismisses the welcome form")
+ GameModalController.show_welcome(game)
+ game.refs.modal_ok.pressed.emit()
+ check(not game.modal.visible and intents.back()=="finish_welcome","offline play dismisses the welcome form")
+ game.online_requested.disconnect(record)
+
 func run() -> void:
  var game:=Game.instantiate();root.add_child(game)
  var model:=Model.new();model.state.camp=8
@@ -116,7 +148,9 @@ func run() -> void:
  game.quit_requested.connect(func():commands.append("quit"))
  game.economy_test_requested.connect(func(value):commands.append("economy:"+str(value)))
  game.economy_repair_requested.connect(func():commands.append("repair"))
- game.render(model.snapshot());game._navigate("settings")
+ game.render(model.snapshot())
+ await check_welcome(game)
+ game._navigate("settings")
  game.management_window.size=Vector2i(1920,1080);await frame()
  var page=game.pages.settings
  check(page.selected_section==0 and page.sections[0].visible and not page.sections[4].visible,"ordinary settings open first, developer controls stay out of the initial screen")

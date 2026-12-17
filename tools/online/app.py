@@ -1,8 +1,11 @@
 """Single-process HTTPS upstream. Reuse the existing auth service, never its save table."""
 
+import base64
+import hmac
 import json
 import os
 import random
+import re
 import secrets
 import sqlite3
 import subprocess
@@ -15,7 +18,7 @@ from contextlib import closing
 from pathlib import Path
 from threading import BoundedSemaphore, RLock
 
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +43,58 @@ TTL = 1800
 def require(ok, code="invalid", status=422):
     if not ok:
         raise HTTPException(status, detail=code)
+
+
+def normalize_email(value):
+    require(isinstance(value, str), "email")
+    address = value.strip().lower()
+    local, _, domain = address.partition("@")
+    require(address.isascii() and len(address) <= 254 and 1 <= len(local) <= 64, "email")
+    require(re.fullmatch(r"[a-z0-9!#$%&'*+/=?^_{}|~.-]+", local)
+            and all(local.split(".")), "email")
+    labels = domain.split(".")
+    require(len(labels) >= 2 and len(labels[-1]) >= 2 and not labels[-1].isdigit()
+            and all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", s) for s in labels), "email")
+    return address
+
+
+def email_handle(address):
+    # Keep the existing account IDs and password verification service. Never send it the address.
+    try:
+        key = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "email-key").read_bytes()
+    except (KeyError, OSError) as exc:
+        raise HTTPException(503, "busy") from exc
+    require(len(key) == 32, "busy", 503)
+    digest = hmac.digest(key, address.encode("ascii"), "sha256")
+    return "e_" + base64.b32encode(digest).decode("ascii")[:22].lower()
+
+
+def public_name(user):
+    if re.fullmatch(r"e_[a-z2-7]{22}", user["username"]):
+        return "P-" + user["id"][:8].upper()
+    return user["username"]
+
+
+@app.post("/api/v2/auth/{action}")
+def email_auth(action: str, data: dict, request: Request):
+    require(action in ("register", "login"), "invalid", 404)
+    address = normalize_email(data.get("email"))
+    password = data.get("password")
+    require(isinstance(password, str) and 10 <= len(password) <= 128, "invalid_user")
+    body = {"username": email_handle(address), "password": password}
+    req = urllib.request.Request(AUTH + "auth/" + action, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json",
+                                          "X-Forwarded-For": request.client.host})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as reply:
+            result = json.load(reply)
+    except urllib.error.HTTPError as exc:
+        reasons = {401: "credentials", 409: "taken", 422: "invalid_user", 429: "busy"}
+        raise HTTPException(exc.code if exc.code in reasons else 503, reasons.get(exc.code, "busy")) from exc
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "busy") from exc
+    user = result["user"]
+    return {"user": {"id": user["id"], "username": public_name(user)}, "access_token": result["access_token"]}
 
 
 def account(token, route="auth/me"):
@@ -261,7 +316,7 @@ def dispatch(action: str, data: dict, tasks: BackgroundTasks, authorization: str
         result = cloud(uid, data if action == "upload" else None, action == "download")
         if action == "info":
             with mutex:
-                result["room"] = room_action(uid, user["username"], "status", {}, tasks)
+                result["room"] = room_action(uid, public_name(user), "status", {}, tasks)
         return result
     with mutex:
-        return {"room": room_action(uid, user["username"], action, data, tasks)}
+        return {"room": room_action(uid, public_name(user), action, data, tasks)}

@@ -1,4 +1,5 @@
 """Run with python -m tools.online.verify_service. No account service or live database required."""
+import os
 import random
 import sqlite3
 import tempfile
@@ -22,6 +23,22 @@ class Rooms(unittest.TestCase):
 
     def do(self, user, action, **fields):
         return service.room_action(user, user, action, dict(code=self.code, **fields), self.tasks)
+
+    def test_email(self):
+        for invalid in ["legacy_user", "a@b", "a@b..com", "a@-b.org", "a b@foo.net", "a..b@foo.net",
+                        "u@" + "b"*64 + ".net", "a@b@c.org", None]:
+            with self.assertRaises(HTTPException):
+                service.normalize_email(invalid)
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, CREDENTIALS_DIRECTORY=folder):
+            (Path(folder) / "email-key").write_bytes(os.urandom(32))
+            email = service.normalize_email("  Test+1@Example.ORG ")
+            self.assertEqual(email, "test+1@example.org")
+            name = service.email_handle(email)
+            self.assertEqual(name, service.email_handle("test+1@example.org"))
+            self.assertNotEqual(name, service.email_handle("test@example.org"))
+            self.assertRegex(name, r"^e_[a-z2-7]{22}$")
+            self.assertEqual(service.public_name({"id":"abcd123456", "username":name}), "P-ABCD1234")
+            self.assertEqual(service.public_name({"username":"old_player"}), "old_player")
 
     def test_draft(self):
         rng = random.Random(31)

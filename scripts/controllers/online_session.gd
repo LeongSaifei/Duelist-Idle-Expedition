@@ -21,6 +21,7 @@ var _catalog := {}
 var _pending := ""
 var _queued := {}
 var _visible := false
+var _welcome := false
 var _poll := 0.0
 var _battle: RefCounted
 var _watch := -1
@@ -55,7 +56,16 @@ func _clear_user() -> void:
 	_queued = {}
 
 func _sync_clock() -> void:
-	set_process(_visible and (_battle != null or _room.get("phase", "done") not in FINAL))
+	set_process(_visible and not _welcome and (_battle != null or _room.get("phase", "done") not in FINAL))
+
+func finish_welcome() -> void:
+	_welcome = false
+	_visible = false
+	_http.cancel_request()
+	_pending = ""
+	_queued = {}
+	_message = ""
+	_sync_clock()
 
 func _process(delta: float) -> void:
 	if _battle != null:
@@ -74,6 +84,14 @@ func _process(delta: float) -> void:
 
 func command(action: String, args: Dictionary) -> void:
 	match action:
+		"welcome":
+			_welcome = true
+			_visible = true
+			return
+		"restore_welcome":
+			if _welcome and _revision > 0:
+				_confirm("download", str(args.user), int(args.revision))
+			return
 		"open":
 			_visible = true
 			if _catalog.is_empty():
@@ -106,7 +124,12 @@ func command(action: String, args: Dictionary) -> void:
 		"register", "login":
 			if not _token.is_empty():
 				return
-			body = {"username": String(args.username).strip_edges(), "password": args.password}
+			var identifier := String(args.username).strip_edges()
+			body = {"password": args.password}
+			if action == "register" or identifier.contains("@"):
+				body.email = identifier
+			else:
+				body.username = identifier
 		"logout", "info":
 			body = {}
 		"create":
@@ -158,7 +181,8 @@ func _send(action: String, body: Dictionary) -> void:
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	if not _token.is_empty():
 		headers.append("Authorization: Bearer " + _token)
-	var url := BASE + ("v1/auth/" if action in AUTH else "v2/") + action
+	var route := "v2/" if action not in AUTH else ("v2/auth/" if body.has("email") else "v1/auth/")
+	var url := BASE + route + action
 	if action not in AUTH:
 		body.protocol = int(Race.RULES.data.protocol)
 	_pending = action
@@ -171,6 +195,8 @@ func _send(action: String, body: Dictionary) -> void:
 
 func _completed(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray) -> void:
 	var action := _pending
+	if action.is_empty():
+		return
 	_pending = ""
 	var raw: Variant = JSON.parse_string(bytes.get_string_from_utf8()) if result == HTTPRequest.RESULT_SUCCESS and bytes.size() > 0 else null
 	var data: Dictionary = raw if raw is Dictionary else {}
@@ -187,7 +213,12 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		elif code == 429:
 			reason = "busy"
 		elif action in AUTH and code > 0:
-			reason = "taken" if code == 409 else "invalid_user"
+			if code == 409:
+				reason = "taken"
+			elif code >= 500:
+				reason = "network"
+			elif reason != "email":
+				reason = "invalid_user"
 		elif reason not in ["conflict", "save", "missing", "priest", "turn", "locked", "already", "version", "busy", "empty", "invalid"]:
 			reason = "network"
 		if reason == "conflict":
@@ -298,6 +329,6 @@ func _publish() -> void:
 		return
 	var data := {"user": _username, "revision": _revision, "stamp": _stamp, "message": _message,
 		"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch, "cloud": _cloud_allowed()}
-	if _room.get("phase") == "plan" and not _plan.is_empty():
+	if not _welcome and _room.get("phase") == "plan" and not _plan.is_empty():
 		data.preview = Race.preview(_room, _plan)
 	presented.emit(data.duplicate(true))

@@ -122,6 +122,12 @@ func attach_view(value: Control, load_preferences := true) -> void:
 		pollution_notice = ""
 
 func _online_command(action: String, args: Dictionary) -> void:
+	if action == "finish_welcome":
+		if is_instance_valid(online):
+			online.finish_welcome()
+		if not FileAccess.file_exists(saves.path):
+			save(false)
+		return
 	if not is_instance_valid(online):
 		online = OnlineSession.new()
 		online.host = weakref(self)
