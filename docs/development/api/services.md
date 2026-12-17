@@ -6,7 +6,7 @@
 本页由 `tools/api_doc_extractor.py` 从 `scripts/services/*.gd` 自动抽取生成，严禁手工编辑生成区块。运行 `python3 tools/sync_docs_generated.py` 同步最新签名。
 
 <!-- GENERATED:BEGIN:api_services -->
-> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **16** 份模块、**8** 个信号、**155** 个公开方法）；严禁手工修改生成区。
+> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **16** 份模块、**8** 个信号、**157** 个公开方法）；严禁手工修改生成区。
 
 跨系统基础设施均通过 `AppServices.of(self)` 获取，严禁 Autoload。持久化细分校验器（`scripts/services/save_validation/`，13 份）与版本迁移链（`scripts/services/save_migrations/`，4 份）由 `SaveStore` / `SaveSchema` 统一调度。
 
@@ -264,6 +264,8 @@
 | `func latest_reset_backup() -> String` | — |
 | `func read() -> Dictionary` | — |
 | `func write(state: Dictionary) -> Error` | — |
+| `func read_runs() -> Array` | A replay cursor is disposable. A mismatched backup or imported save must never pick it up. |
+| `func write_runs(state: Dictionary, records: Array) -> Error` | — |
 | `static func validate(raw: Variant) -> Dictionary` | — |
 
 ### `WorkerService` (`scripts/services/worker_service.gd`)

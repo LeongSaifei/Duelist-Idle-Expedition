@@ -157,7 +157,7 @@ func present(data: Dictionary) -> void:
 	UI.set_copy(_status, _t(data.message) if not data.message.is_empty() else "")
 	_refresh.visible = not data.user.is_empty()
 	var screen := str([phase, data.user, _room.get("code", ""), _room.get("bans", []), data.watch,
-		_room.get("locked", []), data.revision, data.stamp])
+		_room.get("locked", []), data.revision, data.stamp, data.get("linked"), data.get("away")])
 	if _screen == screen:
 		if phase == "plan":
 			_update_plan()
@@ -246,7 +246,8 @@ func _lobby() -> void:
 		_button(right, _t("upload"), _emit.bind("upload"), false, "Upload")
 		if int(_data.revision) > 0:
 			_button(right, _t("download"), _emit.bind("download"), false, "Download")
-		_label(right, _t("manual"), 13, MUTED, true)
+		var hint := "linked" if _data.get("linked", false) else ("away" if _data.get("away", false) else "manual")
+		_label(right, _t(hint), 13, MUTED, true)
 	_button(right, _t("logout"), _emit.bind("logout"), false, "Logout")
 
 func _select_map(n: int) -> void:

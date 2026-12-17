@@ -769,6 +769,39 @@ func active() -> bool:
 	return _stage >= 0 and not _finished and (_play != null or _sim != null or _pause > 0.0)
 
 
+func playback_cursor() -> Dictionary:
+	if _play == null:
+		return {}
+	return {"frames": _play.consumed_frames(), "phase": _play.get_status(), "wait": _frame.wait_remaining}
+
+
+## Rebuild only the battle simulation. No model ticks, rewards or item debits during seek.
+func restore_cursor(cursor: Dictionary) -> bool:
+	var deadline := Time.get_ticks_msec() + 15000
+	while _play != null and Time.get_ticks_msec() < deadline:
+		var left := int(cursor.frames) - _play.consumed_frames()
+		var phase := _play.get_status()
+		if left == 0 and phase == cursor.phase:
+			var skip := float(_frame.wait_remaining) - float(cursor.wait)
+			if skip < -0.00001:
+				return false
+			if skip > 0.0:
+				_tick_v2(skip)
+			drain_revives()
+			return active() and _play.get_status() == phase
+		if phase in ["reorganize", "tail_wait"]:
+			_tick_v2(float(_frame.wait_remaining))
+		elif left <= 0:
+			return false
+		else:
+			var span := mini(left, Session.MAX_STEPS_PER_ADVANCE) * Session.STEP
+			if has_playback_time(span):
+				_tick_v2(span)
+			else:
+				OS.delay_usec(250)
+	return false
+
+
 func has_playback_time(seconds: float) -> bool:
 	return _play == null or _play.has_playback_time(seconds)
 

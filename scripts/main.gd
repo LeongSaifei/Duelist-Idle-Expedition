@@ -107,6 +107,7 @@ func _ready() -> void:
 	# 战斗模型也由下面的 _process 按帧推进。开关见 GameData.EXPEDITION_ENABLED。
 	if Data.EXPEDITION_ENABLED:
 		_setup_expedition_teams()
+		controller.attach_teams(expedition_providers)
 	services.bus.action_executed.connect(_on_gameplay_action)
 	if not smoke and not release_smoke and DisplayServer.get_name() != "headless":
 		services.install_performance_monitors({
@@ -150,6 +151,8 @@ func _on_gameplay_action(action: String, _id: String, _domain: StringName, resul
 
 
 func _process(delta: float) -> void:
+	if controller.closing:
+		return
 	controller.tick(delta)
 	# 两队各自推进：不在一队身上等另一队，刷关的倒计时也各算各的。
 	var timed := _bench and expedition_providers.size() == 2

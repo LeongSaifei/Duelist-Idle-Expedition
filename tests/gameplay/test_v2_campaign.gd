@@ -19,6 +19,7 @@ func check(condition: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	_journey()
 	_race()
 	_teaching_maps()
 	_legacy_progression()
@@ -478,6 +479,48 @@ func _teaching_maps() -> void:
 		check(battle.presentation().reward.is_empty(), "practice has no reward")
 		battle.close()
 		check(not battle.active(), "release practice session")
+
+
+func _journey() -> void:
+	const Storage = preload("res://scripts/services/save_store.gd")
+	const Journey = preload("res://scripts/models/expedition/journey.gd")
+	var path := "user://journey_%d.json" % Time.get_ticks_usec()
+	var store := Storage.new(path)
+	var model := Model.new()
+	var first := Provider.new(model)
+	var teams := [first, Provider.new(model, 1)]
+	for p: Provider in teams:
+		p.peers = teams
+	check(Journey.capture(teams).is_empty(), "idle teams have no encounter to resume")
+	first.stage_index = 0
+	first.request_start()
+	first.set_playback_speed(2.0)
+	first.auto_repeat = false
+	for step in 10:
+		while not first.run.has_playback_time(0.1):
+			OS.delay_usec(250)
+		first.tick(0.05)
+	first.set_paused(true)
+	var rows := Journey.capture(teams)
+	check(rows.size() == 1 and rows[0].cursor.frames == 60, "record consumed frames at double speed")
+	check(store.write_runs(model.export_state(), rows) == OK, "write encounter with progress")
+	first.reset_session()
+	model.replace_session(store.read())
+	var gold := int(model.state.gold)
+	check(not Journey.valid(model.state, [rows[0], rows[0]]), "duplicate team rejected")
+	var bad := rows.duplicate(true)
+	bad[0].cursor.frames = 5000000
+	check(not Journey.valid(model.state, bad), "unbounded cursor rejected")
+	check(Journey.restore(model, teams, store.read_runs()), "restore encounter from disk")
+	first.tick(0.1)
+	check(first.paused and not first.auto_repeat and first.playback_speed == 2.0, "restore play controls")
+	check(first.run.playback_cursor().frames == 60 and int(model.state.gold) == gold, "no duplicate playback or rewards")
+	first.reset_session()
+	check(store.write(model.export_state()) == OK and store.read_runs().is_empty(), "new progress drops old cursor")
+	teams.clear()
+	for suffix in ["", ".bak", ".runs"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 
 
 func _campaign_saves() -> void:

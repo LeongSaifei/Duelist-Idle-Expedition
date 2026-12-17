@@ -2,7 +2,12 @@ extends RefCounted
 ## Coordinates injected gameplay, view and storage; owns no gameplay formulas.
 const Actions = preload("res://scripts/controllers/game_actions.gd")
 const OnlineSession = preload("res://scripts/controllers/online_session.gd")
+const Journey = preload("res://scripts/models/expedition/journey.gd")
 var online: OnlineSession
+var teams: Array = []
+var _pending_runs := []
+var _checkpoint_clock := 0.0
+var closing := false
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 signal exit_requested
 signal session_reset
@@ -55,12 +60,32 @@ func load_progress() -> void:
 			pollution_notice = (GameText.interface("game_controller.load_progress.pollution_notice") % [
 				_grouped(int(fixed.get("gold", 0))), _grouped(int(fixed.get("wood", 0))),
 				_grouped(int(model.state.gold)), _grouped(int(model.state.wood))])
+		if saves.has_method("read_runs") and saves.path == OnlineSession.Store.DEFAULT_PATH:
+			var records: Array = saves.read_runs()
+			if Journey.valid(model.state, records):
+				_pending_runs = records
 		offline_reward = model.apply_offline(int(Time.get_unix_time_from_system()))
 		if int(offline_reward.get("seconds", 0)) > 0:
 			_queue_save()
 
 	if "calendar" in model:
 		_apply_gameplay_preferences(preferences.read())
+
+
+func attach_teams(providers: Array) -> void:
+	teams = providers
+	_resume_runs(_pending_runs)
+	_pending_runs = []
+
+
+func _resume_runs(records: Array) -> void:
+	if records.is_empty() or not model.state.has("five_class"):
+		return
+	for row: Dictionary in records:
+		model.state.five_class.assignments[int(row.team)] = int(row.stage)
+	if not Journey.restore(model, teams, records):
+		model.state.five_class.assignments = [-1, -1]
+		view.show_message(GameText.battle_ui("race.resume_failed"))
 
 
 func _apply_gameplay_preferences(values: Dictionary, festival := "", event := "") -> void:
@@ -208,6 +233,13 @@ func tick(delta: float) -> void:
 	view.tick_display(delta)
 	model.tick(delta)
 	view.update_progress(model.progress())
+	_checkpoint_clock += delta
+	if _checkpoint_clock >= 15.0 and not teams.is_empty():
+		_checkpoint_clock = 0.0
+		if not Journey.capture(teams).is_empty():
+			_queue_save()
+	if is_instance_valid(online):
+		online.sync_tick(delta)
 	if not _save_dirty or _is_economy_test_active():
 		return
 	_save_delay -= delta
@@ -245,7 +277,15 @@ func save(explicit: bool) -> bool:
 		view.set_save_status(GameText.interface("game_controller.save_2"), false)
 		return false
 	var was_writable: bool = saves.writable
-	var result: Error = saves.write(model.export_state())
+	var result: Error
+	if not teams.is_empty() and saves.has_method("write_runs") and saves.path == OnlineSession.Store.DEFAULT_PATH:
+		result = saves.write_runs(model.export_state(), Journey.capture(teams))
+	else:
+		result = saves.write(model.export_state())
+	if result == OK:
+		_checkpoint_clock = 0.0
+		if is_instance_valid(online):
+			online.local_saved()
 	if result == OK or not saves.writable:
 		_clear_pending_save()
 	else:
@@ -300,11 +340,13 @@ func _official_progress() -> Dictionary:
 	return state
 
 
-func _switch_session(state: Dictionary, notice: String) -> void:
+func _switch_session(state: Dictionary, notice: String, records: Array = [], catch_up := false) -> void:
+	if is_instance_valid(online):
+		online.detach_progress()
 	_action_depth += 1
 	model.replace_session(_playable_state(state))
 	_clear_pending_save()
-	offline_reward = {}
+	offline_reward = model.apply_offline(int(Time.get_unix_time_from_system())) if catch_up else {}
 	if view.has_method("prepare_session_reset"):
 		view.prepare_session_reset()
 	session_reset.emit()
@@ -313,6 +355,7 @@ func _switch_session(state: Dictionary, notice: String) -> void:
 	refresh()
 	view.reset_session()
 	view.show_message(notice)
+	_resume_runs(records)
 
 
 func new_game() -> void:
@@ -376,12 +419,18 @@ func save_preferences(values: Dictionary) -> void:
 		view.show_message(GameText.interface("game_controller.save_preferences"))
 
 func request_quit() -> void:
+	if closing:
+		return
 	if view.has_active_dialog():
 		view.focus_dialog()
 		return
 	save_preferences(view.get_preferences())
 	if save(false):
-		exit_requested.emit()
+		if is_instance_valid(online) and online.upload_on_exit():
+			closing = true
+			view.show_message(GameText.battle_ui("race.handoff"))
+		else:
+			exit_requested.emit()
 	else:
 		view.show_modal(GameText.interface("game_controller.request_quit"), GameText.interface("game_controller.request_quit_2"), GameText.interface("game_controller.request_quit_3"), func(): exit_requested.emit(), true)
 

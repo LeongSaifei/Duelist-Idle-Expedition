@@ -2,6 +2,7 @@ extends Node
 ## One account per window. No tokens, credentials, draft or match state go into game saves.
 const Race = preload("res://scripts/models/expedition/race.gd")
 const Store = preload("res://scripts/services/save_store.gd")
+const Journey = preload("res://scripts/models/expedition/journey.gd")
 const BASE := "https://62.234.96.76/api/"
 const AUTH := ["register", "login", "logout"]
 const FINAL := ["done", "closed", "error"]
@@ -27,8 +28,20 @@ var _battle: RefCounted
 var _watch := -1
 var _sample := 0.0
 var _message := ""
+var _linked := false
+var _away := false
+var _dirty := false
+var _timer := 0.0
+var _silent := false
+var _leaving := false
+var _handoff := false
+var _exit_attempt := 0
+var _generation := 0
+var _sent_generation := 0
+var _fresh_account := false
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_http.timeout = 35.0
 	_http.max_redirects = 0
 	_http.body_size_limit = 1500000
@@ -46,6 +59,9 @@ func shutdown() -> void:
 	set_process(false)
 
 func _clear_user() -> void:
+	detach_progress()
+	_fresh_account = false
+	_away = false
 	_stop()
 	_username = ""
 	_token = ""
@@ -83,6 +99,8 @@ func _process(delta: float) -> void:
 			_send("status", {})
 
 func command(action: String, args: Dictionary) -> void:
+	if _leaving:
+		return
 	match action:
 		"welcome":
 			_welcome = true
@@ -115,7 +133,7 @@ func command(action: String, args: Dictionary) -> void:
 			_edit(action, args)
 			return
 	if not _pending.is_empty():
-		if _pending in ["status", "info"] and _queued.is_empty():
+		if (_pending in ["status", "info"] or _silent) and _queued.is_empty():
 			_queued = {"action": action, "args": args.duplicate(true), "code": _room.get("code", "")}
 		return
 	_message = ""
@@ -162,20 +180,76 @@ func _cloud_allowed() -> bool:
 	return owner_ref != null and owner_ref.saves.path == Store.DEFAULT_PATH and owner_ref.saves.writable \
 		and not owner_ref._is_economy_test_active() and OS.get_environment("DUELIST_BATTLE_TEST") != "1"
 
+func detach_progress() -> void:
+	_generation += 1
+	_linked = false
+	_dirty = false
+	_queued = {}
+
+func local_saved() -> void:
+	_dirty = _linked
+
+func sync_tick(delta: float) -> void:
+	if not _linked or _leaving:
+		return
+	_timer -= delta
+	if _timer <= 0.0 and _dirty and _pending.is_empty() and not _welcome and _cloud_allowed():
+		_upload(true, false)
+
+func upload_on_exit() -> bool:
+	if not _linked or not _cloud_allowed() or _pending in ["logout", "download"]:
+		return false
+	_leaving = true
+	_queued = {}
+	get_tree().paused = true
+	_exit_attempt += 1
+	get_tree().create_timer(12.0, true).timeout.connect(_exit_timeout.bind(_exit_attempt))
+	if _pending.is_empty():
+		_upload.call_deferred(true, true)
+	return true
+
+func _exit_timeout(attempt: int) -> void:
+	if _leaving and _exit_attempt == attempt:
+		_http.cancel_request()
+		_pending = ""
+		_finish_exit(false)
+
+func _finish_exit(success: bool) -> void:
+	var client: RefCounted = host.get_ref()
+	_leaving = false
+	_handoff = false
+	get_tree().paused = false
+	if success:
+		client.exit_requested.emit()
+	else:
+		client.closing = false
+		client.view.show_modal(GameText.battle_ui("race.cloud"), GameText.battle_ui("race.handoff_failed"),
+			GameText.battle_ui("race.exit_local"), func(): client.exit_requested.emit(), true)
+
+func _upload(silent: bool, away: bool) -> void:
+	_timer = 60.0
+	var client: RefCounted = host.get_ref()
+	var state: Dictionary = client.model.export_state()
+	state.last_seen = maxi(int(state.last_seen), int(Time.get_unix_time_from_system()))
+	var records := Journey.capture(client.teams)
+	if not _cloud_allowed() or Store.validate(state).is_empty() or not EconomyLedger.detect_pollution(state).is_empty() or not Journey.valid(state, records):
+		_feedback("save")
+		if _leaving:
+			_finish_exit(false)
+		return
+	_dirty = false
+	_silent = silent
+	_handoff = away
+	_send("upload", {"revision": _revision, "state": state, "runs": records, "away": away})
+
 func _confirm(action: String, user: String, revision: int) -> void:
 	if not _cloud_allowed() or _username != user or _revision != revision or not _pending.is_empty():
 		_feedback("conflict")
 		return
-	var payload := {"revision": revision}
 	if action == "upload":
-		var client: RefCounted = host.get_ref()
-		var state: Dictionary = client.model.export_state()
-		state.last_seen = maxi(int(state.last_seen), int(Time.get_unix_time_from_system()))
-		if Store.validate(state).is_empty() or not EconomyLedger.detect_pollution(state).is_empty():
-			_feedback("save")
-			return
-		payload.state = state
-	_send(action, payload)
+		_upload(false, false)
+	else:
+		_send(action, {"revision": revision})
 
 func _send(action: String, body: Dictionary) -> void:
 	var headers := PackedStringArray(["Content-Type: application/json"])
@@ -186,11 +260,16 @@ func _send(action: String, body: Dictionary) -> void:
 	if action not in AUTH:
 		body.protocol = int(Race.RULES.data.protocol)
 	_pending = action
+	_sent_generation = _generation
 	_poll = 1.5
 	if _http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(body, "", true, true)) != OK:
 		_pending = ""
+		_silent = false
+		_dirty = _linked
 		_feedback("network")
-	elif action not in ["status", "info"]:
+		if _leaving:
+			_finish_exit(false)
+	elif action not in ["status", "info"] and not _silent:
 		_feedback("busy_wait")
 
 func _completed(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray) -> void:
@@ -198,8 +277,14 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 	if action.is_empty():
 		return
 	_pending = ""
+	var silent := _silent
+	_silent = false
 	var raw: Variant = JSON.parse_string(bytes.get_string_from_utf8()) if result == HTTPRequest.RESULT_SUCCESS and bytes.size() > 0 else null
 	var data: Dictionary = raw if raw is Dictionary else {}
+	if action in ["download", "upload"] and _sent_generation != _generation:
+		_revision = -1
+		_feedback("conflict")
+		return
 	if action == "logout":
 		_clear_user()
 		_feedback("signed_out")
@@ -223,10 +308,15 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 			reason = "network"
 		if reason == "conflict":
 			_revision = -1
+			detach_progress()
+		_dirty = _linked
 		_poll = 4.0
 		_feedback(reason)
+		if _leaving:
+			_finish_exit(false)
 		return
 	if action in ["register", "login"]:
+		_fresh_account = action == "register"
 		_token = data.access_token
 		_username = data.user.username
 		_message = ""
@@ -234,24 +324,48 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		_publish()
 		return
 	if action == "download":
-		if not _cloud_allowed() or int(data.revision) != _revision:
+		if not _cloud_allowed() or int(data.get("source_revision", data.revision)) != _revision:
 			_feedback("conflict")
 			return
 		var progress := Store.validate(data.state)
 		var client: RefCounted = host.get_ref()
-		if progress.is_empty() or not EconomyLedger.detect_pollution(progress).is_empty() \
+		var records: Variant = data.get("runs", [])
+		if progress.is_empty() or not Journey.valid(progress, records) or not EconomyLedger.detect_pollution(progress).is_empty() \
 			or client.saves.replace_with_backup(client._official_progress(), progress) != OK:
 			_feedback("save")
 			return
-		client._switch_session(progress, GameText.battle_ui("race.loaded"))
+		client._switch_session(progress, GameText.battle_ui("race.loaded"), records, not data.has("source_revision"))
+		if not client.save(false):
+			_feedback("save")
+			return
 	var changed: bool = action != "status" or data.get("room", {}) != _room or _message == "network"
+	var conflict := action == "info" and _linked and int(data.revision) != _revision
 	if data.has("revision"):
 		_revision = int(data.revision)
 		_stamp = int(data.stamp)
+		_away = data.get("away", false)
+		if conflict:
+			detach_progress()
+		elif action in ["upload", "download"]:
+			_linked = not _away
+			_timer = 60.0
+		elif action == "info" and _revision == 0 and (_welcome or _fresh_account) and _cloud_allowed():
+			_linked = true
+			_timer = 0.0
+			_dirty = true
+		_fresh_account = false
+	if _leaving:
+		if _handoff or conflict:
+			_finish_exit(not conflict and _away)
+		else:
+			_upload(true, true)
+		return
 	if data.has("room"):
 		_accept_room(data.room)
-	if changed:
+	if changed and not silent:
 		_message = "saved" if action == "upload" else ("loaded" if action == "download" else "")
+		if conflict:
+			_message = "conflict"
 		_publish()
 	if not _queued.is_empty():
 		var item := _queued
@@ -328,6 +442,7 @@ func _publish() -> void:
 	if not _visible:
 		return
 	var data := {"user": _username, "revision": _revision, "stamp": _stamp, "message": _message,
+		"linked": _linked, "away": _away,
 		"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch, "cloud": _cloud_allowed()}
 	if not _welcome and _room.get("phase") == "plan" and not _plan.is_empty():
 		data.preview = Race.preview(_room, _plan)

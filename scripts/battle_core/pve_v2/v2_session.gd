@@ -238,6 +238,10 @@ func _session_snapshot(copy_visual: bool, compact := false) -> Dictionary:
 	return out
 
 
+func consumed_frames() -> int:
+	return _consumed_frames
+
+
 func underflows() -> int:
 	return _underflow_count
 

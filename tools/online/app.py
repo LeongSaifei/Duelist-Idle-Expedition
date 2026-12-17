@@ -14,9 +14,10 @@ import time
 import urllib.error
 import urllib.request
 from collections import defaultdict, deque
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
+from copy import deepcopy
 from pathlib import Path
-from threading import BoundedSemaphore, RLock
+from threading import BoundedSemaphore, Event, RLock, Thread
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
@@ -31,7 +32,22 @@ JOBS = {hero: role for role, info in ROLES.items() for hero in info["ids"]}
 DATABASE = os.getenv("RACE_DB", "/var/lib/duel-race/cloud.sqlite3")
 ENGINE = os.getenv("GODOT_BIN", "/opt/duel-race/godot")
 AUTH = "http://127.0.0.1:18080/api/v1/"
-app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    stop = Event()
+    recover_rooms()
+    timer = Thread(target=advance_loop, args=(stop,), daemon=True)
+    timer.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        timer.join(timeout=2)
+
+
+app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
 rooms = {}
 limits = defaultdict(deque)
 mutex = RLock()
@@ -131,42 +147,119 @@ def worker(payload):
                "--script", "res://tools/online/adjudicate.gd", "--", str(path)]
         proc = subprocess.run(cmd, capture_output=True, timeout=75, env={**os.environ,
                               "DUELIST_BATTLE_CORE": "v2", "XDG_DATA_HOME": temp, "HOME": temp})
-        lines = [s[8:] for s in proc.stdout.splitlines() if s.startswith(b"VERDICT ")]
-        if proc.returncode or len(lines) != 1 or b"SCRIPT ERROR" in proc.stderr:
+        if proc.returncode or b"SCRIPT ERROR" in proc.stderr:
             raise RuntimeError("engine")
-        return json.loads(lines[0])
+        return json.loads(Path(str(path) + ".result").read_text("utf-8"))
 
 
-def cloud(uid, data=None, with_state=False):
+def connect():
+    db = sqlite3.connect(DATABASE, timeout=5)
+    db.execute("CREATE TABLE IF NOT EXISTS saves (uid TEXT, rev INTEGER, stamp INTEGER, payload TEXT, PRIMARY KEY(uid,rev))")
+    db.execute("CREATE TABLE IF NOT EXISTS journeys (uid TEXT PRIMARY KEY, rev INTEGER, runs TEXT, through INTEGER, until_ts INTEGER)")
+    db.execute("CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, payload TEXT, expires REAL)")
+    return db
+
+
+def store_progress(db, uid, rev, stamp, content, runs, through, until):
+    db.execute("INSERT INTO saves VALUES(?,?,?,?)", (uid, rev, stamp, content))
+    db.execute("DELETE FROM saves WHERE uid=? AND rev<=?", (uid, rev - 5))
+    db.execute("INSERT OR REPLACE INTO journeys VALUES(?,?,?,?,?)", (uid, rev, json.dumps(runs), through, until))
+
+
+def encode_state(state):
+    raw = json.dumps(state, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    require(len(raw.encode()) <= 1024 * 1024, "save", 413)
+    return raw
+
+
+def advance_one(row, now, claim=False):
+    # Do not hold a database lock while running the real Godot battle core.
+    uid, rev, runs, through, until, content = row
+    target = max(through, min(now, until, through + (28800 if runs == "[]" else 120)))
+    if claim:
+        require(target >= min(now, until), "busy", 503)
+    outcome = {"state": json.loads(content), "runs": json.loads(runs)}
+    if target > through:
+        outcome = worker({**outcome, "start": through, "end": target})
+        if not outcome.get("valid"):
+            raise RuntimeError("save")
+    if claim:
+        outcome["state"]["last_seen"] = now
+    content = encode_state(outcome["state"])
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT rev FROM journeys WHERE uid=?", (uid,)).fetchone() != (rev,):
+            return False
+        store_progress(db, uid, rev + 1, now, content, outcome["runs"], target, 0 if claim else until)
+        if claim:
+            return {"source_revision": rev, "revision": rev + 1, "stamp": now, "away": False,
+                    "state": outcome["state"], "runs": outcome["runs"]}
+        return True
+
+
+def due_jobs(now):
+    with closing(connect()) as db:
+        return db.execute("""SELECT uid,rev,runs,through,until_ts,payload FROM journeys
+            JOIN saves USING(uid,rev) WHERE through < until_ts AND MIN(until_ts,through + CASE WHEN runs='[]' THEN 600 ELSE 60 END) <= ?
+            ORDER BY through LIMIT 16""", (now,)).fetchall()
+
+
+def advance_loop(stop):
+    import logging
+    while not stop.wait(10):
+        try:
+            for row in due_jobs(int(time.time())):
+                if stop.is_set():
+                    return
+                try:
+                    advance_one(row, int(time.time()))
+                except (OSError, ValueError, KeyError, HTTPException, RuntimeError, subprocess.SubprocessError):
+                    logging.warning("Offline expedition deferred, original revision retained")
+        except sqlite3.Error:
+            logging.warning("Database busy, offline progress deferred")
+
+
+def cloud(uid, data=None, with_state=False, expected=None):
     if data is not None:
         limit((uid, "write"), 6)
         state = data.get("state")
         base = data.get("revision")
         require(type(base) is int and base >= 0 and isinstance(state, dict) and state.get("version") == 17, "save")
         try:
-            raw = json.dumps(state, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
-            require(len(raw.encode()) <= 1024 * 1024, "save", 413)
-            require(worker({"state": state}).get("valid"), "save")
+            raw = encode_state(state)
+            runs = data.get("runs", [])
+            require(isinstance(runs, list) and len(runs) <= 2 and len(json.dumps(runs)) <= 4096, "save")
+            require(worker({"state": state, "runs": runs}).get("valid"), "save")
         except (OverflowError, ValueError, RecursionError) as exc:
             raise HTTPException(422, "save") from exc
         except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
             raise HTTPException(503, "busy") from exc
-    with closing(sqlite3.connect(DATABASE, timeout=5)) as db, db:
-        db.execute("CREATE TABLE IF NOT EXISTS saves (uid TEXT, rev INTEGER, stamp INTEGER, payload TEXT, PRIMARY KEY(uid,rev))")
-        if data is not None:
-            db.execute("BEGIN IMMEDIATE")
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE" if data is not None else "BEGIN")
         row = db.execute("SELECT rev,stamp,payload FROM saves WHERE uid=? ORDER BY rev DESC LIMIT 1", (uid,)).fetchone()
         rev, stamp, content = row or (0, 0, None)
+        prior = db.execute("SELECT runs,through,until_ts FROM journeys WHERE uid=? AND rev=?", (uid, rev)).fetchone()
+        active = bool(prior and prior[2])
         if data is not None:
             require(base == rev, "conflict", 409)
             rev, stamp, content = rev + 1, int(time.time()), raw
-            db.execute("INSERT INTO saves VALUES(?,?,?,?)", (uid, rev, stamp, content))
-            db.execute("DELETE FROM saves WHERE uid=? AND rev<=?", (uid, rev - 5))
-        result = {"revision": rev, "stamp": stamp}
+            active = data.get("away") is True and "five_class" in state
+            store_progress(db, uid, rev, stamp, content, runs, stamp, stamp + 28800 if active else 0)
+        result = {"revision": rev, "stamp": stamp, "away": active}
         if with_state:
             require(content is not None, "empty", 404)
-            result["state"] = json.loads(content)
-        return result
+            require(expected is None or expected == rev, "conflict", 409)
+            if not active:
+                result["state"] = json.loads(content)
+                result["runs"] = json.loads(prior[0]) if prior else []
+    if with_state and active:
+        limit((uid, "claim"), 6)
+        try:
+            result = advance_one((uid, rev, *prior, content), int(time.time()), claim=True)
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            raise HTTPException(503, "busy") from exc
+        require(result, "conflict", 409)
+    return result
 
 
 def draft(bans, rng):
@@ -211,15 +304,43 @@ def decide(scores):
     return 0 if a["ticks"] < b["ticks"] else 1
 
 
+def persist_room(room):
+    with closing(connect()) as db, db:
+        db.execute("DELETE FROM rooms WHERE expires<=?", (time.time(),))
+        if any(room["uids"]):
+            db.execute("INSERT OR REPLACE INTO rooms VALUES(?,?,?)",
+                       (room["code"], json.dumps(room), room["expires"]))
+        else:
+            db.execute("DELETE FROM rooms WHERE code=?", (room["code"],))
+
+
+def recover_rooms():
+    pending = []
+    with mutex, closing(connect()) as db, db:
+        db.execute("DELETE FROM rooms WHERE expires<=?", (time.time(),))
+        rooms.clear()
+        for code, payload in db.execute("SELECT code,payload FROM rooms"):
+            room = rooms[code] = json.loads(payload)
+            if room["phase"] == "running":
+                pending.append(room)
+    for room in pending:
+        race_slots.acquire()
+        Thread(target=adjudicate, args=(room,), daemon=True).start()
+
+
 def adjudicate(room):
     try:
         scores = worker({"room": {k: room[k] for k in ("stage", "heroes", "seed")},
                          "plans": room["plans"]})["scores"]
-        with mutex:
-            room.update(scores=scores, winner=decide(scores), phase="done", expires=time.monotonic() + TTL)
+        update = dict(scores=scores, winner=decide(scores), phase="done")
     except (ValueError, KeyError, RuntimeError, OSError, subprocess.SubprocessError):
+        update = {"phase": "error"}
+    try:
         with mutex:
-            room["phase"] = "error"
+            if rooms.get(room["code"]) is room:
+                update["expires"] = time.time() + TTL
+                persist_room({**room, **update})
+                room.update(update)
     finally:
         race_slots.release()
 
@@ -237,12 +358,14 @@ def public(room, index):
 
 
 def room_action(uid, username, action, data, tasks):
-    now = time.monotonic()
-    for key in [k for k, r in rooms.items() if r["expires"] < now]:
+    now = time.time()
+    for key in [k for k, r in rooms.items() if r["expires"] <= now]:
         del rooms[key]
     current = next((r for r in rooms.values() if uid in r["uids"]), None)
     if action == "status":
         return public(current, current["uids"].index(uid)) if current else {}
+    if current:
+        current = deepcopy(current)
     code = data.get("code")
     require(isinstance(code, str) and len(code) <= 8)
     if action in ("create", "join"):
@@ -256,11 +379,12 @@ def room_action(uid, username, action, data, tasks):
                 code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
                 if code not in rooms:
                     break
-            current = rooms[code] = dict(code=code, uids=[], names=[], phase="wait", heroes=[],
+            current = dict(code=code, uids=[], names=[], phase="wait", heroes=[],
                 stage=stage or secrets.choice(RULES["stages"]), bans=[], plans=[None, None], expires=now + TTL)
         else:
             current = rooms.get(code)
             require(current and current["phase"] == "wait", "missing", 404)
+            current = deepcopy(current)
             current["phase"] = "ban"
         current["uids"].append(uid)
         current["names"].append(username)
@@ -275,7 +399,10 @@ def room_action(uid, username, action, data, tasks):
         else:
             current["phase"] = "closed"
             current["uids"][seat] = None
-        if not any(current["uids"]):
+        persist_room(current)
+        if any(current["uids"]):
+            rooms[code] = current
+        else:
             del rooms[code]
         return {}
     if action == "ban":
@@ -293,17 +420,25 @@ def room_action(uid, username, action, data, tasks):
         if current["plans"][1 - seat] is not None:
             require(race_slots.acquire(False), "busy", 503)
             current["phase"] = "running"
-            tasks.add_task(adjudicate, current)
         current["plans"][seat] = plan
     else:
         require(action in ("create", "join"))
     current["expires"] = now + TTL
+    try:
+        persist_room(current)
+    except sqlite3.Error:
+        if current["phase"] == "running":
+            race_slots.release()
+        raise
+    rooms[code] = current
+    if current["phase"] == "running":
+        tasks.add_task(adjudicate, current)
     return public(current, seat)
 
 
 @app.get("/api/v2/ready")
 def ready():
-    return {"protocol": RULES["protocol"], "stages": RULES["stages"], "version": 17}
+    return {"protocol": RULES["protocol"], "stages": RULES["stages"], "version": 17, "journeys": 1, "persistent_rooms": True}
 
 
 @app.post("/api/v2/{action}")
@@ -313,7 +448,7 @@ def dispatch(action: str, data: dict, tasks: BackgroundTasks, authorization: str
     uid = user["id"]
     limit((uid, "all"), 120)
     if action in ("upload", "download", "info"):
-        result = cloud(uid, data if action == "upload" else None, action == "download")
+        result = cloud(uid, data if action == "upload" else None, action == "download", data.get("revision"))
         if action == "info":
             with mutex:
                 result["room"] = room_action(uid, public_name(user), "status", {}, tasks)

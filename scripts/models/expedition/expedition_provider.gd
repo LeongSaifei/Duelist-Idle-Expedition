@@ -763,6 +763,44 @@ func _start_with_placements(placements: Dictionary) -> void:
 	_emit_map()
 	_emit_preparation()
 
+func checkpoint() -> Dictionary:
+	var cursor := run.playback_cursor()
+	if cursor.is_empty() and _repeat_clock <= 0.0:
+		return {}
+	return {"team": team, "stage": stage_index, "id": Expedition.stage_id_at(stage_index),
+		"seed": _seed - 1, "speed": playback_speed, "paused": paused, "auto": auto_repeat,
+		"delay": _repeat_clock, "next": _settle_advance, "cursor": cursor}
+
+
+func resume_checkpoint(record: Dictionary) -> bool:
+	var index := int(record.stage)
+	if not can_start(index).ok or index != int(model.state.five_class.assignments[team]):
+		return false
+	stage_index = index
+	_seed = int(record.seed)
+	auto_repeat = record.auto
+	playback_speed = float(record.speed)
+	if float(record.delay) > 0.0:
+		if not model.expedition_cleared(Expedition.stage_id_at(index)):
+			return false
+		_seed += 1
+		_repeat_clock = float(record.delay)
+		_settle_advance = record.next
+		model.set_expedition_party_locked(team, true)
+		_emit_map()
+		_emit_preparation()
+		return true
+	_start_with_placements(_saved_placements_for_stage())
+	if not run.active() or not run.restore_cursor(record.cursor):
+		_stop()
+		battle_changed.emit({})
+		return false
+	paused = record.paused
+	_sync_codex_events()
+	battle_changed.emit(_decorate_snapshot(run.snapshot()))
+	return true
+
+
 func set_paused(value: bool) -> void:
 	if paused == value:
 		return

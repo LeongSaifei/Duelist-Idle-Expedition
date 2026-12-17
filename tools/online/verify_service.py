@@ -16,6 +16,11 @@ from .backup import snapshot
 
 class Rooms(unittest.TestCase):
     def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        database = patch.object(service, "DATABASE", str(Path(tmp.name) / "test.sqlite3"))
+        database.start()
+        self.addCleanup(database.stop)
         service.rooms.clear()
         service.limits.clear()
         self.tasks = BackgroundTasks()
@@ -78,6 +83,9 @@ class Rooms(unittest.TestCase):
         with self.assertRaises(HTTPException):
             self.do("a", "lock", plan=dict(plan, cells=[[1,1]]*5))
         self.do("a", "lock", plan=plan)
+        service.rooms.clear()
+        service.recover_rooms()
+        self.assertEqual(self.do("a", "status")["mine"], plan)
         with self.assertRaises(HTTPException):
             self.do("a", "lock", plan=plan)
         other = self.do("b", "status")
@@ -86,13 +94,56 @@ class Rooms(unittest.TestCase):
         both = self.do("b", "lock", plan=plan, ticks=1)
         self.assertEqual(both["phase"], "running")
         self.assertEqual(both["plans"], [plan, plan])
-        with patch.object(service, "worker", return_value={"scores": [{"clear":True,"ticks":99}]*2}):
-            service.adjudicate(service.rooms[self.code])
+        service.race_slots.release()  # the pending task was lost with the old process
+        with patch.object(service, "worker", return_value={"scores": [{"clear":True,"ticks":99}]*2}), \
+                patch.object(service, "Thread") as thread:
+            service.recover_rooms()
+            thread.return_value.start.assert_called_once()
+            thread.call_args.kwargs["target"](*thread.call_args.kwargs["args"])
+        service.recover_rooms()
         self.assertEqual(self.do("b", "status")["winner"], -1)
         self.do("a", "leave")
         self.assertEqual(self.do("b", "status")["winner"], -1)
         self.do("b", "leave")
+        service.recover_rooms()
         self.assertFalse(service.rooms)
+
+    def test_room_expiry(self):
+        self.code = self.do("a", "create", stage=17)["code"]
+        with patch.object(service.time, "time", return_value=service.rooms[self.code]["expires"]):
+            service.recover_rooms()
+            self.assertFalse(service.rooms)
+
+    def test_away(self):
+        def simulate(body):
+            progress = body["state"]
+            if "start" in body:
+                progress["ticks"] += body["end"] - body["start"]
+            return dict(valid=True, state=progress, runs=body["runs"])
+
+        state = {"version": 17, "five_class": {}, "ticks": 0}
+        with patch.object(service, "worker", side_effect=simulate), patch.object(service.time, "time") as now:
+            now.return_value = 100
+            service.cloud("a", {"revision": 0, "state": state, "runs": [{}], "away": True})
+            self.assertEqual(service.due_jobs(159), [])
+            job, = service.due_jobs(160)
+            self.assertTrue(service.advance_one(job, 160))
+            self.assertFalse(service.advance_one(job, 160))
+            now.return_value = 225
+            delayed, = service.due_jobs(225)
+            with self.assertRaises(HTTPException):
+                service.cloud("a", with_state=True, expected=1)
+            claimed = service.cloud("a", with_state=True, expected=2)
+            self.assertEqual(claimed["state"]["ticks"], 125)
+            self.assertFalse(service.advance_one(delayed, 225))
+            self.assertEqual(service.due_jobs(400), [])
+            self.assertEqual(service.cloud("a")["revision"], 3)
+            service.cloud("b", {"revision": 0, "state": state, "away": True})
+            now.return_value += 50000
+            held = service.cloud("b", with_state=True, expected=1)
+            self.assertEqual(held["state"]["ticks"], 28800)
+            self.assertEqual(held["state"]["last_seen"], now.return_value)
+            self.assertEqual(service.cloud("b", with_state=True)["state"], held["state"])
 
     def test_scoring(self):
         quick, slow, lost = {"clear":True,"ticks":32}, {"clear":True,"ticks":33}, {"clear":False,"ticks":2}
