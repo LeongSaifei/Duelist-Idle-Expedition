@@ -825,3 +825,8 @@ func check_class_growth(check: Callable) -> void:
 	var current: Dictionary = model.state.roster[0].five
 	check.call(current.atk > base.atk and current.hp > base.hp and current.def > base.def and current.interval < base.interval,
 		"growth: retain attack, health, armor and speed bonuses")
+	var aid: Dictionary = model.execute("five_craft", "cleric@trinket@2")
+	check.call(aid.ok, "growth: priest can craft healing trinket")
+	if aid.ok:
+		check.call(model.execute("five_wear", "cleric@trinket@" + aid.uid).ok, "growth: equip healing trinket")
+		check.call(model.execute("five_enhance", "cleric@trinket").ok, "growth: enhance healing trinket")

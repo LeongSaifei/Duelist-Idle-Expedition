@@ -87,10 +87,17 @@ static func _nearest_reachable(sim: RefCounted, unit: Dictionary, candidates: Ar
 	return target_id
 
 
+# Shared outgoing/incoming modifiers for direct healing and future shields.
+static func aid_multiplier(source: Dictionary, target: Dictionary) -> float:
+	var given := int(source.get("aid_given_pct", 0))
+	var received := int(target.get("aid_received_pct", 0)) if source.id != target.id else 0
+	return float((100 + given) * (100 + received)) / 10000.0
+
+
 func heal_after_damage(sim: RefCounted, tick: int) -> void:
 	for priest in _priests:
 		var id: String = priest["id"]
-		if float(priest["hp"]) <= 0.0 or tick < int(_ready_ticks.get(id, 0)):
+		if float(priest["hp"]) <= 0.0 or priest.get("stunned", false) or tick < int(_ready_ticks.get(id, 0)):
 			continue
 		var target := _in_range_patient(sim, priest)
 		if target.is_empty():
@@ -99,7 +106,11 @@ func heal_after_damage(sim: RefCounted, tick: int) -> void:
 		var state: Dictionary = _saturation.get(target_id, {})
 		var elapsed_seconds: float = float(tick - int(state.get("tick", tick))) * sim.STEP
 		var saturation := maxf(0.0, float(state.get("load", 0.0)) - SATURATION_DECAY * elapsed_seconds)
-		var amount := minf(float(target["max_hp"]) - float(target["hp"]), ceilf(float(priest.get("heal_base", HEAL)) / (1.0 + SATURATION_FACTOR * saturation)))
+		var base := float(priest.get("heal_base", HEAL)) * aid_multiplier(priest, target)
+		var potential := ceilf(base / (1.0 + SATURATION_FACTOR * saturation))
+		if sim.class_combat != null and sim.class_combat.profiles.has(id):
+			potential = sim.class_combat.support_basic(priest, target, potential)
+		var amount := minf(float(target["max_hp"]) - float(target["hp"]), potential)
 		_saturation[target_id] = {"tick": tick, "load": saturation + amount}
 		_ready_ticks[id] = tick + sim._ticks_for_seconds(INTERVAL)
 		target["hp"] = float(target["hp"]) + amount

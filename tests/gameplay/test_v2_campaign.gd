@@ -116,6 +116,11 @@ func _initialize() -> void:
 				check(enemy.stats.armor == 3 * Expedition.region_of(stage) + (4 if enemy.is_boss else 0), "armor")
 	print([layouts.size(), waves, enemies, bridges, fixed])
 	check([layouts.size(), waves, enemies, bridges, fixed] == [13, 140, 390, 31, 13], "campaign coverage")
+	_gear_recovery()
+	_hero_kits()
+	for sample in range(1, 11):
+		var trial := effect_trial(sample)
+		check(trial.ok, "effect %d %s" % [sample, trial.result])
 	_progression()
 	_fresh_party()
 	_save_compatibility()
@@ -438,6 +443,8 @@ func _fresh_party() -> void:
 	provider.request_start()
 	check(provider.run.active(), "fresh five-class save can start")
 	var deadline := Time.get_ticks_msec() + 30000
+	var hostile_lock := false
+	var healer_seen := false
 	var healed := 0.0
 	var damage := 0.0
 	var deaths := 0
@@ -445,14 +452,336 @@ func _fresh_party() -> void:
 	while provider.run.active() and Time.get_ticks_msec() < deadline:
 		provider.tick(1.0 / 30.0)
 		var snap := provider.run.snapshot()
+		for unit in snap.units:
+			if unit.get("class_id") == "priest" and unit.team == "red":
+				healer_seen = true
+				var target := String(unit.get("target_id", ""))
+				for candidate in snap.units:
+					if candidate.id == target and candidate.team != unit.team:
+						hostile_lock = true
 		feedback = feedback or not snap.hits.is_empty()
 		OS.delay_usec(1500)
 	var final := provider.run.snapshot()
 	for stats: Dictionary in final.unit_stats.values():
+		if stats.hero_id == "cleric":
+			check(stats.healing > 0 and stats.damage_dealt == 0, "cleric only heals, never damages enemies")
 		healed += stats.healing
 		damage += stats.damage_dealt
 		deaths += stats.deaths
+	check(healer_seen and not hostile_lock, "live priest never locks an enemy")
 	print("Fresh ", [final.result, final.elapsed, healed, damage, deaths])
 	check(provider.run.finished() and damage > 0 and feedback, "fresh party resolves with combat feedback")
 	check(healed > 0 and provider.run.drain_revives().is_empty(), "priest heals without legacy revive")
 	provider.run.close()
+
+
+func _hero_kits() -> void:
+	var state := Setup.Five.fresh()
+	for variant in 5:
+		var team := []
+		var roster := []
+		for job in ["knight", "rogue", "cleric", "ranger", "mage"]:
+			var id: String = Setup.Five.book.roles[job].ids[variant]
+			team.append(id)
+			var member := Setup.Five.member(id, 22)
+			state.five_class.members[id] = Setup.Five.development(22)
+			member.five = Setup.Five.profile(member, state.five_class)
+			roster.append(member)
+		var cells := Expedition.resolve_placements(Expedition.map_of(19), team, roster, state.slots)
+		var setup := Setup.build(19, team, roster, 42, cells, state.slots, {})
+		var sim := Sim.new()
+		check(sim.start_wave(setup, 0).is_empty(), "kit wave %d" % variant)
+		var kits: RefCounted = sim.class_combat
+		var units: Dictionary = sim._units_by_id
+		for id in kits.profiles:
+			var actor: Dictionary = units[id]
+			actor.hp *= 0.3
+			actor.energy = 100
+			actor.position = units.e00.position
+			kits.actors[id].skill_at = 0
+			kits.actors[id].full_at = 0
+			check(kits.passive(actor), "passive unlock " + kits.profiles[id].id)
+		units.e00.target_id = "p0"
+		kits.now = 240
+		kits.advance()
+		kits.finish_actions()
+		var casts := {}
+		for event in sim.drain_events():
+			if event.type == "cast":
+				casts[event.source_id + event.kind] = true
+		for id in kits.profiles:
+			check(casts.has(id + "tech"), "tech " + kits.profiles[id].id)
+			check(casts.has(id + "ult") and units[id].energy == 0, "ult " + kits.profiles[id].id)
+		check(not kits.hits.any(func(hit): return hit.source_id == "p2"), "support only")
+		check(sim.start_wave(setup, 0).is_empty() and sim.class_combat.now == 0 and sim.class_combat.delayed.is_empty(), "kit reset")
+
+
+func _gear_recovery() -> void:
+	var state := Setup.Five.fresh()
+	var party := ["knight", "rogue", "cleric", "ranger", "mage"]
+	var roster := []
+	var f: Dictionary = state.five_class
+	f.buildings.tent = 3
+	for id in party:
+		var member := Setup.Five.member(id, 22)
+		var d := Setup.Five.development(22)
+		d.copies = 3
+		f.members[id] = d
+		for slot in Setup.Five.SLOTS:
+			var style := 0
+			if slot == "armor":
+				style = int({"knight":2, "rogue":1}.get(id, 0))
+			if slot == "trinket":
+				style = 2 if id == "cleric" else 1
+			d.items[slot] = Setup.Five.new_item(f, slot, style, 2, Setup.Five.job(id))
+			d.enhance[slot] = 4
+		member.five = Setup.Five.profile(member, f)
+		roster.append(member)
+	var cells := Expedition.resolve_placements(Expedition.map_of(19), party, roster, state.slots)
+	var setup := Setup.build(19, party, roster, 42, cells, state.slots, {})
+	var sim := Sim.new()
+	check(sim.start_wave(setup, 0).is_empty(), "gear wave initializes")
+	var units: Dictionary = sim._units_by_id
+	var priest: Dictionary = units.p2
+	var knight: Dictionary = units.p0
+	var rogue: Dictionary = units.p1
+	var guard: Dictionary = units.p3
+	var foe: Dictionary = units.e00
+	check(priest.aid_given_pct == 12 and knight.aid_received_pct == 10, "purple +4 outgoing and allied incoming")
+	check(is_equal_approx(Setup.Priest.aid_multiplier(priest, knight), 1.232), "aid modifiers multiply")
+	check(Setup.Priest.aid_multiplier(knight, knight) == 1.0, "no incoming bonus for self")
+	knight.position = priest.position
+	knight.hp -= 100
+	priest.heal_base = 12
+	sim._healers.heal_after_damage(sim, 0)
+	check(knight.hp == knight.max_hp - 85, "single rounding after both multipliers")
+	sim._healers.heal_after_damage(sim, 90)
+	check(knight.hp == knight.max_hp - 72, "saturation uses actual healing")
+	knight.hp = knight.max_hp - 0.5
+	sim._healers.heal_after_damage(sim, 180)
+	check(knight.hp == knight.max_hp and sim.drain_events().back().amount == 0.5, "only effective healing logged")
+	var hit := {"source_id":foe.id, "amount":100.0, "kind":"melee"}
+	guard.armor = 100
+	check(is_equal_approx(sim._damage_amount(hit, guard), 35.0) and sim._damage_amount(hit, guard) == 50.0, "guard once after armor")
+	rogue.armor = 0
+	rogue.max_hp = 200.0
+	rogue.hp = 200.0
+	rogue.hp -= sim._damage_amount(hit, rogue)
+	check(sim._regen_units.is_empty(), "exactly half is not below half")
+	hit.amount = 10
+	rogue.hp -= sim._damage_amount(hit, rogue)
+	sim._resolve_recovery(119)
+	check(rogue.hp == 90, "no early recovery")
+	sim._resolve_recovery(120)
+	check(rogue.hp == 98, "first recovery two seconds later")
+	sim._resolve_recovery(240)
+	check(rogue.hp == 106, "second recovery four seconds later")
+	rogue.hp -= sim._damage_amount(hit, rogue)
+	check(sim._regen_units.is_empty(), "low HP recovery only once per wave")
+	knight.hp = 0
+	sim._resolve_recovery(478)
+	check(rogue.hp == 96, "no early tent heal")
+	sim._resolve_recovery(479)
+	sim._resolve_recovery(480)
+	check(rogue.hp == 112 and knight.hp == 0, "tent heals lowest living ratio once")
+	check(sim.start_wave(setup, 0).is_empty() and sim._units_by_id.p3.first_hit_guard and sim._units_by_id.p1.low_hp_regen and sim._tent_tick == 479, "new wave resets gear and tent")
+	_buffer_equivalence(setup)
+
+
+func _buffer_equivalence(setup: Dictionary) -> void:
+	const Run = preload("res://scripts/battle_core/pve_v2/v2_run.gd")
+	const Buffer = preload("res://scripts/battle_core/pve_v2/v2_buffer.gd")
+	var direct := Run.new()
+	direct.compact_playback = true
+	check(direct.begin(setup).is_empty(), "direct run starts")
+	var frames := []
+	direct.pump(1201, frames)
+	var kinds := {}
+	for frame in frames:
+		for event in frame.get("events", []):
+			if event.type == "heal":
+				kinds[event.kind] = true
+	check(kinds.has("skill"), "hero healing reaches playback")
+	# Isolate equipment from active healing, which can prevent the half-HP trigger.
+	var gear_only := setup.duplicate(true)
+	for placement in gear_only.placements:
+		placement.stats.erase("kit_profile")
+	var control := Run.new()
+	control.compact_playback = true
+	check(control.begin(gear_only).is_empty(), "gear control starts")
+	var control_frames := []
+	control.pump(1201, control_frames)
+	var recovery := {}
+	for frame in control_frames:
+		for event in frame.get("events", []):
+			if event.type == "heal":
+				recovery[event.kind] = true
+	check(recovery.has("priest_heal") and recovery.has("camp_tent") and recovery.has("armor_regen"), "battle emits all three recovery sources")
+	var queue := Buffer.new()
+	queue.compact_playback = true
+	for delay in [0, 2000]:
+		check(queue.begin(setup, {}, {"diagnostic_step_delay_usec":delay, "diagnostic_delay_every_ticks":3}).is_empty(), "buffer starts")
+		queue.start()
+		var cursor := 0
+		var deadline := Time.get_ticks_msec() + 52000
+		while cursor < frames.size() and Time.get_ticks_msec() < deadline:
+			var packet := queue.try_pop()
+			if packet.is_empty():
+				if not queue.get_errors().is_empty():
+					break
+				OS.delay_usec(1000)
+				continue
+			if var_to_bytes(packet) != var_to_bytes(frames[cursor]):
+				break
+			cursor += 1
+		queue.close()
+		check(cursor == frames.size(), "buffer delay %d identical frames %d/%d" % [delay, cursor, frames.size()])
+
+
+func _effect_setup() -> Dictionary:
+	var model := Model.new()
+	var state: Dictionary = model.state
+	state.party = ["rogue", "knight", "cleric"]
+	state.roster.append(Setup.Five.member("knight", 1))
+	var f: Dictionary = state.five_class
+	f.members.knight = Setup.Five.development(1)
+	f.members.knight.guard = "rogue"
+	f.members.rogue.items.trinket = Setup.Five.new_item(f, "trinket", 0, 2, "rogue")
+	model.sync_profiles()
+	var cells := Expedition.resolve_placements(Expedition.map_of(0), state.party, state.roster, state.slots)
+	return Setup.build(0, state.party, state.roster, 62, cells, state.slots, {})
+
+
+func effect_trial(number: int) -> Dictionary:
+	var setup := _effect_setup()
+	var sim := Sim.new()
+	if number == 10:
+		setup.placements[1].stats.abilities = [{"id":"cover", "target":"guard", "cooldown":120,
+			"effects":[{"kind":"shield","amount":18,"duration":90}]}]
+	var errors := sim.start_wave(setup, 0)
+	if not errors.is_empty():
+		return {"ok":false, "result":str(errors)}
+	var a: Dictionary = sim._units_by_id.p0
+	var b: Dictionary = sim._units_by_id.p1
+	var foe: Dictionary = sim._units_by_id.e00
+	var fx := sim.effects
+	var ok := false
+	var result := ""
+	var hit := {"id":"hit", "effects":[{"kind":"damage","amount":40}]}
+	a.armor = 0
+	b.armor = 0
+	foe.armor = 0
+	match number:
+		1:
+			var ward := {"id":"ward","effects":[{"kind":"shield","amount":25,"duration":60}]}
+			fx.cast(sim, b, a, ward)
+			fx.cast(sim, foe, a, hit)
+			result = "40 − 25 → HP −%d" % (a.max_hp - a.hp)
+			ok = a.hp == a.max_hp - 15 and a.effects.is_empty()
+		2:
+			var buff := {"id":"buff","effects":[{"kind":"power","amount":0.2,"duration":5,"limit":2}]}
+			for i in 3:
+				sim._tick = i
+				fx.cast(sim, a, a, buff)
+			var peak := float(a.power_factor)
+			sim._tick = 7
+			fx.advance(sim, 7)
+			result = "×1.00 → ×%.2f → ×%.2f" % [peak, a.power_factor]
+			ok = is_equal_approx(peak, 1.4) and a.power_factor == 1
+		3:
+			var initial := float(a.energy)
+			fx.gain(a, 500)
+			var capped := float(a.energy)
+			var ult := {"id":"ult","slot":"ult","effects":[{"kind":"damage","amount":1}]}
+			fx.cast(sim, a, foe, ult)
+			var spent := float(a.energy)
+			for i in 60:
+				fx.advance(sim, i)
+			result = "%d → %d → %d → %.1f" % [initial, capped, spent, a.energy]
+			ok = initial == 28 and capped == 100 and spent == 0 and is_equal_approx(a.energy, 2)
+		4:
+			hit.cooldown = 60
+			var first := fx.cast(sim, a, foe, hit)
+			sim._tick = 59
+			var blocked := not fx.cast(sim, a, foe, hit)
+			sim._tick = 60
+			ok = first and blocked and fx.cast(sim, a, foe, hit)
+			result = "0 / 59 / 60   %s / %s / %s" % [first, not blocked, a.cooldowns.hit == 120]
+		5:
+			a.phase = "windup"
+			a.release_tick = 1
+			fx.cast(sim, foe, a, {"id":"stop","effects":[{"kind":"stun","duration":2},{"kind":"silence","duration":4}]})
+			var halted: bool = a.phase == "cooldown" and a.move_speed == 0 and not sim._unit_can_attack(a, foe)
+			sim._tick = 2
+			fx.advance(sim, 2)
+			var muted := not fx.cast(sim, a, foe, hit)
+			sim._tick = 4
+			fx.advance(sim, 4)
+			ok = halted and muted and a.move_speed == a.base_speed and fx.cast(sim, a, foe, hit)
+			result = "Interrupt %s · Silence %s · Release %s" % [halted, muted, ok]
+		6:
+			var start: Vector2 = a.position
+			fx.cast(sim, foe, a, {"id":"push","effects":[{"kind":"push","amount":100}]})
+			var stop: Vector2 = a.position
+			var distance := start.distance_to(stop)
+			a.fixed = true
+			fx.cast(sim, foe, a, {"id":"pull","effects":[{"kind":"pull","amount":1}]})
+			ok = distance > 0 and distance < 100 and sim._terrain.segment_clear(start, stop) and a.position == stop
+			result = "100 → %.3f · Fixed Δ %.1f" % [distance, stop.distance_to(a.position)]
+		7:
+			a.hp -= 30
+			var before := float(a.hp)
+			fx.cast(sim, foe, a, {"id":"burn","effects":[{"kind":"dot","amount":8,"duration":120,"period":60}]})
+			fx.cast(sim, b, a, {"id":"restore","effects":[{"kind":"hot","amount":3,"duration":120,"period":60}]})
+			for i in range(1, 122):
+				sim._tick = i
+				fx.advance(sim, i)
+			result = "2 × (−8 + 3) → HP %.1f" % (a.hp - before)
+			ok = a.hp == before - 10 and a.effects.is_empty()
+		8:
+			fx.cast(sim, foe, a, {"id":"root","effects":[{"kind":"root","duration":40}]})
+			fx.cast(sim, b, a, {"id":"buff","effects":[{"kind":"power","duration":30,"amount":0.5},{"kind":"haste","duration":60,"removable":false,"amount":0.1}]})
+			var count := int(a.effects.size())
+			fx.cast(sim, b, a, {"id":"cleanse","effects":[{"kind":"cleanse"}]})
+			var clean := int(a.effects.size())
+			fx.cast(sim, foe, a, {"id":"dispel","effects":[{"kind":"dispel","count":3}]})
+			result = "%d → %d → %d" % [count, clean, a.effects.size()]
+			ok = count == 3 and clean == 2 and a.effects.size() == 1 and a.effects[0].kind == "haste"
+		9:
+			fx.cast(sim, b, b, {"id":"ward","effects":[{"kind":"shield","amount":6,"duration":60}]})
+			fx.cast(sim, b, a, {"id":"guard","effects":[{"kind":"guard","amount":0.4,"duration":60}]})
+			fx.cast(sim, foe, a, hit)
+			result = "40 →  −%d / −%d" % [a.max_hp - a.hp, b.max_hp - b.hp]
+			ok = a.hp == a.max_hp - 24 and b.hp == b.max_hp - 10
+		10:
+			const Run = preload("res://scripts/battle_core/pve_v2/v2_run.gd")
+			const Buffer = preload("res://scripts/battle_core/pve_v2/v2_buffer.gd")
+			var run := Run.new()
+			run.compact_playback = true
+			run.begin(setup)
+			var frames := []
+			run.pump(125, frames)
+			var queue := Buffer.new()
+			queue.compact_playback = true
+			queue.begin(setup, {}, {"capacity_ticks":64,"prefill_ticks":8})
+			queue.start()
+			var cursor := 0
+			var casts := 0
+			var deadline := Time.get_ticks_msec() + 15000
+			while cursor < frames.size() and Time.get_ticks_msec() < deadline:
+				var packet := queue.try_pop()
+				if packet.is_empty():
+					if not queue.get_errors().is_empty():
+						break
+					OS.delay_usec(1000)
+					continue
+				if var_to_bytes(packet) != var_to_bytes(frames[cursor]):
+					break
+				for event in packet.get("events", []):
+					if event.type == "cast" and event.target_id == "p0":
+						casts += 1
+				cursor += 1
+			queue.close()
+			ok = cursor == 125 and casts == 2
+			result = "%d / 125 · Cast × %d" % [cursor, casts]
+	return {"ok":ok, "result":result}

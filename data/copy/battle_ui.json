@@ -239,6 +239,7 @@
   "expedition_report_presenter.show_settlement.banner_headline_4": "败 北",
   "expedition_report_presenter.show_settlement.host_settle_wave_text": "%d/%d波",
   "expedition_report_presenter.show_settlement.codex_accessibility": "新[[term:PAGE_NAMES/codex]]",
+  "expedition_report_presenter.effects": "施放 %d 次 护盾吸收 %d 分摊 %d",
   "expedition_report_presenter.show_settlement_2": "招财+35%",
   "expedition_report_presenter.show_settlement_4": "本场[[term:FORGE_STATIONS/oils]]未扣次数",
   "expedition_report_presenter.show_settlement.host_settle_note_text": "首通 [[term:RESOURCES/metals]]满",

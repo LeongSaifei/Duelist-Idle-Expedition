@@ -27,7 +27,19 @@ static func _stats(member: Dictionary, arch: String, mods: Dictionary) -> Dictio
 		var p: Dictionary = member.five
 		var stats := {"hp": float(p.hp), "damage": float(p.atk), "armor": float(p.def),
 			"range": float(p.range), "attack_interval": float(p.interval), "oil": bool(mods.get("five_oil", false))}
+		var energy: Array = Five.book.roles[arch].energy
+		var bonus := 4 + 2 * int(p.ti) if p.get("trinket", -1) == 0 else 0
+		stats["initial_energy"] = int(energy[0]) + bonus
+		stats["release_energy"] = int(energy[1])
+		stats["energy_rate"] = int(energy[2])
+		stats["tent_level"] = int(p.get("tent", 0))
+		match int(p.get("armor", -1)):
+			0: stats["first_hit_guard"] = true
+			1: stats["low_hp_regen"] = true
+			2: stats["aid_received_pct"] = 10
 		if arch == "cleric":
+			if p.get("trinket", -1) == 2:
+				stats["aid_given_pct"] = 4 + 2 * int(p.get("ti", 0))
 			stats.heal_base = Priest.HEAL * float(p.atk) / float(Five.book.heroes[member.id].atk)
 			stats.attack_interval = Priest.INTERVAL
 		return stats
@@ -86,6 +98,13 @@ static func build(stage_index: int, party: Array, roster: Array, random_seed: in
 			"visual": Expedition.hero_visual_id(id, arch, slots), "cell": cell, "team": "red",
 			"position": Vector2(cell) + Vector2.ONE * 0.5, "fixed": held,
 			"stats": _stats(member, arch, unit_mods.get(id, {}))})
+	for player: Dictionary in players:
+		var profile: Dictionary = Expedition._member(roster, player.hero_id).get("five", {})
+		if not profile.is_empty():
+			player.stats["kit_profile"] = profile.duplicate(true)
+		var ally := party.find(profile.get("guard", ""))
+		if ally >= 0:
+			player.stats["guard_id"] = players[ally].id
 	var waves := []
 	var templates := {}
 	var five_class := Expedition._member(roster, String(party[0])).has("five")

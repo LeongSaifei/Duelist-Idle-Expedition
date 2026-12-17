@@ -7,6 +7,7 @@ const ArtRenderer = preload("res://scripts/battle_art/board_art_renderer.gd")
 const ArtLayout = preload("res://scripts/battle_art/board_art_layout.gd")
 const ArtConfig = preload("res://scripts/battle_art/board_art_config.gd")
 const NavTerrain = preload("res://scripts/battle_core/point_circle/terrain.gd")
+const Priest = preload("res://scripts/battle_core/pve_v2/priest.gd")
 const HurtGeo = preload("res://scripts/battle_core/point_circle/hurt_geometry.gd")
 
 
@@ -375,6 +376,25 @@ static func _ensure_nav_terrain(host: Control) -> bool:
 	return true
 
 
+# Give the core's priest selector the same geometry as the hover path.
+class PriestPreview:
+	var _units: Array[Dictionary] = []
+	var _stage_selected_attackable := false
+	var terrain: RefCounted
+	var routes := {}
+
+	func _unit_is_fixed(unit: Dictionary) -> bool:
+		return unit.fixed
+
+	func _edge_distance(unit: Dictionary, other: Dictionary) -> float:
+		return HurtGeo.edge_distance(unit.position, other)
+
+	func _distance_to_attack(unit: Dictionary, other: Dictionary) -> float:
+		var route: Dictionary = terrain.route_to_attack(unit, other)
+		routes[other.id] = route
+		return float(route.get("distance", INF)) if route.get("reachable", false) else INF
+
+
 static func movement_preview_for(host: Control, unit_id: String, override_pos: Variant = null, override_unit: Dictionary = {}) -> Dictionary:
 	if host.snapshot.is_empty() or host.snapshot.get("finished", false):
 		return {"valid": false}
@@ -405,62 +425,91 @@ static func movement_preview_for(host: Control, unit_id: String, override_pos: V
 		"body_size": subject.get("body_size", Vector2(0.6, 0.6)),
 		"hp": maxf(1.0, float(subject.get("hp", 100.0))),
 	}
-	var enemies: Array[Dictionary] = []
-	var enemies_by_id: Dictionary = {}
+	var support: bool = subject.get("class_id", "") == Priest.ID
+	var candidates: Array[Dictionary] = []
+	var by_id := {}
 	for u in host.snapshot.get("units", []):
 		if not u is Dictionary or float(u.get("hp", 0.0)) <= 0.0:
 			continue
-		if String(u.get("team", "")) == team:
+		if (String(u.get("team", "")) == team) != support:
 			continue
-		enemies.append(u)
-		enemies_by_id[host._unit_key(u)] = u
-	if enemies.is_empty():
+		var candidate: Dictionary = u
+		if support:
+			if u.get("untargetable", false):
+				continue
+			if override_pos is Vector2:
+				if u.id == unit_id:
+					candidate = u.duplicate()
+					candidate.position = start_pos
+				elif u.position == start_pos:
+					# Bench replacement removes the occupant. A board swap moves it to our old cell.
+					if not override_unit.is_empty():
+						continue
+					candidate = u.duplicate()
+					candidate.position = subject.position
+		candidates.append(candidate)
+		by_id[host._unit_key(candidate)] = candidate
+	if candidates.is_empty():
 		return {"valid": false}
 
-	# 1. 交战态优先沿用战斗内核当前已锁定的存活目标（与实际行军方向严格一致）
+	var locked_id := ""
 	if not host.is_deploying() and override_pos == null:
-		var locked_id  := String(subject.get("target_id", ""))
-		if not locked_id.is_empty() and enemies_by_id.has(locked_id):
-			var locked: Dictionary = enemies_by_id[locked_id]
-			var locked_pos: Vector2 = locked.get("position", Vector2.ZERO)
-			if HurtGeo.can_attack(query_unit, locked):
-				var empty_wp: Array[Vector2] = []
+		locked_id = String(subject.get("target_id", ""))
+	var preview: PriestPreview
+	if support:
+		preview = PriestPreview.new()
+		preview.terrain = host._nav_terrain
+		preview._units = candidates
+		if not by_id.has(locked_id):
+			locked_id = Priest.select_target(preview, query_unit)
+		if locked_id.is_empty():
+			return {"valid": false}
+	if not locked_id.is_empty() and by_id.has(locked_id):
+		var locked: Dictionary = by_id[locked_id]
+		var locked_pos: Vector2 = locked.get("position", Vector2.ZERO)
+		if HurtGeo.can_attack(query_unit, locked):
+			var empty_wp: Array[Vector2] = []
+			return {
+				"valid": true,
+				"unit_id": unit_id,
+				"team": team,
+				"start": start_pos,
+				"waypoints": empty_wp,
+				"stop_pos": start_pos,
+				"target_id": locked_id,
+				"target_pos": locked_pos,
+				"in_range": true,
+				"fixed": is_fixed,
+				"reachable": true,
+			}
+		if not is_fixed:
+			var locked_route: Dictionary = preview.routes.get(locked_id, {}) if support else {}
+			if locked_route.is_empty():
+				locked_route = host._nav_terrain.route_to_attack(query_unit, locked)
+			if bool(locked_route.get("reachable", false)):
+				var wps: Array[Vector2] = _build_polyline(host, start_pos, locked_route.get("path", []))
+				var stop_pt: Vector2 = wps[wps.size() - 1] if not wps.is_empty() else start_pos
 				return {
 					"valid": true,
 					"unit_id": unit_id,
 					"team": team,
 					"start": start_pos,
-					"waypoints": empty_wp,
-					"stop_pos": start_pos,
+					"waypoints": wps,
+					"stop_pos": stop_pt,
 					"target_id": locked_id,
 					"target_pos": locked_pos,
-					"in_range": true,
-					"fixed": is_fixed,
+					"in_range": false,
+					"fixed": false,
 					"reachable": true,
 				}
-			if not is_fixed:
-				var locked_route: Dictionary = host._nav_terrain.route_to_attack(query_unit, locked)
-				if bool(locked_route.get("reachable", false)):
-					var wps: Array[Vector2] = _build_polyline(host, start_pos, locked_route.get("path", []))
-					var stop_pt: Vector2 = wps[wps.size() - 1] if not wps.is_empty() else start_pos
-					return {
-						"valid": true,
-						"unit_id": unit_id,
-						"team": team,
-						"start": start_pos,
-						"waypoints": wps,
-						"stop_pos": stop_pt,
-						"target_id": locked_id,
-						"target_pos": locked_pos,
-						"in_range": false,
-						"fixed": false,
-						"reachable": true,
-					}
+
+	if support:
+		return {"valid": false}
 
 	# 2. 战前布阵 / 拖拽预览 / 无锁敌时：按战斗核心索敌 B（先射程内最近边缘，再最短真实可达路径）求解
 	var best_in_range: Dictionary = {}
 	var best_in_range_edge  := INF
-	for other: Dictionary in enemies:
+	for other: Dictionary in candidates:
 		if HurtGeo.can_attack(query_unit, other):
 			var edge  := HurtGeo.edge_distance(start_pos, other)
 			if edge < best_in_range_edge:
@@ -485,7 +534,7 @@ static func movement_preview_for(host: Control, unit_id: String, override_pos: V
 	if is_fixed:
 		var nearest_fixed: Dictionary = {}
 		var nearest_edge  := INF
-		for other: Dictionary in enemies:
+		for other: Dictionary in candidates:
 			var edge  := HurtGeo.edge_distance(start_pos, other)
 			if edge < nearest_edge:
 				nearest_edge = edge
@@ -509,7 +558,7 @@ static func movement_preview_for(host: Control, unit_id: String, override_pos: V
 	var best_route: Dictionary = {}
 	var best_dist  := INF
 	var best_edge  := INF
-	for other: Dictionary in enemies:
+	for other: Dictionary in candidates:
 		var route: Dictionary = host._nav_terrain.route_to_attack(query_unit, other)
 		if not bool(route.get("reachable", false)):
 			continue
@@ -563,6 +612,7 @@ static func hover_movement_preview(host: Control) -> Dictionary:
 		override_pos = Vector2(host._drag_hover_cell) + Vector2(0.5, 0.5)
 		override_unit = {
 			"id": target_id,
+			"class_id": host._bench_drag.get("class_id", ""),
 			"team": "red",
 			"range": float(host._bench_drag.get("range", 1.2)),
 			"hp": 100.0,
@@ -587,11 +637,12 @@ static func hover_movement_preview(host: Control) -> Dictionary:
 		target_id,
 		"D" if host.is_deploying() else str(int(host.snapshot.get("tick", -1))),
 		str(override_pos) if override_pos is Vector2 else "",
+		str(override_unit.get("class_id", "")), str(override_unit.get("range", 0)),
 	])
 	for u in host.snapshot.get("units", []):
 		if u is Dictionary and float(u.get("hp", 0.0)) > 0.0:
 			var up: Vector2 = u.get("position", Vector2.ZERO)
-			sig_parts.append("%s:%.2f,%.2f:%s" % [host._unit_key(u), up.x, up.y, String(u.get("target_id", ""))])
+			sig_parts.append("%s:%.2f,%.2f:%s:%s:%s:%s:%s" % [host._unit_key(u), up.x, up.y, u.get("target_id", ""), u.get("class_id", ""), u.hp, u.get("max_hp", 0), u.get("untargetable", false)])
 	var cache_key  := "|".join(sig_parts)
 	if cache_key == host._path_cache_key and not host._path_cache.is_empty():
 		return host._path_cache

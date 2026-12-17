@@ -227,7 +227,8 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 				if uid.is_valid_int(): target_style = int(uid)
 			"five_upgrade": target_style = int(item.get("style", -1))
 			"five_enhance": target_style = int(f.inventory.get(equipped, {}).get("style", -1))
-		if target_style >= 0 and (target_style != 1 or Rules.job(id) == "cleric"):
+		var supported_style := 2 if Rules.job(id) == "cleric" else 1
+		if target_style >= 0 and target_style != supported_style:
 			return fail(GameText.five_class("pending.effect"), "pending")
 	match action:
 		"five_craft","five_gift":

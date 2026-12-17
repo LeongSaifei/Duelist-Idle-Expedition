@@ -364,7 +364,18 @@ func _character(id: String, owned: bool) -> void:
 			_growth(page, id, profile)
 		"skills":
 			if state.core_enabled: _text(page.right, GameText.five_class("pending.skills"))
-			page.skills(catalog.heroes[id], profile, skill, _skill)
+			var hero: Dictionary = catalog.heroes[id]
+			if state.core_enabled and hero.role == catalog.heroes.cleric.role:
+				hero = hero.duplicate(true)
+				var basic_key := "support." + id
+				hero.kit.basic = GameText.five_class(basic_key)
+				hero.skill_cues.basic = GameText.five_class("support.basic")
+				if id == "cleric5":
+					for key in ["tech", "ult", "passive"]:
+						var copy_key := "support." + String(key)
+						hero.kit[key] = GameText.five_class(copy_key)
+						hero.skill_cues[key] = GameText.five_class(copy_key + "_title")
+			page.skills(hero, profile, skill, _skill)
 			if owned and skill in ["tech", "ult"]:
 				_skill_actions(page.actions(), id, profile)
 		"talents": _talents(page.right, id, profile, owned)

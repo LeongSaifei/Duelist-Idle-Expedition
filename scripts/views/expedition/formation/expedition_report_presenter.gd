@@ -638,6 +638,15 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	if won:
 		_present_loot(host, data)
 		var b_tags: Array[String] = []
+		var casts := 0
+		var absorbed := 0.0
+		var shared := 0.0
+		for row: Dictionary in ustats:
+			casts += int(row.get("cast_count", 0))
+			absorbed += float(row.get("absorbed", 0))
+			shared += float(row.get("shared", 0))
+		if casts > 0 or absorbed > 0 or shared > 0:
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.effects") % [casts, roundi(absorbed), roundi(shared)])
 		if int(data.get("xp", 0)) > 0:
 			b_tags.append(GameText.five_class("reward.xp") % int(data.xp))
 		if bool(data.get("oil_drop", false)):

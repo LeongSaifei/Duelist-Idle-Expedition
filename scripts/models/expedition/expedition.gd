@@ -1017,7 +1017,14 @@ func _drain() -> void:
 func _consume_events(events: Array) -> void:
 	for event: Dictionary in events:
 		var kind := String(event.get("type", event.get("kind", "")))
-		if kind == "heal" and _play != null:
+		if kind in ["cast", "absorb", "share", "interrupt", "cleanse", "dispel", "displace"] and _play != null:
+			var actor_id := String(event.source_id)
+			if _stats.has(actor_id):
+				var totals: Dictionary = _stats[actor_id]
+				var field := "absorbed" if kind == "absorb" else ("shared" if kind == "share" else kind + "_count")
+				var credit := float(event.amount) if kind in ["absorb", "share"] else 1.0
+				totals[field] = float(totals.get(field, 0)) + credit
+		elif kind == "heal" and _play != null:
 			var src := String(event.get("source_id", ""))
 			var amount := float(event.get("amount", 0.0))
 			if _stats.has(src):

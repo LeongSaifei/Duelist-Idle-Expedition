@@ -12,6 +12,8 @@ var hits := []
 var now := 0
 var terrain: RefCounted
 var bosses := {}
+# A host with its own wave clock supplies energy, gear recovery and camp healing.
+var external_clock := false
 
 func bind_wave(bodies: Dictionary, party_profiles: Dictionary) -> void:
 	var old:=units
@@ -46,7 +48,7 @@ func passive(u: Dictionary) -> bool: return profiles.has(u.id) and profiles[u.id
 func near(u: Dictionary, friendly: bool, radius := INF) -> Array:
 	var found: Array=[]
 	for v in units.values():
-		if v.hp>0 and (u.team==v.team)==friendly and dist(u,v)<=radius: found.append(v)
+		if v.hp>0 and not v.get("untargetable",false) and (u.team==v.team)==friendly and dist(u,v)<=radius: found.append(v)
 	found.sort_custom(func(a,b):return dist(u,a)<dist(u,b) if not is_equal_approx(dist(u,a),dist(u,b)) else String(a.id)<String(b.id))
 	return found
 
@@ -213,7 +215,9 @@ func before_skills() -> void:
 	for id in shields: shields[id]=shields[id].filter(func(s):return s.until>now)
 	for u in units.values():
 		if u.hp<=0: continue
-		u.move_speed=u.base_speed*(1.0-float(get_tag(u,"chill",0.0)))
+		var speed: float = u.base_speed
+		if external_clock and not u.effects.is_empty(): speed = u.get("effect_speed", speed)
+		u.move_speed=speed*(1.0-float(get_tag(u,"chill",0.0)))
 		u.interval_ticks=roundi(u.base_interval/clampf(1.0+float(get_tag(u,"haste",0.0))-float(get_tag(u,"slow",0.0)),0.65,1.40))
 	for ev in delayed.duplicate():
 		if ev.at>now or ev not in delayed: continue
@@ -245,7 +249,7 @@ func before_skills() -> void:
 				strike(u,v,ev.amount+(55 if same and ev.extra=="last" and passive(u) else 0),"ult_follow")
 				if not same: actors[u.id].arrow_target=""
 			"thaw": tag(v,"chill",2,0.35)
-	if now==8*HZ and not profiles.is_empty():
+	if not external_clock and now==8*HZ and not profiles.is_empty():
 		var u:Dictionary=units[profiles.keys()[0]]
 		var friends:=allies(u)
 		if profiles[u.id].tent>0 and not friends.is_empty(): heal(friends[0],friends[0],friends[0].max_hp*(0.02+0.02*profiles[u.id].tent))
@@ -256,14 +260,14 @@ func tick_skills() -> void:
 		if u.hp<=0: continue
 		var p:Dictionary=profiles[id]
 		var a:Dictionary=actors[id]
-		a.energy=minf(100,a.energy+2.0/HZ)
+		if not external_clock: a.energy=minf(100,a.energy+2.0/HZ)
 		if not p.tech or a.skill_at>now or constrained(u) or get_tag(u,"silence",false): continue
 		var opts:=reach(u)
 		var v:=targets(u,opts)
 		if p.id=="rogue4":
 			var leaps:=near(u,false,3)
 			if not leaps.is_empty(): v=leaps.back()
-		if v.is_empty() and p.id not in ["knight","s8","knight4","knight5","cleric","s10","cleric3","cleric4"]: continue
+		if v.is_empty() and not (external_clock and p.job=="cleric") and p.id not in ["knight","s8","knight4","knight5","cleric","s10","cleric3","cleric4"]: continue
 		var friends:=allies(u)
 		a.skill_at=now+int(CATALOG.data.heroes[p.id].cd)*HZ
 		cast_tech(u,v,friends)
@@ -282,7 +286,7 @@ func tick_ults() -> void:
 		var friends:=allies(u)
 		var v:=targets(u,opts)
 		var defensive:bool=p.job in ["knight","cleric"]
-		if v.is_empty() and (not defensive or p.id=="cleric5" or p.id=="knight3"): continue
+		if v.is_empty() and (not defensive or (p.id=="cleric5" and not external_clock) or p.id=="knight3"): continue
 		var ready:=true
 		var low:Dictionary=friends[0]
 		match p.id:
@@ -658,13 +662,14 @@ func mitigate(entry: Dictionary,v: Dictionary) -> float:
 			if p.paths[1]==1 and near(u,false).size()==1: amount*=1.2
 			if p.paths[1]==2 and entry.get("multi",false): amount*=1.1
 	var armor:=float(t.get("def",v.get("armor",0)))
+	if external_clock: armor=float(v.get("armor",0))-float(u.get("armor_penetration",0))
 	if get_tag(v,"thorns")!=null: armor+=20
 	if t.get("job","")=="rogue" and t.paths[0]==2 and now<=6*HZ: armor+=10
 	amount*=100.0/(100.0+maxf(0,armor-float(get_tag(v,"breach",0))))
 	if not t.is_empty() and direct:
 		var a:Dictionary=actors[v.id]
 		var mult:=1.0
-		if t.armor==0 and not a.get("hit_once",false):
+		if not external_clock and t.armor==0 and not a.get("hit_once",false):
 			mult*=0.7
 			a.hit_once=true
 		if basic and t.job=="knight" and t.paths[0]==1: mult*=0.92
@@ -731,7 +736,7 @@ func after_damage(entry: Dictionary,v: Dictionary,_damage: float) -> void:
 	var t:Dictionary=profiles[v.id]
 	if t.id=="rogue3" and passive(v) and ratio(v)<=0.35 and cooldown(v,"last_shield",99999): shield(v,v,0.08*v.max_hp,3,"unique")
 	if t.job=="rogue" and t.paths[1]==2 and ratio(v)<=0.4 and cooldown(v,"last_heal",99999): heal(v,v,0.1*v.max_hp)
-	if t.armor==1 and ratio(v)<0.5 and cooldown(v,"regen",99999):
+	if not external_clock and t.armor==1 and ratio(v)<0.5 and cooldown(v,"regen",99999):
 		for sec in [2,4]: later(v,v,sec,"heal",v.max_hp*0.04)
 	for id in profiles:
 		var h:Dictionary=units[id]
