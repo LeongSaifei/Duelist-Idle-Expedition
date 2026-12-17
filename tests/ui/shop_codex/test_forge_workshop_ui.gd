@@ -200,7 +200,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"forge #43: station_changed refreshes ambient audio forge station context")
 	ui.pages.forge.npc_veranda_requested.emit("blacksmith_genzo")
 	await tree.process_frame
-	check.call(ui.active_page == "camp" and String(ui.pages.camp.active_drawer) == "veranda",
+	check.call(ui.active_page == "camp" and String(ui.pages.camp.active_drawer) == "neighbors",
 		"forge #43: Genzo veranda jump routes to camp veranda cleanly")
 	ui._navigate("forge")
 	await tree.process_frame

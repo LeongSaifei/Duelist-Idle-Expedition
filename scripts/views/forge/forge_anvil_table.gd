@@ -348,7 +348,7 @@ func _build_table() -> void:
 	_rack_right_btn.visible = false
 	style_index_chip(_rack_right_btn, false, true)
 	_rack_right_btn.pressed.connect(func():
-		var max_scroll := maxi(0, int(_rack_row.get_combined_minimum_size().x - _rack_scroll.size.x))
+		var max_scroll := _sync_rack_scroll_range()
 		_rack_scroll.scroll_horizontal = mini(max_scroll, _rack_scroll.scroll_horizontal + 468)
 		sound_requested.emit("paper")
 		_sync_rack_scroll_arrows())
@@ -929,13 +929,25 @@ func _rebuild_rack_row(rack_cap: int) -> void:
 	call_deferred("_ensure_selected_peg_visible")
 
 
+func _sync_rack_scroll_range() -> int:
+	if _rack_scroll == null or _rack_row == null:
+		return 0
+	var content_w: float = _rack_row.get_combined_minimum_size().x
+	var view_w: float = _rack_scroll.size.x
+	var hbar := _rack_scroll.get_h_scroll_bar()
+	if hbar != null and view_w > 0.0:
+		hbar.page = view_w
+		hbar.max_value = maxf(view_w, content_w)
+	return maxi(0, int(content_w - view_w))
+
+
 func _handle_rack_wheel(ev: InputEvent, source: Control) -> bool:
 	if _rack_scroll == null or _rack_row == null:
 		return false
 	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
 		var mb := ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			var max_scroll := maxi(0, int(_rack_row.get_combined_minimum_size().x - _rack_scroll.size.x))
+			var max_scroll := _sync_rack_scroll_range()
 			if max_scroll <= 0:
 				return false
 			var delta_x := -118 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 118
@@ -986,7 +998,7 @@ func _ensure_selected_peg_visible() -> void:
 func _sync_rack_scroll_arrows() -> void:
 	if _rack_left_btn == null or _rack_right_btn == null or _rack_scroll == null or _rack_row == null:
 		return
-	var max_scroll := maxi(0, int(_rack_row.get_combined_minimum_size().x - _rack_scroll.size.x))
+	var max_scroll := _sync_rack_scroll_range()
 	if max_scroll <= 4:
 		_rack_scroll.scroll_horizontal = 0
 		_rack_left_btn.visible = false
