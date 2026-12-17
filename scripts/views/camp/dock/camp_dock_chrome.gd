@@ -24,7 +24,7 @@ static func mount_sky_layers(host: Control) -> void:
 		host.add_child(host.sky_chrome_layer)
 	host.move_child(host.sky_chrome_layer, host.get_child_count() - 1)
 	var top_controls: Array[Node] = []
-	for node_name in ["Home", "Bag", "Codex", "Expedition", "CampShortcut", "CampBadge", "Almanac", "CompactDock", "Save", "HideDock", "DockDrag", "Settings", "Quit"]:
+	for node_name in ["Bag", "Codex", "Expedition", "CampShortcut", "CampBadge", "Almanac", "CompactDock", "Save", "HideDock", "DockDrag", "Settings", "Quit"]:
 		if host.has_node(node_name):
 			top_controls.append(host.get_node(node_name))
 	for entry in host.RESOURCES:
@@ -574,7 +574,7 @@ static func arrange_resources(host: Control) -> void:
 
 
 static func style_chrome(host: Control) -> void:
-	var chrome_btns: Array = [host.refs.home, host.nav.expedition, host.nav.codex]
+	var chrome_btns: Array = [host.nav.expedition, host.nav.codex]
 	if host.nav.has("bag"):
 		chrome_btns.append(host.nav.bag)
 	for button in chrome_btns:

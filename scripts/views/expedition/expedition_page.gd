@@ -317,6 +317,7 @@ const REGION_UI_THEMES = Specs.REGION_UI_THEMES
 const REGION_CTA_PALETTES = Specs.REGION_CTA_PALETTES
 
 var _start_button_mode := "start"
+var _resume_team := -1
 
 func _active_ui_theme() -> Dictionary:
 	if _ui_theme.is_empty():
@@ -708,6 +709,7 @@ func _set_war_letter_folded(folded: bool, animate := true) -> void:
 
 
 func _show_stage() -> void:
+	_resume_team = -1
 	map_view.set_outline_selection(str(_locked_preview.get("id", map_view.selected_id)))
 	var previewing := not _locked_preview.is_empty()
 	var entry := _locked_preview if previewing else _selected_details
@@ -757,15 +759,24 @@ func _show_stage() -> void:
 		amounts.merge(reward.get("materials", {}))
 		reward_label.set_amounts(amounts, "")
 	var assignment: Dictionary = entry.get("assignment", {})
-	if is_team_fighting(selected_team):
-		assignment = {"team": selected_team, "state": "battle"}
+	if assignment.is_empty() and team_snaps.has(selected_team):
+		var current: Dictionary = team_snaps[selected_team]
+		if is_team_fighting(selected_team):
+			assignment = {"team": selected_team, "state": "battle"}
+		elif current.get("phase", "") == "deploy":
+			assignment = {"team": selected_team, "state": "deploy"}
 	if not assignment.is_empty():
 		status.hide()
 		_start_button_mode = "occupied"
-		match assignment.state:
-			"battle": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.battle"))
+		_resume_team = int(assignment.get("team", -1))
+		var target: Dictionary = team_snaps.get(_resume_team, {})
+		var phase := str(target.get("phase", assignment.get("state", "")))
+		if not target.get("settlement", {}).is_empty():
+			phase = "countdown"
+		match phase:
 			"deploy": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.deploy"))
 			"countdown": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.countdown"))
+			_: UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.battle"))
 		_refresh_start_button_theme()
 	elif previewing:
 		status.hide()
@@ -830,11 +841,7 @@ func handle_back() -> bool:
 		_cancel_departure()
 		return true
 	if battle_running:
-		if battle_layer != null and battle_layer.has_method("is_deploying") and battle_layer.is_deploying():
-			deployment_cancel_requested.emit()
-			sound_requested.emit("paper", -18.0)
-			return true
-		if battle_layer != null and battle_layer.has_method("disarm_retreat_if_armed") and battle_layer.disarm_retreat_if_armed():
+		if battle_layer.dismiss_inspection():
 			return true
 		open_map()
 		return true
@@ -1018,7 +1025,9 @@ func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 		team_snaps.erase(team_index)
 	else:
 		team_snaps[team_index] = snapshot
-	if team_index == selected_team and previously_fighting != is_team_fighting(team_index):
+	if team_index in [selected_team, _resume_team] and (previously_fighting != is_team_fighting(team_index) \
+			or prior.is_empty() != snapshot.is_empty() or prior.get("phase") != snapshot.get("phase") \
+			or prior.has("settlement") != snapshot.has("settlement")):
 		_show_stage()
 		_refresh_buttons()
 	team_status_changed.emit(team_index, snapshot)
@@ -1323,7 +1332,10 @@ func _refresh_buttons() -> void:
 		and not _selected_details.is_empty() and not _projection.is_empty()
 		and party_entries.is_empty() and not team_locked and dual_roster != null
 	)
-	start_button.disabled = _start_button_mode == "occupied" or (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
+	if _start_button_mode == "occupied":
+		start_button.disabled = not provider_available or _departing or not team_snaps.has(_resume_team)
+	else:
+		start_button.disabled = not empty_team_guide and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
 	for card in party_cards:card.disabled=not provider_available or _departing
 
 func set_ambient_audio_enabled(value: bool) -> void:
@@ -1368,6 +1380,9 @@ func _show_loading_error(message: String) -> void:
 func _request_start() -> void:
 	if training_panel != null: return
 	if not provider_available or _departing or battle_running:return
+	if _start_button_mode == "occupied":
+		focus_team(_resume_team)
+		return
 	# 选中队伍尚未编入任何成员时，优先展开「双营点将卷」引导快速点将入营
 	if not _projection.is_empty() and party_entries.is_empty() and not _selected_team_locked() and _locked_preview.is_empty() and not _selected_details.is_empty() and dual_roster != null:
 		open_dual_roster(GameText.battle_ui("expedition_page.request_start") % Glossary.team_name(selected_team))

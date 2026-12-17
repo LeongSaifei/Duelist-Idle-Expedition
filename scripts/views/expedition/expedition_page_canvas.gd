@@ -720,7 +720,7 @@ static func _refresh_start_button_theme(host: Control) -> void:
 		art_btn.action_caption = host.start_button.text
 		art_btn.accessibility_name = host.start_button.text
 		var glyph := GameText.battle_ui("expedition_artifacts.seal_march")
-		if not host._locked_preview.is_empty():
+		if not host._locked_preview.is_empty() and host._start_button_mode != "occupied":
 			glyph = GameText.battle_ui("expedition_artifacts.seal_locked")
 		elif host._start_button_mode in ["retry", "occupied"]:
 			glyph = GameText.battle_ui("expedition_artifacts.seal_battle")
@@ -728,9 +728,7 @@ static func _refresh_start_button_theme(host: Control) -> void:
 		art_btn.seal_glyph_color = Color("fff7df") if not host.start_button.disabled else Color("e8dfd0")
 		art_btn.queue_redraw()
 	if host._start_button_mode == "occupied":
-		var entry: Dictionary = host._locked_preview if not host._locked_preview.is_empty() else host._selected_details
-		var assignment: Dictionary = entry.get("assignment", {})
-		var team := int(host.selected_team) if host.is_team_fighting(host.selected_team) else int(assignment.get("team", -1))
+		var team := int(host._resume_team)
 		if team >= 0:
 			if host.start_button.has_meta("ui_icon_player"):
 				host.start_button.get_meta("ui_icon_player").set_symbol("", &"light")

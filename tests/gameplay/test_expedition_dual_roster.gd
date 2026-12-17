@@ -356,12 +356,15 @@ func _run() -> void:
 	var browse: Dictionary = prov_a.map_presentation().locations[Expedition.stage_index(1, 1)]
 	check(browse.unlocked and not browse.available, "a busy team does not relock previously unlocked destinations")
 	page.map_view.locked_preview_requested.emit(browse)
-	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22),
-		"previewing another destination while the selected team is fighting shows its battle state")
+	check(page.start_button.text == "回到战场" and not page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22),
+		"the selected team can be viewed while previewing another destination")
+	page.start_button.pressed.emit()
+	check(page.viewing_team == 0 and prov_a.stage_index == 0 and prov_a.run.active(), "returning never changes the running stage")
+	page._on_tab_viewed(-1)
 	page._set_selected_team(1, true)
 	var first: Dictionary = prov_b.map_presentation().locations[0]
 	page.map_view.locked_preview_requested.emit(first)
-	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22), "occupied preview shows the fighting team's banner and battle label")
+	check(page.start_button.text == "回到战场" and not page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22), "occupied preview offers the fighting team's battle")
 	var marker = page.map_view.marker_for(first.id)
 	check(marker != null and marker.battle_team == 0 and not page.team_tabs.visible, "occupied landmark identifies Team A without a map header")
 	var team_a_caption: Label = page._team_captions[0]
@@ -386,7 +389,10 @@ func _run() -> void:
 			break
 		prov_a.tick(1.0 / 30.0)
 	check(prov_a.team_phase() == Provider.TeamPhase.COUNTDOWN and prov_b.can_deploy(0).reason == prov_a.occupies_stage(0).reason, "real settlement transitions to countdown and updates the peer's reason")
-	check(page.start_button.text == "等待出发" and marker.battle_team == -1, "open preview follows settlement and the combat flag clears")
+	check(page.start_button.text == "查看战报" and not page.start_button.disabled and marker.battle_team == -1, "open preview offers the report and the combat flag clears")
+	page.start_button.pressed.emit()
+	check(page.viewing_team == 0 and prov_a.team_phase() == Provider.TeamPhase.COUNTDOWN and not prov_b.run.active(), "report action opens the occupying team without deploying the other team")
+	page._on_tab_viewed(-1)
 	check(team_a_caption.text == first.label, "automatic victory countdown retains the stage caption")
 	var prep := prov_a.preparation()
 	var location: Dictionary = prov_a.map_presentation().locations[0]

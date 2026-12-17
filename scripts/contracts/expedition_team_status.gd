@@ -34,3 +34,15 @@ static func label(snapshot: Dictionary) -> String:
 
 static func is_fighting(snapshot: Dictionary) -> bool:
 	return kind(snapshot) == Kind.STAGE and not snapshot.has("settlement")
+
+
+## 两种营地窗口共用的入口文字，跟随正在查看的队伍及其战斗阶段。
+static func destination(team: int, snapshot: Dictionary) -> String:
+	if team < 0 or snapshot.is_empty():
+		return GameText.battle_ui("expedition.map_entry")
+	var key := "expedition.team_field"
+	if snapshot.get("phase", "") == "deploy":
+		key = "expedition.team_edit"
+	elif not snapshot.get("settlement", {}).is_empty():
+		key = "expedition.team_results"
+	return GameText.battle_ui(key) % Glossary.team_name(team)

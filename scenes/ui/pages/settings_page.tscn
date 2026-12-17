@@ -798,7 +798,7 @@ icon = SubResource("icon_clock")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
-metadata/game_action = {"method": "_navigate", "arguments": ["almanac"]}
+metadata/game_action = {"method": "_navigate", "arguments": ["almanac", "", true]}
 text = "@copy"
 
 [node name="Summary" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]

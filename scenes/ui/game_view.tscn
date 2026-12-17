@@ -93,7 +93,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = 10.0
+offset_top = 40.0
 offset_right = -16.0
 offset_bottom = -22.0
 grow_horizontal = 2
@@ -106,7 +106,7 @@ ambient_offset = Vector2(0, 6)
 
 [node name="ManagementPanel" parent="ManagementWindow" instance=ExtResource("5")]
 offset_left = 16.0
-offset_top = 10.0
+offset_top = 40.0
 offset_right = -16.0
 offset_bottom = -22.0
 

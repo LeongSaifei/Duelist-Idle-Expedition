@@ -41,6 +41,17 @@ func arrange() -> void:
 	size = Vector2(x, _button.size.y)
 
 
+## Keep the existing animated glyphs and hit target when the destination changes.
+func set_destination(caption: String) -> void:
+	if _button.text == caption:
+		return
+	UI.set_copy(_button, caption)
+	_button.accessibility_name = caption
+	for i in _letters.size():
+		UI.set_copy(_letters[i], caption.substr(i) if i == _letters.size() - 1 else caption.substr(i, 1))
+	arrange()
+
+
 func right_edge() -> float:
 	return _button.position.x + position.x + size.x
 

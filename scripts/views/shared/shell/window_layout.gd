@@ -2,7 +2,7 @@ extends RefCounted
 ## Pure physical-pixel layout. Logical UI units stay independent of monitor DPI.
 const DOCK_CANVAS := Vector2i(1280, 160)
 const MANAGEMENT_SIZE := Vector2i(1120, 700)
-const MANAGEMENT_SHADOW := Vector4i(16, 10, 16, 22) # left, top, right, bottom transparent shadow gutter
+const MANAGEMENT_SHADOW := Vector4i(16, 40, 16, 22) # top gutter includes the single return tab
 const MAP_SIZE := Vector2i(1120, 700)
 const DIALOG_SIZE := Vector2i(560, 440)
 const FLOATING_SIZE := Vector2i(360, 176)

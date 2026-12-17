@@ -420,12 +420,23 @@ func _wake_ally_strip() -> void:
 func handle_keyboard_back() -> bool:
 	if not is_visible_in_tree():
 		return false
+	if dismiss_inspection():
+		return true
+	if _is_deploying:
+		deployment_cancel_requested.emit()
+		return true
+	return false
+
+
+func dismiss_inspection() -> bool:
+	if disarm_retreat_if_armed():
+		return true
 	if not _settling and battle_view != null and battle_view.has_method("get_pinned_unit") and not String(battle_view.get_pinned_unit()).is_empty():
 		battle_view.set_pinned_unit("")
 		sound_requested.emit("paper", -18.0)
 		return true
-	if _is_deploying:
-		deployment_cancel_requested.emit()
+	if _command_drawer_pinned:
+		toggle_command_drawer()
 		return true
 	return false
 

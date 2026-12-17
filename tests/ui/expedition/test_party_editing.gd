@@ -32,7 +32,25 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.render(model.snapshot())
 	await tree.process_frame
 
-	game._navigate("expedition")
+	var map_caption: String = game.nav.expedition.text
+	game.refs.camp_shortcut.pressed.emit()
+	check.call(game.active_page == "camp" and game.management_window.visible and game.camp_dock.get_node("CampBadge").visible
+		and game.refs.home.get_window() == game.management_window and game.refs.home.is_visible_in_tree(),
+		"navigation: the level plaque stays in camp and return lives on the management window")
+	var surface: Rect2 = game.refs.management_surface.get_global_rect()
+	var tab: Rect2 = game.refs.home.get_global_rect()
+	var polygon := GameWindowShell.management_polygon(game.management_window, surface, tab)
+	var button_bounds := GameWindowShell.rect_window_polygon(game.management_window, tab)
+	var center := (button_bounds[0] + button_bounds[2]) * 0.5
+	check.call(surface.size == Vector2(1120, 700) and is_equal_approx(tab.end.y, surface.position.y)
+		and tab.position.y >= 0 and tab.position.x < surface.position.x + 32
+		and Geometry2D.is_point_in_polygon(center, polygon)
+		and not Geometry2D.is_point_in_polygon(Vector2(polygon[4].x + 16, center.y), polygon),
+		"navigation: tab sits above the content, accepts mouse hits and leaves the rest of the gutter transparent")
+	game.refs.home.pressed.emit()
+	check.call(not game.management_window.visible and game.camp_dock.get_node("CampBadge").visible,
+		"navigation: returning from the root restores the camp level")
+	game.nav.expedition.pressed.emit()
 	page.team_cards[1].pressed.emit()
 	b.request_stage(Expedition.stage_id_at(1))
 	page.start_requested.emit()
@@ -41,8 +59,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"party: empty second team enters in-stage deployment directly without map formation drawer")
 	game.management_window.close_requested.emit()
 	game.nav.expedition.pressed.emit()
-	check.call(game.management_window.visible and page.viewing_team == -1 and page.map_view.visible and b._deploying,
-		"navigation: the expedition shortcut reopens the map without discarding a deployment")
+	check.call(game.management_window.visible and page.viewing_team == 1 and page.battle_layer.is_deploying() and b._deploying
+		and game.nav.expedition.text != map_caption and game.floating_status.team_b_caption.get_parent().visible,
+		"navigation: a closed deployment opens on the same team and appears on both docks")
+	game.refs.home.pressed.emit()
+	check.call(page.viewing_team == -1 and page.map_view.visible and b._deploying and game.nav.expedition.text == map_caption,
+		"navigation: mouse back browses the map without discarding deployment")
 	game.camp_dock.expedition_team_requested.emit(1)
 	check.call(page.viewing_team == 1 and b._deploying and page.battle_layer.is_deploying(),
 		"navigation: team shortcut resumes the deployment even before combat")
@@ -62,8 +84,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	page.party_member_requested.emit("knight")
 	check.call(game.active_page == "roster", "navigation: member details open the residence")
 	if game.refs.roster_browser.is_drawer_open():
-		game._handle_back_action(true, true)
-	game._handle_back_action(true, true)
+		game.refs.home.pressed.emit()
+	game.refs.home.pressed.emit()
 	check.call(game.management_window.visible and game.active_page == "expedition" and page.map_view.visible
 		and page.selected_team == 1 and b.stage_index == 1, "navigation: leaving member details restores the same team and map")
 
@@ -114,12 +136,29 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"party: two distinct lineups fight concurrently")
 	check.call(not page.team_cards[0].action_caption.is_empty() and not page.roster_pill_button.action_caption.is_empty()
 		and not page.start_button.action_caption.is_empty(), "navigation: the map names its existing actions without hovering")
-	game._close_management()
+	var team_caption: String = game.nav.expedition.text
+	game.refs.home.pressed.emit()
 	check.call(not game.management_window.visible and a.run.active() and b.run.active(),
 		"navigation: closing the management window leaves both battles running")
+	game.nav.expedition.pressed.emit()
+	check.call(team_caption != map_caption and game.nav.expedition.text == team_caption and page.viewing_team == 1
+		and game.management_window.visible and page.battle_layer.is_visible_in_tree() and b.run.active(),
+		"navigation: one click restores the last watched battlefield with both teams running")
+	game.nav.bag.pressed.emit()
+	game.nav.settings.pressed.emit()
+	game.refs.home.pressed.emit()
+	check.call(game.active_page == "bag", "navigation: mouse back from settings restores the bag")
+	game.refs.home.pressed.emit()
+	check.call(game.active_page == "expedition" and page.viewing_team == 1 and page.battle_layer.is_visible_in_tree(),
+		"navigation: the next mouse back restores the battlefield without opening the map")
+	game.management_window.close_requested.emit()
 	game.floating_status.expedition_requested.emit()
-	check.call(game.management_window.visible and page.map_view.visible and page.viewing_team == -1,
-		"navigation: floating expedition shortcut also opens the map")
+	check.call(game.management_window.visible and page.battle_layer.is_visible_in_tree() and page.viewing_team == 1,
+		"navigation: floating expedition shortcut restores the same battlefield")
+	page.battle_layer.map_button.pressed.emit()
+	check.call(page.map_view.visible and a.run.active() and b.run.active(), "navigation: battle map button keeps both battles")
+	page.start_button.pressed.emit()
+	check.call(page.viewing_team == 1 and b.run.active(), "navigation: map action returns to the selected running team")
 	game.floating_status.team_requested.emit(1)
 	check.call(page.viewing_team == 1 and game._handle_back_action(true, true) and page.map_view.visible
 		and game.management_window.visible and a.run.active() and b.run.active(),

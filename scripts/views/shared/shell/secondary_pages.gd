@@ -55,7 +55,7 @@ static func _bind_forge(view: Control, page: Control) -> void:
 	page.npc_codex_requested.connect(func(npc_id: String):
 		view.open_codex_entry("neighbors", npc_id))
 	page.camp_expand_requested.connect(func():
-		view._navigate("camp")
+		view._navigate("camp", "", true)
 		if view.pages.camp.has_method("open_drawer"):
 			view.pages.camp.open_drawer("expansion"))
 	if page.has_signal("camp_requested"):
@@ -71,7 +71,7 @@ static func _bind_bag(view: Control, page: Control) -> void:
 		else:
 			view.action_requested.emit(act, payload))
 	page.shop_requested.connect(func(tab: String):
-		view._navigate("camp")
+		view._navigate("camp", "", true)
 		if view.pages.has("camp") and view.pages.camp.has_method("open_shop_station"):
 			view.pages.camp.open_shop_station(tab, true))
 	page.forge_requested.connect(func(st_key: String):
@@ -81,7 +81,7 @@ static func _bind_bag(view: Control, page: Control) -> void:
 			view._navigate("expedition", "", true))
 	if page.has_signal("camp_lobby_requested"):
 		page.camp_lobby_requested.connect(func():
-			view._navigate("camp")
+			view._navigate("camp", "", true)
 			if view.pages.has("camp") and view.pages.camp.has_method("open_drawer"):
 				view.pages.camp.open_drawer("visitors"))
 	if page.has_signal("neighbor_visit_requested"):
@@ -107,7 +107,7 @@ static func _bind_almanac(view: Control, page: Control) -> void:
 	page.codex_chronicle_requested.connect(view.open_codex_almanac)
 	if page.has_signal("camp_jump_requested"):
 		page.camp_jump_requested.connect(func(target: String):
-			view._navigate("camp")
+			view._navigate("camp", "", true)
 			if view.pages.has("camp"):
 				if target == "caravan" and view.pages.camp.has_method("open_shop_station"):
 					view.pages.camp.open_shop_station("caravan", true)
@@ -116,7 +116,7 @@ static func _bind_almanac(view: Control, page: Control) -> void:
 
 
 static func _bind_shop(view: Control, page: Control) -> void:
-	page.bag_requested.connect(view._navigate.bind("bag"))
+	page.bag_requested.connect(view._navigate.bind("bag", "", true))
 	if view.pages.has("camp") and view.pages.camp.has_method("bind_shop_panel"):
 		view.pages.camp.bind_shop_panel(page)
 	page.shop_action_requested.connect(func(act: String, payload: String):
@@ -138,7 +138,7 @@ static func bind_codex(view: Control, page: Control) -> void:
 			return
 		view.refs.search.clear()
 		view._filter_roster(0)
-		view._navigate("roster")
+		view._navigate("roster", "", true)
 		view._select_hero(member_id))
 	if page.has_signal("neighbor_visit_requested"):
 		page.neighbor_visit_requested.connect(view._open_neighbor_from_dock)
@@ -151,13 +151,13 @@ static func bind_codex(view: Control, page: Control) -> void:
 				view.expedition.stage_location_requested.emit(stage_id))
 	if page.has_signal("bag_requested"):
 		page.bag_requested.connect(func(item_id: String):
-			view._navigate("bag")
+			view._navigate("bag", "", true)
 			if view.pages.has("bag") and view.pages.bag.has_method("select_item_by_id") and not item_id.is_empty():
 				view.pages.bag.select_item_by_id(item_id))
 	if page.has_signal("shop_requested"):
 		page.shop_requested.connect(func(tab: String):
 			if view.pages.has("camp") and view.pages.camp.has_method("open_shop_station"):
-				view._navigate("camp")
+				view._navigate("camp", "", true)
 				view.pages.camp.open_shop_station(tab, true))
 	if page.has_signal("forge_requested"):
 		page.forge_requested.connect(func(st_key: String):
@@ -170,7 +170,7 @@ static func bind_codex(view: Control, page: Control) -> void:
 			if not npc_id.is_empty():
 				view._open_neighbor_from_dock(npc_id)
 			else:
-				view._navigate("camp"))
+				view._navigate("camp", "", true))
 	if page.has_signal("favorites_changed"):
 		page.favorites_changed.connect(func(favs: Dictionary):
 			view.codex_favorites = favs.duplicate(true)

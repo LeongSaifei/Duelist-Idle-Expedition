@@ -892,6 +892,9 @@ func set_camp_progress(fraction: float) -> void:
 static func _camp_progress_pixels(fraction: float, width: float) -> int:
 	return maxi(2, roundi(width * fraction)) if fraction > 0.0 else 0
 
+func set_expedition_destination(caption: String) -> void:
+	_expedition_caption.set_destination(caption)
+
 func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	if team < 0 or team >= _expedition_team_fighting.size():
 		return

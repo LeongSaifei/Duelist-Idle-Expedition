@@ -68,7 +68,7 @@ var selected_visual: String:
 	set(value): pages.roster.selected_visual = value
 var events: Array[String] = []
 var active_page := "expedition"
-var _return_page := ""
+var _page_trail: Array[String] = []
 var management_window: Window
 var dialog_window: Window
 var seasonal_showcase_window: Window
@@ -380,9 +380,9 @@ func _register_back_handlers(router: InputRouter) -> void:
 			return true
 		return false)
 	router.register_back_handler(&"linked_page", InputRouter.PRIORITY_PAGE_FALLBACK, func() -> bool:
-		if not management_window.visible or _return_page.is_empty():
+		if not management_window.visible or _page_trail.is_empty():
 			return false
-		_navigate(_return_page, "resume" if _return_page == "expedition" else "")
+		_navigate(_page_trail.pop_back(), "resume")
 		return true)
 	router.register_back_handler(&"window_close", InputRouter.PRIORITY_WINDOW, func() -> bool:
 		if management_window.visible:
@@ -480,7 +480,8 @@ func _bind_scene() -> void:
 				accent = UI.GOLD
 			refs.toast.draw_rect(Rect2(2.0, 0.0, ts.x - 4.0, 1.0), Color(1.0, 0.99, 0.96, 0.92))
 			refs.toast.draw_rect(Rect2(0.0, 3.0, 3.0, ts.y - 6.0), accent))
-	refs.home.pressed.connect(_return_to_camp)
+	refs.home.pressed.connect(GameWindowShell.press_return.bind(self))
+	GameWindowShell.sync_return(self)
 	refs.camp_shortcut.pressed.connect(_toggle_navigate.bind("camp"))
 	for key in nav:
 		nav[key].pressed.connect(_toggle_navigate.bind(key))
@@ -523,7 +524,9 @@ func _bind_scene() -> void:
 		pages.forge.station_changed.connect(func(_st: String): _sync_audio_context())
 	if pages.has("forge") and pages.forge.has_signal("npc_veranda_requested"):
 		pages.forge.npc_veranda_requested.connect(_open_neighbor_from_dock)
-	expedition.settlement_state_changed.connect(func(_waiting: bool): _sync_audio_context())
+	expedition.settlement_state_changed.connect(func(_waiting: bool):
+		GameWindowShell.sync_expedition_entry(self)
+		_sync_audio_context())
 	refs.compact_dock.pressed.connect(_set_compact.bind(true))
 	refs.hide_dock.pressed.connect(_set_concealed.bind(true))
 	# 真隐藏之后窗口不在了，恢复入口只剩系统托盘 —— 托盘点一下就回到营地。
@@ -594,7 +597,7 @@ func _bind_scene() -> void:
 		_keep_selection_visible())
 	if refs.roster_browser.has_signal("camp_expand_requested"):
 		refs.roster_browser.camp_expand_requested.connect(func():
-			_navigate("camp")
+			_navigate("camp", "", true)
 			if pages.camp.has_method("open_drawer"):
 				pages.camp.open_drawer("expansion"))
 	if refs.roster_browser.has_signal("forge_workshop_requested"):
@@ -1230,7 +1233,7 @@ func open_codex_entry(volume: String, visual_id: String) -> void:
 func open_codex_almanac(sub_filter := "") -> void:
 	if modal != null and modal.visible:
 		return
-	_navigate("codex", "almanac")
+	_navigate("codex", "almanac", true)
 	if codex_page != null:
 		if codex_page.has_method("set_climate_chronicle"):
 			codex_page.set_climate_chronicle(climate_chronicle)
@@ -1241,7 +1244,7 @@ func open_codex_almanac(sub_filter := "") -> void:
 func open_codex_items(item_id := "") -> void:
 	if modal != null and modal.visible:
 		return
-	_navigate("codex", "items")
+	_navigate("codex", "items", true)
 	if codex_page != null and codex_page.has_method("open_item_codex"):
 		codex_page.open_item_codex(item_id)
 
@@ -1257,13 +1260,12 @@ func _return_to_camp() -> void:
 		dialog_window.grab_focus()
 		return
 	var was_open := management_window.visible
-	_return_page = ""
+	_page_trail.clear()
 	_roster_drawer_pinned = false
 	if refs.has("roster_browser") and refs.roster_browser.has_method("set_drawer_open"):
 		refs.roster_browser.set_drawer_open(false, false)
 	management_window.hide()
 	_apply_fps_cap()
-	refs.home.set_pressed_no_signal(true)
 	for button in nav.values():
 		button.set_pressed_no_signal(false)
 	if camp_dock != null and camp_dock.has_method("set_active_page"):
@@ -1317,7 +1319,7 @@ func _filter_roster(index: int) -> void:
 func _open_expedition_party() -> void:
 	if modal.visible:
 		return
-	_navigate("expedition")
+	_navigate("expedition", "", true)
 	if is_instance_valid(expedition) and not expedition.battle_running and not expedition.team_button.disabled and not expedition.formation.visible:
 		expedition._toggle_formation()
 
@@ -1374,22 +1376,13 @@ func _open_forge_station(station_key: String, focus_member := "", target_mat := 
 
 
 func _toggle_navigate(key: String) -> void:
-	if modal.visible:
-		return
-	var minimized := DisplayServer.get_name() != "headless" and management_window.mode == Window.MODE_MINIMIZED
-	if management_window.visible and active_page == key and not minimized:
-		if key == "expedition" and not expedition.map_view.visible:
-			_navigate(key)
-		else:
-			_handle_back_action(true, true)
-		return
-	_navigate(key)
+	GameWindowShell.toggle_page(self, key)
 
 func _open_expedition_team_from_dock(team: int) -> void:
 	if modal.visible:
 		return
 	expedition.view_team_from_camp(team)
-	_navigate("expedition", "team")
+	_navigate("expedition", "team", true)
 
 
 func _open_floating_reminder(reminder_id: String) -> void:
@@ -1443,7 +1436,7 @@ func _open_storehouse_from_dock() -> void:
 		_return_to_camp()
 		return
 	var entering_camp := not management_window.visible or active_page != "camp"
-	_navigate("camp")
+	_navigate("camp", "", true)
 	if pages.has("camp") and pages.camp.has_method("open_drawer"):
 		pages.camp.open_drawer("store", entering_camp)
 
@@ -1501,7 +1494,7 @@ func _open_neighbor_from_dock(npc_id: String) -> void:
 		var greet := CampNpcs.contextual_line(npc_id, env, "greet", 0)
 		camp_dock.villagers.show_speech_bubble(npc_id, greet, false)
 	if not management_window.visible or active_page != "camp":
-		_navigate("camp")
+		_navigate("camp", "", true)
 	pages.camp.open_neighbor(npc_id)
 
 func show_npc_interaction_result(result: Dictionary) -> void:
@@ -1536,15 +1529,16 @@ func _navigate(key: String, initial_volume := "", linked := false) -> void:
 	if key == "shop" and pages.has("camp") and pages.camp.has_method("open_drawer"):
 		if modal.visible:
 			return
-		_navigate("camp")
+		_navigate("camp", "", linked)
 		pages.camp.open_drawer("shop", true)
 		return
 	if modal.visible or _services().pages.mount_page(key) == null:
 		return
-	_return_page = active_page if linked and active_page != key and management_window.visible else ""
+	if initial_volume != "resume":
+		GameWindowShell.track_page(_page_trail, active_page, key, linked and management_window.visible)
 	if key == "expedition" and initial_volume.is_empty():
 		expedition.open_map()
-	if key == "codex" and not initial_volume.is_empty():
+	if key == "codex" and initial_volume not in ["", "resume"]:
 		codex_page.prepare_initial_volume(initial_volume)
 	if window_mode.concealed:
 		_set_concealed(false)
@@ -1556,7 +1550,6 @@ func _navigate(key: String, initial_volume := "", linked := false) -> void:
 	management_window.title = Glossary.window_title(key)
 	_apply_page_chrome(key, key == "expedition" and expedition.battle_running)
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")
-	refs.home.set_pressed_no_signal(key not in ["expedition", "codex"])
 	var dock_key := "camp" if key == "shop" else key
 	for id in pages:
 		if id == "shop" and pages.has("camp") and pages.camp.shop_panel == pages[id]:

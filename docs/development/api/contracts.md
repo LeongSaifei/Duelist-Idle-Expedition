@@ -6,7 +6,7 @@
 本页由 `tools/api_doc_extractor.py` 从 `scripts/contracts/*.gd` 自动抽取生成，严禁手工编辑生成区块。运行 `python3 tools/sync_docs_generated.py` 同步最新签名。
 
 <!-- GENERATED:BEGIN:api_contracts -->
-> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **26** 份模块、**6** 个信号、**338** 个公开方法）；严禁手工修改生成区。
+> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **26** 份模块、**6** 个信号、**339** 个公开方法）；严禁手工修改生成区。
 
 跨层契约、强类型值对象（`scripts/contracts/types/`）与视图只读目录门面（`GameCatalogView`、`CampNpcCatalogView`）。视图层查询静态配置必须走本目录，禁止直接 `preload` `scripts/models/`。
 
@@ -259,6 +259,7 @@
 | `static func kind(snapshot: Dictionary) -> Kind` | — |
 | `static func label(snapshot: Dictionary) -> String` | — |
 | `static func is_fighting(snapshot: Dictionary) -> bool` | — |
+| `static func destination(team: int, snapshot: Dictionary) -> String` | 两种营地窗口共用的入口文字，跟随正在查看的队伍及其战斗阶段。 |
 
 ### `scripts/contracts/floating_reminders.gd`
 
