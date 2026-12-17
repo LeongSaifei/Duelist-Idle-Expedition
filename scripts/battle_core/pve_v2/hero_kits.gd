@@ -6,6 +6,7 @@ var owner_ref: WeakRef
 func setup(sim: RefCounted, party: Dictionary) -> void:
 	owner_ref = weakref(sim)
 	external_clock = true
+	report_support = _report_support
 	terrain = sim._terrain
 	for unit: Dictionary in sim._units:
 		if unit.get("is_boss", false) or unit.has("boss"):
@@ -19,9 +20,16 @@ func setup(sim: RefCounted, party: Dictionary) -> void:
 		if profiles[id].tech: units[id].cooldowns.tech = actors[id].skill_at
 
 
+func _report_support(kind: String, source: String, target: String, tag_name: String, amount: float) -> void:
+	var sim: RefCounted = owner_ref.get_ref()
+	sim.effects._notify(sim, kind, source, target, tag_name, amount)
+
+
 func advance() -> void:
 	terrain = owner_ref.get_ref()._terrain
 	before_skills()
+	var sim: RefCounted = owner_ref.get_ref()
+	sim._flush_skills(sim._tick)
 	for id in profiles:
 		actors[id].energy = units[id].energy
 	tick_skills()
@@ -36,7 +44,7 @@ func finish_actions() -> void:
 
 
 func gain(_unit: Dictionary) -> void:
-	# Release events already grant energy, including missed shots.
+	# V2 credits confirmed basic hits in the damage resolver.
 	pass
 
 

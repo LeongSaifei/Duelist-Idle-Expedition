@@ -5,6 +5,11 @@ extends RefCounted
 ## 每个队伍一个独立 provider 实例（信号签名保持单队时的样子），这里负责按队伍
 ## 分发到页面的 `set_*` 与底部的选中队伍。
 const Module = preload("res://scripts/contracts/expedition_module.gd")
+const Training := preload("res://scripts/models/expedition/training_battle.gd")
+var _lessons := {}
+var _practice: Training
+var _generation := 0
+var _practice_elapsed := 0.0
 var _connections: Array[Dictionary] = []
 var _shared_map_inputs := {}
 var providers: Array = []
@@ -14,6 +19,89 @@ var status: Control
 func _init(preparation_page: VBoxContainer, floating_status: Control) -> void:
 	page = preparation_page
 	status = floating_status
+	if page.has_signal("training_requested"):
+		page.training_requested.connect(_on_training)
+
+
+func training_active() -> bool:
+	return _practice != null and _practice.active()
+
+
+func training_buffered(seconds: float) -> bool:
+	return not training_active() or _practice.paused or _practice.has_playback_time(seconds * _practice.speed)
+
+
+func advance_training(seconds: float) -> void:
+	if training_active() and not _practice.paused: _on_training("tick", {"delta": seconds})
+
+
+func _stop_training() -> void:
+	if _practice == null: return
+	_practice.close()
+	_practice = null
+	_practice_elapsed = 0.0
+	if is_instance_valid(page): page.present_training({})
+
+
+func _choose_lesson(index: int, keep := false) -> void:
+	if _lessons.is_empty(): _lessons = Training.catalogue()
+	if index < 0 or index >= _lessons.get("lessons", []).size(): return
+	var previous := _practice
+	if previous != null: previous.close()
+	_generation += 1
+	_practice_elapsed = 0.0
+	_practice = Training.new()
+	_practice.prepare(_lessons, index, _generation)
+	if keep and previous != null and previous.lesson == index:
+		for cell: Vector2i in previous.cells:
+			var row: Dictionary = previous.cells[cell]
+			_practice.edit(cell, row.class_id, row.fixed)
+
+
+## Teaching commands never enter the campaign providers or the player's action queue.
+func _on_training(command: String, args: Dictionary) -> void:
+	var feedback := ""
+	if command == "exit":
+		_stop_training()
+		return
+	if command == "open":
+		if _practice != null or page.battle_running: return
+		_choose_lesson(0)
+	if _practice == null: return
+	match command:
+		"open": pass
+		"lesson":
+			if not _practice.active(): _choose_lesson(int(args.index))
+		"preview":
+			if not _practice.active() and not _practice._finished:
+				_practice.preview_wave = clampi(int(args.wave), 0, _practice._setup.waves.size() - 1)
+		"place":
+			feedback = _practice.edit(args.cell, args.role, args.fixed)
+		"clear":
+			if not _practice.active(): _choose_lesson(_practice.lesson)
+		"retry":
+			_choose_lesson(_practice.lesson, true)
+		"begin":
+			if not _practice.launch(): feedback = "empty" if _practice.cells.is_empty() else "error"
+		"pause":
+			if not _practice.active(): return
+			_practice.paused = not _practice.paused
+		"speed":
+			_practice.speed = 2 if _practice.speed == 1 else 1
+		"tick":
+			if not _practice.active() or _practice.paused: return
+			var delta := float(args.delta)
+			_practice.tick(delta * _practice.speed)
+			_practice_elapsed += delta
+			if _practice.runtime_error != "":
+				_choose_lesson(_practice.lesson, true)
+				feedback = "error"
+			elif _practice_elapsed < 1.0 / 30.0 and _practice.active(): return
+			_practice_elapsed = 0.0
+		_: return
+	var frame := _practice.presentation()
+	if command == "open": frame.locations = Training.locations(_lessons)
+	page.present_training(frame, feedback)
 
 
 ## 单队入口：保留给只接一队的旧调用点（测试、别的模块）。
@@ -292,6 +380,7 @@ func _on_team_selected(_team_index: int) -> void:
 
 
 func reset_session() -> void:
+	_stop_training()
 	for i in providers.size():
 		var provider: Module = providers[i]
 		if provider == null:
@@ -314,6 +403,7 @@ func _listen(source: Signal, callback: Callable) -> void:
 
 
 func unbind_provider() -> void:
+	_stop_training()
 	for provider: Module in providers:
 		if provider != null and provider.has_method("set_board_observer"):
 			provider.set_board_observer(Callable())

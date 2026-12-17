@@ -28,7 +28,7 @@ static func _stats(member: Dictionary, arch: String, mods: Dictionary) -> Dictio
 		var stats := {"hp": float(p.hp), "damage": float(p.atk), "armor": float(p.def),
 			"range": float(p.range), "attack_interval": float(p.interval), "oil": bool(mods.get("five_oil", false))}
 		var energy: Array = Five.book.roles[arch].energy
-		var bonus := 4 + 2 * int(p.ti) if p.get("trinket", -1) == 0 else 0
+		var bonus := float(p.ti) if p.get("trinket", -1) == 0 else 0.0
 		stats["initial_energy"] = int(energy[0]) + bonus
 		stats["release_energy"] = int(energy[1])
 		stats["energy_rate"] = int(energy[2])
@@ -39,7 +39,7 @@ static func _stats(member: Dictionary, arch: String, mods: Dictionary) -> Dictio
 			2: stats["aid_received_pct"] = 10
 		if arch == "cleric":
 			if p.get("trinket", -1) == 2:
-				stats["aid_given_pct"] = 4 + 2 * int(p.get("ti", 0))
+				stats["aid_given_pct"] = float(p.get("ti", 0))
 			stats.heal_base = Priest.HEAL * float(p.atk) / float(Five.book.heroes[member.id].atk)
 			stats.attack_interval = Priest.INTERVAL
 		return stats

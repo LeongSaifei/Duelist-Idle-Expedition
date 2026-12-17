@@ -1,11 +1,11 @@
 extends RefCounted
 ## 复核报价，执行职业养成、招募、装备与营地操作。
-const CoreSwitch = preload("res://scripts/models/expedition/core_switch.gd")
+const Bag = preload("res://scripts/models/workshop/bag_shop.gd")
 const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
 const Stock = preload("res://scripts/models/camp/camp_resources.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ACTIONS: Array[String] = ["five_gather","five_exchange","five_first","five_buy","five_direct","five_refresh","five_tech","five_ult","five_break","five_refund","five_path","five_guard","five_build","five_train","five_untrain","five_oil","five_apply","five_decor","five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock"]
-const GEAR := ["five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock"]
+const ACTIONS: Array[String] = ["five_gather","five_exchange","five_first","five_buy","five_direct","five_refresh","five_tech","five_ult","five_break","five_refund","five_path","five_guard","five_build","five_train","five_untrain","five_oil","five_apply","five_decor","five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock","five_style"]
+const GEAR := ["five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock","five_style"]
 
 static func offer(model: RefCounted,action: String,id: String) -> Dictionary:
 	return resolve(model,action,id,false)
@@ -46,7 +46,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 	var wood:=0
 	var materials: Dictionary = {}
 	var index:=0
-	var now:=int(Time.get_unix_time_from_system())
+	var now:=int(model.progression_time())
 	if action in GEAR:
 		var result:=gear_action(model,action,parts,apply)
 		if apply and result.ok:
@@ -65,14 +65,18 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 			if key=="" or int(d.get("copies",0))>=9: return fail(GameText.five_class("action.resolve.1"),"pool")
 			if not Rules.unlocked(s, id) and not (action == "five_buy" and id in f.shop):
 				return fail(GameText.five_class("action.resolve.2") % Rules.gate(id), "stage")
-			if int(d.get("copies", 0)) == 8:
-				var lock := fire_required(s, int(Rules.book.camp_progression.three_star_fire))
-				if not lock.is_empty(): return lock
+			if action == "five_first" and not Rules.cleared_stage(s, 2):
+				return fail(GameText.five_class("action.resolve.2") % 2, "stage")
+			var count := int(d.get("copies", 0))
+			if count in [2, 8]:
+				var required := int(Rules.book.market.stars[0 if count == 2 else 1])
+				if int(m.level) < required: return fail(GameText.five_class("action.resolve.16") % required, "level")
 			if not d.is_empty() and model.member_expedition_locked(id): return fail(GameText.five_class("action.resolve.3"),"busy")
 			if action=="five_first" and (f.first_used or id!=key or s.roster.any(func(row):return row.archetype==key)): return fail(GameText.five_class("action.resolve.4"),"first")
 			if action=="five_buy" and id not in f.shop: return fail(GameText.five_class("action.resolve.5"),"sold")
 			if action=="five_direct" and f.buildings.tavern<2: return fail(GameText.five_class("action.resolve.6"),"tavern")
-			gold = int(Rules.book.market.direct if action == "five_direct" else Rules.book.market.recruit)
+			gold = int(Rules.book.market.first if action == "five_first" else Rules.book.market.recruit)
+			if count > 0: gold = int(Rules.book.market.direct if action == "five_direct" else Rules.book.market.repeat)
 		"five_refresh":
 			if Rules.candidates(s).is_empty(): return fail(GameText.five_class("action.resolve.7"),"pool")
 			gold=0 if now>=int(f.refresh_at) else int(Rules.book.market.refresh)
@@ -92,7 +96,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 		"five_decor":
 			if id not in ["color","chime","festival"]: return fail("Invalid option","option")
 			if id=="festival":
-				if not Rules.Data.stage_id(9,5) in s.cleared: return fail(GameText.five_class("camp.finish"),"stage")
+				if not Rules.all_built(f): return fail(GameText.five_class("camp.finish"),"stage")
 				if now<f.get("festival_until",0): return fail(GameText.five_class("camp.festival_active"),"active")
 				gold = int(Rules.book.market.festival.gold)
 				wood = int(Rules.book.market.festival.wood)
@@ -112,14 +116,14 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 			match action:
 				"five_break":
 					index=int(d.breaks)
-					if index>=2: return fail(GameText.five_class("action.resolve.15"),"max")
-					if m.level<10*(index+1): return fail(GameText.five_class("action.resolve.16") % (10*(index+1)),"level")
+					if index>=Rules.book.breakthrough.levels.size(): return fail(GameText.five_class("action.resolve.15"),"max")
+					if m.level<int(Rules.book.breakthrough.levels[index]): return fail(GameText.five_class("action.resolve.16") % (int(Rules.book.breakthrough.levels[index])),"level")
 					var lock := fire_required(s, int(Rules.book.camp_progression.breakthrough_fire[index]))
 					if not lock.is_empty(): return lock
 					gold = int(Rules.book.breakthrough.gold[index])
 					materials.dust = int(Rules.book.breakthrough.dust[index])
 				"five_tech","five_ult":
-					if CoreSwitch.enabled(): return fail(GameText.five_class("pending.effect"), "pending")
+
 					var skill:=action.trim_prefix("five_")
 					index=int(d[skill])
 					if index>=5: return fail(GameText.five_class("action.resolve.17"),"max")
@@ -139,7 +143,9 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 				"five_guard":
 					if arg!="" and (not f.members.has(arg) or id==arg): return fail(GameText.five_class("action.resolve.22"))
 				"five_train":
-					if choice not in [0,1] or id in s.party or id in s.party_b or f.training.has(id) or f.training.size()>=mini(2,int(f.buildings.training)): return fail(GameText.five_class("action.resolve.23"))
+					if choice not in [0,1] or id in s.party or id in s.party_b or f.training.has(id) or f.training.size()>=int(Rules.book.camp_progression.training_slots[int(f.buildings.training)]): return fail(GameText.five_class("action.resolve.23"))
+					if int(f.buildings.training) >= 3 and choice == 0 and f.training.values().count(0) >= int(Rules.book.camp_progression.training_slots[int(f.buildings.training)]) - 1:
+						return fail(GameText.five_class("camp.reserve_b"), "training")
 				"five_untrain":
 					if not f.training.has(id): return fail(GameText.five_class("action.resolve.24"))
 				_: return fail(GameText.five_class("action.resolve.25"))
@@ -151,15 +157,17 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 		"five_first","five_buy","five_direct":
 			if d.is_empty():
 				var level := Rules.recruit_level(s.roster)
-				s.roster.append(Rules.member(id,level))
-				f.members[id]=Rules.development(level)
+				var recruit := Rules.member(id, 1)
+				s.roster.append(recruit)
+				f.members[id] = Rules.development(1)
+				Rules.add_xp(recruit, f.members[id], Rules.total_xp(level), int(s.camp))
 				s.codex.humans[s.slots[id].visual]={"recruited":true}
 			else: d.copies+=1
 			if id in f.shop and (action=="five_buy" or f.members[id].copies==9): f.shop[f.shop.find(id)]=""
 			if action=="five_first": f.first_used=true
 		"five_refresh":
 			Rules.roll_shop(s)
-			if gold==0: f.refresh_at=now+1800
+			if gold==0: f.refresh_at=(floori(now/86400.0)+1)*86400
 		"five_build":
 			f.buildings[id]+=1
 			if id == "fire":
@@ -168,7 +176,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 					if not model.member_expedition_locked(member.id):
 						Rules.add_xp(member, f.members[member.id], 0, int(s.camp))
 		"five_decor":
-			if id=="festival": f.festival_until=now+86400
+			if id=="festival": f.festival_until=now+604800
 			else:
 				if not f.has("decor"): f.decor={}
 				f.decor[id]=not f.decor.get(id,false)
@@ -209,7 +217,8 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 	var d: Dictionary=f.members[id]
 	var uid:=String(parts[2]) if parts.size()>2 else ""
 	var equipped:=String(d.items[slot])
-	var item: Dictionary=f.inventory.get(uid,{})
+	# Craft requests carry a style in the third field, never an inventory ID.
+	var item: Dictionary = {} if action in ["five_craft","five_gift"] else f.inventory.get(uid,{})
 	var q:=int(item.get("q",0))
 	var gold:=0
 	var wood:=0
@@ -219,17 +228,14 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 	var raw: String = Rules.book.materials.slots[slot]
 	var factor := int(Rules.book.materials.recipe_factor[raw])
 	var recipe: Dictionary = Rules.book.gear_recipe
-	if slot == "trinket" and CoreSwitch.enabled():
-		# Gifts also consume a unique stage reward. Free inventory management stays available.
-		var target_style := -1
-		match action:
-			"five_craft", "five_gift":
-				if uid.is_valid_int(): target_style = int(uid)
-			"five_upgrade": target_style = int(item.get("style", -1))
-			"five_enhance": target_style = int(f.inventory.get(equipped, {}).get("style", -1))
-		var supported_style := 2 if Rules.job(id) == "cleric" else 1
-		if target_style >= 0 and target_style != supported_style:
-			return fail(GameText.five_class("pending.effect"), "pending")
+	var level := int(model.member_by_id(id).level)
+	if slot == "trinket" and Rules.job(id) == "cleric" and preload("res://scripts/models/expedition/core_switch.gd").enabled():
+		var speed := action in ["five_craft","five_gift"] and uid == "1"
+		if action == "five_wear": speed = item.get("style", -1) == 1
+		if action == "five_style": speed = item.get("style", -1) == 0
+		if speed: return fail(GameText.five_class("pending.effect"), "priest_speed")
+	var payment := ""
+	var quantity := 0
 	match action:
 		"five_craft","five_gift":
 			if not uid.is_valid_int(): return fail(GameText.five_class("action.gear_action.2"))
@@ -250,9 +256,9 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 			if equipped=="": return fail(GameText.five_class("action.gear_action.6"))
 			var e:=int(d.enhance[slot])
 			if e>=2+2*int(f.inventory[equipped].q): return fail(GameText.five_class("action.gear_action.7"),"quality")
-			if e == 5:
-				var lock := fire_required(s, int(Rules.book.camp_progression.last_enhance_fire))
-				if not lock.is_empty(): return lock
+			var gate := int(Rules.book.enhance.levels[e])
+			if level < gate: return fail(GameText.five_class("action.resolve.16") % gate, "level")
+			if e == 5 and f.buildings.forge < 5: return fail(GameText.five_class("gear.forge_v"), "forge")
 			gold=int(Rules.book.enhance.gold[e])
 			materials[raw] = int(Rules.book.enhance.material[e]) * factor
 		_:
@@ -264,10 +270,24 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 					if equipped==uid or (slot=="weapon" and item.job!=Rules.job(id)): return fail(GameText.five_class("action.gear_action.10"))
 				"five_lock": pass
 				"five_salvage":
+					if item.get("gift",false): return fail(GameText.five_class("gear.gift"),"gift")
 					if item.get("locked",false): return fail(GameText.five_class("gear.locked"),"locked")
 					if owner!="": return fail(GameText.five_class("action.gear_action.11"))
+				"five_style":
+					if parts.size() != 4 or uid != equipped or q == 0 or (q == 2 and f.buildings.forge < 4):
+						return fail(GameText.five_class("gear.style_gate"), "forge")
+					payment = String(parts[3])
+					if payment == "gold":
+						gold = int(recipe.style[0])
+					else:
+						quantity = style_quantity(slot, payment)
+						if quantity == 0 or payment in s.get("inventory",{}).get("locked_items",[]) or int(s.get("inventory",{}).get("items",{}).get(payment,0)) < quantity:
+							return fail(GameText.five_class("gear.style_stock"), "stock")
 				"five_upgrade":
 					if q>=2 or f.buildings.forge<q+2: return fail(GameText.five_class("action.gear_action.12"))
+					if uid != equipped or int(d.enhance[slot]) < 2+2*q:
+						return fail(GameText.five_class("gear.required") % (2+2*q), "enhance")
+					if level < recipe.levels[q+1]: return fail(GameText.five_class("action.resolve.16") % int(recipe.levels[q+1]), "level")
 					gold = int(recipe.gold[q+1])
 					materials[raw] = int(recipe.material[q+1]) * factor
 				_: return fail(GameText.five_class("action.resolve.25"))
@@ -276,13 +296,27 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 	match action:
 		"five_craft","five_gift":
 			result.uid=Rules.new_item(f,slot,style,q,Rules.job(id))
-			if action=="five_gift": f.claimed.append(stage)
+			if action=="five_gift":
+				f.claimed.append(stage)
+				f.inventory[result.uid].gift = true
 		"five_remove": d.items[slot]=""
 		"five_enhance": d.enhance[slot]+=1
 		"five_wear": d.items[slot]=uid
+		"five_style":
+			if quantity > 0 and not Bag.remove_item(s, payment, quantity): return fail(GameText.five_class("gear.style_stock"), "stock")
+			item.style = (int(item.style) + 1) % (2 if slot == "weapon" else 3)
 		"five_upgrade": item.q+=1
 		"five_lock": item.locked=not item.get("locked",false)
 		"five_salvage":
-			Stock.add_material(s, raw, int(recipe.salvage[q]) * factor)
+			Stock.add_material(s, raw, Rules.salvage(item))
 			f.inventory.erase(uid)
 	return result
+
+static func style_quantity(slot: String, payment: String) -> int:
+	var recipe: Dictionary = Rules.book.gear_recipe
+	for i in recipe.regions.size():
+		if i % Rules.SLOTS.size() != Rules.SLOTS.find(slot): continue
+		var ids: Array = recipe.regions[i]
+		if payment == ids[0]: return int(recipe.style[1])
+		if payment == ids[1]: return int(recipe.style[2])
+	return 0

@@ -3,7 +3,11 @@
 
 [玩法导航](README.md) · [双队并行远征](battle/integration.md#双队编队与派遣) · [成就系统](ACHIEVEMENTS.md) · [营地天气与四季](CAMP_WEATHER.md) · [营地邻里与活态小人](CAMP_NPCS.md) · [历史推演归档](../../archive/docs/legacy_docs_20261128/docs/gameplay/GROWTH_SYSTEM.md)
 
-旧旅团沿用本页的角色槽位、等级、专精与觉醒规则。新旅团的角色、装备与营地消耗见[五职业养成设计](progression/design.md)。锻造坊、行囊与商铺的共用系统见下文。
+当前角色、装备和营地消耗见[五职业养成设计](progression/design.md)。本页保留旧版规则和共用经济。
+
+首次载入、导入或恢复旧旅团时，游戏先生成 `expedition_v1.json.before-progression-*.json`，再启用五职业养成。只读或写入失败时保留原档。迁移备份独立于重置备份。
+
+按原立绘优先分配角色，保留等级、两队、站位、铭文归属及资源。没有对应立绘时优先匹配原职业，旧第六职业优先归入坦克。新职业不兼容的专精留在备份。旧装备进度按原上限的比例折入武器强化，向上取整，最高 +6。营火按现有上限折算，至少容纳原有队伍。
 
 扩建、营地产出、招募、修习与强化的配置由 [game_balance.json](../../data/game_balance.json) 的 `economy` 表维护。动态资格、扣费顺序与价格取整由各业务模块执行。
 

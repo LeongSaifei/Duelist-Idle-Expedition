@@ -8,6 +8,7 @@ const WRITE_LOCK := ".write-lock"
 
 ## 重置前保留的备份格式：`<存档名>.before-reset-<Unix 秒>-<同秒序号>.json`
 const RESET_PREFIX := ".before-reset-"
+const PROGRESSION_PREFIX := ".before-progression-"
 var path: String
 var warning := ""
 var writable := true
@@ -22,23 +23,27 @@ func _init(save_path := DEFAULT_PATH, logger: GameLogger = null) -> void:
 	_expected_primary = _read_bytes(path)
 	_logger = logger
 
-func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
+func replace_with_backup(previous: Dictionary, initial: Dictionary, progression := false) -> Error:
 	var checked := _begin_write(initial)
 	if checked != OK:
 		if warning.is_empty():
 			warning = GameText.settings_ui("save_store.replace_with_backup.warning_3")
 		return checked
-	var result := _replace_locked(previous, initial)
+	var result := _replace_locked(previous, initial, progression)
 	_release_write_lock()
 	return result
 
 
-func _replace_locked(previous: Dictionary, initial: Dictionary) -> Error:
+func _replace_locked(previous: Dictionary, initial: Dictionary, progression: bool) -> Error:
 	var now := int(Time.get_unix_time_from_system())
-	var backups := _reset_backups(now)
+	var backups: Array[Dictionary] = []
+	if not progression: backups = _reset_backups(now)
 	var latest := backups[0] if not backups.is_empty() else {}
 	var sequence := int(latest.get("sequence", -1)) + 1
-	var backup = get_script().new(path + RESET_PREFIX + "%d-%d.json" % [now, sequence])
+	var prefix := path + (PROGRESSION_PREFIX if progression else RESET_PREFIX)
+	while FileAccess.file_exists(prefix + "%d-%d.json" % [now, sequence]):
+		sequence += 1
+	var backup = get_script().new(prefix + "%d-%d.json" % [now, sequence])
 	var result: Error = backup.write(previous)
 	if result != OK:
 		last_write_phase = "reset_backup"

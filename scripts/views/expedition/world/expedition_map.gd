@@ -460,7 +460,7 @@ func is_route_moving() -> bool:
 	)
 
 func _pointer_over_map(at: Vector2) -> bool:
-	if not get_global_rect().has_point(at):
+	if not is_inside_tree() or not get_global_rect().has_point(at):
 		return false
 	var hovered := get_viewport().gui_get_hovered_control()
 	if hovered == null or hovered == self:

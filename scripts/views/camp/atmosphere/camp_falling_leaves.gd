@@ -4,6 +4,7 @@ const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.g
 const CELLS := 120
 const PILE_CAPACITY := 32
 const CELL_PIXELS := 10
+const PILE_HEIGHT := 16
 class Leaf:
 	var tree: Control
 	var offset: Vector2
@@ -42,7 +43,10 @@ func _ready() -> void:
 	piles.resize(CELLS)
 	pigments.resize(CELLS * PILE_CAPACITY)
 	pile_peaks.resize(CELLS)
-	ground_image = Image.create_empty(CELLS * CELL_PIXELS, roundi(ground.size.y), false, Image.FORMAT_RGBA8)
+	# Exported windows may not have laid out the bottom-anchored strip yet.
+	ground.custom_minimum_size.y = PILE_HEIGHT
+	var height := maxi(PILE_HEIGHT, roundi(ground.size.y))
+	ground_image = Image.create_empty(CELLS * CELL_PIXELS, height, false, Image.FORMAT_RGBA8)
 	ground.texture = ImageTexture.create_from_image(ground_image)
 	MotionGuard.bind(self, _sync_processing)
 
@@ -155,7 +159,7 @@ func _pile_surface(cell: int) -> float:
 	return _ground_y(cell) - floorf(sqrt(float(piles[cell])))
 
 func _ground_y(cell: int) -> float:
-	var h := float(ground_image.get_height()) if ground_image != null else 16.0
+	var h := float(ground_image.get_height()) if ground_image != null else float(PILE_HEIGHT)
 	var top := ground.position.y if ground != null else 95.0
 	return top + h - 3.5 + 2.0 * sin(cell * 0.29)
 

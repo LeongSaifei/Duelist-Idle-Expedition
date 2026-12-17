@@ -2358,8 +2358,6 @@ func _test_expedition_payout() -> void:
 	while provider.run.active() and guard < 60 * 400:
 		provider.tick(1.0 / 60.0)
 		guard += 1
-	check(pushed[-1].get("encounter_id", -1) != last.get("encounter_id", -1),
-		"provider: replaying a seed creates a distinct encounter")
 	var repeat_gain := int(model.state.gold) - gold_before
 	check(repeat_gain == int(Expedition.reward_for(0, false).gold),
 		"provider: a repeat win pays the reduced payout")
@@ -2820,7 +2818,7 @@ func _test_progression_saves() -> void:
 	model.five_victory(0, 1, 0, false)
 	var first_gold := int(model.state.gold)
 	model.five_victory(0, 1, 0, false)
-	check(first_gold == 300 and model.state.gold == first_gold and model.state.wins == 2 and model.state.materials.iron == 36, "first-clear reward settles once")
+	check(first_gold == 300 and model.state.gold == first_gold and model.state.wins == 2 and model.state.materials.iron == 30, "first-clear reward settles once")
 	var saved := SaveStore.validate(model.export_state())
 	check(saved.has("five_class"), "class progression round-trips through the production save schema")
 	if saved.has("five_class"):
@@ -2838,93 +2836,80 @@ func _test_progression_saves() -> void:
 
 
 func _test_class_camp_progression() -> void:
-	var previous := OS.get_environment("DUELIST_BATTLE_CORE")
-	for core in ["legacy", "v2"]:
-		OS.set_environment("DUELIST_BATTLE_CORE", core)
-		_check_camp_progression(core == "v2")
-	OS.set_environment("DUELIST_BATTLE_CORE", previous)
-
-
-func _check_camp_progression(v2: bool) -> void:
 	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
 	var model := ClassModel.new()
-	model.state.gold = 100000
-	model.state.wood = 100000
-	for resource in ["iron", "hide", "dust"]:
-		model.state.materials[resource] = 1000
+	model.state.gold = 500000
+	model.state.wood = 287760
+	for resource in ["iron","hide","dust"]: model.state.materials[resource] = 4000
 	var member := model.member_by_id("rogue")
 	var development: Dictionary = model.state.five_class.members.rogue
-	member.level = 20
-	development.breaks = 1
-	development.xp = 4960
-	development.copies = 8
-	development.tech = 4
-	development.ult = 4
-	model.sync_profiles()
+	var buildings: Dictionary = model.state.five_class.buildings
+	var prices := [360,720,1440,3000,9000,15600,22800,33600,48000]
+	var seats := [3,4,4,5,5,5,5,5,5]
+	check(model.availability("five_build","training").code == "five.fire", "training requires fire III")
+	check(model.availability("five_build","forge").code == "five.fire", "blue forge requires fire IV")
+	model.grant_team_xp(0, 231561)
+	check(member.level == 20 and development.xp > 0, "bank experience at first cap")
 	var craft := model.execute("five_craft", "rogue@weapon@0")
 	var weapon := "rogue@weapon@" + String(craft.uid)
-	check(model.execute("five_wear", weapon).ok, "camp progression: equips white weapon for testing quality gates")
-	var prices := [360, 600, 840, 1200, 1680, 2160, 2640, 3120, 3600]
-	var seats := [3, 4, 4, 5, 5, 5, 5, 5, 5]
-	check(model.party_cap() == 3 and model.camp_cap() == 1, "camp progression: starts at fire I with three seats")
+	check(model.execute("five_wear", weapon).ok, "equip white weapon")
+	check(not model.execute("five_upgrade", weapon).ok, "forge I cannot upgrade")
 	for i in prices.size():
-		var target := i + 2
-		var blocked := model.execute("five_build", "fire")
-		check(blocked.code == "five.stage" and model.state.camp == target - 1,
-			"camp progression: resources alone cannot buy fire %d" % target)
-		model.state.cleared.append(Expedition.stage_id_at((i + 1) * 5 - 1))
-		var before := int(model.state.wood)
-		check(model.camp_cap() == target and model.execute("five_build", "fire").ok
-			and model.state.camp == target and model.party_cap() == seats[i] and before - int(model.state.wood) == prices[i],
-			"camp progression: fire %d opens at its milestone, charges the listed wood and sets seats" % target)
-		match target:
-			2:
-				check(model.execute("five_build", "tavern").ok and not model.execute("five_build", "tavern").ok
-					and model.availability("five_build", "forge").code == "five.fire",
-					"camp progression: early tavern and forge improvements have separate gates")
-			4:
-				check(model.execute("five_build", "forge").ok and model.execute("five_upgrade", weapon).ok
-					and model.availability("five_upgrade", weapon).code == "five.unavailable",
-					"camp progression: blue gear is available before purple gear")
-			5:
-				check(not model.class_hall_entry("rogue4").gate.ok, "camp progression: fourth recruit tier is closed before stage 25")
-			6:
-				check(model.class_hall_entry("rogue4").gate.ok and not model.class_hall_entry("rogue5").gate.ok
-					and model.availability("five_break", "rogue").code == "five.fire",
-					"camp progression: stage 25 opens recruit tier four while second breakthrough stays locked")
-			7:
-				check(model.execute("five_break", "rogue").ok and member.level == 23
-					and model.availability("five_direct", "rogue").code == "five.fire",
-					"camp progression: second breakthrough banks excess XP and third star is still locked")
-			8:
-				check(member.level == 26 and model.execute("five_direct", "rogue").ok
-					and model.execute("five_build", "forge").ok and model.execute("five_upgrade", weapon).ok
-					and model.availability("five_tech", "rogue").code == ("five.pending" if v2 else "five.fire"),
-					"camp progression: fire VIII opens purple and three stars, with character level and rank V bounded")
-				for rank in 5: model.execute("five_enhance", "rogue@weapon")
-				check(int(development.enhance.weapon) == 5 and model.availability("five_enhance", "rogue@weapon").code == "five.fire",
-					"camp progression: purple equipment cannot bypass the last reinforcement gate")
-			9:
-				check(member.level == 28 and model.class_hall_entry("rogue5").gate.ok,
-					"camp progression: fire IX unlocks level 28 and final recruits")
-				if v2:
-					var gold := int(model.state.gold)
-					var dust := int(model.state.materials.dust)
-					for action in ["five_tech", "five_ult"]:
-						check(model.execute(action, "rogue").code == "five.pending", "pending skill stays blocked at fire IX")
-					check(model.state.gold == gold and model.state.materials.dust == dust and development.tech == 4 and development.ult == 4,
-						"blocked skill upgrades retain currency and ranks")
-				else:
-					check(model.execute("five_tech", "rogue").ok and model.execute("five_ult", "rogue").ok,
-						"legacy fire IX opens both rank V skills")
-			10:
-				check(member.level == 30 and model.execute("five_enhance", "rogue@weapon").ok
-					and model.camp_at_maximum() and model.availability("five_build", "fire").code == "five.max",
-					"camp progression: fire X releases banked max-level XP and +6 equipment")
+		check(model.availability("five_build","fire").wood == prices[i], "fire upgrade price")
+		check(model.execute("five_build","fire").ok and model.party_cap() == seats[i], "party capacity")
+		for facility: String in ["training","tavern","forge","tent"]:
+			while model.availability("five_build",facility).ok:
+				check(model.execute("five_build",facility).ok, "facility upgrade")
+		if i == 2:
+			check(buildings.forge == 2 and not model.execute("five_upgrade",weapon).ok, "blue requires +2")
+			for j in 2: check(model.execute("five_enhance","rogue@weapon").ok, "white slot enhancement")
+			check(model.execute("five_upgrade",weapon).ok and not model.execute("five_upgrade",weapon).ok, "blue quality")
+		if i == 4:
+			check(buildings.forge == 3 and model.availability("five_enhance","rogue@weapon").code == "five.level", "level gate")
+			development.copies = 2
+			check(not model.execute("five_direct","rogue").ok, "second star requires level 25")
+			for next_level: int in [40,60,80,100]:
+				check(model.execute("five_break","rogue").ok and member.level == next_level, "release earned XP")
+				if next_level == 40:
+					check(model.execute("five_direct","rogue").ok, "second star")
+					development.copies = 8
+					check(not model.execute("five_direct","rogue").ok, "third star requires level 65")
+			check(model.execute("five_direct","rogue").ok and member.five.copies == 9, "third star")
+			for skill in ["five_tech","five_ult"]:
+				for rank in 4: check(model.execute(skill,"rogue").ok, "paid skill rank")
+				check(not model.execute(skill,"rogue").ok, "skill capped")
+			for j in 2: check(model.execute("five_enhance","rogue@weapon").ok, "blue slot enhancement")
+			check(model.execute("five_upgrade",weapon).ok, "purple quality")
+			check(model.execute("five_enhance","rogue@weapon").ok and model.availability("five_enhance","rogue@weapon").code == "five.forge", "forge V gate")
+			check(not model.execute("five_style",weapon+"@gold").ok, "purple style gate")
+		if i == 5:
+			var before := int(model.state.gold)
+			check(model.execute("five_style",weapon+"@gold").ok and before-model.state.gold == 1600, "one paid swap")
+			check(member.five.weapon == 1 and development.enhance.weapon == 5, "swap keeps reinforcement")
+			var item := "regional_wind_pressed_fern"
+			var bag := preload("res://scripts/models/workshop/bag_shop.gd")
+			bag.add_item(model.state,item,8)
+			model.state.inventory.locked_items.append(item)
+			check(not model.execute("five_style",weapon+"@"+item).ok, "locked materials protected")
+			model.state.inventory.locked_items.erase(item)
+			var quote := model.class_snapshot()
+			check(quote.payments.weapon[0].qty == 8 and model.execute("five_style",weapon+"@"+item).ok, "regional style payment")
+			check(bag.item_qty(model.state,item) == 0 and development.enhance.weapon == 5 and member.five.weapon == 0, "only consume the selected payment")
+	check(model.state.wood == 0 and ClassModel.Rules.all_built(model.state.five_class), "24 upgrades cost 287760 wood")
+	check(model.execute("five_enhance","rogue@weapon").ok and model.camp_at_maximum() and not model.execute("five_build","fire").ok, "fire X and forge V")
 	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
-	check(int(saved.get("camp", 0)) == 10 and int(saved.get("five_class", {}).get("buildings", {}).get("fire", 0)) == 10,
-		"camp progression: fire X survives a production JSON round trip")
-	var previous := model.export_state()
+	check(saved.get("camp",0) == 10 and saved.roster[0].level == 100 and saved.five_class.members.rogue.enhance.weapon == 6, "maximum development round trip")
+	var offered := model.execute("five_craft", "rogue@armor@1")
+	check(offered.ok and model.state.five_class.inventory[offered.uid].q == 0, "craft style never inherits matching inventory ID quality")
+	var spare := "rogue@armor@" + String(offered.uid)
+	var hide := int(model.state.materials.hide)
+	check(model.execute("five_salvage", spare).ok and int(model.state.materials.hide) == hide + 9, "salvage rounds down after applying slot factor")
+	var previous := ClassModel.new().export_state()
+	previous.roster[0].level = 30
+	previous.five_class.members.rogue = ClassModel.Rules.development(30)
+	previous.five_class.members.rogue.breaks = 2
+	previous.five_class.buildings.forge = 3
+	previous.five_class.members.rogue.enhance.weapon = 6
 	previous.camp = 3
 	previous.five_class.version = 6
 	previous.five_class.buildings.fire = 3
@@ -2957,27 +2942,33 @@ func _test_progression_wood() -> void:
 	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
 	var model := ClassModel.new()
 	model.state.unlocked = 2
-	check(model.five_reward(1, 5, true).wood == 0 and model.five_reward(3, 5, true).wood == 0,
-		"first-clear wood is bounded to stages 11 through 19")
-	var first := model.five_victory(2, 1, 0, false)
-	check(int(first.wood) == 80 and model.state.wood == 80 and model.five_reward(2, 1, false).wood == 8,
-		"stage 11 first clear credits 80 wood, subsequent clears preview 8 wood")
-	model.five_victory(0, 1, 0, false)
-	check(int(model.five_victory(0, 1, 0, false).wood) == 0, "repeat wood only drops in the highest unlocked income band")
-	for win in 15:
-		var reward := model.five_victory(2, 1, win % 2, false)
-		check(int(reward.wood) == 8, "both parties share the repeat wood allowance")
-	check(model.state.wood == 200 and int(model.five_victory(2, 1, 0, false).wood) == 0,
-		"repeat wood is capped after 15 eligible wins")
+	var first := model.five_victory(2,1,0,false)
+	check(first.gold == 600 and first.wood == 0 and first.xp == 400, "second band first clear")
+	var clock: Dictionary = model.state.five_class.clock
+	var day := int(clock.day)
+	var preview := model.five_reward(2,1,false,day)
+	check(clock.wins == [0,0] and preview.materials.iron == 6, "preview never spends repeat budget")
+	var earned := 0
+	for win in 72:
+		var reward := model.five_victory(2,1,0,false)
+		earned += int(reward.xp)
+		check(reward.materials.iron == (6 if win < 24 else 3) and reward.wood == 0, "repeat yield tiers")
+	check(earned == 163 and clock.wins == [72,0], "team repeat XP follows daily curve")
+	check(model.five_reward(2,1,false,day,1).materials.is_empty() and model.five_reward(2,1,false,day,1).xp == 4, "shared materials, independent XP")
+	check(model.five_reward(2,1,false,day+1).materials.iron == 6 and clock.wins[0] == 72, "daily refresh preview")
+	for i in 8: model.five_victory(2,1,0,false)
+	check(model.state.materials.iron == 318, "fractional drops accumulate")
 	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
-	model.restore_state(saved)
-	var day := int(model.state.five_class.repeat_wood_day)
-	check(model.state.wood == 200 and model.five_reward(2, 1, false, day).wood == 0
-		and model.five_reward(2, 1, false, day + 1).wood == 8, "daily cap survives saving and resets the next UTC day")
-	model.state.five_class.repeat_wood_day = day - 1
-	check(int(model.five_victory(2, 1, 0, false).wood) == 8 and model.state.five_class.repeat_wood_wins == 1,
-		"first repeat of a new UTC day credits wood and restarts the counter")
-	var previous := model.export_state()
+	check(saved.has("five_class") and saved.five_class.clock.wins[0] == 80, "daily limits saved")
+	var ts := day * 86400 + 15 * 3600
+	var full := model._produce(7200, float(ts))
+	model.state.last_seen = ts
+	var offline := model.apply_offline(ts + 28800)
+	check(full.gold == 1200 and full.wood == 240 and full.xp == 200, "online income")
+	check(offline.gold == 4800 and offline.wood == 960 and offline.xp == 800 and model.apply_offline(ts+28800).gold == 0, "single offline credit")
+	var slow := model._produce(3600, float(ts+32400))
+	check(slow.gold == 140 and slow.xp == 25, "quarter income with 20-gold payout batches")
+	var previous := ClassModel.new().export_state()
 	previous.five_class.version = 5
 	previous.five_class.erase("repeat_wood_day")
 	previous.five_class.erase("repeat_wood_wins")

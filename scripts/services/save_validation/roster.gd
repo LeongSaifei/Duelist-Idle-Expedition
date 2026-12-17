@@ -42,7 +42,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		var archetype := String(member.get("archetype", member.id))
 		if Data.hero(archetype).is_empty():
 			return false
-		if not Format.whole(member.get("level"), 1, Data.MAX_LEVEL) or not Format.whole(member.get("gear"), 0, Data.MAX_GEAR):
+		if not Format.whole(member.get("level"), 1, Classes.book.xp.size() + 1 if expanded else Data.MAX_LEVEL) or not Format.whole(member.get("gear"), 0, Data.MAX_GEAR):
 			return false
 		if not member.get("broken", false) is bool or not member.get("awakened", false) is bool:
 			return false
@@ -88,7 +88,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	# 形状不对就整份丢掉重roll（天赋是体验向的，不值得让存档因此报废）。
 	var talents: Dictionary = {}
 	if source.get("talents") is Dictionary:
-		for slot_id in Data.SLOTS:
+		for slot_id in allowed:
 			var key := String(slot_id)
 			var entry: Variant = source.talents.get(key, null)
 			if not entry is Dictionary:

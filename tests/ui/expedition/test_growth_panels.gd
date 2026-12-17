@@ -788,9 +788,6 @@ func check_class_growth(check: Callable) -> void:
 	var d: Dictionary = f.members.rogue
 	model.grant_team_xp(0, 100000)
 	check.call(d.tech == 1 and d.ult == 1, "growth: free skill unlocks")
-	if not model.class_snapshot().core_enabled:
-		check.call(model.execute("five_tech", "rogue").ok, "growth: legacy upgrades")
-		return
 	d.tech = 2
 	d.spent.tech = 100
 	d.paths = [1, 0]
@@ -803,16 +800,12 @@ func check_class_growth(check: Callable) -> void:
 	check.call(d.tech == 2 and d.spent.tech == 100 and d.paths == [1, 0] and d.enhance.trinket == 1,
 		"growth: retain paid skills, paths and enhancement on restore")
 	var before: Dictionary = model.state.duplicate(true)
-	for pair: Array in [
-		["five_tech", "rogue"], ["five_ult", "rogue"],
-		["five_craft", "rogue@trinket@2"], ["five_gift", "rogue@trinket@0@5"],
-		["five_upgrade", "rogue@trinket@" + uid], ["five_enhance", "rogue@trinket"],
-		["five_craft", "cleric@trinket@1"],
-	]:
-		check.call(model.availability(pair[0], pair[1]).code == "five.pending", "growth: disabled " + pair[0])
-		check.call(not model.execute(pair[0], pair[1]).ok, "growth: reject " + pair[0])
+	for pair: Array in [["five_tech","rogue"],["five_gift","rogue@trinket@0@5"],["five_upgrade","rogue@trinket@"+uid]]:
+		check.call(not model.availability(pair[0],pair[1]).ok and not model.execute(pair[0],pair[1]).ok, "growth: earned gates " + pair[0])
 	check.call(model.state == before, "growth: no side effects on refused purchases")
 	check.call(model.execute("five_refund", "rogue@tech").ok and d.tech == 1 and model.state.gold == 10080, "growth: explicit refund")
+	for pair: Array in [["five_tech","rogue"],["five_ult","rogue"],["five_craft","rogue@trinket@2"]]:
+		check.call(model.availability(pair[0],pair[1]).ok and model.execute(pair[0],pair[1]).ok, "growth: enabled " + pair[0])
 	for slot: String in ["weapon", "armor", "trinket"]:
 		var target := "rogue@" + slot
 		var made: Dictionary = model.execute("five_craft", target + "@1")
@@ -825,8 +818,24 @@ func check_class_growth(check: Callable) -> void:
 	var current: Dictionary = model.state.roster[0].five
 	check.call(current.atk > base.atk and current.hp > base.hp and current.def > base.def and current.interval < base.interval,
 		"growth: retain attack, health, armor and speed bonuses")
+	if model.class_snapshot().core_enabled:
+		check.call(not model.availability("five_craft","cleric@trinket@1").ok, "growth: fixed healing rate")
 	var aid: Dictionary = model.execute("five_craft", "cleric@trinket@2")
 	check.call(aid.ok, "growth: priest can craft healing trinket")
 	if aid.ok:
 		check.call(model.execute("five_wear", "cleric@trinket@" + aid.uid).ok, "growth: equip healing trinket")
 		check.call(model.execute("five_enhance", "cleric@trinket").ok, "growth: enhance healing trinket")
+
+	const Sheet = preload("res://scripts/views/residence/five_class_character_sheet.gd")
+	var library := preload("res://scripts/views/shared/characters/character_library.gd").new()
+	for level: int in [30, 100]:
+		var root := VBoxContainer.new()
+		var page := Sheet.new()
+		var member := model.member_by_id("rogue")
+		member.level = level
+		d.breaks = 1 if level == 30 else 4
+		model.sync_profiles()
+		page.build(root, "rogue", member.five, model.class_catalog(), model, library, true)
+		var bars := root.find_children("*", "ProgressBar", true, false)
+		check.call(bars.size() == 1 and bars[0].max_value == (1419 if level == 30 else 1), "growth: XP bar " + str(level))
+		root.free()

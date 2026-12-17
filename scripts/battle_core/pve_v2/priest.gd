@@ -89,7 +89,7 @@ static func _nearest_reachable(sim: RefCounted, unit: Dictionary, candidates: Ar
 
 # Shared outgoing/incoming modifiers for direct healing and future shields.
 static func aid_multiplier(source: Dictionary, target: Dictionary) -> float:
-	var given := int(source.get("aid_given_pct", 0))
+	var given := float(source.get("aid_given_pct", 0))
 	var received := int(target.get("aid_received_pct", 0)) if source.id != target.id else 0
 	return float((100 + given) * (100 + received)) / 10000.0
 

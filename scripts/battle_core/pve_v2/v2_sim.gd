@@ -912,6 +912,11 @@ func _damage_amount(entry: Dictionary, target: Dictionary) -> float:
 	if entry.kind != "share":
 		amount *= float(source.get("power_factor", 1.0))
 		if class_combat != null:
+			if entry.kind in ["arrow", "melee", "fireball"] and source.has("energy"):
+				var release := int(entry.get("release_tick", _tick))
+				if source.get("last_energy_release", -2) != release:
+					source["last_energy_release"] = release
+					effects.gain(source, float(source.get("release_energy", 0)))
 			var scaled := entry.duplicate()
 			scaled.amount = amount
 			amount = class_combat.mitigate(scaled, target)
@@ -963,7 +968,7 @@ func _resolve_recovery(tick: int) -> void:
 		if patient.is_empty() or unit.hp * patient.max_hp < patient.hp * unit.max_hp:
 			patient = unit
 	if not patient.is_empty():
-		_recover(patient, 2 + 2 * _tent_level, tick, "camp_tent")
+		_recover(patient, int(HeroKits.CATALOG.data.camp_progression.tent_pct[_tent_level]), tick, "camp_tent")
 
 
 func _apply_direct_damage(pending: Array, tick: int) -> void:
@@ -1022,7 +1027,7 @@ func _emit(tick: int, event_type: String, data: Dictionary) -> Dictionary:
 	if _expedition:
 		if event_type == "damage":
 			data["lethal"] = float(_units_by_id[data.target_id].hp) <= 0.0
-		elif event_type == "attack" or (event_type == "heal" and data.get("kind") == Priest.HEAL_KIND):
+		elif event_type == "heal" and data.get("kind") == Priest.HEAL_KIND and data.amount > 0:
 			var actor: Dictionary = _units_by_id[data.source_id]
 			effects.gain(actor, float(actor.get("release_energy", 0)))
 		if event_type == "attack":

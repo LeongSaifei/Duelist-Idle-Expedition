@@ -82,7 +82,7 @@ func build(parent: Control, id: String, profile: Dictionary, catalog: Dictionary
 		bar.show_percentage = false
 
 
-		var maxed := int(profile.level) == 30
+		var maxed: bool = int(profile.level) > catalog.xp.size()
 		bar.max_value = 1 if maxed else int(catalog.xp[int(profile.level) - 1])
 		bar.value = bar.max_value if maxed else mini(int(profile.xp), int(bar.max_value))
 		label(progress, GameText.five_class("panel.member.1") if maxed else GameText.five_class("panel.member.2") % [profile.xp, int(bar.max_value)], &"caption", 13, UI.MUTED)
@@ -223,7 +223,7 @@ func skills(hero: Dictionary, profile: Dictionary, selected: String, callback: C
 	detail.add_child(lines)
 	UI.set_spacing(lines, 3)
 	var rank := int(profile.get(selected, 0))
-	var unlock: int = {"basic":1, "tech":2, "ult":4, "passive":11}[selected]
+	var unlock: int = {"basic":1, "tech":2, "ult":4, "passive":12}[selected]
 	var state := ""
 	if int(profile.level) < unlock: state = GameText.five_class("skill.unlock") % CopyFormat.level(unlock)
 	elif selected in ["tech", "ult"] and rank > 0: state = TIERS[rank - 1]

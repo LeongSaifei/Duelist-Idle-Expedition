@@ -157,7 +157,16 @@ func sync_showcase(dock_screen := -1) -> void:
 func _update_window(window: Window, desired: Rect2i, bounds: Rect2i, scale: float, reset: bool, screen: int, canvas_size := Vector2i.ZERO) -> void:
 	var signature := [bounds, scale, screen, desired.size, canvas_size]
 	if not reset and signatures.get(window, []) == signature:
-		return
+		# A delayed native resize can restore the tiny boot size after layout.
+		# Only correct the camp, allowing for one pixel of monitor rounding.
+		if window != dock or compact or concealed or Engine.is_embedded_in_editor():
+			return
+		# Headless windows have no OS state and always report MODE_MINIMIZED.
+		if DisplayServer.get_name() != "headless" and dock.mode != Window.MODE_WINDOWED:
+			return
+		var drift := (dock.size - desired.size).abs()
+		if drift.x <= 1 and drift.y <= 1:
+			return
 	var first := not signatures.has(window)
 	signatures[window] = signature
 	applying = true
