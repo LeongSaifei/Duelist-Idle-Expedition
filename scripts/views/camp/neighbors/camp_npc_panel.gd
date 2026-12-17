@@ -249,8 +249,8 @@ func attention_neighbor_ids() -> Array[String]:
 		var info: Dictionary = by_id.get(id, {})
 		if info.is_empty() or not bool(info.get("unlocked", false)):
 			continue
-		var has_wish := bool(info.get("has_wish", false)) and not bool(info.get("wish_done_today", false))
-		var has_favor := bool(info.get("favor_available", false)) and not bool(info.get("favor_done_today", false))
+		var has_wish := bool(info.get("wish_pending", false))
+		var has_favor := bool(info.get("favor_pending", false))
 		var has_ks := bool(info.get("keepsake_claimable", false))
 		var has_spouse_gift := bool(info.get("spouse_gift_ready", false))
 		var has_marry := bool(info.get("can_marry", false))

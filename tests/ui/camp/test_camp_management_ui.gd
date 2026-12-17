@@ -739,6 +739,73 @@ func run() -> void:
    if br.size.x <= 0.0 or br.size.y <= 0.0 or not canvas_bounds.encloses(br):
     bad_buttons.append("%s:%s" % [cur.name, br])
  check(bad_buttons.is_empty(), "1120x700 geometry invariant: all visible main-hall interactive buttons fit cleanly inside canvas (%s)" % [bad_buttons])
+ # 20) Batch F regressions (#53 camp shortcuts/overlays/post-recruit/store slip, #56 almanac forecast/blessing/festival birthday)
+ page.open_drawer("", true); await settle()
+ page.welcome_ceremony.set_motion_enabled(true)
+ page.welcome_ceremony.start_ceremony(6, {}, {})
+ page.welcome_ceremony.elapsed = 0.0
+ page.welcome_ceremony._layout_ceremony()
+ check(page.welcome_ceremony.is_active and page.welcome_ceremony._card_rect.end.y <= 700.0,
+  "batch F #53: CampWelcomeCeremony card stays within 700px viewport at initial slide elapsed=0 (end.y=%.1f)" % [page.welcome_ceremony._card_rect.end.y])
+ var ev53_q := InputEventKey.new(); ev53_q.keycode = KEY_Q; ev53_q.pressed = true
+ var ev53_w := InputEventKey.new(); ev53_w.keycode = KEY_W; ev53_w.pressed = true
+ check(page.handle_shortcut(ev53_q, game.management_window) and page.handle_shortcut(ev53_w, game.management_window) and page.active_drawer.is_empty() and page.welcome_ceremony.is_active,
+  "batch F #53: shortcuts cannot bypass active CampWelcomeCeremony")
+ page.open_drawer("store", true); await settle()
+ check(not page.welcome_ceremony.is_active,
+  "batch F #53: switching into a room dismisses active CampWelcomeCeremony instead of only hiding it")
+ page._on_shelf_selected("iron"); await process_frame
+ check(page.is_store_bay_slip_open(), "batch F #53: selecting iron bay opens store bay slip")
+ page.open_store_focus("wood", true); await process_frame
+ check(not page.is_store_bay_slip_open(),
+  "batch F #53: open_store_focus while already in store dismisses stale StoreBayActionSlip")
+ var sh_ids53: Array[String] = page.storehouse_neighbors.active_npc_ids()
+ if not sh_ids53.is_empty():
+  page.storehouse_neighbors.open_quick_menu_for(sh_ids53[0])
+  check(page.storehouse_neighbors.quick_menu.is_open, "batch F #53: storehouse neighbor QuickMenu opens before room switch")
+ page.open_drawer("visitors", true); await settle()
+ check(not page.storehouse_neighbors.quick_menu.is_open,
+  "batch F #53: switching rooms dismisses neighbor QuickMenu/DilemmaTray cleanly")
+ page._show_post_recruit_bar("test_hero_53", "测试侠客"); await process_frame
+ var top_bar_bottom53: float = page.room_top_bar.position.y + maxf(51.0, page.room_top_bar.size.y)
+ check(page.post_recruit_bar.visible and page.post_recruit_bar.position.y >= top_bar_bottom53,
+  "batch F #53: PostRecruitShortcut sits cleanly below RoomTopBar without overlap (y=%.1f >= %.1f)" % [page.post_recruit_bar.position.y, top_bar_bottom53])
+ page.open_drawer("neighbors", true); await settle()
+ page.neighbors_panel.select_npc("innkeeper_osuzu", false); await process_frame
+ var prev_sel53: String = page.neighbors_panel.selected_npc_id
+ page.neighbors_panel.date_tray.open_for("innkeeper_osuzu"); await process_frame
+ var ev53_r := InputEventKey.new(); ev53_r.keycode = KEY_RIGHT; ev53_r.pressed = true
+ page.handle_shortcut(ev53_r, game.management_window)
+ check(page.neighbors_panel.date_tray.is_open and page.neighbors_panel.selected_npc_id == prev_sel53 and page.active_drawer == "neighbors",
+  "batch F #53: Right/Left shortcuts do not step neighbors behind open DateTray")
+ page.neighbors_panel.date_tray.close_tray()
+ page.neighbors_panel.wedding_ceremony.begin_wedding("innkeeper_osuzu", "伴侣测试"); await process_frame
+ page.handle_shortcut(ev53_r, game.management_window)
+ check(page.neighbors_panel.wedding_ceremony.is_active and page.neighbors_panel.selected_npc_id == prev_sel53,
+  "batch F #53: Right/Left shortcuts do not step neighbors behind active WeddingCeremony")
+ page.neighbors_panel.wedding_ceremony.dismiss()
+
+ var AlmChrome56 = preload("res://scripts/views/camp/almanac/almanac_chrome.gd")
+ var AlmSheet56 = preload("res://scripts/views/camp/almanac/almanac_day_sheet.gd")
+ var Typo56 = preload("res://scripts/views/shared/widgets/typography.gd")
+ var fc_col_ok := true
+ for w56 in ["赤霞雷暴", "雷阵雨", "太阳雨", "暴风雪"]:
+  var lay56: Dictionary = AlmChrome56.ForecastDayRow.weather_column_layout(String(w56), Typo56.BODY, true, true)
+  if float(lay56.prayer_x) < float(lay56.name_end_x) + 3.0 or float(lay56.moon_x) < float(lay56.prayer_x) + 15.0 or float(lay56.moon_x) + 10.0 > 252.0:
+   fc_col_ok = false
+ check(fc_col_ok, "batch F #56: Almanac forecast weather names stay clear of teru_bozu and moon icons")
+ game._navigate("almanac"); await settle()
+ var alm_p = game.pages.get("almanac")
+ check(alm_p != null and alm_p.sheet_blessing_label.autowrap_mode != TextServer.AUTOWRAP_OFF,
+  "batch F #56: Almanac DaySheet sheet_blessing_label wraps long climate blessing + birthday text")
+ var bdot56: Vector2 = AlmSheet56.birthday_dot_position(Vector2(106.0, 92.0), {
+  "day_num": 15, "is_today": true, "is_today_festival": true,
+  "occasion_name": "花见", "is_key_moon": false, "prayer_active": false,
+ })
+ var fest_w56: float = Typo56.text_width(Typo56.DISPLAY, "花见", 15) if Typo56.DISPLAY != null else 30.0
+ var fest_text_r56 := Rect2(12.0, 10.0, fest_w56, 16.0)
+ check(not fest_text_r56.grow(3.6).has_point(bdot56),
+  "batch F #56: today-festival birthday dot avoids overlapping festival title (dot=%s, title_rect=%s)" % [bdot56, fest_text_r56])
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

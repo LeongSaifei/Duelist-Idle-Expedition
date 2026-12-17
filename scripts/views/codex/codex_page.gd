@@ -1137,6 +1137,8 @@ func render(next_presentation: Dictionary) -> void:
 		climate_chronicle = presentation.get("climate_chronicle", climate_chronicle)
 		if almanac_spread != null:
 			almanac_spread.climate_chronicle = climate_chronicle
+	if almanac_spread != null and presentation.has("camp_forage") and almanac_spread.has_method("set_forage_snapshot"):
+		almanac_spread.set_forage_snapshot(presentation.get("camp_forage", {}))
 	if not _volume_initialized:
 		return
 	if active_volume == CodexContract.VOLUME_ALMANAC:
@@ -1805,4 +1807,6 @@ func _refresh_almanac_view(reset_scroll := false) -> void:
 	if almanac_spread == null:
 		return
 	almanac_spread.climate_chronicle = climate_chronicle
+	if presentation.has("camp_forage") and almanac_spread.has_method("set_forage_snapshot"):
+		almanac_spread.set_forage_snapshot(presentation.get("camp_forage", {}))
 	almanac_spread.refresh(reset_scroll, _focus_ring)

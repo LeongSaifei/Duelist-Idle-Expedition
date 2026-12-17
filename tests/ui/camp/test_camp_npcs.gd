@@ -1402,5 +1402,129 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		and TeaArtifacts.get_texture("story_scroll", "normal").get_width() == 44,
 		"npc 6.0 ui 2.0: DateTray story folio, Torii wedding ceremony, 2-step divorce, QuickMenu romance/story, Codex chronicles, and artifacts")
 
+	# ── Batch F regressions (#51, #54, #76, #77, #78) ──
+	# #76: Phenomenon moment rewards (aurora / afterglow / double_rainbow) match in preview and execution
+	var rew_aurora := CampNpcs.moment_reward_for("innkeeper_osuzu", "aurora")
+	var rew_afterglow := CampNpcs.moment_reward_for("innkeeper_osuzu", "afterglow")
+	var rew_double := CampNpcs.moment_reward_for("innkeeper_osuzu", "double_rainbow")
+	var phen_model := Model.new()
+	phen_model.state.camp = 30
+	var iron_before_p: int = int((phen_model.state.materials as Dictionary).get("iron", 0))
+	var gold_before_p: int = int(phen_model.state.gold)
+	var phen_ui := CampNpcs.action_plain_ui("innkeeper_osuzu", "moment", phen_model.snapshot(), "veranda", {"phenomenon": "aurora", "phase": "night"})
+	var phen_res := phen_model.execute("npc_interact", "innkeeper_osuzu@moment:aurora")
+	var iron_gain_p: int = int((phen_model.state.materials as Dictionary).get("iron", 0)) - iron_before_p
+	var gold_gain_p: int = int(phen_model.state.gold) - gold_before_p
+	var phen_preview: Dictionary = phen_ui.get("reward_amounts", {})
+	check.call(int(rew_aurora.get("iron", 0)) == 1 and int(rew_aurora.get("gold", 0)) == 22
+		and int(rew_afterglow.get("gold", 0)) == 18 and int(rew_afterglow.get("wood", 0)) == 12
+		and int(rew_double.get("gold", 0)) == 22 and int(rew_double.get("amber", 0)) == 1
+		and bool(phen_res.ok) and int(phen_preview.get("iron", 0)) == iron_gain_p and int(phen_preview.get("gold", 0)) == gold_gain_p,
+		"batch F #76: aurora/afterglow/double_rainbow phenomenon rewards apply identically in UI preview and execution")
+
+	# #51: Attention list & CampVillagersSim read wish_pending / favor_pending (not obsolete keys)
+	var syn_by_id := {}
+	for entry in CampNpcs.NPCS:
+		var sid := String(entry.id)
+		syn_by_id[sid] = {
+			"id": sid, "unlocked": true, "met": true, "bond_level": 1, "greeted_today": true,
+			"has_wish": false, "wish_pending": false,
+			"has_favor": false, "favor_pending": false, "favor_done_today": false,
+			"keepsake_claimable": false, "spouse_gift_ready": false, "can_marry": false,
+			"is_birthday_today": false, "birthday_done_today": false, "story_available": false,
+			"festival_done_today": true, "moment_pending": false,
+		}
+	syn_by_id["innkeeper_osuzu"]["has_wish"] = true
+	syn_by_id["innkeeper_osuzu"]["wish_pending"] = false
+	syn_by_id["herbalist_chizuru"]["has_favor"] = true
+	syn_by_id["herbalist_chizuru"]["favor_pending"] = true
+	var syn_snap := {"camp": {"level": 30}, "camp_npcs": {"by_id": syn_by_id, "wish_ids": [], "spouse_id": ""}}
+	npanel.present(syn_snap)
+	var att51: Array[String] = npanel.attention_neighbor_ids()
+	const VillagersSim51 = preload("res://scripts/views/camp/courtyard/camp_villagers_sim.gd")
+	VillagersSim51.sync_npc_status_from_snapshot(dock.villagers, syn_snap)
+	check.call(not att51.has("innkeeper_osuzu") and att51.has("herbalist_chizuru")
+		and dock.villagers.favor_npc_ids.has("herbalist_chizuru"),
+		"batch F #51: attention list and CampVillagersSim consume wish_pending and favor_pending cleanly")
+
+	# #77: QuickMenu shows omamori _charm_btn for romanceable Lv.3+ and unclaimed Lv.5 keepsake neighbors
+	var qm77_model := Model.new()
+	qm77_model.state.camp = 30
+	qm77_model.state.gold = 9999
+	qm77_model.state.wood = 9999
+	var qm77_nb := CampNpcs.ensure_state(qm77_model.state)
+	qm77_nb.entries["innkeeper_osuzu"] = {"met": true, "bond": 300}
+	var qm77_snap := qm77_model.snapshot()
+	qm5.open_near(Vector2(420, 320), qm77_snap, "innkeeper_osuzu", "courtyard", {"phase": "day"})
+	var charm77_ok: bool = qm5._charm_btn.visible and qm5._keepsake_btn.visible and qm5._date_btn.visible
+	qm5.close_menu()
+	check.call(charm77_ok,
+		"batch F #77: QuickMenu shows _charm_btn independently alongside keepsake & romance buttons for Lv.3+ romanceable neighbors")
+
+	# #54: Dossier _artifact_tray stays inside lacquer tea table even with >=10 visible buttons; VenueNeighbors dilemma seal stays grounded
+	dossier4.size = Vector2(864.0, 156.0)
+	var b54 := CampNpcs.ensure_state(qm77_model.state)
+	b54.entries["innkeeper_osuzu"] = {"met": true, "bond": 300, "story_stage": 0}
+	BagShop.add_item(qm77_model.state, "uji_tea_box", 1)
+	var bday54 := CampNpcs.Stories.birthday_of("innkeeper_osuzu")
+	var bday54_day := int(bday54.get("season", 0)) * 30 + int(bday54.get("day", 1))
+	qm77_model.state.game_seconds = float(maxi(0, bday54_day - 1) * Data.CAMP_DAY_SECONDS + 400)
+	var snap54 := qm77_model.snapshot()
+	var env54 := {"phase": "day", "occasion": "hanami", "occasion_kind": "festival", "weather_mode": "clear"}
+	dossier4.present_neighbor(snap54, "innkeeper_osuzu", env54)
+	dossier4._layout_table_zones()
+	var vis54 := 0
+	var slot_w54 := 0.0
+	for tb in dossier4._all_tray_buttons():
+		if tb != null and tb.visible:
+			vis54 += 1
+			slot_w54 = tb.custom_minimum_size.x
+	var sep54: int = dossier4._artifact_tray.get_theme_constant("separation")
+	var req_w54: float = float(vis54) * slot_w54 + float(maxi(0, vis54 - 1)) * float(sep54)
+	var tray_fit54: bool = vis54 >= 10 and req_w54 <= dossier4._artifact_tray.size.x + 0.5 \
+		and dossier4._artifact_tray.position.x + req_w54 <= dossier4.size.x
+	var res_vn = game.pages.roster.residence_neighbors
+	res_vn.size = Vector2(1120.0, 700.0)
+	res_vn._layout_actors()
+	var sample_pair54 := {"id": "test_pair", "a": String(res_vn.actors[0].npc_id), "b": String(res_vn.actors[1].npc_id)}
+	var mid54: Vector2 = (res_vn._foot_for(String(sample_pair54.a)) + res_vn._foot_for(String(sample_pair54.b))) * 0.5
+	var seal54: Vector2 = res_vn._dilemma_seal_origin(sample_pair54)
+	var seal54_grounded: bool = seal54.y >= mid54.y - 30.0 and seal54.y <= res_vn.size.y - 20.0
+	check.call(tray_fit54 and seal54_grounded,
+		"batch F #54: dossier artifact tray fits >=10 buttons within lacquer table (%d btns, %.1f<=%.1f) and venue dilemma seal stays grounded (y=%.1f near foot=%.1f)" % [vis54, req_w54, dossier4._artifact_tray.size.x, seal54.y, mid54.y])
+
+	# #78: _rebuild_cast_if_needed keeps dilemma hits & dilemma_tray above newly created NPC hit controls
+	var test_hit78 := Control.new()
+	test_hit78.name = "DilemmaTestHit78"
+	cy_npcs.add_child(test_hit78)
+	cy_npcs._dilemma_hits.append({"pair": {"id": "pair78", "a": cy_first, "b": cy_second}, "hit_ctrl": test_hit78, "hovered": false})
+	cy_npcs._cast_signature = ""
+	cy_npcs._rebuild_cast_if_needed()
+	var cy_max_actor_idx := -1
+	for a in cy_npcs.actors:
+		var ah: Control = a.hit_ctrl
+		if is_instance_valid(ah):
+			cy_max_actor_idx = maxi(cy_max_actor_idx, ah.get_index())
+	var cy_z_ok: bool = test_hit78.get_index() > cy_max_actor_idx and cy_npcs.dilemma_tray.get_index() > cy_max_actor_idx
+	cy_npcs._dilemma_hits.pop_back()
+	test_hit78.queue_free()
+
+	var vn_hit78 := Control.new()
+	vn_hit78.name = "VenueDilemmaTestHit78"
+	res_vn.add_child(vn_hit78)
+	res_vn._dilemma_hits.append({"pair": sample_pair54, "hit_ctrl": vn_hit78, "hovered": false})
+	res_vn._cast_signature = ""
+	res_vn._rebuild_cast_if_needed()
+	var vn_max_actor_idx := -1
+	for a in res_vn.actors:
+		var ah: Control = a.hit_ctrl
+		if is_instance_valid(ah):
+			vn_max_actor_idx = maxi(vn_max_actor_idx, ah.get_index())
+	var vn_z_ok: bool = vn_hit78.get_index() > vn_max_actor_idx and res_vn.dilemma_tray.get_index() > vn_max_actor_idx
+	res_vn._dilemma_hits.pop_back()
+	vn_hit78.queue_free()
+	check.call(cy_z_ok and vn_z_ok,
+		"batch F #78: _rebuild_cast_if_needed raises dilemma hit controls and dilemma_tray above newly added NPC hit controls")
+
 	game.queue_free()
 	await tree.process_frame

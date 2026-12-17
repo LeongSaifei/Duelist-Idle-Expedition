@@ -68,6 +68,14 @@ static func handle_shortcut(host: Control, event: InputEventKey, viewport: Viewp
 	var kc := event.keycode
 	if not host.is_visible_in_tree() or not host.get_window().visible or host.transition_active:
 		return false
+	if host.welcome_ceremony != null and host.welcome_ceremony.is_active:
+		return true
+	if host.active_drawer == "neighbors" and host.neighbors_panel != null:
+		var np: Control = host.neighbors_panel
+		var date_open: bool = np.date_tray != null and bool(np.date_tray.is_open)
+		var wed_active: bool = np.wedding_ceremony != null and bool(np.wedding_ceremony.is_active)
+		if date_open or wed_active:
+			return true
 	var confirm := kc in [KEY_ENTER, KEY_KP_ENTER] or (kc == KEY_SPACE and not focus_owner is BaseButton)
 	if host.active_drawer.is_empty() and kc in [KEY_UP, KEY_W, KEY_ENTER, KEY_KP_ENTER]:
 		host.sound_requested.emit("wood")
@@ -144,6 +152,20 @@ static func step_teahouse_candidate(host: Control, dir: int) -> bool:
 	host.sound_requested.emit("wood")
 	host.select_candidate(String(list[next_i].id), true)
 	return true
+
+
+static func dismiss_room_overlays(host: Control, in_room: bool, in_store: bool, in_tea: bool) -> void:
+	if host.welcome_ceremony != null and host.welcome_ceremony.is_active and in_room:
+		host.welcome_ceremony.dismiss_ceremony(true)
+	if in_room and host.courtyard_neighbors != null:
+		while host.courtyard_neighbors.handle_escape():
+			pass
+	if not in_store and host.storehouse_neighbors != null:
+		while host.storehouse_neighbors.handle_escape():
+			pass
+	if not in_tea and host.teahouse_neighbors != null:
+		while host.teahouse_neighbors.handle_escape():
+			pass
 
 
 static func handle_escape(host: Control) -> bool:

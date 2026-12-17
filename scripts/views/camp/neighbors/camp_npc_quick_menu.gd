@@ -529,7 +529,7 @@ func _populate() -> void:
 		# 4. Curated 1 Extra Verb on QuickMenu (Lv.5 keepsake_box & spouse/romance actions take priority at 0 cost!)
 		var can_claim_keepsake := bool(info.get("keepsake_claimable", false))
 		var has_romance_slot := bool(info.get("can_marry", false)) or bool(info.get("is_spouse", false)) or bool(info.get("romance_unlocked", false))
-		var can_offer_charm := (not can_claim_keepsake) and (not has_romance_slot) and _bond_level >= CampNpcs.CHARM_BOND_LEVEL and not bool(npcs_data.get("charm_claimed_today", false))
+		var can_offer_charm := _bond_level >= CampNpcs.CHARM_BOND_LEVEL and not bool(npcs_data.get("charm_claimed_today", false))
 		var max_ex := 0 if (can_claim_keepsake or has_romance_slot or can_offer_charm) else 1
 		var has_favor := bool(info.get("has_favor", false))
 		var moment := CampNpcs.active_moment_for(current_npc_id, _env)
@@ -568,7 +568,7 @@ func _populate() -> void:
 			else:
 				_date_btn.disabled = not _costs_affordable(d_costs_q)
 				_date_btn.configure_artifact("romance_fan", String(dui_q.caption), "", Color("f598a4"), String(dui_q.detail), "normal", null, d_costs_q)
-		elif can_offer_charm:
+		if can_offer_charm:
 			var cspec := CampNpcs.charm_spec_of(current_npc_id)
 			var ccosts := CampNpcs.action_cost_items(current_npc_id, "charm", _snapshot)
 			var cui := CampNpcs.action_plain_ui(current_npc_id, "charm", _snapshot, current_venue_id, _env)
@@ -706,8 +706,9 @@ func _position_tray() -> void:
 	var sep := 6 if vis_cnt <= 6 else (4 if vis_cnt <= 8 else 2)
 	var tray_w := clampf(maxf(float(vis_cnt) * 70.0 + 32.0, min_hdr_w), 278.0, 720.0)
 	var avail_w := maxf(220.0, tray_w - 24.0)
-	var slot_w := clampf(floorf((avail_w - float(maxi(0, vis_cnt - 1)) * float(sep)) / float(maxi(1, vis_cnt))), 54.0, 72.0)
-	var pscale := 1.5 if vis_cnt <= 7 else 1.35
+	var fit_w := floorf((avail_w - float(maxi(0, vis_cnt - 1)) * float(sep)) / float(maxi(1, vis_cnt)))
+	var slot_w := clampf(fit_w, 42.0, 72.0)
+	var pscale := 1.5 if vis_cnt <= 7 else (1.35 if vis_cnt <= 10 else 1.2)
 	for b in _all_action_buttons():
 		if b != null:
 			b.custom_minimum_size = Vector2(slot_w, 84.0)

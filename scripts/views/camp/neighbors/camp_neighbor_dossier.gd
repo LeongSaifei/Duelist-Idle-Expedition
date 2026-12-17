@@ -468,10 +468,11 @@ func _layout_table_zones() -> void:
 		for b in _all_tray_buttons():
 			if b != null and b.visible:
 				vis_count += 1
-		var sep := 22 if vis_count <= 3 else (12 if vis_count == 4 else (7 if vis_count == 5 else (4 if vis_count == 6 else 2)))
+		var sep := 22 if vis_count <= 3 else (12 if vis_count == 4 else (7 if vis_count == 5 else (4 if vis_count == 6 else (2 if vis_count <= 10 else 1))))
 		var avail_w := maxf(220.0, size.x - 366.0)
-		var slot_w := clampf(floorf((avail_w - float(maxi(0, vis_count - 1)) * float(sep)) / float(maxi(1, vis_count))), 52.0, 80.0)
-		var pscale := 1.75 if vis_count <= 6 else (1.55 if vis_count == 7 else 1.40)
+		var fit_w := floorf((avail_w - float(maxi(0, vis_count - 1)) * float(sep)) / float(maxi(1, vis_count)))
+		var slot_w := clampf(fit_w, 32.0, 80.0)
+		var pscale := 1.75 if vis_count <= 6 else (1.55 if vis_count == 7 else (1.40 if vis_count <= 9 else (1.25 if vis_count <= 11 else 1.10)))
 		for b in _all_tray_buttons():
 			if b != null:
 				b.custom_minimum_size = Vector2(slot_w, 108.0)
