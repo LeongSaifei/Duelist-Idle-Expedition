@@ -1,0 +1,16 @@
+{
+  "id": "stage_060",
+  "region": 11,
+  "slot": 5,
+  "board": "layout_headwaters",
+  "waves": "wave_stage_060",
+  "art": {
+    "theme": "art_fossil_quarry",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_highland_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

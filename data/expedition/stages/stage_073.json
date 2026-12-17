@@ -1,0 +1,16 @@
+{
+  "id": "stage_073",
+  "region": 14,
+  "slot": 3,
+  "board": "layout_twin_basins",
+  "waves": "wave_stage_073",
+  "art": {
+    "theme": "art_fungal_karst",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_fungal_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

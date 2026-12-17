@@ -1,0 +1,13 @@
+{
+  "id": "stage_088",
+  "region": 17,
+  "slot": 3,
+  "board": "layout_stone_ridge",
+  "waves": "wave_stage_088",
+  "art": {
+    "theme": "art_winter_shrine"
+  },
+  "landmark": "expedition_snow_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

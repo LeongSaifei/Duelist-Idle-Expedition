@@ -550,6 +550,7 @@ func _unit_snapshot(unit_id: String, team: String, class_id: String, position: V
 	var radius := float(stats.get("hurt_radius", 0.3))
 	var body: Vector2 = stats.get("body_size", Vector2(radius * 2.0, radius * 2.0))
 	return {
+		"energy": float(stats.get("initial_energy", 0)),
 		"id": unit_id,
 		"team": team,
 		"class_id": class_id,

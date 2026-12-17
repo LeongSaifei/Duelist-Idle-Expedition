@@ -3,7 +3,7 @@ extends Control
 const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
 var detail_facts: Facts
 ## 「地志卷」十大远征地域名所图会 · 左目右画对开组件（Codex 6.0）
-## 左页：2 列 × 5 行共 10 枚横幅浮世绘风物贴画（一屏零滚动，三阶工艺：未至水墨拓影 / 已抵淡彩初稿 / 踏破全彩泥金）；
+## 左页：每页 2 列 × 5 行共 10 枚横幅浮世绘风物贴画（一屏零滚动，三阶工艺：未至水墨拓影 / 已抵淡彩初稿 / 踏破全彩泥金）；
 ## 右页：全幅 16-bit 一域一景手绘版画画窗 + 五关踏破珠轨（可悬停/直跳关卡）+ 精炼地志题跋 + 可直跳魔物卷的栖息名录。
 
 signal expedition_stage_requested(stage_id: String)
@@ -30,7 +30,9 @@ var right_host: Control
 var right_page: VBoxContainer
 var tally_label: Label
 var plates_grid: GridContainer
+const PLATES_PER_PAGE := 10
 var plate_buttons: Array[Button] = []
+var region_pages: Array[Button] = []
 
 var prev_btn: Button
 var next_btn: Button
@@ -106,6 +108,18 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left_head.add_child(sp)
 
+	var total := GameCatalogView.regions().size()
+	for start in range(0, total, PLATES_PER_PAGE):
+		var tab := Button.new()
+		tab.toggle_mode = true
+		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		UI.set_copy(tab, "%d–%d" % [start + 1, mini(total, start + PLATES_PER_PAGE)])
+		Typography.apply(tab, &"caption")
+		apply_ink_tab_skin.call(tab, true)
+		tab.pressed.connect(select_region.bind(start))
+		left_head.add_child(tab)
+		region_pages.append(tab)
+
 	tally_label = Label.new()
 	tally_label.name = "RegionsTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -127,6 +141,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 
 	for i in GameCatalogView.regions().size():
 		var plate := _create_region_plate(i)
+		plate.visible = i < PLATES_PER_PAGE
 		plates_grid.add_child(plate)
 		plate_buttons.append(plate)
 
@@ -641,8 +656,14 @@ func _refresh_all() -> void:
 
 
 func _refresh_plates() -> void:
+	var current := active_region / PLATES_PER_PAGE
+	for page in region_pages.size():
+		region_pages[page].set_pressed_no_signal(page == current)
 	for i in plate_buttons.size():
 		var btn := plate_buttons[i]
+		btn.visible = i / PLATES_PER_PAGE == current
+		if not btn.visible:
+			continue
 		var st := _region_state(i)
 		var is_sel := (i == active_region)
 		var reg: Dictionary = GameCatalogView.regions()[i]

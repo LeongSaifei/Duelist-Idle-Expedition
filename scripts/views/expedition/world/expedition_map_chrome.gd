@@ -30,7 +30,7 @@ static func region_colors(region_index: int) -> Dictionary:
 			"hill": Color("7d8e81"),
 			"deep": Color("454d49"),
 		}
-	var entry: Dictionary = cat[clampi(region_index, 0, cat.size() - 1)]
+	var entry: Dictionary = cat[maxi(0, region_index) % cat.size()]
 	var sky: Array = entry.get("sky", ["8fa6a8", "c4ccba"])
 	var pal: Array = entry.get("palette", ["7d8e81", "92947b", "454d49"])
 	return {
@@ -44,7 +44,7 @@ static func region_colors(region_index: int) -> Dictionary:
 
 ## 18×18 像素十章山川风貌微缩章印（用于左上角卷签与展开十章画卷印谱）。
 static func region_crest_texture(region_index: int, unlocked := true) -> ImageTexture:
-	var idx := clampi(region_index, 0, 9)
+	var idx := maxi(0, region_index) % Biomes.catalogue().size()
 	var key := "%d_%d" % [idx, 1 if unlocked else 0]
 	if _crest_cache.has(key):
 		return _crest_cache[key]

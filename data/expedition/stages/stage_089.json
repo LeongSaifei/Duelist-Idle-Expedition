@@ -1,0 +1,16 @@
+{
+  "id": "stage_089",
+  "region": 17,
+  "slot": 4,
+  "board": "layout_snow_shelf",
+  "waves": "wave_stage_089",
+  "art": {
+    "theme": "art_glacial_cirque",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_snow_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

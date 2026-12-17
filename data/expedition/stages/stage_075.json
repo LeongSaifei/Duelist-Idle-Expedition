@@ -1,0 +1,16 @@
+{
+  "id": "stage_075",
+  "region": 14,
+  "slot": 5,
+  "board": "layout_watch_lines",
+  "waves": "wave_stage_075",
+  "art": {
+    "theme": "art_fungal_karst",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_fungal_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

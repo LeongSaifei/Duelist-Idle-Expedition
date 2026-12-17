@@ -1,0 +1,13 @@
+{
+  "id": "stage_066",
+  "region": 13,
+  "slot": 1,
+  "board": "layout_silt_bar",
+  "waves": "wave_stage_066",
+  "art": {
+    "theme": "art_river_sanctuary"
+  },
+  "landmark": "expedition_marsh_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

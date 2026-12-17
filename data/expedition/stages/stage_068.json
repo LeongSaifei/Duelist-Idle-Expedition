@@ -1,0 +1,13 @@
+{
+  "id": "stage_068",
+  "region": 13,
+  "slot": 3,
+  "board": "layout_oxbow",
+  "waves": "wave_stage_068",
+  "art": {
+    "theme": "art_reed_marsh"
+  },
+  "landmark": "expedition_marsh_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

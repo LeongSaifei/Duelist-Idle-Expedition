@@ -1,0 +1,16 @@
+{
+  "id": "stage_056",
+  "region": 11,
+  "slot": 1,
+  "board": "layout_stone_ridge",
+  "waves": "wave_stage_056",
+  "art": {
+    "theme": "art_hay_meadow",
+    "effects": {
+      "profile": "morning"
+    }
+  },
+  "landmark": "expedition_highland_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

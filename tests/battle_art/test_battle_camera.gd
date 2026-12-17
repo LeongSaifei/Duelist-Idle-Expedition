@@ -334,6 +334,18 @@ func run() -> void:
 	await frame()
 	check(live_layer.wave_label.text == "2/4 波" and live_layer.wave_countdown.text == "剩余 250 秒",
 		"the next wave restores the wave fraction and resets the countdown")
+	var campaign := resumed.duplicate(true)
+	campaign.core_v2 = true
+	campaign.active = true
+	campaign.wave_seconds = 600.0
+	campaign.wave_elapsed = 60.5
+	game.expedition.set_battle(campaign, 1)
+	await frame()
+	var later := campaign.duplicate(true)
+	later.wave_elapsed = 61.5
+	game.expedition.set_battle(later, 1)
+	await frame()
+	check(live_layer.wave_countdown.text == "剩余 539 秒", "v2 countdown advances even with unchanged unit health")
 	game.expedition.focus_team(0)
 	game.expedition.set_battle({}, 1)
 	var duel_state := state.duplicate(true)

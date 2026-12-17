@@ -4,7 +4,8 @@ const Data = preload("res://scripts/models/game_data.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 
-const MAX_CLEARED := 64
+## Leave space for retired stage IDs that older archives may still contain.
+const LEGACY_CLEAR_LIMIT := 64
 const MAX_PROGRESS := 64
 
 
@@ -27,7 +28,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 	# 以后加关卡、改关卡 id 时，旧存档里那个过期的 id 不该让整份存档报废。
 	var cleared: Array = []
 	if source.has("cleared"):
-		if not source.get("cleared") is Array or source.cleared.size() > MAX_CLEARED:
+		if not source.get("cleared") is Array or source.cleared.size() > LEGACY_CLEAR_LIMIT + Data.REGIONS.size() * Data.STAGES_PER_REGION:
 			return false
 		var seen := {}
 		for id in source.cleared:
@@ -37,9 +38,9 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 			var key:=Data.canonical_stage_id(id)
 			if not cleared.has(key):cleared.append(key)
 	result.cleared = cleared
-	# In the 15-stage campaign this duel had no next region to unlock.
-	if result.unlocked == 2 and cleared.has(Data.stage_id(2, Data.DUEL_STAGE)):
-		result.unlocked = 3
+	# Old finales did not have a next chapter. Never replay their rewards.
+	if result.unlocked < Data.REGIONS.size() - 1 and cleared.has(Data.stage_id(result.unlocked, Data.DUEL_STAGE)):
+		result.unlocked += 1
 	# 区域进度：key 必须是区域下标，值不能超过 PROGRESS_FULL。
 	# 这是 v4 加的字段，旧档没有就按"一关都没打过"处理。
 	var progress: Dictionary = {}

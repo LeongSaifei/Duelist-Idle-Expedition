@@ -61,6 +61,7 @@ static func _build_team_picker(host: Control) -> void:
 	var roster_caption := GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack")
 	var roster_pack := _make_artifact_slot("TeamRosterButton", "tiger_tally", "normal", roster_caption, roster_caption, UIIcons.texture_at("party", PILL_ICON_SIZE))
 	host.roster_pill_button = roster_pack.button
+	host.roster_pill_button.focus_mode = Control.FOCUS_ALL
 	host.roster_pill_button.custom_minimum_size = Vector2(54, 62)
 	host._roster_pill_icon = roster_pack.icon
 	host._roster_pill_label = roster_pack.label

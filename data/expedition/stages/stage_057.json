@@ -1,0 +1,13 @@
+{
+  "id": "stage_057",
+  "region": 11,
+  "slot": 2,
+  "board": "layout_diagonal_reach",
+  "waves": "wave_stage_057",
+  "art": {
+    "theme": "art_wind_steppe"
+  },
+  "landmark": "expedition_highland_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

@@ -10,6 +10,9 @@ vec2 atlas_uv(vec2 uv,float row) {
 
 float panorama_u(float region) {
 	float origin=biome_origins[int(region)];
+	if (plane_position.x >= biome_repeat.x + 180.0 || (plane_position.x >= biome_repeat.x - 180.0 && region == 0.0)) {
+		origin += biome_repeat.y;
+	}
 	float travel=(plane_position.x-origin-(camera_x-origin)*.26)/1024.0;
 	return 1.0-abs(fract(travel*.5)*2.0-1.0);
 }

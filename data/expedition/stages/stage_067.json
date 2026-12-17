@@ -1,0 +1,13 @@
+{
+  "id": "stage_067",
+  "region": 13,
+  "slot": 2,
+  "board": "layout_delta_fan",
+  "waves": "wave_stage_067",
+  "art": {
+    "theme": "art_lotus_backwater"
+  },
+  "landmark": "expedition_marsh_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

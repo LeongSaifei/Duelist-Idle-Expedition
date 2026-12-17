@@ -1,0 +1,16 @@
+{
+  "id": "stage_078",
+  "region": 15,
+  "slot": 3,
+  "board": "layout_fork_grove",
+  "waves": "wave_stage_078",
+  "art": {
+    "theme": "art_crystal_depths",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_crystal_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

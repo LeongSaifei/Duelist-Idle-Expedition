@@ -1,0 +1,13 @@
+{
+  "id": "stage_058",
+  "region": 11,
+  "slot": 3,
+  "board": "layout_watch_lines",
+  "waves": "wave_stage_058",
+  "art": {
+    "theme": "art_hay_meadow"
+  },
+  "landmark": "expedition_highland_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

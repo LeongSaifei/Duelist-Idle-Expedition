@@ -1,0 +1,16 @@
+{
+  "id": "stage_100",
+  "region": 19,
+  "slot": 5,
+  "board": "layout_citadel",
+  "waves": "wave_stage_100",
+  "art": {
+    "theme": "art_ashen_fortress",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_ashen_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

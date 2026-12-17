@@ -1,0 +1,16 @@
+{
+  "id": "stage_076",
+  "region": 15,
+  "slot": 1,
+  "board": "layout_hook_bend",
+  "waves": "wave_stage_076",
+  "art": {
+    "theme": "art_crystal_depths",
+    "effects": {
+      "profile": "morning"
+    }
+  },
+  "landmark": "expedition_crystal_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

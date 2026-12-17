@@ -2,7 +2,7 @@
   "id": "stage_010",
   "region": 1,
   "slot": 5,
-  "board": "camp_road",
+  "board": "pass",
   "waves": "wave_slot_5",
   "art": {
     "theme": "art_fossil_quarry",

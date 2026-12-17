@@ -327,7 +327,7 @@ export function editStage({
     const line = node("div");
     line.className = "stage-actions";
     const addEnemy = button("添加敌人", () => {
-      enemies.push({ class_id: "warrior", cell: next, hp: 1, dmg: 1 });
+      enemies.push({ class_id: "warrior", cell: next, hp: 180, dmg: 28, armor: 5 });
       ei = enemies.length - 1;
       changed();
       draw();
@@ -371,7 +371,7 @@ export function editStage({
         },
       ),
       input(
-        "生命倍率",
+        "基础生命",
         e.hp,
         (v) => {
           e.hp = v;
@@ -380,10 +380,19 @@ export function editStage({
         true,
       ),
       input(
-        "伤害倍率",
+        "基础攻击",
         e.dmg,
         (v) => {
           e.dmg = v;
+          changed();
+        },
+        true,
+      ),
+      input(
+        "旧核心护甲",
+        e.armor,
+        (v) => {
+          e.armor = v;
           changed();
         },
         true,
@@ -406,7 +415,10 @@ export function editStage({
           },
         ),
       );
-    panel.append(details);
+    panel.append(
+      details,
+      node("small", "V2 护甲 " + (record.source.region * 3 + (e.boss ? 4 : 0)) + "，按区域和首领标记计算。"),
+    );
   }
   const landmarkPreview = node("div");
   section("舆图地标预览").append(landmarkPreview);

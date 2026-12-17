@@ -614,9 +614,19 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.volume_buttons[CodexContract.VOLUME_REGIONS].pressed.emit()
 	await tree.process_frame
 	check.call(page.active_volume == CodexContract.VOLUME_REGIONS and page.regions_spread.visible
-		and page.regions_spread.plate_buttons.size() == 10 and page.regions_spread.tally_label.text == "1 / 10"
+		and page.regions_spread.plate_buttons.size() == 20 and page.regions_spread.tally_label.text == "1 / 20"
+		and page.regions_spread.plate_buttons.filter(func(b: Button) -> bool: return b.visible).size() == 10
 		and not page.habitat_stage.is_processing(),
 		"codex ui: Regions volume renders 2x5 (10) region plates without scroll, derives cleared tally, and pauses hidden habitat processing")
+	page.regions_spread.region_pages[1].pressed.emit()
+	await tree.process_frame
+	check.call(page.regions_spread.active_region == 10 and page.regions_spread.plate_buttons[10].visible
+		and not page.regions_spread.plate_buttons[0].visible and page.regions_spread.region_art.region_index == 0,
+		"codex ui: second act opens with the grove illustration")
+	page.regions_spread.select_region(19, false)
+	check.call(page.regions_spread.region_art.region_index == 9 and page.regions_spread.plate_buttons[19].visible
+		and RegionArt.REGION_LORE.size() == Data.REGIONS.size(), "codex ui: last region has a plate, art and lore")
+	page.regions_spread.region_pages[0].pressed.emit()
 	page.regions_spread.pulse_active_region()
 	check.call(page.regions_spread.region_art._pulse > 0.5,
 		"codex ui: pulsing active visited/cleared region triggers breeze shimmer cleanly")

@@ -1,0 +1,13 @@
+{
+  "id": "stage_087",
+  "region": 17,
+  "slot": 2,
+  "board": "layout_twin_basins",
+  "waves": "wave_stage_087",
+  "art": {
+    "theme": "art_snow_pass"
+  },
+  "landmark": "expedition_snow_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

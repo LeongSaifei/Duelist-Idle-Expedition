@@ -5,6 +5,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
 const ClassPanel = preload("res://scripts/views/residence/five_class_panel.gd")
 const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
+const BattleCoreSwitch = preload("res://scripts/models/expedition/core_switch.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const Preferences = preload("res://scripts/services/preferences_store.gd")
 const CacheRegistry = preload("res://scripts/services/cache_registry.gd")
@@ -77,9 +78,7 @@ func _ready() -> void:
 		"release_smoke": release_smoke,
 		"display": DisplayServer.get_name(),
 	})
-	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else SaveStore.DEFAULT_PATH
-	if not smoke and OS.get_environment("DUELIST_BATTLE_TEST") == "1":
-		save_path = "user://battle_test_legacy.json" if OS.get_environment("DUELIST_BATTLE_CORE") == "legacy" else "user://battle_test_v2.json"
+	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else BattleCoreSwitch.save_path(SaveStore.DEFAULT_PATH)
 	var storage := SaveStore.new(save_path, services.logger)
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
 	var model: Model = Model.new(services.actions) if smoke else ClassModel.new(services.actions)

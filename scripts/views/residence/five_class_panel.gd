@@ -363,7 +363,19 @@ func _character(id: String, owned: bool) -> void:
 			page.stats(profile, model.class_recruit_profile(id, true))
 			_growth(page, id, profile)
 		"skills":
-			page.skills(catalog.heroes[id], profile, skill, _skill)
+			if state.core_enabled: _text(page.right, GameText.five_class("pending.skills"))
+			var hero: Dictionary = catalog.heroes[id]
+			if state.core_enabled and hero.role == catalog.heroes.cleric.role:
+				hero = hero.duplicate(true)
+				var basic_key := "support." + id
+				hero.kit.basic = GameText.five_class(basic_key)
+				hero.skill_cues.basic = GameText.five_class("support.basic")
+				if id == "cleric5":
+					for key in ["tech", "ult", "passive"]:
+						var copy_key := "support." + String(key)
+						hero.kit[key] = GameText.five_class(copy_key)
+						hero.skill_cues[key] = GameText.five_class(copy_key + "_title")
+			page.skills(hero, profile, skill, _skill)
 			if owned and skill in ["tech", "ult"]:
 				_skill_actions(page.actions(), id, profile)
 		"talents": _talents(page.right, id, profile, owned)
@@ -509,6 +521,13 @@ func _gear(parent: Control) -> void:
 	var quality := [GameText.five_class("panel.gear.4"), GameText.five_class("panel.gear.5"), GameText.five_class("panel.gear.6")]
 	var current := _gear_card(parent, GameText.five_class("nav.wear"), UI.PAPER_WARM)
 	current.name = "EquipmentCurrent"
+	if state.core_enabled:
+		var effect := "cleric" if slot == "trinket" and profile.job == "cleric" else slot
+		match effect:
+			"weapon": _text(current, GameText.five_class("pending.weapon"))
+			"armor": _text(current, GameText.five_class("pending.armor"))
+			"trinket": _text(current, GameText.five_class("pending.trinket"))
+			"cleric": _text(current, GameText.five_class("pending.cleric"))
 	_gear_current(current, profile, base, styles, quality)
 	var columns := _row(parent)
 	UI.set_spacing(columns, 12, 12)
@@ -552,7 +571,7 @@ func _gear_current(parent: Control, profile: Dictionary, base: String, styles: A
 	_act(row, GameText.five_class("panel.gear.11"), "five_upgrade", base + "@" + worn)
 	_act(row, GameText.five_class("panel.gear.12"), "five_remove", base)
 	if tier > 0:
-		var next := (int(item.style) + 1) % styles.size()
+		var next: int = model.class_next_style(slot, int(item.style), profile.job)
 		_text(parent, GameText.five_class("gear.next") % _plain_rates(styles[next]))
 		var target := base + "@" + worn + "@"
 		_act(parent, GameText.five_class("gear.switch"), "five_style", target + "gold")

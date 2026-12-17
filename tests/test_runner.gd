@@ -44,9 +44,26 @@ const CampForageTests = preload("res://tests/models/test_camp_forage.gd")
 var failures := 0
 var checks := 0
 
-## 阶梯标定用的养成档位：每档是 (等级, 强化)。
-## 把两个轴合并成一个"成本序号"，才能比较"这一关比上一关贵多少"。
-const LADDER_TIERS := [[1, 0], [5, 0], [10, 2], [14, 5], [17, 8], [18, 9], [20, 10], [22, 10], [24, 10], [26, 10], [28, 10], [30, 10], [35, 10], [40, 10]]
+const CampaignSetup = preload("res://scripts/models/expedition/v2_setup.gd")
+const CampaignSim = preload("res://scripts/battle_core/pve_v2/v2_sim.gd")
+const Five = CampaignSetup.Five
+## Fixed progression budgets used in the enemy atlas, not entry requirements.
+const REFERENCE_LEVELS := [
+	1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39,
+	41, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 65, 67, 69, 70, 72, 74, 76,
+	77, 78, 79, 80, 81, 82, 83, 84, 85, 86,
+	87, 87, 87, 87, 88, 88, 88, 88, 89, 89,
+	89, 89, 90, 90, 90, 90, 91, 91, 91, 92,
+	92, 92, 92, 93, 93, 93, 93, 94, 94, 94,
+	94, 95, 95, 95, 96, 96, 96, 96, 97, 97,
+	97, 97, 98, 98, 98, 98, 99, 99, 99, 100,
+]
+## First stage using [equipment quality, enhancement, copies, skill rank].
+const REFERENCE_LOADOUTS := {
+	1: [-1, 0, 1, 1], 7: [0, 0, 1, 1], 11: [0, 1, 1, 2], 16: [1, 2, 1, 2],
+	21: [1, 2, 3, 3], 29: [1, 3, 3, 3], 35: [2, 4, 3, 4], 42: [2, 4, 9, 4],
+	51: [2, 5, 9, 4], 91: [2, 6, 9, 4],
+}
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -106,15 +123,13 @@ func _run() -> void:
 		_test_migration()
 		_test_saves()
 	if _want_suite(selected, "expedition"):
-		# These fixtures pin the original numeric ladder, direct tick loop,
-		# partial synthetic roster and per-wave timeout. Run them on that engine.
-		# The separately wired test_v2_campaign exercises the default worker.
+		# Retain the legacy tick loop and feedback checks on the synthetic roster.
 		var prior_core := OS.get_environment("DUELIST_BATTLE_CORE")
 		OS.set_environment("DUELIST_BATTLE_CORE", "legacy")
 		_test_expedition()
-		_test_expedition_ladder()
 		_test_battle_feedback()
 		OS.set_environment("DUELIST_BATTLE_CORE", prior_core)
+		_test_expedition_ladder()
 		_test_battle_sync()
 		_test_battle_animation()
 		_test_expedition_payout()
@@ -1602,11 +1617,12 @@ func _test_expedition() -> void:
 	# 这里用标准的 3 人阵容走完整流程，测的是关卡本身而不是阵容门槛。
 	var crew := ["knight", "ranger", "cleric"]
 	var battle := Expedition.new()
-	# 关卡表是「5 个模板 × 10 个区域」算出来的，不是手写数组。
+	# 逐关配置应覆盖所有区域。
 	check(Expedition.total_stages() == Data.REGIONS.size() * Data.STAGES_PER_REGION
-		and Expedition.stage_list().size() == 50,
-		"expedition: 10 regions x 5 stages generate 50 stages")
-	check(Expedition.stage_id_at(0) == "stage_001" and Expedition.stage_id_at(49) == "stage_050",
+		and Expedition.stage_list().size() == 100,
+		"expedition: 20 regions x 5 stages generate 100 stages")
+	check(Expedition.stage_id_at(0) == "stage_001" and Expedition.stage_id_at(49) == "stage_050"
+		and Expedition.stage_id_at(99) == "stage_100" and Expedition.index_of_id("stage_100") == 99,
 		"expedition: stage ids encode region and stage")
 	check(Expedition.index_of_id("stage_008") == Data.STAGES_PER_REGION + 2
 		and Expedition.region_of(7) == 1 and Expedition.stage_of(7) == 3,
@@ -1615,7 +1631,7 @@ func _test_expedition() -> void:
 		and not Expedition.is_duel(0),
 		"expedition: only the fifth stage of a region is a duel")
 	check(not battle.active(), "expedition: nothing runs before an explicit start")
-	check(not battle.begin(99, crew, state.roster, 1).is_empty(), "expedition: unknown stage is rejected")
+	check(not battle.begin(Expedition.total_stages(), crew, state.roster, 1).is_empty(), "expedition: unknown stage is rejected")
 	check(not battle.begin(0, [], state.roster, 1).is_empty(), "expedition: empty party is rejected")
 	check(battle.begin(0, crew, state.roster, 7).is_empty(), "expedition: a valid start reports no errors")
 	check(battle.active(), "expedition: the simulation becomes active after start")
@@ -1627,10 +1643,10 @@ func _test_expedition() -> void:
 	check(not battle.active() and String(snap.result) == "victory",
 		"expedition: a fresh party clears stage 1")
 	check(float(snap.elapsed) > 0.0 and float(snap.elapsed) <= Expedition.WAVE_SECONDS * Expedition.wave_count(0),
-		"expedition: no single wave runs past the 30-second deadline")
+		"expedition: legacy elapsed time fits the wave budget")
 	check(int(snap.wave) == Expedition.wave_count(0) - 1 and int(snap.waves) == Expedition.wave_count(0),
 		"expedition: clearing a stage walks through every wave")
-	check(float(snap.elapsed) >= 20.0, "expedition: a stage occupies tens of seconds, not a few")
+	check(is_equal_approx(float(snap.elapsed), guard / 60.0), "expedition: elapsed seconds match all ticks including wave transitions")
 	var red_alive := 0
 	for unit in snap.units:
 		if String(unit.team) == "red" and float(unit.hp) > 0.0:
@@ -1664,92 +1680,87 @@ func _test_expedition() -> void:
 		"expedition: stage payouts come from the single shared table")
 
 
-## 关卡阶梯的三条硬性质（比钉住七个魔法数字稳得多）：
-## 1) 第一关开局就能过 —— 否则玩家第一次点"出发"就吃败仗；
-## 2) 同一区域内，后面的关要的养成不比前面少（不允许白送的关）；
-## 3) **每个区域的最后一关，必须在该区域自己能练到的等级上限之内打得过** ——
-##    否则推图会死锁：打不过 → 拿不到营火天花板 → 练不上去 → 更打不过。
-##
-## 敌血会随队伍等级一起涨（LEVEL_HP_STEP），所以（3）不能靠"多练几级"绕过，
-## 一旦有人调了波次里的 hp/dmg 或者营火天花板，这里会立刻报出来。
+## Rehearse every production encounter with legal, progressively stronger parties.
+## An alternate deployment must reverse the losses of the reference split.
 func _test_expedition_ladder() -> void:
-	var starting := ["knight", "ranger"]
-	check(_clear(Expedition.stage_index(0, 1), starting, 1, 0),
-		"ladder: the 2-person starting party clears the first stage without levelling")
-	var four := ["knight", "ranger", "cleric", "mage"]
-	var walls: Array = []
-	for region in Data.REGIONS.size():
-		var row: Array[int] = []
-		for stage in range(1, Data.STAGES_PER_REGION + 1):
-			row.append(_wall(Expedition.stage_index(region, stage), four))
-		walls.append(row)
-		var rising := true
-		for i in range(1, row.size()):
-			rising = rising and row[i] >= row[i - 1]
-		check(rising, "ladder: region %d's stages never get easier going forward %s" % [region + 1, str(row)])
-		check(row[row.size() - 1] > row[0],
-			"ladder: region %d's duel is a real step past its first stage" % (region + 1))
-	# 3) 每个区域的收束关都要在"该区域营火天花板允许的等级"内打得过。
-	for region in Data.REGIONS.size():
-		var reach := Data.level_cap(Data.camp_cap(region))
-		var duel := Expedition.stage_index(region, Data.DUEL_STAGE)
-		check(_clear(duel, four, reach, Data.MAX_GEAR),
-			"ladder: region %d's duel is clearable at Lv.%d, the ceiling its own camp allows" % [region + 1, reach])
-	# 3b) **最少人也要有出路**。营火 Lv.1~3 的派遣上限只有 2 人，而决斗是
-	#    "4 打 1"、按满编制标定的血量，2 人队伍在等级硬墙上本来会卡死：
-	#    打不完 → 输 → 拿不到营火天花板 → 练不上去 → 更打不完。
-	#    所以强化拉满时必须能收尾。这是"第 5 关在硬墙上也过不了"那次真事故的回归测试：
-	#    病根是首领单波沿用了杂兵的 30 秒时限（3~4 只杂兵 12~20 秒打完），
-	#    血量却是杂兵的 4~5 倍 —— 玩家输在秒表上，不是输在数值上。
-	var pair := ["knight", "ranger"]
-	for region in Data.REGIONS.size():
-		var reach := Data.level_cap(Data.camp_cap(region))
-		var duel := Expedition.stage_index(region, Data.DUEL_STAGE)
-		check(_clear(duel, pair, reach, Data.MAX_GEAR),
-			"ladder: a 2-person party can still close region %d at Lv.%d with maxed gear" % [region + 1, reach])
-	# 3c) 普通波次与首领波使用同一时限。
-	var duel_index := Expedition.stage_index(0, Data.DUEL_STAGE)
+	var rows: Array = []
+	var previous_hp := 0.0
+	var split := [[2, 5], [0, 3], [2, 2], [1, 6], [1, 0]]
+	var upper := [[2, 3], [0, 2], [2, 2], [1, 3], [1, 2]]
+	var lower := [[2, 4], [0, 5], [2, 5], [1, 4], [1, 5]]
+	var alternatives := {
+		19: upper, 26: lower, 34: upper, 46: lower, 49: upper,
+		58: lower, 68: upper, 74: upper, 79: lower, 81: upper, 82: upper, 83: upper,
+		84: lower, 87: upper, 94: upper,
+	}
 	for stage in Expedition.total_stages():
-		check(is_equal_approx(Expedition.wave_limit(stage), 250.0),
-			"ladder: stage %d allows 250 seconds per wave" % (stage + 1))
-	# 3d) 首领的造型不能落回杂兵。它和杂兵是同一个战斗职业（tank），
-	#     共用造型的话玩家从外观上分不出"这只是厚皮前排"还是"这一区的收束"。
-	var boss_art := Expedition.boss_visual(duel_index)
-	check(not boss_art.is_empty() and not Expedition.ENEMY_VISUALS.values().has(boss_art),
-		"ladder: the duel leader wears a silhouette no regular enemy uses")
-	# 相邻区域的收束关必须是递增的，不然"换区域"没有意义。
-	var monotone := true
-	for region in range(1, Data.REGIONS.size()):
-		monotone = monotone and walls[region][Data.STAGES_PER_REGION - 1] > walls[region - 1][Data.STAGES_PER_REGION - 1]
-	check(monotone, "ladder: each region's duel sits above the previous region's")
+		var number := stage + 1
+		if REFERENCE_LOADOUTS.has(number):
+			rows = REFERENCE_LOADOUTS[number]
+		var level: int = REFERENCE_LEVELS[stage]
+		var size := 2 if number <= 2 else (3 if number <= 5 else (4 if number <= 8 else 5))
+		var crew := ["rogue", "cleric", "knight", "ranger", "mage"].slice(0, size)
+		var state := Five.fresh()
+		var fire := Five.fire_cap(state)
+		check(level <= Five.level_cap(fire, 4) and size <= int(Five.book.camp_progression.party_slots[fire - 1]),
+			"ladder: stage %d party and level are reachable before clearing" % number)
+		var f: Dictionary = state.five_class
+		f.buildings.fire = fire
+		f.buildings.tent = 0
+		var roster := []
+		for id: String in crew:
+			var m := Five.member(id, level)
+			var d := Five.development(level)
+			d.copies = rows[2]
+			for key in ["tech", "ult"]:
+				var thresholds: Array = Five.book.skill[key].levels
+				d[key] = mini(rows[3], thresholds.filter(func(t: float) -> bool: return level >= t).size())
+			for i in Five.talent_count(level):
+				d.paths[i] = 1
+			if rows[0] >= 0:
+				for slot in Five.SLOTS:
+					var item: String = id + "_" + slot
+					f.inventory[item] = {"style": 0, "q": rows[0]}
+					d.items[slot] = item
+					d.enhance[slot] = rows[1]
+			f.members[id] = d
+			m.five = Five.profile(m, f)
+			roster.append(m)
+		var passed := _campaign_clear(stage, crew, roster, state.slots, split)
+		if alternatives.has(number):
+			check(not passed, "ladder: split deployment is vulnerable on stage %d" % number)
+			passed = _campaign_clear(stage, crew, roster, state.slots, alternatives[number])
+		check(passed, "ladder: stage %d clears at reference cost with %d members" % [number, size])
+		check(is_equal_approx(Expedition.wave_limit(stage), 250.0), "legacy wave budget %d" % number)
+		if Expedition.is_duel(stage):
+			var art := Expedition.boss_visual(stage)
+			check(not art.is_empty() and not Expedition.ENEMY_VISUALS.values().has(art), "unique boss art %d" % number)
+			for wave in Expedition.template_of(stage).waves:
+				for enemy in wave.enemies:
+					if enemy.get("boss", false):
+						check(enemy.hp > previous_hp, "base boss health rises across regions")
+						previous_hp = enemy.hp
 
 
-## 这一关在指定阵容下"最低要什么档位"，返回档位序号（越大越贵）。
-## 用序号而不是等级，是为了把"等级 + 强化"两个轴当成一个成本轴来比较。
-func _wall(index: int, crew: Array) -> int:
-	for tier in range(LADDER_TIERS.size()):
-		if _clear(index, crew, int(LADDER_TIERS[tier][0]), int(LADDER_TIERS[tier][1])):
-			return tier
-	return LADDER_TIERS.size()
-
-
-## 用指定阵容 / 等级 / 强化打一关，返回是否胜利。
-func _clear(stage: int, crew: Array, level: int, gear := 0, seed := 11) -> bool:
-	var roster: Array = Data.starting_state().roster.duplicate(true)
-	for member in roster:
-		member["level"] = level
-		member["gear"] = gear
-	var battle := Expedition.new()
-	if not battle.begin(stage, crew, roster, seed).is_empty():
+func _campaign_clear(stage: int, crew: Array, roster: Array, slots: Dictionary, positions: Array) -> bool:
+	var preferred := {}
+	for j in crew.size():
+		preferred[crew[j]] = positions[j]
+	var cells := Expedition.resolve_placements(Expedition.map_of(stage), crew, roster, slots, preferred)
+	var setup := CampaignSetup.build(stage, crew, roster, 31, cells, slots, {})
+	if not setup.ok:
 		return false
-	var tick_seconds := 1.0 / 60.0
-	var wave_budget := Expedition.wave_limit(stage) + Expedition.WAVE_PAUSE + tick_seconds * 2.0
-	var tick_budget := ceili(Expedition.wave_count(stage) * wave_budget / tick_seconds)
-	for _tick in tick_budget:
-		if not battle.active():
-			break
-		battle.tick(tick_seconds)
-	return String(battle.snapshot().result) == "victory"
+	var budget := 36000
+	for wi in setup.waves.size():
+		var sim := CampaignSim.new()
+		if budget <= 0 or not sim.start_wave(setup, wi, {"budget_ticks": budget}).is_empty():
+			return false
+		while sim._status == "running":
+			sim.step()
+		if sim.wave_outcome() != "clear":
+			return false
+		budget -= sim.active_ticks()
+	return true
 
 
 ## 经济测试模式：资源补满 + 收支记账，而且**不能污染存档**。
@@ -2928,14 +2939,13 @@ func _test_class_camp_progression() -> void:
 
 func _test_class_expedition_damage() -> void:
 	var boss: Dictionary = Expedition.template_of(19).waves[0].enemies[0]
-	var legacy := Expedition.encounter_stats(19, 0, boss, 15.0)
-	var progression := Expedition.encounter_stats(19, 0, boss, 15.0, true)
-	check(is_equal_approx(float(progression.damage) / float(legacy.damage), 0.52 / 0.72)
-		and progression.hp == legacy.hp, "stage 20 boss damage is adjusted only for five-class combat")
-	var ranged: Dictionary = Expedition.template_of(18).waves[3].enemies[2]
-	legacy = Expedition.encounter_stats(18, 3, ranged, 15.0)
-	progression = Expedition.encounter_stats(18, 3, ranged, 15.0, true)
-	check(float(progression.damage) > float(legacy.damage), "stage 19 last wave has more ranged pressure in five-class combat")
+	var stats := Expedition.encounter_stats(19, 0, boss, 15.0)
+	check(stats.hp == 4114 and stats.damage == 170 and stats.armor == 21
+		and stats == Expedition.encounter_stats(19, 0, boss, 100.0, true), "stage 20 fixed Hydra encounter")
+	var hunter: Dictionary = Expedition.template_of(18).waves[3].enemies[2]
+	stats = Expedition.encounter_stats(18, 3, hunter, 15.0)
+	check(stats.ability == "deepsea_hunter" and stats.damage == 116 and stats.range == 0.85
+		and stats == Expedition.encounter_stats(18, 3, hunter, 1.0, true), "stage 19 hunter keeps its melee profile")
 
 
 func _test_progression_wood() -> void:

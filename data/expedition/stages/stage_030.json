@@ -2,7 +2,7 @@
   "id": "stage_030",
   "region": 5,
   "slot": 5,
-  "board": "camp_road",
+  "board": "layout_moated_islet",
   "waves": "wave_stage_030",
   "art": {
     "theme": "art_crystal_depths"

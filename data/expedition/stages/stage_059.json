@@ -1,0 +1,16 @@
+{
+  "id": "stage_059",
+  "region": 11,
+  "slot": 4,
+  "board": "layout_stone_ridge",
+  "waves": "wave_stage_059",
+  "art": {
+    "theme": "art_wind_steppe",
+    "effects": {
+      "profile": "day"
+    }
+  },
+  "landmark": "expedition_highland_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

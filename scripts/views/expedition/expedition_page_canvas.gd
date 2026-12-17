@@ -270,6 +270,14 @@ static func _skin(host: Control) -> void:
 	host.enemy_preview_row = host.enemy_strip
 	stage_details.add_child(host.enemy_strip)
 	stage_details.move_child(host.enemy_strip, 1)
+	host.stage_tactic = Label.new()
+	host.stage_tactic.name = "StageTactic"
+	host.stage_tactic.visible = false
+	host.stage_tactic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.stage_tactic.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UI.Typography.apply(host.stage_tactic, &"body", 12)
+	stage_details.add_child(host.stage_tactic)
+	stage_details.move_child(host.stage_tactic, 2)
 
 	# Full-bleed ukiyo-e landscape scroll — zero heavy dark outer frame!
 	_build_chapter_plaque(host)
@@ -476,7 +484,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 	popup_head.add_child(host.frontier_button)
 
 	host.chapter_list = GridContainer.new()
-	host.chapter_list.columns = 2
+	host.chapter_list.columns = 4
 	host.chapter_list.add_theme_constant_override("h_separation", 7)
 	host.chapter_list.add_theme_constant_override("v_separation", 6)
 	popup_col.add_child(host.chapter_list)
@@ -543,7 +551,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		inner.offset_bottom = -5.0
 		btn.add_child(inner)
 
-		inner.add_child(UI.texture_rect(UIIcons.region_crest(r, 28, unlocked), 28))
+		inner.add_child(UI.texture_rect(UIIcons.region_crest(r % REGION_UI_THEMES.size(), 28, unlocked), 28))
 
 		var col  := VBoxContainer.new()
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -594,14 +602,14 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 
 
 static func _apply_region_ui_theme(host: Control, region_idx: int, force := false) -> void:
-	var idx  := clampi(region_idx, 0, REGION_UI_THEMES.size() - 1)
+	var idx  := maxi(0, region_idx) % REGION_UI_THEMES.size()
 	if not force and idx == host._ui_theme_region and not host._ui_theme.is_empty():
 		return
 	host._ui_theme_region = idx
 	var t: Dictionary = REGION_UI_THEMES[idx]
 	host._ui_theme = t
 
-	# 1) 左上垂穗漆木章牌（全十章恒保深胡桃漆与暖象牙铭文高对比）
+	# 1) 左上垂穗漆木章牌（各章恒保深胡桃漆与暖象牙铭文高对比）
 	if host.chapter_bar != null:
 		host.chapter_bar.queue_redraw()
 	if host._chapter_crest_frame != null:
@@ -647,6 +655,8 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 		UI.set_ink(host.wave_count, t.muted)
 	if host.war_letter_badge != null:
 		UI.set_ink(host.war_letter_badge, t.accent)
+	if host.stage_tactic != null:
+		UI.set_ink(host.stage_tactic, t.ink)
 	if host.status != null:
 		UI.set_ink(host.status, t.muted)
 	if host.reward_label != null:

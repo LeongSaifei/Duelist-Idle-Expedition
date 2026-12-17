@@ -21,7 +21,10 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	_teaching_maps()
 	_legacy_progression()
+	_campaign_saves()
 	_trial_income()
+	_timed_fast_forward()
+	_monster_interactions()
 	var state := Setup.Five.fresh()
 	var party := ["knight", "cleric", "mage", "s11", "ranger"]
 	var roster := []
@@ -35,41 +38,49 @@ func _initialize() -> void:
 		var solo := Setup.build(0, [id], [member], 1, {id: Vector2i.ZERO}, state.slots, {})
 		check(solo.ok and solo.placements[0].hero_id == id, "individual identity")
 		if member.archetype == "cleric":
-			check(solo.profiles.p0.id == id and solo.placements[0].stats.attack_interval == member.five.interval, "individual healing")
+			check(solo.placements[0].stats.kit_profile.id == id and solo.placements[0].stats.attack_interval == 1.5, "individual healing")
 	var layouts := {}
+	var duel_layouts := {}
+	var skills := {}
+	var second_duels := {}
 	var waves := 0
 	var enemies := 0
 	var bridges := 0
 	var fixed := 0
 	for stage in Expedition.total_stages():
-		var number := stage + 1
-		var scale := 1.0
-		if number in [1, 2, 5]:
-			scale = 0.70
-		elif number in [6, 7, 8, 9, 11, 12, 16, 17]:
-			scale = 0.65
-		elif number in [21, 26]:
-			scale = 0.60
-		var original_core := OS.get_environment("DUELIST_BATTLE_CORE")
-		OS.set_environment("DUELIST_BATTLE_CORE", "legacy")
+		if stage == 50:
+			check([layouts.size(), waves, enemies, bridges, fixed] == [13, 140, 428, 38, 17], "first act coverage")
+			check(duel_layouts.size() == 10 and skills.size() == 50, "first act bosses and monster kits")
 		var raw: Dictionary = Expedition.template_of(stage).waves[0].enemies[0]
 		var expected := Expedition.encounter_stats(stage, 0, raw, 1.0)
-		OS.set_environment("DUELIST_BATTLE_CORE", original_core)
-		expected.hp *= scale
-		check(Expedition.encounter_stats(stage, 0, raw, 1.0) == expected, "v2 stage %d HP only" % number)
+		check(Expedition.encounter_stats(stage, 0, raw, 100.0, true) == expected, "party growth leaves the stage unchanged")
 		var map := Expedition.map_of(stage)
 		var cells := Expedition.resolve_placements(map, party, roster, state.slots)
 		var setup := Setup.build(stage, party, roster, 1, cells, state.slots, {"mage": {"five_oil": true}})
 		check(setup.ok, str(stage, setup.errors))
 		if not setup.ok:
 			break
+		check(setup.rules.total_ticks == 36000 and setup.rules.timeout == 600, "whole-stage timer")
+		var preview := Expedition.preview_deployment_snapshot(stage, party, roster, cells, state.slots)
+		check(preview.wave_seconds == 600.0, "v2 deployment uses whole-stage timer")
+		for j in setup.waves[0].enemies.size():
+			var foe: Dictionary = setup.waves[0].enemies[j]
+			var shown: Dictionary = preview.units[party.size() + j]
+			check(shown.armor == foe.stats.armor and shown.damage == foe.stats.damage and shown.hp == foe.stats.hp and shown.class_id == foe.class_id and shown.visual == foe.visual, "enemy preview matches opening wave")
 		layouts[map.id] = true
+		if Expedition.is_duel(stage):
+			duel_layouts[map.id] = true
+			if stage >= 50:
+				second_duels[map.id] = true
+				check(Expedition.layout_id_at(stage - 50) != map.id and Expedition.boss_visual(stage - 50) == Expedition.boss_visual(stage), "new battlefield for returning boss")
+			var leader: Dictionary = Expedition.stage_monsters(stage)[0]
+			check(leader.boss and leader.name == Expedition.boss_title(stage), "the map uses the campaign boss title")
 		var rails := Bridges.bridge_guardrail_rects(map)
 		check(rails == Bridges.bridge_guardrail_rects(setup.map), "guardrails")
 		bridges += int(not rails.is_empty())
 		check(setup.map.terrain.size() == int(map.height) and setup.map.deployment == map.deployment, "map")
 		var players: Array = setup.placements
-		check(players[1].class_id == "priest" and setup.profiles.p1.job == "cleric" and not players[1].stats.has("heal_base"), "priest")
+		check(players[1].class_id == "priest" and players[1].stats.kit_profile.job == "cleric" and players[1].stats.has("heal_base"), "priest")
 		check(players[2].stats.oil and players[3].stats.damage != players[4].stats.damage, "independent stats")
 		for i in party.size():
 			var p: Dictionary = roster[i].five
@@ -95,18 +106,295 @@ func _initialize() -> void:
 					check(sim._terrain.segment_clear(origin, point), "route through rail")
 					origin = point
 			waves += 1
-			for enemy in setup.waves[w].enemies:
+			var authored: Array = Expedition.template_of(stage).waves[w].enemies
+			for i in setup.waves[w].enemies.size():
+				var enemy: Dictionary = setup.waves[w].enemies[i]
+				var stats: Dictionary = enemy.stats
 				enemies += 1
-				check(enemy.stats.armor == 3 * Expedition.region_of(stage) + (4 if enemy.is_boss else 0), "armor")
+				if not skills.has(stats.ability):
+					_monster_cast(sim, enemy)
+					skills[stats.ability] = true
+				check(stats.hp == authored[i].hp and stats.damage == authored[i].dmg, "fixed wave stats")
+				var expected_armor := 3 * floori(stage / 5.0) + (4 if authored[i].get("boss", false) else 0)
+				check(stats.armor == expected_armor and sim._units_by_id[enemy.id].armor == expected_armor, "regional armor reaches combat")
+				check(stats.move_speed > 0 and stats.first > 0 and stats.cooldown > 0, "monster clock")
+				check(sim._units_by_id[enemy.id].ability == stats.ability, "bound combat profile")
 	print([layouts.size(), waves, enemies, bridges, fixed])
-	check([layouts.size(), waves, enemies, bridges, fixed] == [13, 140, 390, 31, 13], "campaign coverage")
+	check([layouts.size(), waves, enemies, bridges, fixed] == [23, 280, 909, 84, 43], "campaign coverage")
+	check(duel_layouts.size() == 14 and second_duels.size() == 10 and skills.size() == 50, "boss arenas and monster kits")
+	_gear_recovery()
+	_hero_kits()
+	_hit_energy()
+	for sample in range(1, 11):
+		var trial := effect_trial(sample)
+		check(trial.ok, "effect %d %s" % [sample, trial.result])
+	_progression()
+
 	_progression_skills()
 	_fresh_party()
+	_save_compatibility()
+	_settlement()
 	_deployment()
 	_playback(party, roster, state.slots)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
 
+
+func _monster_cast(sim: Sim, enemy: Dictionary) -> void:
+	var actor: Dictionary = sim._units_by_id[enemy.id]
+	var player: Dictionary = sim._units_by_id.p0
+	var original: Vector2 = actor.position
+	actor.position = player.position + Vector2.RIGHT * 0.8
+	var hits := []
+	var tick := roundi(actor.first * 60)
+	var windup := 72 if enemy.is_boss else 36
+	sim._monster_skills.step([actor], tick - 1, hits)
+	check(not actor.has("skill_start"), "no premature windup")
+	sim._monster_skills.step([actor], tick, hits)
+	var preview := {}
+	sim._monster_skills.snapshot(actor, preview, tick + windup / 2)
+	check(is_equal_approx(preview.skill_charge, 0.5), "windup is visible in playback")
+	sim._monster_skills.step([actor], tick + windup, hits)
+	check(actor.get("skill_casts", 0) == 1 and actor.skill_due == tick + roundi(actor.cooldown * 60), "first release and cooldown")
+	if actor.ability == "infiltrator":
+		check(hits.size() == 1 and hits[0].target_id == player.id, "nearest player receives the ambush")
+	if actor.ability == "pit_lord":
+		var first_count := hits.size()
+		actor.hp = actor.max_hp * 0.5
+		hits.clear()
+		sim._monster_skills.step([actor], actor.skill_due, hits)
+		sim._monster_skills.step([actor], actor.skill_due, hits)
+		check(hits.size() > first_count, "half-health fire rain adds a second circle")
+	tick = actor.skill_due
+	sim._monster_skills.step([actor], tick, hits)
+	sim.class_combat.control(actor, "silence", 4)
+	var casts: int = actor.skill_casts
+	sim._monster_skills.step([actor], tick + windup, hits)
+	check(actor.skill_casts == casts and not actor.has("skill_start"), "silence interrupts the release")
+	actor.position = original
+
+
+func _monster_interactions() -> void:
+	var sim := Sim.new()
+	var state := Setup.Five.fresh()
+	var archer := Setup.Five.member("ranger", 1)
+	archer.five = Setup.Five.profile(archer, state.five_class)
+	var setup := Setup.build(0, ["ranger"], [archer], 1, {"ranger": Vector2i.ZERO}, state.slots, {})
+	check(sim.start_wave(setup, 0).is_empty(), "mixed campaign wave starts")
+	var foe: Dictionary = sim._units_by_id.e00
+	var target: Dictionary = sim._units_by_id.p0
+	foe.position = target.position + Vector2.RIGHT * 0.8
+	var start := roundi(foe.first * 60)
+	var hits := []
+	sim._monster_skills.step([foe], start, hits)
+	sim.class_combat.control(foe, "stun", 0.1)
+	sim._monster_skills.step([foe], start + 1, hits)
+	check(not foe.has("skill_start") and foe.skill_due == start + roundi(foe.cooldown * 60), "short stun cancels windup without refunding cooldown")
+	sim.class_combat.clear_tag(foe, "stun")
+	sim._monster_skills.step([foe], start + 36, hits)
+	check(hits.is_empty() and not foe.has("skill_start") and not foe.has("skill_casts"), "interrupted cast stays cancelled")
+	sim.class_combat.shield(foe, foe, 10, 4, "monster")
+	var visible := false
+	for unit: Dictionary in sim.snapshot().units:
+		if unit.id == foe.id:
+			visible = is_equal_approx(float(unit.get("shield", 0)), 10.0)
+	check(visible, "monster shield projected once through v2")
+	sim.class_combat.tag(foe, "deflect", 3)
+	var arrow := {"source_id": target.id, "target_id": foe.id, "amount": 100.0, "kind": "arrow"}
+	var strike := sim._damage_amount(arrow, foe)
+	var raw := 0.55 * float(Setup.Five.book.heroes.ranger.basic_pct)
+	check(is_equal_approx(strike, raw * 100.0 / (100.0 + foe.armor) - 10.0), "deflection, armor and monster shield each apply once")
+	check(Setup.Five.next_style("trinket", 0, "cleric") == 2 and Setup.Five.next_style("trinket", 2, "cleric") == 0, "priest skips attack-speed style")
+
+
+func _progression() -> void:
+	var model := Model.new()
+	var state := Setup.Five.fresh()
+	var left := ["rogue", "cleric", "knight", "ranger", "mage"]
+	var right := ["s7", "s8", "s9", "s10", "s11"]
+	state.roster.clear()
+	for id in left + right:
+		state.roster.append(Setup.Five.member(id, 1))
+		state.five_class.members[id] = Setup.Five.development(1)
+	model.state = state
+	model.sync_profiles()
+	var first := Provider.new(model, 0)
+	var second := Provider.new(model, 1)
+	first.stage_index = 0
+	second.stage_index = 0
+	var prior := {}
+	for fire in range(1, 11):
+		state.camp = fire
+		state.five_class.buildings.fire = fire
+		var cap: int = [3,3,4,4,5,5,5,5,5,5][fire - 1]
+		var levels := 100
+		check(model.party_cap() == cap, "fire %d seats" % fire)
+		for breaks in 5:
+			check(Setup.Five.level_cap(fire, breaks) == mini(levels, 20 + 20 * breaks), "fire and breakthrough limits")
+		state.party = left.slice(0, cap)
+		state.party_b = right.slice(0, cap)
+		var cells := first._saved_placements_for_stage()
+		check(first._formation_gate(cells).ok and second._formation_gate(second._saved_placements_for_stage()).ok, "independent team caps")
+		for id in prior:
+			check(cells[id] == prior[id], "upgrading fire preserves deployment")
+		if fire == 1:
+			var old: Vector2i = cells.rogue
+			cells.rogue = cells.knight
+			cells.knight = old
+		PartyRosterRules.set_formation_for_map(model, first._current_map_id(), cells)
+		prior = cells
+	state.party = ["rogue"]
+	check(first.can_start(0).ok and first._formation_gate(first._saved_placements_for_stage()).ok, "one hero is sufficient")
+	state.party_b = ["rogue"]
+	check(not first.can_start(0).ok and not second.can_start(0).ok, "overlapping parties rejected")
+	first.request_start()
+	check(not first.run.active(), "cross-team duplicate cannot start")
+	state.party_b = []
+	state.party = ["rogue", "rogue"]
+	check(not first.can_start(0).ok, "same hero cannot fill two seats")
+	state.party = left.duplicate()
+	state.camp = 1
+	state.five_class.buildings.fire = 1
+	model.restore_state(model.export_state())
+	check(model.state.party == left, "restore keeps an over-cap five-class formation")
+	var gate := first.can_start(0)
+	check(not gate.ok and gate.reason.contains("5") and gate.reason.contains("3"), "size and cap shown")
+	first.request_start()
+	check(not first.run.active() and model.state.party == left, "over-cap start never trims party")
+	model.state.party = ["rogue","cleric"]
+	var dev: Dictionary = model.state.five_class.members.rogue
+	dev.copies = 3
+	dev.items.weapon = "test_weapon"
+	model.state.five_class.inventory.test_weapon = {"slot":"weapon", "style":0, "q":2}
+	model.sync_profiles()
+	var profile: Dictionary = model.member_by_id("rogue").five
+	var preview := Expedition.preview_deployment_snapshot(0, model.state.party, model.state.roster, {}, model.state.slots)
+	first.request_start()
+	check(first.run.active(), "under-cap start")
+	if first.run.active():
+		var unit: Dictionary = first.run._setup.placements[0].stats
+		var priest: Dictionary = first.run._setup.placements[1].stats
+		check(unit.hp == profile.hp and unit.armor == profile.def and unit.damage == profile.atk and unit.range == profile.range and unit.attack_interval == profile.interval, "exact panel stats")
+		check(preview.units[0].armor == unit.armor and preview.units[0].damage == unit.damage, "preview matches input")
+		check(priest.attack_interval == 1.5 and priest.heal_base == 12.0, "priest fixed interval and healing")
+		var damage := float(unit.damage)
+		dev.enhance.weapon = 6
+		model.sync_profiles()
+		check(first.run._setup.placements[0].stats.damage == damage, "live stats frozen")
+		first.abort_run()
+		first.request_start()
+		check(first.run.active() and first.run._setup.placements[0].stats.damage == model.member_by_id("rogue").five.atk and first.run._setup.placements[0].stats.damage > damage, "next run samples new stats")
+		first.abort_run()
+
+
+func _save_compatibility() -> void:
+	const Store = preload("res://scripts/services/save_store.gd")
+	const Switch = preload("res://scripts/models/expedition/core_switch.gd")
+	for version in range(5, Store.CURRENT_VERSION + 1):
+		var fixture := FileAccess.get_file_as_string("res://tests/fixtures/saves/v%d.json" % version)
+		var migrated := Store.validate(JSON.parse_string(fixture))
+		check(not migrated.is_empty(), "migrate v%d" % version)
+		if migrated.is_empty():
+			continue
+		var legacy := Model.new()
+		legacy.restore_state(migrated)
+		var old: Dictionary = legacy.state
+		check(old.party == migrated.party and old.party_b == migrated.party_b and old.cleared == migrated.cleared, "v%d retains teams and clears" % version)
+		var cells := Expedition.smart_default_placements(Expedition.map_of(0), old.party, old.roster, old.slots)
+		var setup := Setup.build(0, old.party, old.roster, 1, cells, old.slots, {})
+		check(setup.ok, "v%d can enter v2 without converting progression" % version)
+
+	var overrides := ["DUELIST_BATTLE_TEST", "DUELIST_BATTLE_CORE"]
+	var original := {}
+	for key in overrides:
+		if OS.has_environment(key):
+			original[key] = OS.get_environment(key)
+	OS.set_environment(overrides[0], "1")
+	for mode in ["legacy", " Legacy ", "v2", ""]:
+		OS.set_environment(overrides[1], mode)
+		var path := Switch.save_path(Store.DEFAULT_PATH)
+		check(path == ("user://battle_test_legacy.json" if mode in ["legacy", " Legacy "] else "user://battle_test_v2.json"), "isolated test save " + mode)
+	OS.unset_environment(overrides[0])
+	check(Switch.save_path(Store.DEFAULT_PATH) == Store.DEFAULT_PATH, "normal save path")
+	for key in overrides:
+		if original.has(key):
+			OS.set_environment(key, original[key])
+		else:
+			OS.unset_environment(key)
+
+	var model := Model.new()
+	model.state.party = ["rogue"]
+	model.state.party_b = ["cleric"]
+	model.five_victory(0, 1, 0, true)
+	model.five_victory(0, 1, 1, false)
+	var f: Dictionary = model.state.five_class
+	f.repeats = 5
+	f.uses = [1, 2]
+	model.dispatch(0, 0)
+	model.dispatch(1, 1)
+	var saved := model.export_state()
+	var store := Store.new("user://campaign-roundtrip-%d.json" % Time.get_ticks_usec())
+	check(store.write(saved) == OK, "persist split teams and completed stage")
+	var loaded := Store.new(store.path).read()
+	check(not loaded.is_empty(), "read campaign from disk")
+	if loaded.is_empty():
+		return
+	var restored := Model.new()
+	restored.restore_state(loaded)
+	var state: Dictionary = restored.state
+	check(state.party == saved.party and state.party_b == saved.party_b, "two parties survive disk roundtrip")
+	check(state.cleared == saved.cleared and state.gold == saved.gold and state.wins == saved.wins, "loading never replays clear")
+	check(state.five_class.uses == [1, 2] and state.five_class.clock.wins.map(func(n): return int(n)) == f.clock.wins, "oil and daily quota survive")
+	var idle_start := int(state.last_seen)
+	var before_xp := {}
+	for id in ["rogue", "cleric"]:
+		before_xp[id] = Setup.Five.total_xp(restored.member_by_id(id).level) + state.five_class.members[id].xp
+	check(state.five_class.assignments == [0, 1], "both assignments persist until offline settlement")
+	restored.apply_offline(idle_start + 900)
+	for id in before_xp:
+		var current := Setup.Five.total_xp(restored.member_by_id(id).level) + int(state.five_class.members[id].xp)
+		check(current == before_xp[id] + 25, "900 seconds at 100 XP/hour per nonempty team " + id)
+	check(state.five_class.assignments == [-1, -1], "offline closes both runs")
+	check(state.cleared == saved.cleared and state.wins == saved.wins, "offline cannot award first clear")
+	var after: Dictionary = state.five_class.members.duplicate(true)
+	restored.apply_offline(idle_start + 900)
+	check(state.five_class.members == after, "no repeated offline XP")
+	var gold := int(state.gold)
+	var reward := restored.five_victory(0, 1, 0, false)
+	check(reward.gold == 0 and state.gold == gold and reward.get("oil_drop", false), "reloaded victory is sixth repeat, no first gold")
+	DirAccess.remove_absolute(store.path)
+
+
+func _settlement() -> void:
+	var model := Model.new()
+	model.state = Setup.Five.fresh()
+	model.state.unlocked = 2
+	var f: Dictionary = model.state.five_class
+	f.uses[0] = 2
+	var provider := Provider.new(model)
+	provider.stage_index = 10
+	provider.auto_repeat = false
+	var expected := model.five_reward(2, 1, true)
+	var win := {"result": "victory", "mutual": true, "wave": 2, "waves": 3, "elapsed": 25.0}
+	provider._settle(win.duplicate())
+	var receipt: Dictionary = provider._last_snap.settlement
+	check(receipt.won and receipt.mutual and receipt.first_clear, "mutual victory grants first clear")
+	check(receipt.gold == expected.gold and receipt.wood == expected.wood and model.state.wood == expected.wood, "first clear credit")
+	check(receipt.xp == expected.xp and receipt.xp > 0 and f.uses[0] == 1, "first XP and oil")
+	f.repeats = 5
+	provider._settle(win.duplicate())
+	receipt = provider._last_snap.settlement
+	check(not receipt.first_clear and receipt.gold == 0 and receipt.wood == 0 and model.state.wood == expected.wood, "repeat income")
+	check(receipt.oil_drop and f.oil == 1 and f.uses[0] == 0 and f.clock.wins[0] == 1, "sixth repeat oil and daily quota")
+	check(provider._last_snap.reward.wood == receipt.wood and not provider._last_snap.reward.first_clear, "repeat snapshot")
+	f.uses[0] = 2
+	var before := model.export_state().duplicate(true)
+	for reason in ["timeout", "wipe"]:
+		provider._settle({"result": "defeat", "defeat_reason": reason, "elapsed": 600.0})
+		receipt = provider._last_snap.settlement
+		check(not receipt.won and receipt.defeat_reason == reason and not receipt.auto, "defeat stops")
+		check(receipt.wood == 0 and receipt.gold == 0 and receipt.xp == 0 and receipt.materials.is_empty() and provider._last_snap.reward.is_empty(), "no phantom payout")
+		check(f.uses[0] == 2 and f.clock.wins[0] == 1 and model.state.wood == before.wood and model.state.gold == before.gold and f.members == before.five_class.members, "loss preserves balances")
 
 func _teaching_maps() -> void:
 	const Training := preload("res://scripts/models/expedition/training_battle.gd")
@@ -114,7 +402,7 @@ func _teaching_maps() -> void:
 	var book := Training.catalogue()
 	var lab := Publisher.build()
 	check(book == JSON.parse_string(JSON.stringify(lab, "", true, true)), "rebuild teaching catalogue after editing lab data")
-	check(book.lessons.size() == 21 and Expedition.total_stages() == 50, "independent lesson and campaign counts")
+	check(book.lessons.size() == 21 and Expedition.total_stages() == 100, "independent lesson and campaign counts")
 	var locations := Training.locations(book)
 	check(locations.size() == book.lessons.size(), "one route marker per lesson")
 	for i in book.lessons.size():
@@ -158,6 +446,47 @@ func _teaching_maps() -> void:
 		check(not battle.active(), "release practice session")
 
 
+func _campaign_saves() -> void:
+	const Storage := preload("res://scripts/services/save_store.gd")
+	var model := Model.new()
+	var provider := Provider.new(model)
+	var path := "user://route_%d.json" % Time.get_ticks_usec()
+	var storage := Storage.new(path)
+	var xp := 0
+	var gold := 0
+	for index in Expedition.total_stages():
+		var region := Expedition.region_of(index)
+		var slot := Expedition.stage_of(index)
+		check(provider.can_start(index).ok, "unlocked stage %d" % (index + 1))
+		if index < 99:
+			check(not provider.can_start(index + 1).ok, "cannot skip stage %d" % (index + 1))
+		var reward := model.five_reward(region, slot, true)
+		var earned := model.five_victory(region, slot, 0, false)
+		check(earned.xp == reward.xp and earned.gold == reward.gold, "preview matches stage %d" % (index + 1))
+		xp += int(earned.xp)
+		gold += int(earned.gold)
+		if index == 49:
+			check(xp == 26000 and gold == 39000, "original first clears")
+			var old := model.export_state()
+			old.unlocked = 9
+			check(storage.write(old) == OK, "write former finale")
+			var loaded := storage.read()
+			check(loaded.get("unlocked") == 10 and loaded.get("cleared") == old.cleared and loaded.get("gold") == old.gold, "extend old finale without duplicate rewards")
+			if not loaded.is_empty():
+				model.restore_state(loaded)
+	check(xp == 32000 and gold == 99000, "first clear budget for both acts")
+	var saved := model.export_state()
+	saved.five_class.assignments[0] = 99
+	check(storage.write(saved) == OK, "write all 100 clears and final assignment")
+	var final_state := storage.read()
+	check(final_state.get("cleared") == saved.cleared and final_state.get("five_class", {}).get("assignments") == saved.five_class.assignments, "resume after stage 100")
+	saved.five_class.assignments[0] = 100
+	check(Storage.validate(saved).is_empty(), "reject assignment beyond final stage")
+	for file in [path, path + ".bak"]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
+
+
 func _legacy_progression() -> void:
 	const Storage := preload("res://scripts/services/save_store.gd")
 	const Controller := preload("res://scripts/controllers/game_controller.gd")
@@ -174,8 +503,11 @@ func _legacy_progression() -> void:
 	old.formations = {"field": {old.party[0]: [1, 2]}}
 	old.forge.inscriptions = [{"uid": 1, "kind": "ironwall", "tier": 1, "owner": old.party_b[0]}]
 	old.forge.next_uid = 2
-	check(storage.write(old) == OK, "write pre-progression archive")
+	old.created_at -= 120
+	old.last_seen -= 60
+	check(storage._write(old, true) == OK, "write pre-progression archive with a previous last_seen")
 	var original := storage.read()
+	check(original.get("last_seen") == old.last_seen, "old offline clock in migration fixture")
 	var model := Model.new()
 	var game := Controller.new(model, storage, prefs)
 	storage.writable = false
@@ -272,6 +604,52 @@ func _trial_income() -> void:
 	DirAccess.remove_absolute(storage.path)
 
 
+func _timed_fast_forward() -> void:
+	const Trial := preload("res://tools/expedition_trial.gd")
+	var model := Model.new()
+	var start := float(model.state.game_seconds)
+	var target := start + 250.375
+	var dt := 0.125
+	var dock := [0.0]
+	var camp_tick := func(step: float) -> void: dock[0] += step
+	check(Trial.advance_extra(model, dt, 3600, [], null, camp_tick, target) == 0.0,
+		"timed fast forward rejects a normal save")
+	model.use_camp_clock = true
+	var reference := Model.new()
+	reference.use_camp_clock = true
+	reference.restore_state(model.export_state())
+	for _frame in 2:
+		Trial.advance_extra(model, dt, 3600, [], null, camp_tick, target)
+		camp_tick.call(dt)
+		model.tick(dt)
+	for _step in 2003: reference.tick(dt)
+	check(is_equal_approx(model.state.game_seconds, target) and is_equal_approx(dock[0], target - start),
+		"timed target includes normal frames, even when it falls inside the last step")
+	check(model.state.gold == reference.state.gold and model.state.wood == reference.state.wood
+		and model.state.materials == reference.state.materials and model.state.cleared.is_empty(),
+		"timed production uses the normal economy and cannot auto-start combat")
+	check(Trial.advance_extra(model, dt, 3600, [], null, camp_tick, target) == 0.0,
+		"completed fast forward has no pending clock debt")
+	var provider := Provider.new(model)
+	provider.stage_index = 0
+	provider.auto_repeat = false
+	provider.request_start()
+	var finish := target + 3600.0
+	provider.set_paused(true)
+	check(Trial.advance_extra(model, dt, 3600, [provider], null, camp_tick, finish) == 0.0
+		and model.state.game_seconds == target, "pause suspends the entire timed advance")
+	provider.set_paused(false)
+	var timeout := Time.get_ticks_msec() + 30000
+	while provider.run.active() and Time.get_ticks_msec() < timeout:
+		var advanced := Trial.advance_extra(model, 1.0 / 60.0, 3600, [provider], null, camp_tick, finish)
+		if advanced == 0.0: OS.delay_msec(1)
+	check(not provider.run.active() and provider.run.finished() and model.state.cleared.size() == 1,
+		"timed fast forward completes a live encounter through the provider and settles it once")
+	check(model.state.game_seconds < finish and provider.team_phase() == Provider.TeamPhase.IDLE,
+		"disabled repeat returns control instead of consuming the rest of the requested hour")
+	provider.run.close()
+
+
 func _progression_skills() -> void:
 	# Durable targets let the real clock run past the energy and cooldown gates.
 	for role: String in Setup.Five.book.roles:
@@ -300,7 +678,7 @@ func _progression_skills() -> void:
 			var key := "p%d" % i
 			var actor: Dictionary = sim.class_combat.actors[key]
 			check(actor.energy == Setup.Five.book.roles[role].energy[0] + 9, "trinket energy " + party[i])
-			actor.energy = 100.0
+			sim._units_by_id[key].energy = 100.0
 			var unit: Dictionary = sim._units_by_id[key]
 			unit.hp *= 0.35
 		for tick in 900:
@@ -360,6 +738,11 @@ func _deployment() -> void:
 		provider.tick(0.05)
 		OS.delay_usec(1000)
 	check(model.expedition_cleared(Expedition.stage_id_at(0)), "first clear recorded")
+	var terminal := provider._last_snap.duplicate(true)
+	check(terminal.settlement.first_clear and terminal.settlement.xp > 0 and terminal.reward.xp == terminal.settlement.xp, "real v2 payout")
+	var balances: Dictionary = model.state.five_class.duplicate(true)
+	provider._settle(terminal)
+	check(model.state.five_class == balances, "duplicate terminal frame cannot pay twice")
 	check(provider._repeat_clock > 0.0, "auto countdown")
 	provider.tick(5.1)
 	check(provider.run.active() and provider.stage_index == 1, "first clear advances")
@@ -407,6 +790,8 @@ func _playback(party: Array, roster: Array, slots: Dictionary) -> void:
 	while run.active() and Time.get_ticks_msec() < limit:
 		run.tick(2.0 / 60.0)
 		var snap := run.snapshot()
+		if not seen.has(snap.wave):
+			check(snap.wave_seconds == 600.0 and snap.wave_elapsed == snap.elapsed, "wave change keeps cumulative time")
 		seen[snap.wave] = true
 		defeated += run.drain_codex_events().defeated.size()
 		OS.delay_usec(1000)
@@ -431,21 +816,404 @@ func _fresh_party() -> void:
 	provider.request_start()
 	check(provider.run.active(), "fresh five-class save can start")
 	var deadline := Time.get_ticks_msec() + 30000
+	var hostile_lock := false
+	var healer_seen := false
 	var healed := 0.0
 	var damage := 0.0
 	var deaths := 0
 	var feedback := false
+	var charging := false
+	var released := false
 	while provider.run.active() and Time.get_ticks_msec() < deadline:
 		provider.tick(1.0 / 30.0)
 		var snap := provider.run.snapshot()
+		for unit in snap.units:
+			if unit.get("class_id") == "priest" and unit.team == "red":
+				healer_seen = true
+				var target := String(unit.get("target_id", ""))
+				for candidate in snap.units:
+					if candidate.id == target and candidate.team != unit.team:
+						hostile_lock = true
 		feedback = feedback or not snap.hits.is_empty()
+		for unit: Dictionary in snap.units:
+			if unit.team == "blue":
+				charging = charging or float(unit.get("skill_charge", 0)) > 0.0
+				released = released or int(unit.get("skill_casts", 0)) > 0
 		OS.delay_usec(1500)
 	var final := provider.run.snapshot()
 	for stats: Dictionary in final.unit_stats.values():
+		if stats.hero_id == "cleric":
+			check(stats.healing > 0 and stats.damage_dealt == 0, "cleric only heals, never damages enemies")
 		healed += stats.healing
 		damage += stats.damage_dealt
 		deaths += stats.deaths
+	check(healer_seen and not hostile_lock, "live priest never locks an enemy")
 	print("Fresh ", [final.result, final.elapsed, healed, damage, deaths])
-	check(provider.run.finished() and damage > 0 and feedback, "fresh party resolves with combat feedback")
+	check(provider.run.finished() and final.result == "victory" and damage > 0 and feedback, "fresh party wins with combat feedback")
+	check(charging and released, "enemy windup and release reach the live playback snapshots")
 	check(healed > 0 and provider.run.drain_revives().is_empty(), "priest heals without legacy revive")
 	provider.run.close()
+
+
+func _hit_energy() -> void:
+	var state := Setup.Five.fresh()
+	var team := ["ranger", "cleric", "knight"]
+	var roster := []
+	for id in team:
+		var member := Setup.Five.member(id, 1)
+		state.five_class.members[id] = Setup.Five.development(1)
+		member.five = Setup.Five.profile(member, state.five_class)
+		roster.append(member)
+	var cells := Expedition.resolve_placements(Expedition.map_of(19), team, roster, state.slots)
+	var setup := Setup.build(19, team, roster, 42, cells, state.slots, {})
+	var sim := Sim.new()
+	check(sim.start_wave(setup, 0).is_empty(), "energy wave")
+	var u: Dictionary = sim._units_by_id
+	var initial := float(u.p0.energy)
+	sim._release_attack(u.p0, u.e00, 10, [])
+	check(u.p0.energy == initial and sim._projectiles.size() == 1, "arrow release grants no energy")
+	sim._projectiles.clear()
+	check(u.p0.energy == initial, "lost projectile grants no energy")
+	var entry := {"source_id":"p0", "target_id":"e00", "amount":1.0, "kind":"arrow", "position":u.e00.position, "release_tick":20}
+	sim._apply_damage([entry], 30)
+	check(u.p0.energy == initial + u.p0.release_energy, "hit grants one charge")
+	entry.target_id = "e01"
+	check(u.has("e01"), "second recipient for energy test")
+	sim._apply_damage([entry], 30)
+	check(u.p0.energy == initial + u.p0.release_energy, "same release grants only one charge")
+	sim.drain_events()
+	sim.class_combat.shield(u.p2, u.p2, 6, 4, "tech")
+	sim.class_combat.tag(u.p0, "share", 4, {"source":"p2", "fraction":0.4})
+	u.p0.armor = 0
+	sim._apply_damage([{"source_id":"e00", "target_id":"p0", "amount":40, "position":u.p0.position, "kind":"melee"}], 40)
+	sim._flush_skills(40)
+	var credits := {}
+	for event in sim.drain_events():
+		if event.type in ["share", "absorb"] and event.source_id == "p2":
+			credits[event.type] = credits.get(event.type, 0) + event.amount
+	check(credits.get("share") == 16 and credits.get("absorb") == 6, "credit native guard and shield once")
+	u.p0.hp = u.p0.max_hp
+	u.p2.hp = u.p2.max_hp
+	var healing := float(u.p1.energy)
+	u.p2.position = u.p1.position
+	sim._healers.heal_after_damage(sim, 0)
+	check(u.p1.energy == healing, "no patient no energy")
+	u.p2.hp -= 40
+	sim.class_combat.control(u.p1, "stun", 1)
+	sim._healers.heal_after_damage(sim, 89)
+	check(u.p1.energy == healing and u.p2.hp == u.p2.max_hp - 40, "monster stun stops priest basic healing and energy")
+	sim.class_combat.clear_tag(u.p1, "stun")
+	sim._healers.heal_after_damage(sim, 90)
+	check(u.p1.energy == healing + u.p1.release_energy, "effective basic heal grants one charge")
+
+
+func _hero_kits() -> void:
+	var state := Setup.Five.fresh()
+	for variant in 5:
+		var team := []
+		var roster := []
+		for job in ["knight", "rogue", "cleric", "ranger", "mage"]:
+			var id: String = Setup.Five.book.roles[job].ids[variant]
+			team.append(id)
+			var member := Setup.Five.member(id, 22)
+			state.five_class.members[id] = Setup.Five.development(22)
+			member.five = Setup.Five.profile(member, state.five_class)
+			roster.append(member)
+		var cells := Expedition.resolve_placements(Expedition.map_of(19), team, roster, state.slots)
+		var setup := Setup.build(19, team, roster, 42, cells, state.slots, {})
+		var sim := Sim.new()
+		check(sim.start_wave(setup, 0).is_empty(), "kit wave %d" % variant)
+		var kits: RefCounted = sim.class_combat
+		var units: Dictionary = sim._units_by_id
+		for id in kits.profiles:
+			var actor: Dictionary = units[id]
+			actor.hp *= 0.3
+			actor.energy = 100
+			actor.position = units.e00.position
+			kits.actors[id].skill_at = 0
+			kits.actors[id].full_at = 0
+			check(kits.passive(actor), "passive unlock " + kits.profiles[id].id)
+		units.e00.target_id = "p0"
+		kits.now = 240
+		kits.advance()
+		kits.finish_actions()
+		var casts := {}
+		for event in sim.drain_events():
+			if event.type == "cast":
+				casts[event.source_id + event.kind] = true
+		for id in kits.profiles:
+			check(casts.has(id + "tech"), "tech " + kits.profiles[id].id)
+			check(casts.has(id + "ult") and units[id].energy == 0, "ult " + kits.profiles[id].id)
+		check(not kits.hits.any(func(hit): return hit.source_id == "p2"), "support only")
+		check(sim.start_wave(setup, 0).is_empty() and sim.class_combat.now == 0 and sim.class_combat.delayed.is_empty(), "kit reset")
+
+
+func _gear_recovery() -> void:
+	var state := Setup.Five.fresh()
+	var party := ["knight", "rogue", "cleric", "ranger", "mage"]
+	var roster := []
+	var f: Dictionary = state.five_class
+	f.buildings.tent = 3
+	for id in party:
+		var member := Setup.Five.member(id, 22)
+		var d := Setup.Five.development(22)
+		d.copies = 3
+		f.members[id] = d
+		for slot in Setup.Five.SLOTS:
+			var style := 0
+			if slot == "armor":
+				style = int({"knight":2, "rogue":1}.get(id, 0))
+			if slot == "trinket":
+				style = 2 if id == "cleric" else 1
+			d.items[slot] = Setup.Five.new_item(f, slot, style, 2, Setup.Five.job(id))
+			d.enhance[slot] = 4
+		member.five = Setup.Five.profile(member, f)
+		roster.append(member)
+	var cells := Expedition.resolve_placements(Expedition.map_of(19), party, roster, state.slots)
+	var setup := Setup.build(19, party, roster, 42, cells, state.slots, {})
+	var sim := Sim.new()
+	check(sim.start_wave(setup, 0).is_empty(), "gear wave initializes")
+	var units: Dictionary = sim._units_by_id
+	var priest: Dictionary = units.p2
+	var knight: Dictionary = units.p0
+	var rogue: Dictionary = units.p1
+	var guard: Dictionary = units.p3
+	var foe: Dictionary = units.e00
+	check(priest.aid_given_pct == 11 and knight.aid_received_pct == 10, "purple +4 outgoing and allied incoming")
+	check(is_equal_approx(Setup.Priest.aid_multiplier(priest, knight), 1.221), "aid modifiers multiply")
+	check(Setup.Priest.aid_multiplier(knight, knight) == 1.0, "no incoming bonus for self")
+	knight.position = priest.position
+	knight.hp -= 100
+	priest.heal_base = 12
+	sim._healers.heal_after_damage(sim, 0)
+	check(knight.hp == knight.max_hp - 85, "single rounding after both multipliers")
+	sim._healers.heal_after_damage(sim, 90)
+	check(knight.hp == knight.max_hp - 72, "saturation uses actual healing")
+	knight.hp = knight.max_hp - 0.5
+	sim._healers.heal_after_damage(sim, 180)
+	check(knight.hp == knight.max_hp and sim.drain_events().back().amount == 0.5, "only effective healing logged")
+	var hit := {"source_id":foe.id, "amount":100.0, "kind":"melee"}
+	guard.armor = 100
+	check(is_equal_approx(sim._damage_amount(hit, guard), 35.0) and sim._damage_amount(hit, guard) == 50.0, "guard once after armor")
+	rogue.armor = 0
+	rogue.max_hp = 200.0
+	rogue.hp = 200.0
+	rogue.hp -= sim._damage_amount(hit, rogue)
+	check(sim._regen_units.is_empty(), "exactly half is not below half")
+	hit.amount = 10
+	rogue.hp -= sim._damage_amount(hit, rogue)
+	sim._resolve_recovery(119)
+	check(rogue.hp == 90, "no early recovery")
+	sim._resolve_recovery(120)
+	check(rogue.hp == 98, "first recovery two seconds later")
+	sim._resolve_recovery(240)
+	check(rogue.hp == 106, "second recovery four seconds later")
+	rogue.hp -= sim._damage_amount(hit, rogue)
+	check(sim._regen_units.is_empty(), "low HP recovery only once per wave")
+	knight.hp = 0
+	sim._resolve_recovery(478)
+	check(rogue.hp == 96, "no early tent heal")
+	sim._resolve_recovery(479)
+	sim._resolve_recovery(480)
+	check(rogue.hp == 112 and knight.hp == 0, "tent heals lowest living ratio once")
+	check(sim.start_wave(setup, 0).is_empty() and sim._units_by_id.p3.first_hit_guard and sim._units_by_id.p1.low_hp_regen and sim._tent_tick == 479, "new wave resets gear and tent")
+	_buffer_equivalence(setup)
+
+
+func _buffer_equivalence(setup: Dictionary) -> void:
+	const Run = preload("res://scripts/battle_core/pve_v2/v2_run.gd")
+	const Buffer = preload("res://scripts/battle_core/pve_v2/v2_buffer.gd")
+	var direct := Run.new()
+	direct.compact_playback = true
+	check(direct.begin(setup).is_empty(), "direct run starts")
+	var frames := []
+	direct.pump(1201, frames)
+	var kinds := {}
+	for frame in frames:
+		for event in frame.get("events", []):
+			if event.type == "heal":
+				kinds[event.kind] = true
+	check(kinds.has("skill"), "hero healing reaches playback")
+	# Isolate equipment from active healing, which can prevent the half-HP trigger.
+	var gear_only := setup.duplicate(true)
+	for placement in gear_only.placements:
+		placement.stats.erase("kit_profile")
+	var control := Run.new()
+	control.compact_playback = true
+	check(control.begin(gear_only).is_empty(), "gear control starts")
+	var control_frames := []
+	control.pump(1201, control_frames)
+	var recovery := {}
+	for frame in control_frames:
+		for event in frame.get("events", []):
+			if event.type == "heal":
+				recovery[event.kind] = true
+	check(recovery.has("priest_heal") and recovery.has("camp_tent") and recovery.has("armor_regen"), "battle emits all three recovery sources")
+	var queue := Buffer.new()
+	queue.compact_playback = true
+	for delay in [0, 2000]:
+		check(queue.begin(setup, {}, {"diagnostic_step_delay_usec":delay, "diagnostic_delay_every_ticks":3}).is_empty(), "buffer starts")
+		queue.start()
+		var cursor := 0
+		var deadline := Time.get_ticks_msec() + 52000
+		while cursor < frames.size() and Time.get_ticks_msec() < deadline:
+			var packet := queue.try_pop()
+			if packet.is_empty():
+				if not queue.get_errors().is_empty():
+					break
+				OS.delay_usec(1000)
+				continue
+			if var_to_bytes(packet) != var_to_bytes(frames[cursor]):
+				break
+			cursor += 1
+		queue.close()
+		check(cursor == frames.size(), "buffer delay %d identical frames %d/%d" % [delay, cursor, frames.size()])
+
+
+func _effect_setup() -> Dictionary:
+	var model := Model.new()
+	var state: Dictionary = model.state
+	state.party = ["rogue", "knight", "cleric"]
+	state.roster.append(Setup.Five.member("knight", 1))
+	var f: Dictionary = state.five_class
+	f.members.knight = Setup.Five.development(1)
+	f.members.knight.guard = "rogue"
+	f.members.rogue.items.trinket = Setup.Five.new_item(f, "trinket", 0, 2, "rogue")
+	model.sync_profiles()
+	var cells := Expedition.resolve_placements(Expedition.map_of(0), state.party, state.roster, state.slots)
+	return Setup.build(0, state.party, state.roster, 62, cells, state.slots, {})
+
+
+func effect_trial(number: int) -> Dictionary:
+	var setup := _effect_setup()
+	var sim := Sim.new()
+	if number == 10:
+		setup.placements[1].stats.abilities = [{"id":"cover", "target":"guard", "cooldown":120,
+			"effects":[{"kind":"shield","amount":18,"duration":90}]}]
+	var errors := sim.start_wave(setup, 0)
+	if not errors.is_empty():
+		return {"ok":false, "result":str(errors)}
+	var a: Dictionary = sim._units_by_id.p0
+	var b: Dictionary = sim._units_by_id.p1
+	var foe: Dictionary = sim._units_by_id.e00
+	var fx := sim.effects
+	var ok := false
+	var result := ""
+	var hit := {"id":"hit", "effects":[{"kind":"damage","amount":40}]}
+	a.armor = 0
+	b.armor = 0
+	foe.armor = 0
+	match number:
+		1:
+			var ward := {"id":"ward","effects":[{"kind":"shield","amount":25,"duration":60}]}
+			fx.cast(sim, b, a, ward)
+			fx.cast(sim, foe, a, hit)
+			result = "40 − 25 → HP −%d" % (a.max_hp - a.hp)
+			ok = a.hp == a.max_hp - 15 and a.effects.is_empty()
+		2:
+			var buff := {"id":"buff","effects":[{"kind":"power","amount":0.2,"duration":5,"limit":2}]}
+			for i in 3:
+				sim._tick = i
+				fx.cast(sim, a, a, buff)
+			var peak := float(a.power_factor)
+			sim._tick = 7
+			fx.advance(sim, 7)
+			result = "×1.00 → ×%.2f → ×%.2f" % [peak, a.power_factor]
+			ok = is_equal_approx(peak, 1.4) and a.power_factor == 1
+		3:
+			var initial := float(a.energy)
+			fx.gain(a, 500)
+			var capped := float(a.energy)
+			var ult := {"id":"ult","slot":"ult","effects":[{"kind":"damage","amount":1}]}
+			fx.cast(sim, a, foe, ult)
+			var spent := float(a.energy)
+			for i in 60:
+				fx.advance(sim, i)
+			result = "%d → %d → %d → %.1f" % [initial, capped, spent, a.energy]
+			ok = initial == 29 and capped == 100 and spent == 0 and is_equal_approx(a.energy, 2)
+		4:
+			hit.cooldown = 60
+			var first := fx.cast(sim, a, foe, hit)
+			sim._tick = 59
+			var blocked := not fx.cast(sim, a, foe, hit)
+			sim._tick = 60
+			ok = first and blocked and fx.cast(sim, a, foe, hit)
+			result = "0 / 59 / 60   %s / %s / %s" % [first, not blocked, a.cooldowns.hit == 120]
+		5:
+			a.phase = "windup"
+			a.release_tick = 1
+			fx.cast(sim, foe, a, {"id":"stop","effects":[{"kind":"stun","duration":2},{"kind":"silence","duration":4}]})
+			var halted: bool = a.phase == "cooldown" and a.move_speed == 0 and not sim._unit_can_attack(a, foe)
+			sim._tick = 2
+			fx.advance(sim, 2)
+			var muted := not fx.cast(sim, a, foe, hit)
+			sim._tick = 4
+			fx.advance(sim, 4)
+			ok = halted and muted and a.move_speed == a.base_speed and fx.cast(sim, a, foe, hit)
+			result = "Interrupt %s · Silence %s · Release %s" % [halted, muted, ok]
+		6:
+			var start: Vector2 = a.position
+			fx.cast(sim, foe, a, {"id":"push","effects":[{"kind":"push","amount":100}]})
+			var stop: Vector2 = a.position
+			var distance := start.distance_to(stop)
+			a.fixed = true
+			fx.cast(sim, foe, a, {"id":"pull","effects":[{"kind":"pull","amount":1}]})
+			ok = distance > 0 and distance < 100 and sim._terrain.segment_clear(start, stop) and a.position == stop
+			result = "100 → %.3f · Fixed Δ %.1f" % [distance, stop.distance_to(a.position)]
+		7:
+			a.hp -= 30
+			var before := float(a.hp)
+			fx.cast(sim, foe, a, {"id":"burn","effects":[{"kind":"dot","amount":8,"duration":120,"period":60}]})
+			fx.cast(sim, b, a, {"id":"restore","effects":[{"kind":"hot","amount":3,"duration":120,"period":60}]})
+			for i in range(1, 122):
+				sim._tick = i
+				fx.advance(sim, i)
+			result = "2 × (−8 + 3) → HP %.1f" % (a.hp - before)
+			ok = a.hp == before - 10 and a.effects.is_empty()
+		8:
+			fx.cast(sim, foe, a, {"id":"root","effects":[{"kind":"root","duration":40}]})
+			fx.cast(sim, b, a, {"id":"buff","effects":[{"kind":"power","duration":30,"amount":0.5},{"kind":"haste","duration":60,"removable":false,"amount":0.1}]})
+			var count := int(a.effects.size())
+			fx.cast(sim, b, a, {"id":"cleanse","effects":[{"kind":"cleanse"}]})
+			var clean := int(a.effects.size())
+			fx.cast(sim, foe, a, {"id":"dispel","effects":[{"kind":"dispel","count":3}]})
+			result = "%d → %d → %d" % [count, clean, a.effects.size()]
+			ok = count == 3 and clean == 2 and a.effects.size() == 1 and a.effects[0].kind == "haste"
+		9:
+			fx.cast(sim, b, b, {"id":"ward","effects":[{"kind":"shield","amount":6,"duration":60}]})
+			fx.cast(sim, b, a, {"id":"guard","effects":[{"kind":"guard","amount":0.4,"duration":60}]})
+			fx.cast(sim, foe, a, hit)
+			result = "40 →  −%d / −%d" % [a.max_hp - a.hp, b.max_hp - b.hp]
+			ok = a.hp == a.max_hp - 24 and b.hp == b.max_hp - 10
+		10:
+			const Run = preload("res://scripts/battle_core/pve_v2/v2_run.gd")
+			const Buffer = preload("res://scripts/battle_core/pve_v2/v2_buffer.gd")
+			var run := Run.new()
+			run.compact_playback = true
+			run.begin(setup)
+			var frames := []
+			run.pump(125, frames)
+			var queue := Buffer.new()
+			queue.compact_playback = true
+			queue.begin(setup, {}, {"capacity_ticks":64,"prefill_ticks":8})
+			queue.start()
+			var cursor := 0
+			var casts := 0
+			var deadline := Time.get_ticks_msec() + 15000
+			while cursor < frames.size() and Time.get_ticks_msec() < deadline:
+				var packet := queue.try_pop()
+				if packet.is_empty():
+					if not queue.get_errors().is_empty():
+						break
+					OS.delay_usec(1000)
+					continue
+				if var_to_bytes(packet) != var_to_bytes(frames[cursor]):
+					break
+				for event in packet.get("events", []):
+					if event.type == "cast" and event.target_id == "p0":
+						casts += 1
+				cursor += 1
+			queue.close()
+			ok = cursor == 125 and casts == 2
+			result = "%d / 125 · Cast × %d" % [cursor, casts]
+	return {"ok":ok, "result":result}

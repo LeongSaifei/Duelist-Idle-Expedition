@@ -169,6 +169,9 @@ func run(tree: SceneTree,check: Callable) -> void:
  var gold_icon: Button = loot.get_node("gold/Icon")
  gold_icon.pressed.emit()
  check.call(gold_icon.icon.get_size()==Vector2(24,24) and expedition.battle_layer.settle_loot_name.text==gold_icon.accessibility_name,"resource: a reward icon reveals its name when activated")
+ expedition.battle_layer.set_snapshot({"settlement":{"won":true,"first_clear":false,"xp":12,"oil_drop":true,"wood":8}})
+ var bonus: String = expedition.battle_layer.settle_bonus_lbl.source_text
+ check.call(bonus.contains("+12") and bonus.contains("磨刀油") and not expedition.battle_layer.settle_note.visible,"resource: class repeat shows XP and oil without legacy percentage")
  expedition.battle_layer.set_snapshot({"settlement":{"won":true,"first_clear":true,"gold":8,"wood":4,"metals":0}})
  check.call(not expedition.battle_layer.settle_note.text.contains("秘银"),"resource: ordinary first clears never promise a mithril reward")
  expedition.battle_layer.set_snapshot({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":1}})

@@ -1,0 +1,16 @@
+{
+  "id": "stage_072",
+  "region": 14,
+  "slot": 2,
+  "board": "layout_tidal_inlet",
+  "waves": "wave_stage_072",
+  "art": {
+    "theme": "art_fungal_karst",
+    "effects": {
+      "profile": "day"
+    }
+  },
+  "landmark": "expedition_fungal_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

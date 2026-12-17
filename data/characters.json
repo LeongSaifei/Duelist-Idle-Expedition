@@ -431,6 +431,14 @@
       "reference_class": "archer",
       "skill_name": "闷雷抛投",
       "story": "他兜里永远揣着半截湿漉漉的引线，每次点炸弹都像在刮彩票——点着了算敌人倒霉，没点着他就拎着铁壳子冲上去当板砖使。"
+    },
+    "expedition_combat": {
+      "ability": "bomber",
+      "interval": 2.2,
+      "reach": 3.55,
+      "speed": 0.95,
+      "first": 3,
+      "cooldown": 6
     }
   },
   "Monsters/Swamp/Divider": {
@@ -440,6 +448,14 @@
       "reference_class": "warrior",
       "skill_name": "一劈变俩",
       "story": "旅团厨子最讨厌它混进营地偷吃——明明只抓到一只，刚想拿菜刀拍晕，案板上瞬间多出四个小号泥团，排着队把锅里的炖肉全端走了。"
+    },
+    "expedition_combat": {
+      "ability": "divider",
+      "interval": 1.55,
+      "reach": 0.7,
+      "speed": 1.15,
+      "first": 3.2,
+      "cooldown": 7
     }
   },
   "Monsters/Swamp/Infiltrator": {
@@ -448,6 +464,14 @@
     "profile": {
       "skill_name": "泥底偷袭",
       "story": "走沼泽地时千万别盯着水面照镜子——你以为水里倒映的是自己胡子拉碴的脸，其实那是它憋了半天没敢换气的腮帮子。"
+    },
+    "expedition_combat": {
+      "ability": "infiltrator",
+      "interval": 1.6,
+      "reach": 0.65,
+      "speed": 1.32,
+      "first": 2,
+      "cooldown": 6
     }
   },
   "Monsters/Swamp/Shaman": {
@@ -457,6 +481,14 @@
       "reference_class": "mage",
       "skill_name": "烂脚咒",
       "story": "熬咒水从不挑料，烂树根加昨天没洗的袜子照样灵验。"
+    },
+    "expedition_combat": {
+      "ability": "shaman",
+      "interval": 2.45,
+      "reach": 3,
+      "speed": 0.93,
+      "first": 2.5,
+      "cooldown": 6
     }
   },
   "Monsters/Undead/BladeCaller": {
@@ -466,6 +498,14 @@
       "reference_class": "archer",
       "skill_name": "隔空甩飞刀",
       "story": "生前穷得连把像样的铁剑都买不起，死后反而悟出了御剑术——虽然操控的全是战场上捡来的生锈破刀片，但胜在数量管够。"
+    },
+    "expedition_combat": {
+      "ability": "blade_caller",
+      "interval": 1.85,
+      "reach": 3.7,
+      "speed": 0.97,
+      "first": 3.1,
+      "cooldown": 6
     }
   },
   "Monsters/Undead/Scout": {
@@ -475,6 +515,14 @@
     "profile": {
       "skill_name": "冷不防一刀",
       "story": "他生前就是个爱虚报军情的斥候，变成骷髅后改不了老毛病——每次发现敌人，他都先冲上去砍一刀，再回头喊：“报告长官，刚才确实没人！”"
+    },
+    "expedition_combat": {
+      "ability": "scout",
+      "interval": 1.75,
+      "reach": 0.7,
+      "speed": 1.1,
+      "first": 2.8,
+      "cooldown": 5.5
     }
   },
   "Monsters/Void/VoidMage": {
@@ -483,6 +531,14 @@
     "profile": {
       "skill_name": "甩黑球",
       "story": "他搓出来的紫色法球就像盲盒，连他自己都不知道砸中敌人后是会炸出黑洞，还是只会把对方传送到三步外的草丛里。"
+    },
+    "expedition_combat": {
+      "ability": "void_mage",
+      "interval": 2.55,
+      "reach": 3.2,
+      "speed": 0.88,
+      "first": 2.8,
+      "cooldown": 6
     }
   },
   "Monsters/Void/Trickster": {
@@ -493,6 +549,14 @@
       "reference_class": "warrior",
       "skill_name": "大变活怪",
       "story": "千万别在晶洞里数队友人数——要是发现多了一个长得一模一样、还冲你露齿笑的“自己”，赶紧抄家伙，那准是它在彩排新戏法。"
+    },
+    "expedition_combat": {
+      "ability": "trickster",
+      "interval": 1.6,
+      "reach": 0.65,
+      "speed": 1.23,
+      "first": 2.9,
+      "cooldown": 6.5
     }
   },
   "Monsters/Void/Colossus": {
@@ -501,6 +565,14 @@
     "profile": {
       "skill_name": "泰山压顶",
       "story": "侦察兵第一次在风林里撞见它时，以为眼前是一座长满紫水晶的小山坡——直到那座“山坡”打了个哈欠，顺便把半片树林吸进了鼻孔。"
+    },
+    "expedition_combat": {
+      "ability": "colossus",
+      "interval": 2.2,
+      "reach": 0.7,
+      "speed": 0.77,
+      "first": 3,
+      "cooldown": 7
     }
   },
   "Monsters/Undead/Banshee": {
@@ -511,7 +583,15 @@
       "story": "她生前一直梦想开场个人演唱会，可惜五音不全总被轰下台；成了女妖后终于没人敢提前退场了——因为第一嗓子就能把听众魂儿震飞。",
       "action": "attack1"
     },
-    "lore": "浮空的哭丧女妖，张开巨口尖啸，以幽魂利爪撕扯敌人。"
+    "lore": "浮空的哭丧女妖，张开巨口尖啸，以幽魂利爪撕扯敌人。",
+    "expedition_combat": {
+      "ability": "banshee",
+      "interval": 1.8,
+      "reach": 1,
+      "speed": 0.96,
+      "first": 3.6,
+      "cooldown": 6.7
+    }
   },
   "Monsters/Undead/Abomination": {
     "name": "肉山",
@@ -522,7 +602,15 @@
       "story": "死灵法师拼凑它时明显没看说明书，左手比右手粗一圈，肚皮上还多缝了半截铁锅盖——好在抡起铁钩勾人吃饭这事，它干得比谁都熟练。",
       "action": "attack2"
     },
-    "lore": "缝合巨躯披挂残甲，以重刃劈砍，掷出锁链肉钩拖拽敌人。"
+    "lore": "缝合巨躯披挂残甲，以重刃劈砍，掷出锁链肉钩拖拽敌人。",
+    "expedition_combat": {
+      "ability": "abomination",
+      "interval": 2.15,
+      "reach": 0.85,
+      "speed": 0.86,
+      "first": 2.4,
+      "cooldown": 7.4
+    }
   },
   "Monsters/Undead/DreadKnight": {
     "name": "幽火死骑",
@@ -532,7 +620,15 @@
       "story": "盔甲缝里直冒幽蓝鬼火，纯粹是因为头盔不透气、颅骨里常年闷着一股无名火。",
       "action": "attack2"
     },
-    "lore": "重铠中燃烧幽火，挥舞大剑施展死灵斩击，以生命汲取维持战线。"
+    "lore": "重铠中燃烧幽火，挥舞大剑施展死灵斩击，以生命汲取维持战线。",
+    "expedition_combat": {
+      "ability": "dread_knight",
+      "interval": 2.2,
+      "reach": 1,
+      "speed": 1.01,
+      "first": 3.3,
+      "cooldown": 6.9
+    }
   },
   "Monsters/Void/RiftStalker": {
     "name": "螳魔",
@@ -543,7 +639,15 @@
       "story": "后排法师们一致认为它是全游戏最没礼貌的怪物——打架从不走正门，专爱撕开空间裂缝直接钻到人背后，拿两把大紫剪刀给人免费理发。",
       "action": "attack1"
     },
-    "lore": "双臂化为紫色螳螂刃，以相位翻滚与闪烁突袭后排。"
+    "lore": "双臂化为紫色螳螂刃，以相位翻滚与闪烁突袭后排。",
+    "expedition_combat": {
+      "ability": "rift_stalker",
+      "interval": 1.65,
+      "reach": 0.65,
+      "speed": 1.42,
+      "first": 2.7,
+      "cooldown": 6.8
+    }
   },
   "Monsters/Void/AbyssTentacle": {
     "name": "裂隙触手",
@@ -554,7 +658,15 @@
       "skill_name": "抡鞭抽人",
       "story": "砍断一截底下就更生气地再伸出两根，像极了拔不完的韭菜。"
     },
-    "lore": "从虚空裂隙中蠕动而出的触手，以抽打和缠绕封锁阵地。"
+    "lore": "从虚空裂隙中蠕动而出的触手，以抽打和缠绕封锁阵地。",
+    "expedition_combat": {
+      "ability": "abyss_tentacle",
+      "interval": 1.85,
+      "reach": 1.2,
+      "speed": 1,
+      "first": 2.8,
+      "cooldown": 6
+    }
   },
   "Monsters/Void/AstralDevourer": {
     "name": "吞星魔",
@@ -563,7 +675,15 @@
       "skill_name": "原路吐回去",
       "story": "术士们这辈子最绝望的事，莫过于辛辛苦苦憋了个大招砸过去，结果它敞开胸口打了个饱嗝，原封不动又给吐了回来。"
     },
-    "lore": "胸腔张开异界裂口，吞噬并反弹敌方法球。"
+    "lore": "胸腔张开异界裂口，吞噬并反弹敌方法球。",
+    "expedition_combat": {
+      "ability": "astral_devourer",
+      "interval": 2.1,
+      "reach": 1,
+      "speed": 0.8,
+      "first": 3,
+      "cooldown": 7
+    }
   },
   "Monsters/Swamp/Basilisk": {
     "name": "石眸巨蜥",
@@ -572,7 +692,15 @@
       "skill_name": "瞪谁谁石化",
       "story": "沼泽深处那些姿势各异、表情惊恐的“古代名人雕像”，其实全是不信邪非要跟它玩“谁先眨眼谁输”的倒霉蛋。"
     },
-    "lore": "四足石肤巨蜥，以啮咬与石化凝视守住前排。"
+    "lore": "四足石肤巨蜥，以啮咬与石化凝视守住前排。",
+    "expedition_combat": {
+      "ability": "basilisk",
+      "interval": 2,
+      "reach": 0.98,
+      "speed": 0.8,
+      "first": 4,
+      "cooldown": 7
+    }
   },
   "Monsters/Swamp/BogHag": {
     "name": "毒汤婆",
@@ -582,7 +710,15 @@
       "skill_name": "毒汤泼脸",
       "story": "门口挂着“免费养生茶”，喝完确实再没生过病——当场改由死灵法师负责售后了。"
     },
-    "lore": "微驼的巫妪手持枯木杖，投掷药瓶并散播毒雾。"
+    "lore": "微驼的巫妪手持枯木杖，投掷药瓶并散播毒雾。",
+    "expedition_combat": {
+      "ability": "bog_hag",
+      "interval": 2.6,
+      "reach": 3.15,
+      "speed": 0.82,
+      "first": 3.5,
+      "cooldown": 7
+    }
   },
   "Monsters/Undead/Lich": {
     "name": "霜巫妖",
@@ -592,7 +728,15 @@
       "skill_name": "暴雪冰封",
       "story": "变成巫妖最大的好处是省取暖费，往哪儿一飘方圆十里自动结冰。"
     },
-    "lore": "悬浮的骷髅法皇，引导极寒风暴与暴风雪。"
+    "lore": "悬浮的骷髅法皇，引导极寒风暴与暴风雪。",
+    "expedition_combat": {
+      "ability": "lich",
+      "interval": 2.65,
+      "reach": 3.1,
+      "speed": 0.85,
+      "first": 3.3,
+      "cooldown": 7
+    }
   },
   "Monsters/Undead/BoneReaper": {
     "name": "四臂骨镰",
@@ -602,7 +746,15 @@
       "skill_name": "四镰大风车",
       "story": "别人拿两把镰刀叫双持，他长了四条胳膊抡四把大镰刀，转起来跟台失控的联合收割机似的——管你是麦子还是骑士，路过全得剃个平头。"
     },
-    "lore": "四只白骨手臂各执战镰，横扫后旋成骨刃风暴。"
+    "lore": "四只白骨手臂各执战镰，横扫后旋成骨刃风暴。",
+    "expedition_combat": {
+      "ability": "bone_reaper",
+      "interval": 1.9,
+      "reach": 0.8,
+      "speed": 1.14,
+      "first": 2.7,
+      "cooldown": 6.2
+    }
   },
   "Monsters/Undead/GraveDigger": {
     "name": "掘墓鬼",
@@ -612,7 +764,15 @@
       "skill_name": "立碑摇人",
       "story": "他随身带着一叠空白墓碑，见着活人就热情地掏出尺子量身高：“别动，坑位都给你留好了，今天下单还送两位骷髅邻居。”"
     },
-    "lore": "提灯持铲的掘墓鬼，树立墓碑并召来骷髅。"
+    "lore": "提灯持铲的掘墓鬼，树立墓碑并召来骷髅。",
+    "expedition_combat": {
+      "ability": "grave_digger",
+      "interval": 2.2,
+      "reach": 0.75,
+      "speed": 0.86,
+      "first": 2.7,
+      "cooldown": 7.8
+    }
   },
   "Monsters/Void/CosmicWeaver": {
     "name": "星蛛",
@@ -622,7 +782,15 @@
       "skill_name": "引力一锅端",
       "story": "别的蜘蛛织网粘蚊子，她八条腿在半空一划拉，直接拿星光当丝线把整支冒险小队打包捆成一串大闸蟹。"
     },
-    "lore": "八足悬浮的虚空蛛魔，织出星核引力网聚拢敌人。"
+    "lore": "八足悬浮的虚空蛛魔，织出星核引力网聚拢敌人。",
+    "expedition_combat": {
+      "ability": "cosmic_weaver",
+      "interval": 2.6,
+      "reach": 3.4,
+      "speed": 0.86,
+      "first": 2.4,
+      "cooldown": 7
+    }
   },
   "Monsters/Void/VoidLarva": {
     "name": "爆酸幼虫",
@@ -632,7 +800,15 @@
       "skill_name": "钻心咬一口",
       "story": "看着只有巴掌大、软乎乎的挺好欺负，其实脾气比火药桶还爆——咬不赢就往人铠甲缝里钻，实在钻不进去干脆原地自爆溅你一身酸水。"
     },
-    "lore": "迅捷的爆酸幼虫，以啃咬、寄生和自爆酸液侵蚀敌人。"
+    "lore": "迅捷的爆酸幼虫，以啃咬、寄生和自爆酸液侵蚀敌人。",
+    "expedition_combat": {
+      "ability": "void_larva",
+      "interval": 1.35,
+      "reach": 0.6,
+      "speed": 1.36,
+      "first": 2.6,
+      "cooldown": 6
+    }
   },
   "Monsters/Void/RiftColossus": {
     "name": "紫晶像",
@@ -641,7 +817,15 @@
       "skill_name": "一拳砸地裂",
       "story": "造物主捏它时大概忘了安脑袋，好在凡是挡路的东西一拳砸塌就完事了，省心。"
     },
-    "lore": "悬浮紫晶组成的无首巨人，以重拳砸开地隙。"
+    "lore": "悬浮紫晶组成的无首巨人，以重拳砸开地隙。",
+    "expedition_combat": {
+      "ability": "rift_colossus",
+      "interval": 2.25,
+      "reach": 0.95,
+      "speed": 0.76,
+      "first": 3.8,
+      "cooldown": 7.5
+    }
   },
   "Monsters/Swamp/Hydra": {
     "name": "九头毒蜥",
@@ -650,7 +834,15 @@
       "skill_name": "三首喷酸",
       "story": "它每天早上最苦恼的不是找吃的，而是九个脑袋谁先刷牙、午饭吃左边的野猪还是右边的冒险者——经常自己跟自己吵得吐出一口酸水。"
     },
-    "lore": "蛇颈律动的多头蛇蜥，向前方喷洒酸液，残存的头颅仍可复生。"
+    "lore": "蛇颈律动的多头蛇蜥，向前方喷洒酸液，残存的头颅仍可复生。",
+    "expedition_combat": {
+      "ability": "hydra",
+      "interval": 1.95,
+      "reach": 1.1,
+      "speed": 0.85,
+      "first": 3.2,
+      "cooldown": 6.8
+    }
   },
   "Monsters/Swamp/FungalGiant": {
     "name": "菌人",
@@ -659,7 +851,15 @@
       "skill_name": "抖落毒孢子",
       "story": "采菇人头一回见它时激动得差点哭出来，以为这辈子不用再进山了；直到这朵“特大号香菇”伸了个懒腰，一脚把他的背篓踩进了地底。"
     },
-    "lore": "背负发光毒菇的巨人，以重踏和孢子雾控制近身敌人。"
+    "lore": "背负发光毒菇的巨人，以重踏和孢子雾控制近身敌人。",
+    "expedition_combat": {
+      "ability": "fungal_giant",
+      "interval": 2,
+      "reach": 0.9,
+      "speed": 0.86,
+      "first": 3.8,
+      "cooldown": 6.8
+    }
   },
   "Monsters/Clockwork/SteamGoliath": {
     "name": "锅炉巨人",
@@ -668,6 +868,14 @@
       "reference_class": "tank",
       "skill_name": "喷气重锤",
       "story": "每次出门前都得往肚子里塞满半吨煤块和三桶水，打起架来头顶烟囱突突冒白气，不知道的还以为移动澡堂子开过来了。"
+    },
+    "expedition_combat": {
+      "ability": "steam_goliath",
+      "interval": 2.3,
+      "reach": 0.75,
+      "speed": 0.72,
+      "first": 3,
+      "cooldown": 6.8
     }
   },
   "Monsters/Clockwork/ClockworkSniper": {
@@ -677,6 +885,14 @@
       "reference_class": "archer",
       "skill_name": "咔哒锁定",
       "story": "只要背后的发条没上满，它能保持单膝跪地瞄准的姿势一动不动站上三年——鸟都在它枪管上搭了俩窝，它眼皮都不带眨一下。"
+    },
+    "expedition_combat": {
+      "ability": "clockwork_sniper",
+      "interval": 2.85,
+      "reach": 4.5,
+      "speed": 0.7,
+      "first": 3.8,
+      "cooldown": 7
     }
   },
   "Monsters/Clockwork/TeslaCore": {
@@ -686,6 +902,14 @@
       "reference_class": "mage",
       "skill_name": "劈里啪啦电",
       "story": "操作手册第一页写着“严禁徒手触碰”，第二页写着“如已触碰请直接联系牧师”。"
+    },
+    "expedition_combat": {
+      "ability": "tesla_core",
+      "interval": 2.5,
+      "reach": 3,
+      "speed": 0.95,
+      "first": 2.8,
+      "cooldown": 6.5
     }
   },
   "Monsters/Clockwork/SawbladeScamp": {
@@ -695,6 +919,14 @@
       "reference_class": "warrior",
       "skill_name": "贴脸拉电锯",
       "story": "出厂设定明明是“木工辅助机器人”，可惜芯片老化后把所有会喘气的东西都识别成了待加工的红木家具。"
+    },
+    "expedition_combat": {
+      "ability": "sawblade_scamp",
+      "interval": 1.35,
+      "reach": 0.7,
+      "speed": 1.25,
+      "first": 2.1,
+      "cooldown": 5.5
     }
   },
   "Monsters/Abyssal/CrabBrute": {
@@ -704,6 +936,14 @@
       "reference_class": "tank",
       "skill_name": "大钳剪腰",
       "story": "之所以永远横着走路，真不是因为傲慢——实在是两只大钳子比门板还宽，正着走容易卡在苇泽的树干中间拔不出来。"
+    },
+    "expedition_combat": {
+      "ability": "crab_brute",
+      "interval": 2.1,
+      "reach": 0.8,
+      "speed": 0.84,
+      "first": 2.8,
+      "cooldown": 6.5
     }
   },
   "Monsters/Abyssal/DrownedCaptain": {
@@ -713,6 +953,14 @@
       "reference_class": "warrior",
       "skill_name": "甩锚钩人",
       "story": "船沉海底三十年，他愣是拎着两百斤重的生锈铁锚走上了岸，逢人就掏出湿漉漉的航海日志问：“看见我的大副了吗？他还欠我三枚银币呢。”"
+    },
+    "expedition_combat": {
+      "ability": "drowned_captain",
+      "interval": 2,
+      "reach": 0.85,
+      "speed": 0.93,
+      "first": 2.6,
+      "cooldown": 7.5
     }
   },
   "Monsters/Abyssal/Siren": {
@@ -722,6 +970,14 @@
       "reference_class": "mage",
       "skill_name": "唱迷魂曲",
       "story": "歌声甜得能化开铁石心肠，可惜高音飙得太狠，常把商船船帆震出俩窟窿。"
+    },
+    "expedition_combat": {
+      "ability": "siren",
+      "interval": 2.45,
+      "reach": 3.35,
+      "speed": 0.88,
+      "first": 3.4,
+      "cooldown": 7.5
     }
   },
   "Monsters/Abyssal/AnglerCultist": {
@@ -731,6 +987,14 @@
       "reference_class": "mage",
       "skill_name": "晃灯勾魂",
       "story": "头顶那根自带夜光的小灯笼走夜路特别方便，每次在暴风雪里迷路的旅人以为看见了温暖的小酒馆，凑近一看才发现是个流口水的大嘴鱼头。"
+    },
+    "expedition_combat": {
+      "ability": "angler_cultist",
+      "interval": 2.15,
+      "reach": 3.9,
+      "speed": 0.95,
+      "first": 2.8,
+      "cooldown": 6.4
     }
   },
   "Monsters/Inferno/Hellhound": {
@@ -741,6 +1005,14 @@
       "skill_name": "张嘴喷火",
       "story": "在地狱大门前当了八百年保安，职业病已经深入骨髓——不管谁从它面前路过，它都要先追出去咬两口，再喷口火帮忙免费烫个裤脚。",
       "action": "flame_breath"
+    },
+    "expedition_combat": {
+      "ability": "hellhound",
+      "interval": 1.55,
+      "reach": 0.75,
+      "speed": 1.38,
+      "first": 2.2,
+      "cooldown": 6
     }
   },
   "Monsters/Inferno/PitLord": {
@@ -749,6 +1021,14 @@
     "profile": {
       "skill_name": "天降火雨",
       "story": "体型庞大到连地狱之门都得侧着身子才能挤出来，每次出差去人间总爱顺手带几颗小陨石当伴手礼，砸得岩谷居民每年都得重新画地图。"
+    },
+    "expedition_combat": {
+      "ability": "pit_lord",
+      "interval": 2,
+      "reach": 1.1,
+      "speed": 0.95,
+      "first": 3.6,
+      "cooldown": 6.8
     }
   },
   "Monsters/Swamp/MireFiend": {
@@ -759,6 +1039,14 @@
       "skill_name": "烂泥糊脸 越陷越深",
       "action": "attack",
       "story": "谁也不知道它肚子里到底吞了多少双靴子——反正每个陷进去又光着脚逃出来的旅人，都发誓这辈子再也不抄近道了。"
+    },
+    "expedition_combat": {
+      "ability": "mire_fiend",
+      "interval": 1.65,
+      "reach": 0.7,
+      "speed": 0.92,
+      "first": 2.8,
+      "cooldown": 5.8
     }
   },
   "Monsters/Undead/Wraith": {
@@ -770,6 +1058,14 @@
       "skill_name": "穿胸掏心 鬼哭狼嚎",
       "action": "phase",
       "story": "生前老因为忘带钥匙被锁在门外，死后成了幽魂总算扬眉吐气——如今他走哪儿都直接穿墙，顺便把屋里人的魂儿也顺手带走。"
+    },
+    "expedition_combat": {
+      "ability": "wraith",
+      "interval": 1.75,
+      "reach": 0.75,
+      "speed": 1.28,
+      "first": 3,
+      "cooldown": 6.6
     }
   },
   "Monsters/Void/VoidBehemoth": {
@@ -780,6 +1076,14 @@
       "skill_name": "吸星大法 万物归零",
       "action": "blackhole",
       "story": "胸口那只大眼珠子常年睁得溜圆，谁多看两眼就会连人带剑被吸过去——堪称虚空界最强人形吸尘器。"
+    },
+    "expedition_combat": {
+      "ability": "void_behemoth",
+      "interval": 2,
+      "reach": 0.95,
+      "speed": 0.89,
+      "first": 3.3,
+      "cooldown": 6.8
     }
   },
   "Monsters/Clockwork/GearProwler": {
@@ -790,6 +1094,14 @@
       "skill_name": "拧紧发条 弹射飞扑",
       "action": "pounce",
       "story": "平时趴在废墟里浑身嘎吱作响，活像一堆待回收的废铜烂铁；可一旦有人伸手想捡零件，它背后发条“咔嚓”一响，蹿得比真豹子还快。"
+    },
+    "expedition_combat": {
+      "ability": "gear_prowler",
+      "interval": 1.6,
+      "reach": 0.75,
+      "speed": 1.45,
+      "first": 2.6,
+      "cooldown": 6.2
     }
   },
   "Monsters/Clockwork/ClockworkKing": {
@@ -801,6 +1113,14 @@
       "skill_name": "皇令传音 全员超频",
       "action": "overload",
       "story": "王国覆灭了几百年，文武百官早成了灰，只有它还端坐在铁王座上每天准时敲钟发号施令——毕竟只要发条没断，皇帝就永远不能退休。"
+    },
+    "expedition_combat": {
+      "ability": "clockwork_king",
+      "interval": 2.4,
+      "reach": 2.7,
+      "speed": 0.78,
+      "first": 2.4,
+      "cooldown": 7.5
     }
   },
   "Monsters/Clockwork/FlameAutomaton": {
@@ -811,6 +1131,14 @@
       "skill_name": "掀开炉门 喷吐火浪",
       "action": "spew",
       "story": "走起路来慢吞吞像个老爷爷，可只要胸口的铸铁炉门一掀开，方圆五丈瞬间变成桑拿房——冬天行军全队都想凑过去烤烤手。"
+    },
+    "expedition_combat": {
+      "ability": "flame_automaton",
+      "interval": 2.25,
+      "reach": 0.9,
+      "speed": 0.8,
+      "first": 3.1,
+      "cooldown": 7
     }
   },
   "Monsters/Clockwork/ShieldDrone": {
@@ -821,6 +1149,14 @@
       "skill_name": "撑开光罩 弹开冷箭",
       "action": "shield",
       "story": "敬业得让人心酸的古代保安——主人早就不知道搬去哪儿了，它还天天嗡嗡飞在空荡荡的走廊里，见着灰尘都要撑起能量盾拦一下。"
+    },
+    "expedition_combat": {
+      "ability": "shield_drone",
+      "interval": 2.4,
+      "reach": 3.25,
+      "speed": 0.94,
+      "first": 2.2,
+      "cooldown": 7.4
     }
   },
   "Monsters/Abyssal/TideCaller": {
@@ -831,6 +1167,14 @@
       "skill_name": "掀起大浪 水淹七军",
       "action": "wave",
       "story": "手里的珊瑚法杖比气象台还灵——只要他往地上轻轻一顿，哪怕在旱了半年的内陆菌窟里，也能凭空给你召唤出一场海啸洗个澡。"
+    },
+    "expedition_combat": {
+      "ability": "tide_caller",
+      "interval": 2.65,
+      "reach": 3.05,
+      "speed": 0.85,
+      "first": 3.6,
+      "cooldown": 7.2
     }
   },
   "Monsters/Abyssal/Krakenspawn": {
@@ -841,6 +1185,14 @@
       "skill_name": "喷一脸墨 触手捆绑",
       "action": "ink",
       "story": "旅团文书官曾经抓过一只养在木桶里当天然墨水瓶，结果第二天整间帐篷连同他本人的脸都被染成了黑炭色。"
+    },
+    "expedition_combat": {
+      "ability": "krakenspawn",
+      "interval": 2.05,
+      "reach": 3.6,
+      "speed": 0.98,
+      "first": 3.1,
+      "cooldown": 6.2
     }
   },
   "Monsters/Abyssal/DeepseaHunter": {
@@ -852,6 +1204,14 @@
       "skill_name": "踏浪突刺 一叉穿甲",
       "action": "waterdash",
       "story": "别看他拿的只是一把海兽骨头磨成的三股叉，捅起铁甲来比开罐器还顺滑——用他的话说，海底下什么硬壳海鲜没撬过？"
+    },
+    "expedition_combat": {
+      "ability": "deepsea_hunter",
+      "interval": 1.7,
+      "reach": 0.85,
+      "speed": 1.31,
+      "first": 2.4,
+      "cooldown": 6
     }
   },
   "Monsters/Abyssal/BarnacleGolem": {
@@ -862,6 +1222,14 @@
       "skill_name": "甩出藤壶 叠甲加厚",
       "action": "attack",
       "story": "强迫症患者的终极噩梦——浑身上下密密麻麻长满了硬壳藤壶，砍一刀掉一层壳，转眼又长出两层，打完一仗剑刃全卷了边。"
+    },
+    "expedition_combat": {
+      "ability": "barnacle_golem",
+      "interval": 2.2,
+      "reach": 0.75,
+      "speed": 0.8,
+      "first": 2.7,
+      "cooldown": 7
     }
   },
   "Monsters/Inferno/FireImp": {
@@ -872,6 +1240,14 @@
       "skill_name": "搓个火球 连环乱轰",
       "action": "hop",
       "story": "活像一颗长了两条细腿的窜天猴，打架全靠上蹿下跳；最气人的是它每次扔完火球还要原地拍屁股嘲笑对手，偏偏矮得让人老挥空。"
+    },
+    "expedition_combat": {
+      "ability": "fire_imp",
+      "interval": 1.7,
+      "reach": 3.65,
+      "speed": 1.02,
+      "first": 2.9,
+      "cooldown": 6.2
     }
   },
   "Monsters/Inferno/MagmaColossus": {
@@ -881,6 +1257,14 @@
       "skill_name": "一脚踩爆 岩浆喷泉",
       "action": "eruption",
       "story": "平时坐山谷里像块破石头，一旦起床气发作，当场表演原地火山喷发。"
+    },
+    "expedition_combat": {
+      "ability": "magma_colossus",
+      "interval": 2.2,
+      "reach": 1,
+      "speed": 0.72,
+      "first": 3.7,
+      "cooldown": 7
     }
   },
   "Monsters/Inferno/BrimstoneDemon": {
@@ -891,6 +1275,14 @@
       "skill_name": "黑炎斩首 一刀断魂",
       "action": "attack2",
       "story": "每次出场还没挥剑，敌人就已经被它浑身纯正的臭鸡蛋味熏得眼泪直流。"
+    },
+    "expedition_combat": {
+      "ability": "brimstone_demon",
+      "interval": 2.1,
+      "reach": 0.95,
+      "speed": 0.92,
+      "first": 3.5,
+      "cooldown": 7
     }
   },
   "Monsters/Inferno/FlameDancer": {
@@ -901,6 +1293,14 @@
       "skill_name": "火鞭抽打 勾魂拉近",
       "action": "whippull",
       "story": "她手里那条燃烧着烈焰的长鞭可不是用来跳舞的——专挑躲在最后排的弓箭手和法师下手，一鞭子卷过来直接拉进人堆里“热情招待”。"
+    },
+    "expedition_combat": {
+      "ability": "flame_dancer",
+      "interval": 2.4,
+      "reach": 3,
+      "speed": 0.96,
+      "first": 2.6,
+      "cooldown": 6.4
     }
   }
 }

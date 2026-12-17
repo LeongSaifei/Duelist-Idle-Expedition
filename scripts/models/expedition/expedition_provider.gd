@@ -62,6 +62,8 @@ var _repeat_clock := 0.0
 var _combat_roster: Array = []
 var _result_text := ""
 var _seed := 1
+var _encounter_id := 0
+var _settled_encounter := -1
 var _logger: GameLogger
 const DeploymentCore = preload("res://scripts/models/expedition/core_switch.gd")
 var _deploying := false
@@ -151,9 +153,7 @@ func can_start(index: int, confirm_formation := false) -> Dictionary:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_page.request_start") % _team_label()}
 	if gate.ok and confirm_formation:
 		return _formation_gate(_deploy_cells)
-	if gate.ok and _party_ids().size() > model.party_cap():
-		return _incomplete()
-	return gate
+	return _party_gate(_party_ids()) if gate.ok else gate
 
 
 func is_available() -> bool:
@@ -186,6 +186,8 @@ func preparation() -> Dictionary:
 		Expedition.stage_name_at(stage_index), String(Data.REGIONS[region].name),
 		Expedition.wave_count(stage_index), reward_text]
 	var gate := can_deploy(stage_index)
+	if gate.ok:
+		gate = _party_gate(_party_ids())
 	if not bool(gate.ok):
 		# 关卡锁着时也要把"刚才发生了什么"带上：玩家中止了一场再点下一个钉子，
 		# 只看到"先通关第 1 关"会以为按钮没反应。
@@ -353,14 +355,32 @@ func _incomplete() -> Dictionary:
 	return {"ok": false, "reason": GameText.battle_ui("expedition_provider.incomplete")}
 
 
+func _party_gate(party: Array) -> Dictionary:
+	var cap: int = model.party_cap()
+	if party.size() > cap:
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.over_capacity") % [_team_label(), party.size(), cap]}
+	var other: Array = model.party_of(1 - team)
+	var seen := {}
+	for id: String in party:
+		if other.has(id):
+			return {"ok": false, "reason": GameText.interface("party_roster_rules.check_join_capacity.reason") % Glossary.team_name(1 - team)}
+		if seen.has(id) or model.member_by_id(id).is_empty():
+			return _incomplete()
+		seen[id] = true
+	return {"ok": true, "reason": ""}
+
+
 func _formation_gate(cells: Dictionary) -> Dictionary:
 	var party := _party_ids()
-	if party.is_empty() or party.size() != cells.size() or party.size() > model.party_cap():
+	var gate := _party_gate(party)
+	if not gate.ok:
+		return gate
+	if party.is_empty() or party.size() != cells.size():
 		return _incomplete()
 	var map_data := Expedition.map_of(stage_index)
 	var occupied := {}
 	for id: String in party:
-		if not cells.get(id) is Vector2i or occupied.has(cells[id]) or model.member_by_id(id).is_empty():
+		if not cells.get(id) is Vector2i or occupied.has(cells[id]):
 			return _incomplete()
 		var cid := Expedition.hero_class_id(id, model.state.roster, model.state.get("slots", {}))
 		var check := Expedition.is_cell_deployable(map_data, cells[id], cid)
@@ -714,6 +734,8 @@ func _start_with_placements(placements: Dictionary) -> void:
 		_result_text = String(errors[0])
 		_emit_preparation()
 		return
+	# Replaying the same seed is a new encounter with its own payout.
+	_encounter_id += 1
 	if _logger != null:
 		_logger.info(&"expedition", "Battle started", {
 			"team": team + 1, "stage_id": Expedition.stage_id_at(stage_index), "seed": _seed - 1,
@@ -767,7 +789,7 @@ func _decorate_snapshot(snap: Dictionary) -> Dictionary:
 	snap["progress"] = _fraction(snap)
 	snap["paused"] = paused
 	snap["playback_speed"] = playback_speed
-	snap["encounter_id"] = _seed - 1
+	snap["encounter_id"] = _encounter_id
 	if _display_names.is_empty():
 		var stats: Dictionary = snap.get("unit_stats", {})
 		for unit_id in stats:
@@ -974,6 +996,12 @@ func reset_session() -> void:
 
 
 func _settle(snap: Dictionary) -> void:
+	# Claim the terminal frame before any model notification can re-enter settlement.
+	if snap.has("encounter_id"):
+		var encounter := int(snap.encounter_id)
+		if encounter != _encounter_id or encounter <= _settled_encounter:
+			return
+		_settled_encounter = encounter
 	model.begin_change_batch()
 	_sync_codex_events()
 	var won := String(snap.get("result", "")) == "victory"
@@ -983,7 +1011,7 @@ func _settle(snap: Dictionary) -> void:
 	var stage_id := Expedition.stage_id_at(stage_index)
 	# 首通判定放在发奖之前：拿到 payout 之后 grant 会把这一关写进「已通关」。
 	var first: bool = won and not model.expedition_cleared(stage_id)
-	var payout: Dictionary = _payout(first)
+	var payout: Dictionary = _payout(first) if won else {"gold": 0, "wood": 0, "metals": 0}
 	# 同归于尽也算赢（对面清空了），但要把代价带到结算文案里。
 	var mutual := won and bool(snap.get("mutual", false))
 	var unlocked_before := int(model.state.unlocked)
@@ -1064,12 +1092,16 @@ func _settle(snap: Dictionary) -> void:
 			codex_updates.append({"id": visual, "name": Names.title(visual), "kind": "seen"})
 	var repeat_delay := REPEAT_DELAY if won and auto_repeat else 0.0
 	snap["stage_name"] = _stage_name()
+	snap["reward"] = payout.duplicate(true) if won else {}
+	if won:
+		snap["reward"]["first_clear"] = first
 	snap["settlement"] = {"won": won, "stage": _stage_name(), "stage_id": stage_id,
 		"mutual": mutual, "defeat_reason": str(snap.get("defeat_reason", "")),
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "metals_overflow": int(payout.get("metals_overflow", 0)),
-		"materials": payout.get("materials", {}) if won else {}, "items": payout.get("items", {}),
+		"xp": int(payout.get("xp", 0)), "oil_drop": bool(payout.get("oil_drop", false)),
+		"materials": payout.get("materials", {}), "items": payout.get("items", {}),
 		"first_clear": first, "auto": repeat_delay > 0.0,
 		"unlock_notice": unlock_notice, "unit_stats": unit_stats,
 		# 面板标题要写清是哪一队打下来的；两队并行时"胜利"两个字不够。

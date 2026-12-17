@@ -804,7 +804,7 @@ func check_class_growth(check: Callable) -> void:
 		check.call(not model.availability(pair[0],pair[1]).ok and not model.execute(pair[0],pair[1]).ok, "growth: earned gates " + pair[0])
 	check.call(model.state == before, "growth: no side effects on refused purchases")
 	check.call(model.execute("five_refund", "rogue@tech").ok and d.tech == 1 and model.state.gold == 10080, "growth: explicit refund")
-	for pair: Array in [["five_tech","rogue"],["five_ult","rogue"],["five_craft","rogue@trinket@2"],["five_craft","cleric@trinket@1"]]:
+	for pair: Array in [["five_tech","rogue"],["five_ult","rogue"],["five_craft","rogue@trinket@2"]]:
 		check.call(model.availability(pair[0],pair[1]).ok and model.execute(pair[0],pair[1]).ok, "growth: enabled " + pair[0])
 	for slot: String in ["weapon", "armor", "trinket"]:
 		var target := "rogue@" + slot
@@ -818,6 +818,14 @@ func check_class_growth(check: Callable) -> void:
 	var current: Dictionary = model.state.roster[0].five
 	check.call(current.atk > base.atk and current.hp > base.hp and current.def > base.def and current.interval < base.interval,
 		"growth: retain attack, health, armor and speed bonuses")
+	if model.class_snapshot().core_enabled:
+		check.call(not model.availability("five_craft","cleric@trinket@1").ok, "growth: fixed healing rate")
+	var aid: Dictionary = model.execute("five_craft", "cleric@trinket@2")
+	check.call(aid.ok, "growth: priest can craft healing trinket")
+	if aid.ok:
+		check.call(model.execute("five_wear", "cleric@trinket@" + aid.uid).ok, "growth: equip healing trinket")
+		check.call(model.execute("five_enhance", "cleric@trinket").ok, "growth: enhance healing trinket")
+
 	const Sheet = preload("res://scripts/views/residence/five_class_character_sheet.gd")
 	var library := preload("res://scripts/views/shared/characters/character_library.gd").new()
 	for level: int in [30, 100]:

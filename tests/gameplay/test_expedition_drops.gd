@@ -140,7 +140,7 @@ func _test_regional_pool(check: Callable) -> void:
 			found.append(entry)
 			potential_ok = potential_ok and int(entry.get("spawn_index", 0)) == -2
 			potential_ok = potential_ok and String(entry.get("enemy_visual", "missing")).is_empty()
-			potential_ok = potential_ok and region_items[region].has(String(entry.get("item_id", "")))
+			potential_ok = potential_ok and int(entry.region) == region and region_items[region % 10].has(String(entry.get("item_id", "")))
 		potential_ok = potential_ok and found.size() == 3
 	check.call(potential_ok,
 		"expedition drops: every stage exposes only its own three regional entries outside spawn coverage")

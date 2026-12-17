@@ -1,0 +1,16 @@
+{
+  "id": "stage_092",
+  "region": 18,
+  "slot": 2,
+  "board": "layout_braided_channels",
+  "waves": "wave_stage_092",
+  "art": {
+    "theme": "art_obsidian_flow",
+    "effects": {
+      "profile": "day"
+    }
+  },
+  "landmark": "expedition_basalt_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

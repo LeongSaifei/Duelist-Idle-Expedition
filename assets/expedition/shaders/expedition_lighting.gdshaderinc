@@ -16,6 +16,7 @@ uniform float light_radii[8];
 uniform vec2 wind_velocity=vec2(8.0,2.0);
 uniform vec2 biome_edges=vec2(968.0,1948.0);
 uniform int biome_count=10;
+uniform vec2 biome_repeat=vec2(1.0e8,0.0);
 uniform float biome_boundaries[9];
 uniform float biome_origins[10];
 uniform vec4 biome_tones[10];
@@ -28,6 +29,12 @@ uniform float biome_sun_energy[10];
 uniform float has_biome_lighting=0.0;
 
 vec3 expedition_biome_pair(vec2 p) {
+	if (p.x >= biome_repeat.x - 180.0) {
+		if (p.x < biome_repeat.x + 180.0) {
+			return vec3(float(biome_count - 1), 0.0, smoothstep(biome_repeat.x - 180.0, biome_repeat.x + 180.0, p.x));
+		}
+		p.x -= biome_repeat.y;
+	}
 	for(int i=0;i<9;i++) {
 		if(i>=biome_count-1)break;
 		float edge=biome_boundaries[i];

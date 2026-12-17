@@ -1,0 +1,13 @@
+{
+  "id": "stage_051",
+  "region": 10,
+  "slot": 1,
+  "board": "layout_fork_grove",
+  "waves": "wave_stage_051",
+  "art": {
+    "theme": "art_spring_shrine"
+  },
+  "landmark": "expedition_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

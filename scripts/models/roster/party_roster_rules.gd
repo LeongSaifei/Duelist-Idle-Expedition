@@ -61,7 +61,7 @@ static func ids_cost(model: RefCounted, ids: Array) -> int:
 	return total
 
 
-## 读档时按保存顺序保留队首。一队先认领，因容量或预算裁掉的队尾也不转给二队。
+## 五职业读档保留已招募的超编成员，由开战校验提示手动调整。旧模式仍按容量和预算恢复。
 static func restore_parties(model: RefCounted) -> void:
 	var state: Dictionary = model.state
 	var roster: Array = state.get("roster", [])
@@ -81,7 +81,7 @@ static func restore_parties(model: RefCounted) -> void:
 				continue
 			claimed[id] = true
 			cost += Data.member_cost(member)
-			if kept.size() < capacity and (cost <= budget or (team == 0 and kept.is_empty())):
+			if state.has("five_class") or (kept.size() < capacity and (cost <= budget or (team == 0 and kept.is_empty()))):
 				kept.append(id)
 		if team == 0 and kept.is_empty() and not roster.is_empty():
 			var first_id := String(roster[0].get("id", ""))

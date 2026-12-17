@@ -1,0 +1,13 @@
+{
+  "id": "stage_069",
+  "region": 13,
+  "slot": 4,
+  "board": "layout_silt_bar",
+  "waves": "wave_stage_069",
+  "art": {
+    "theme": "art_lotus_backwater"
+  },
+  "landmark": "expedition_marsh_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

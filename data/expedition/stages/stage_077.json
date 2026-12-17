@@ -1,0 +1,16 @@
+{
+  "id": "stage_077",
+  "region": 15,
+  "slot": 2,
+  "board": "layout_staggered_isles",
+  "waves": "wave_stage_077",
+  "art": {
+    "theme": "art_crystal_depths",
+    "effects": {
+      "profile": "day"
+    }
+  },
+  "landmark": "expedition_crystal_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

@@ -171,7 +171,7 @@ static func _validated_witness(t: RefCounted, entry: Dictionary, unit: Dictionar
 	if not _endpoint_feasible(t, endpoint, anchor, center, half, reach, graph):
 		# The target moved: re-project the cached last corner onto the CURRENT
 		# attack goal instead of trusting the old endpoint.
-		var projected: Vector2 = TerrainGraph._nearest_goal_point(anchor, center, half, reach)
+		var projected: Variant = TerrainGraph._nearest_goal_point(anchor, center, half, reach)
 		if typeof(projected) == TYPE_VECTOR2:
 			endpoint = projected
 		else:
@@ -311,7 +311,7 @@ static func _solve_attack(
 	# Exact fast path: the nearest goal-boundary point is a lower bound for any
 	# attack route.  If that straight segment is clear, it is globally optimal,
 	# so the analytic candidate machinery is not needed.
-	var direct_attack: Vector2 = TerrainGraph._nearest_goal_point(source, target_position, target_half, reach)
+	var direct_attack: Variant = TerrainGraph._nearest_goal_point(source, target_position, target_half, reach)
 	if typeof(direct_attack) == TYPE_VECTOR2:
 		var direct_point: Vector2 = direct_attack
 		if (
@@ -609,7 +609,7 @@ static func _nearest_terminal_from_anchor(
 		result["cost"] = anchor_distance
 		result["point"] = anchor
 		return result
-	var nearest: Vector2 = TerrainGraph._nearest_goal_point(anchor, target_position, target_half, attack_range)
+	var nearest: Variant = TerrainGraph._nearest_goal_point(anchor, target_position, target_half, attack_range)
 	if typeof(nearest) != TYPE_VECTOR2:
 		return result
 	var point: Vector2 = nearest

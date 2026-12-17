@@ -1,0 +1,16 @@
+{
+  "id": "stage_062",
+  "region": 12,
+  "slot": 2,
+  "board": "pass",
+  "waves": "wave_stage_062",
+  "art": {
+    "theme": "art_overgrown",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_ruins_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}
