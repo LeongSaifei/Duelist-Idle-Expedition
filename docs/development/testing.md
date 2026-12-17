@@ -57,6 +57,10 @@ python3 tools/run_qa.py --full --native
 
 原生键盘冒烟使用隔离存档，从功绩绘马、居所楼层、本阵主殿和远征双队编成等实际入口检查操作。默认的 `Godot --path . -- --smoke-test` 使用原生窗口鼠标输入，加 `--keyboard-smoke` 可复测键盘路径。两种完整运行都应输出 `UI_SMOKE_COMPLETE`、`failures=0` 并以 0 退出。可加 `--expedition-only` 单测正式远征地图的选关和出发按钮，测试会接收出发信号以免进入战斗；`--layout-only --interact` 在模拟屏幕尺寸下验证视口交互。
 
+界面冒烟按进程在 `user://ui-smoke/` 下分目录保存 PNG。日志的 `UI_SMOKE_CAPTURE_DIR` 给出实际目录，QA 结束时复制到本轮输出目录的 `desktop/ui-smoke/`。截图保存失败仍计入失败。鼠标命中失败时请检查 `UI_MOUSE_DIAG` 的控件矩形、视口及屏幕坐标，复测时避免移动鼠标。
+
+Windows 上若 Godot 在隔离项目中无法读取根证书库，可以只在运行 QA 的进程内设置 `DUELIST_QA_WINDOWS_ROOTS=1`。此时 `tools/run_qa.py` 将 Windows ROOT 库中适用 TLS 服务器认证的公开证书写入本次临时用户目录，供该隔离项目加载。该选项不更改系统证书、游戏配置或 QA 错误判定。执行进程还需能在其临时目录和应用数据目录读写文件。
+
 ## 自动生成的门禁清单
 
 <!-- GENERATED:BEGIN:qa_gates -->

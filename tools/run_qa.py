@@ -78,10 +78,19 @@ def _isolated_project(stack: ExitStack, *, warm: bool = False) -> tuple[Path, Pa
             shutil.copytree(source, project / source.name, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
         else:
             shutil.copy2(source, project / source.name)
-    (project / "override.cfg").write_text(
-        '[application]\nconfig/use_custom_user_dir=true\n'
-        f'config/custom_user_dir_name="{user.name}"\n', encoding="utf-8"
-    )
+    settings = ('[application]\nconfig/use_custom_user_dir=true\n'
+                f'config/custom_user_dir_name="{user.name}"\n')
+    if os.name == "nt" and os.environ.get("DUELIST_QA_WINDOWS_ROOTS") == "1":
+        # Only the disposable QA project uses this snapshot. Never suppress engine errors.
+        import ssl
+        roots = [ssl.DER_cert_to_PEM_cert(der)
+                 for der, encoding, trust in ssl.enum_certificates("ROOT")
+                 if encoding == "x509_asn" and (trust is True or ssl.Purpose.SERVER_AUTH.oid in trust)]
+        if not roots:
+            raise RuntimeError("Windows ROOT has no TLS server trust anchors")
+        (user / "windows-roots.pem").write_text("".join(roots), encoding="ascii")
+        settings += '\n[network]\ntls/certificate_bundle_override="user://windows-roots.pem"\n'
+    (project / "override.cfg").write_text(settings, encoding="utf-8")
     return project, user
 
 
@@ -486,7 +495,7 @@ def main() -> int:
     context["godot"] = results[-1]["summary"]
     with ExitStack() as stack:
         cold = args.full or "godot_import_uid" in requested
-        project, _ = _isolated_project(stack, warm=not cold)
+        project, user = _isolated_project(stack, warm=not cold)
         base = [engine, "--headless", "--path", str(project)]
         gates = _runtime_gates(base, engine, args.full or bool(requested), output)
         if args.native or any(name.startswith("native_") for name in requested):
@@ -506,6 +515,9 @@ def main() -> int:
         artifacts = project / ".local/artifacts"
         if artifacts.is_dir():
             shutil.copytree(artifacts, output / "desktop", dirs_exist_ok=True)
+        captures = user / "ui-smoke"
+        if captures.is_dir():
+            shutil.copytree(captures, output / "desktop/ui-smoke", dirs_exist_ok=True)
     return _result_summary(results, output, context)
 
 
