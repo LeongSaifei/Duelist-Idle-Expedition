@@ -196,7 +196,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"forge #43: lazy-mounted ForgePage connects station_changed and npc_veranda_requested")
 	ui.pages.forge.open_station("oils")
 	await tree.process_frame
-	check.call(String(ui.camp_dock.ambient_audio.forge_station) == "oils",
+	check.call(String(ui.camp_dock.ambient_audio._forge_station) == "oils",
 		"forge #43: station_changed refreshes ambient audio forge station context")
 	ui.pages.forge.npc_veranda_requested.emit("blacksmith_genzo")
 	await tree.process_frame
