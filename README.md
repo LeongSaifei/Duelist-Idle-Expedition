@@ -34,7 +34,7 @@
 | `1` | **远征**<!-- term:PAGE_NAMES/expedition --> | `7` | **历书**<!-- term:PAGE_NAMES/almanac --> |
 | `2` | **居所**<!-- term:PAGE_NAMES/roster --> | `8` | **图鉴**<!-- term:PAGE_NAMES/codex --> |
 | `3` | **本阵**<!-- term:PAGE_NAMES/camp --> | `9` | **锻造坊**<!-- term:PAGE_NAMES/forge --> |
-| `4` | **道场**<!-- term:PAGE_NAMES/pvp -->（联机尚未开放） | `0` | **商铺**<!-- term:PAGE_NAMES/shop --> |
+| `4` | **道场**<!-- term:PAGE_NAMES/pvp -->（账号与联网竞速） | `0` | **商铺**<!-- term:PAGE_NAMES/shop --> |
 | `5` | **设置**<!-- term:PAGE_NAMES/settings --> | `B` | **行囊**<!-- term:PAGE_NAMES/bag --> |
 | `6` | **功绩阁**<!-- term:PAGE_NAMES/achievements --> | | |
 

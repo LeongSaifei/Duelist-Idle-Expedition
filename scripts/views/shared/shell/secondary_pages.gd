@@ -29,6 +29,9 @@ static func mount(view: Control, key: String) -> Control:
 
 
 static func _bind_pvp(view: Control, page: Control) -> void:
+	page.online_requested.connect(view.online_requested.emit)
+	view.online_updated.connect(page.present_online)
+	view.race_frame.connect(page.present_race_frame)
 	if page.has_signal("npc_interact_requested"):
 		page.npc_interact_requested.connect(func(npc_id: String, verb: String):
 			if view.ui_audio != null:

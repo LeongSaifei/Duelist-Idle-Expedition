@@ -1,0 +1,303 @@
+extends Node
+## One account per window. No tokens, credentials, draft or match state go into game saves.
+const Race = preload("res://scripts/models/expedition/race.gd")
+const Store = preload("res://scripts/services/save_store.gd")
+const BASE := "https://62.234.96.76/api/"
+const AUTH := ["register", "login", "logout"]
+const FINAL := ["done", "closed", "error"]
+
+signal presented(data: Dictionary)
+signal frame_updated(snapshot: Dictionary)
+
+var host: WeakRef
+var _http := HTTPRequest.new()
+var _token := ""
+var _username := ""
+var _revision := -1
+var _stamp := 0
+var _room := {}
+var _plan := {}
+var _catalog := {}
+var _pending := ""
+var _queued := {}
+var _visible := false
+var _poll := 0.0
+var _battle: RefCounted
+var _watch := -1
+var _sample := 0.0
+var _message := ""
+
+func _ready() -> void:
+	_http.timeout = 35.0
+	_http.max_redirects = 0
+	_http.body_size_limit = 1500000
+	add_child(_http)
+	_http.request_completed.connect(_completed)
+	set_process(false)
+
+func _exit_tree() -> void:
+	shutdown()
+
+func shutdown() -> void:
+	_http.cancel_request()
+	_pending = ""
+	_clear_user()
+	set_process(false)
+
+func _clear_user() -> void:
+	_stop()
+	_username = ""
+	_token = ""
+	_stamp = 0
+	_revision = -1
+	_room = {}
+	_plan = {}
+	_queued = {}
+
+func _sync_clock() -> void:
+	set_process(_visible and (_battle != null or _room.get("phase", "done") not in FINAL))
+
+func _process(delta: float) -> void:
+	if _battle != null:
+		_battle.tick(minf(delta, 0.20))
+		_sample += delta
+		if _battle.finished() or not _battle.active():
+			_stop()
+			_publish()
+		elif _sample >= 1.0 / 30.0:
+			_sample = 0.0
+			frame_updated.emit(_battle.snapshot())
+	if _room.get("phase", "done") not in FINAL:
+		_poll -= delta
+		if _poll <= 0.0 and _pending.is_empty():
+			_send("status", {})
+
+func command(action: String, args: Dictionary) -> void:
+	match action:
+		"open":
+			_visible = true
+			if _catalog.is_empty():
+				_catalog = Race.catalog()
+			_publish()
+			if not _token.is_empty() and _pending.is_empty():
+				_send("info", {})
+			return
+		"hide":
+			_visible = false
+			_sync_clock()
+			return
+		"stop":
+			_stop()
+			_publish()
+			return
+		"replay":
+			_play(int(args.seat))
+			return
+		"move", "swap":
+			_edit(action, args)
+			return
+	if not _pending.is_empty():
+		if _pending in ["status", "info"] and _queued.is_empty():
+			_queued = {"action": action, "args": args.duplicate(true), "code": _room.get("code", "")}
+		return
+	_message = ""
+	var body := {"code": _room.get("code", "")}
+	match action:
+		"register", "login":
+			if not _token.is_empty():
+				return
+			body = {"username": String(args.username).strip_edges(), "password": args.password}
+		"logout", "info":
+			body = {}
+		"create":
+			body.stage = int(args.stage)
+		"join":
+			body.code = String(args.code).strip_edges().to_upper()
+		"ban":
+			body.hero = args.hero
+		"leave":
+			_stop()
+		"lock":
+			if _plan.is_empty() or Race.formation(_room, _plan).is_empty():
+				return
+			body.plan = _plan
+		"upload", "download":
+			if not _cloud_allowed() or _revision < 0:
+				_feedback("disabled")
+				return
+			var client: RefCounted = host.get_ref()
+			var text := GameText.battle_ui("race.confirm_upload") if action == "upload" else GameText.battle_ui("race.confirm_download")
+			var title := GameText.battle_ui("race.upload") if action == "upload" else GameText.battle_ui("race.download")
+			client.view.show_modal(title, text % [_username, _revision], title, _confirm.bind(action, _username, _revision), true)
+			return
+		_:
+			return
+	_send(action, body)
+
+func _cloud_allowed() -> bool:
+	var owner_ref: RefCounted = host.get_ref() if host != null else null
+	return owner_ref != null and owner_ref.saves.path == Store.DEFAULT_PATH and owner_ref.saves.writable \
+		and not owner_ref._is_economy_test_active() and OS.get_environment("DUELIST_BATTLE_TEST") != "1"
+
+func _confirm(action: String, user: String, revision: int) -> void:
+	if not _cloud_allowed() or _username != user or _revision != revision or not _pending.is_empty():
+		_feedback("conflict")
+		return
+	var payload := {"revision": revision}
+	if action == "upload":
+		var client: RefCounted = host.get_ref()
+		var state: Dictionary = client.model.export_state()
+		state.last_seen = maxi(int(state.last_seen), int(Time.get_unix_time_from_system()))
+		if Store.validate(state).is_empty() or not EconomyLedger.detect_pollution(state).is_empty():
+			_feedback("save")
+			return
+		payload.state = state
+	_send(action, payload)
+
+func _send(action: String, body: Dictionary) -> void:
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	if not _token.is_empty():
+		headers.append("Authorization: Bearer " + _token)
+	var url := BASE + ("v1/auth/" if action in AUTH else "v2/") + action
+	if action not in AUTH:
+		body.protocol = int(Race.RULES.data.protocol)
+	_pending = action
+	_poll = 1.5
+	if _http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(body, "", true, true)) != OK:
+		_pending = ""
+		_feedback("network")
+	elif action not in ["status", "info"]:
+		_feedback("busy_wait")
+
+func _completed(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray) -> void:
+	var action := _pending
+	_pending = ""
+	var raw: Variant = JSON.parse_string(bytes.get_string_from_utf8()) if result == HTTPRequest.RESULT_SUCCESS and bytes.size() > 0 else null
+	var data: Dictionary = raw if raw is Dictionary else {}
+	if action == "logout":
+		_clear_user()
+		_feedback("signed_out")
+		return
+	if code < 200 or code >= 300 or data.is_empty():
+		_queued = {}
+		var reason := str(data.get("detail", "network"))
+		if code == 401:
+			reason = "credentials" if action in AUTH else "auth"
+			_clear_user()
+		elif code == 429:
+			reason = "busy"
+		elif action in AUTH and code > 0:
+			reason = "taken" if code == 409 else "invalid_user"
+		elif reason not in ["conflict", "save", "missing", "priest", "turn", "locked", "already", "version", "busy", "empty", "invalid"]:
+			reason = "network"
+		if reason == "conflict":
+			_revision = -1
+		_poll = 4.0
+		_feedback(reason)
+		return
+	if action in ["register", "login"]:
+		_token = data.access_token
+		_username = data.user.username
+		_message = ""
+		_send("info", {})
+		_publish()
+		return
+	if action == "download":
+		if not _cloud_allowed() or int(data.revision) != _revision:
+			_feedback("conflict")
+			return
+		var progress := Store.validate(data.state)
+		var client: RefCounted = host.get_ref()
+		if progress.is_empty() or not EconomyLedger.detect_pollution(progress).is_empty() \
+			or client.saves.replace_with_backup(client._official_progress(), progress) != OK:
+			_feedback("save")
+			return
+		client._switch_session(progress, GameText.battle_ui("race.loaded"))
+	var changed: bool = action != "status" or data.get("room", {}) != _room or _message == "network"
+	if data.has("revision"):
+		_revision = int(data.revision)
+		_stamp = int(data.stamp)
+	if data.has("room"):
+		_accept_room(data.room)
+	if changed:
+		_message = "saved" if action == "upload" else ("loaded" if action == "download" else "")
+		_publish()
+	if not _queued.is_empty():
+		var item := _queued
+		_queued = {}
+		if item.code == _room.get("code", ""):
+			command(item.action, item.args)
+
+func _accept_room(next: Dictionary) -> void:
+	var same: bool = next.get("code", "") == _room.get("code", "")
+	if not same:
+		_plan = {}
+		_stop()
+	var prior := str(_room.get("phase", ""))
+	_room = next
+	if _room.get("phase", "") == "plan" and _plan.is_empty():
+		_plan = _room.mine.duplicate(true) if _room.has("mine") else Race.default_plan(_room)
+	if prior == "plan" and _room.get("phase", "") in ["running", "done"] and _visible:
+		_play(int(_room.seat))
+
+func _edit(action: String, args: Dictionary) -> void:
+	if _room.get("phase") != "plan" or _room.has("mine") or _pending == "lock":
+		return
+	var next := _plan.duplicate(true)
+	if action == "swap":
+		var order: Array = next.gear[args.slot]
+		var tmp: int = order[args.a]
+		order[args.a] = order[args.b]
+		order[args.b] = tmp
+	else:
+		var i: int = _room.heroes.find(args.hero)
+		if i < 0:
+			return
+		var to := [int(args.x), int(args.y)]
+		var other: int = next.cells.find(to)
+		if other >= 0:
+			next.cells[other] = next.cells[i]
+		next.cells[i] = to
+	if Race.formation(_room, next).is_empty():
+		_feedback("priest" if action == "swap" else "bad_cell")
+		return
+	_plan = next
+	_feedback("")
+
+func _play(seat: int) -> void:
+	if seat not in [0, 1] or not _room.has("plans"):
+		return
+	_stop()
+	var team := Race.formation(_room, _room.plans[seat])
+	if team.is_empty():
+		_feedback("invalid")
+		return
+	_battle = Race.Expedition.new()
+	var errors: Array = _battle.begin(team.stage, _room.heroes, team.roster, int(_room.seed), team.cells, team.slots)
+	if not errors.is_empty():
+		_stop()
+		_feedback("invalid")
+		return
+	_watch = seat
+	_publish()
+	frame_updated.emit(_battle.snapshot())
+
+func _stop() -> void:
+	if _battle != null:
+		_battle.close()
+		_battle = null
+	_watch = -1
+
+func _feedback(key: String) -> void:
+	_message = key
+	_publish()
+
+func _publish() -> void:
+	_sync_clock()
+	if not _visible:
+		return
+	var data := {"user": _username, "revision": _revision, "stamp": _stamp, "message": _message,
+		"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch, "cloud": _cloud_allowed()}
+	if _room.get("phase") == "plan" and not _plan.is_empty():
+		data.preview = Race.preview(_room, _plan)
+	presented.emit(data.duplicate(true))

@@ -16,6 +16,7 @@
     "tests/ui/shared/test_ui_refinement.gd"
   ],
   "manual_bench": [
+    "tools/online/verify_service.py",
     "tests/battle_core/bench_buffered_core.gd",
     "tests/ui/shared/benchmark_startup.gd",
     "tests/ui/shared/ui_smoke.gd"

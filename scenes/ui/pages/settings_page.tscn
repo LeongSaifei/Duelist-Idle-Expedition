@@ -1535,6 +1535,15 @@ vertical_alignment = 1
 mouse_filter = 2
 text = "@copy"
 
+[node name="CloudSaveButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = "CaptionButton"
+custom_minimum_size = Vector2(0, 26)
+mouse_default_cursor_shape = 2
+metadata/game_action = {"method": "_navigate", "arguments": ["pvp", "online"]}
+text = "@copy"
+
 [node name="ExportSaveButton" type="Button" parent="Main/Body/Pages/Progress/Content/SaveHeader"]
 layout_mode = 2
 size_flags_vertical = 4

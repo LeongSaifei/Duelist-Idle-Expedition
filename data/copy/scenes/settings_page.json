@@ -254,6 +254,9 @@
   "Main/Body/Pages/Progress/Content/SaveHeader/SaveHeading": {
     "text": "当前进度"
   },
+  "Main/Body/Pages/Progress/Content/SaveHeader/CloudSaveButton": {
+    "text": "账号与云存档"
+  },
   "Main/Body/Pages/Progress/Content/SaveHeader/ExportSaveButton": {
     "text": "导出"
   },

@@ -179,7 +179,7 @@ Windows 上若 Godot 在隔离项目中无法读取根证书库，可以只在�
 ## 一、功能域 ↔ 自动化测试覆盖矩阵
 
 <!-- GENERATED:BEGIN:test_coverage_matrix -->
-> 以下实时覆盖矩阵由 `python3 tools/sync_docs_generated.py` 直接扫描 `tests/`、`tools/`、`tools/run_qa.py` 与 `tests/test_registry.json` 生成（共 **89** 份 GDScript 测试、**21** 份 Python 测试，其中 **13** 份原生桌面测试、**3** 份手工基准，`check_test_wiring.py` 强制 0 孤儿）；严禁手工修改生成区。
+> 以下实时覆盖矩阵由 `python3 tools/sync_docs_generated.py` 直接扫描 `tests/`、`tools/`、`tools/run_qa.py` 与 `tests/test_registry.json` 生成（共 **89** 份 GDScript 测试、**21** 份 Python 测试，其中 **13** 份原生桌面测试、**4** 份手工基准，`check_test_wiring.py` 强制 0 孤儿）；严禁手工修改生成区。
 
 | 功能域 | 测试路径 | 文件数 | 自动执行通道 | 核心验证范围 |
 | --- | --- | --- | --- | --- |
@@ -215,6 +215,7 @@ Windows 上若 Godot 在隔离项目中无法读取根证书库，可以只在�
 | 手工基准（`manual_bench`） | `tests/battle_core/bench_buffered_core.gd` | 性能基准或桌面冒烟入口，按需手工执行 |
 | 手工基准（`manual_bench`） | `tests/ui/shared/benchmark_startup.gd` | 性能基准或桌面冒烟入口，按需手工执行 |
 | 手工基准（`manual_bench`） | `tests/ui/shared/ui_smoke.gd` | 性能基准或桌面冒烟入口，按需手工执行 |
+| 手工基准（`manual_bench`） | `tools/online/verify_service.py` | 性能基准或桌面冒烟入口，按需手工执行 |
 <!-- GENERATED:END:test_coverage_matrix -->
 
 ---

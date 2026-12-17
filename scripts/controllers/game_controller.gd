@@ -1,6 +1,8 @@
 extends RefCounted
 ## Coordinates injected gameplay, view and storage; owns no gameplay formulas.
 const Actions = preload("res://scripts/controllers/game_actions.gd")
+const OnlineSession = preload("res://scripts/controllers/online_session.gd")
+var online: OnlineSession
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 signal exit_requested
 signal session_reset
@@ -80,6 +82,8 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	if model.has_method("project_domains") and view.has_method("bind_snapshot_source"):
 		view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.action_requested.connect(request_action)
+	if view.has_signal("online_requested"):
+		view.online_requested.connect(_online_command)
 	view.save_requested.connect(save.bind(true))
 	view.new_game_requested.connect(new_game)
 	view.restore_requested.connect(restore_backup)
@@ -116,6 +120,16 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	if not pollution_notice.is_empty():
 		view.show_message(pollution_notice)
 		pollution_notice = ""
+
+func _online_command(action: String, args: Dictionary) -> void:
+	if not is_instance_valid(online):
+		online = OnlineSession.new()
+		online.host = weakref(self)
+		view.add_child(online)
+		online.presented.connect(view.online_updated.emit)
+		online.frame_updated.connect(view.race_frame.emit)
+	online.command(action, args)
+
 
 func _on_model_changed() -> void:
 	if _action_depth == 0:
@@ -366,9 +380,15 @@ func request_quit() -> void:
 		view.show_modal(GameText.interface("game_controller.request_quit"), GameText.interface("game_controller.request_quit_2"), GameText.interface("game_controller.request_quit_3"), func(): exit_requested.emit(), true)
 
 func dispose() -> void:
+	if is_instance_valid(online):
+		online.shutdown()
+		online.queue_free()
+		online = null
 	if model.changed.is_connected(_on_model_changed):
 		model.changed.disconnect(_on_model_changed)
 	if is_instance_valid(view):
+		if view.has_signal("online_requested") and view.online_requested.is_connected(_online_command):
+			view.online_requested.disconnect(_online_command)
 		if view.has_method("bind_snapshot_source"):
 			view.bind_snapshot_source(Callable())
 		if model.message.is_connected(view.show_message):

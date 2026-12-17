@@ -19,6 +19,7 @@ func check(condition: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	_race()
 	_teaching_maps()
 	_legacy_progression()
 	_campaign_saves()
@@ -138,6 +139,39 @@ func _initialize() -> void:
 	_playback(party, roster, state.slots)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
+
+
+func _race() -> void:
+	const Race = preload("res://scripts/models/expedition/race.gd")
+	var catalog := Race.catalog()
+	check(catalog.heroes.size() == 25 and catalog.jobs.size() == 5, "race uses all five classes")
+	var ids := ["rogue", "knight", "mage", "ranger", "cleric"]
+	var room := {"heroes": ids, "seed": 31, "stage": 17}
+	var plan := Race.default_plan(room)
+	var team := Race.formation(room, plan)
+	for hero: Dictionary in team.roster:
+		check(hero.level == 55 and hero.five.copies == 3 and hero.five.tent == 0 and hero.five.tech == 4
+			and hero.five.ult == 3 and hero.five.wl == 4 and hero.five.al == 4, "race fixes growth and excludes camp")
+	var invalid := plan.duplicate(true)
+	invalid.gear.weapon[0] = invalid.gear.weapon[1]
+	check(Race.formation(room, invalid).is_empty(), "race rejects duplicate gear")
+	invalid = plan.duplicate(true)
+	invalid.gear.trinket = [0, 1, 2, 3, 4]
+	check(Race.formation(room, invalid).is_empty(), "race enforces priest gear restriction")
+	invalid = plan.duplicate(true)
+	invalid.cells[1] = invalid.cells[0]
+	check(Race.formation(room, invalid).is_empty(), "race rejects two heroes on one tile")
+	var score := Race.run(room, plan)
+	check(score.clear and score.ticks == score.splits.reduce(func(a: int, b: int) -> int: return a+b, 0)
+		and score == Race.run(room, plan.duplicate(true)), "race scores active ticks identically")
+	var boards := {}
+	room.heroes = ["rogue", "knight", "knight3", "ranger", "cleric"]
+	for number: float in Race.RULES.data.stages:
+		room.stage = int(number)
+		var preview := Race.preview(room, Race.default_plan(room))
+		boards[preview.map.id] = true
+		check(preview.placements.size() == 5 and preview.waves == Expedition.wave_count(int(number)-1), "race deploys on production maps")
+	check(boards.size() == 6, "race has six distinct boards")
 
 
 func _monster_cast(sim: Sim, enemy: Dictionary) -> void:

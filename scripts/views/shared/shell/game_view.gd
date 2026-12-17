@@ -12,7 +12,6 @@ const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.g
 const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const WindowMode = preload("res://scripts/views/shared/shell/window_mode.gd")
 const CharacterLibrary = preload("res://scripts/views/shared/characters/character_library.gd")
-## 界面只读定义表里的"常量名"（比如刷新天赋的默认价），不自己去算数值。
 const CharacterBrowser = preload("res://scripts/views/shared/characters/character_browser.gd")
 const SeasonalSlipToast = preload("res://scripts/views/shared/widgets/seasonal_slip_toast.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
@@ -22,6 +21,9 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 static var PAGE_NAMES: Dictionary = Glossary.PAGE_NAMES
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
+signal online_requested(action: String, args: Dictionary)
+signal online_updated(data: Dictionary)
+signal race_frame(snapshot: Dictionary)
 signal class_member_requested(id: String)
 var character_sheet_open := false
 signal save_requested
@@ -605,7 +607,6 @@ func _connect_scene_actions(node: Node) -> void:
 		_connect_scene_actions(child)
 
 
-## Connect authored camp sections and compose the remaining optional panels.
 func _build_extras() -> void:
 	lobby_rows = pages.camp.visitors
 	lobby_header = pages.camp.swap
@@ -627,7 +628,6 @@ func _inspect_lobby_candidate(id: String) -> void:
 
 
 func _bind_settings_controls() -> void:
-	# Scene-authored controls keep one source of truth and one command binding.
 	var slider: HSlider = refs.camp_time
 	slider.drag_started.connect(func():
 		dragging_camp_time = true
@@ -1549,6 +1549,8 @@ func _navigate(key: String, initial_volume := "") -> void:
 		return
 	if key == "codex" and not initial_volume.is_empty():
 		codex_page.prepare_initial_volume(initial_volume)
+	if key == "pvp" and initial_volume == "online":
+		pages.pvp.open_online()
 	if window_mode.concealed:
 		_set_concealed(false)
 	var prev_page := active_page
