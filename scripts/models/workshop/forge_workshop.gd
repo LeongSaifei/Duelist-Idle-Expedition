@@ -466,6 +466,13 @@ static func team_oil_state(state: Dictionary, team: int) -> Dictionary:
 		"effect_text": oil_effect_text(state, oid)}
 
 
+static func team_has_full_oil(state: Dictionary, team: int, oil_id: String) -> bool:
+	if oil_id.is_empty():
+		return false
+	var entry := _active_oil(state, team)
+	return String(entry.get("id", "")) == oil_id and int(entry.get("charges", 0)) >= oil_charges_per_bottle(state)
+
+
 static func _active_oil(state: Dictionary, team: int) -> Dictionary:
 	var block := ensure_state(state)
 	var idx := clampi(team, 0, Data.EXPEDITION_TEAMS - 1)

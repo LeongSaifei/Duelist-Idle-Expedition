@@ -46,6 +46,7 @@
   "forge.smelt_output_full": "产出会超过资材库存上限，请减少转料次数。",
   "forge.invalid_smelting_pair": "选两种不同的资材。[[term:RESOURCES/metals]]不能用于[[term:VERBS/smelt]]。",
   "forge.member_unowned": "请先[[term:VERBS/recruit]]这位成员",
+  "forge.oil_already_full": "已生效满场次，无需重复[[term:VERBS/apply_oil]]",
   "forge.oil_capacity": "[[term:FORGE_STATIONS/oils]]库存已满（%d/%d）",
   "forge.oil_empty": "[[term:FORGE_STATIONS/oils]]用完了，可到[[term:PAGE_NAMES/forge]][[term:VERBS/brew]]",
   "forge.oil_level": "[[term:CAMPFIRE_NAME]] [[level:%d]] 解锁",

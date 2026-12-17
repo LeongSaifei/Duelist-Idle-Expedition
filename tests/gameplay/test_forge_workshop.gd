@@ -158,14 +158,21 @@ func _test_inscriptions_and_combat_mapping(check: Callable) -> void:
 	model.set_expedition_party_locked(0, true)
 	check.call(not model.execute("forge_equip_inscription", "%d@" % uid_wall).ok,
 		"forge: cannot unequip inscription while owner's team is on expedition")
+	var locked_unequip := model.availability("forge_unequip_inscription", str(uid_wall))
+	check.call(not locked_unequip.ok and locked_unequip.code == &"forge.owner_locked",
+		"forge #92: forge_unequip_inscription respects expedition lock")
 	check.call(not model.execute("forge_upgrade_inscription", str(uid_wall)).ok,
 		"forge: cannot upgrade inscription while owner's team is on expedition")
 	model.set_expedition_party_locked(0, false)
 
-	# 已装配时禁止熔毁；卸下后可熔毁并按 50% 返料
+	# 已装配时禁止熔毁；经契约动作 forge_unequip_inscription 卸下后可熔毁并按 50% 返料
 	check.call(not model.execute("forge_salvage_inscription", str(uid_wall)).ok,
 		"forge: cannot salvage equipped inscription")
-	check.call(model.execute("forge_equip_inscription", "%d@" % uid_wall).ok, "forge: unequips inscription back to rack")
+	var unequip_res := model.execute("forge_unequip_inscription", str(uid_wall))
+	check.call(unequip_res.ok and String(ForgeWorkshop.inscription_by_uid(model.state, uid_wall).get("owner", "")) == "",
+		"forge #92: forge_unequip_inscription unequips inscription cleanly")
+	check.call(not model.availability("forge_unequip_inscription", str(uid_wall)).ok,
+		"forge #92: forge_unequip_inscription rejects already-unequipped inscription")
 	var iron_pre := model.material_amount("iron")
 	check.call(model.execute("forge_salvage_inscription", str(uid_wall)).ok, "forge: salvages unequipped inscription")
 	check.call(model.material_amount("iron") > iron_pre, "forge: salvaging refunds materials")
@@ -288,6 +295,23 @@ func _test_oils_and_expedition_consumption(check: Callable) -> void:
 		"forge: 1-click brew-and-apply deducts gold without leaving leftover bottle")
 	check.call(String(ForgeWorkshop.team_oil_state(model.state, 1).id) == "ironwax" and int(ForgeWorkshop.team_oil_state(model.state, 1).charges) == 3,
 		"forge: 1-click brew-and-apply coats team 2 immediately with full win charges")
+
+	# Issue #91: 同款战备药油已满场次时禁止重复涂抹或直熬抹旗
+	var gold_full := int(model.state.gold)
+	var dup_brew_apply := model.execute("forge_brew_and_apply_oil", "ironwax@1")
+	check.call(not dup_brew_apply.ok and dup_brew_apply.code == &"forge.oil_already_full" and int(model.state.gold) == gold_full,
+		"forge #91: brew-and-apply rejects re-coating same full-charge oil without spending gold")
+	check.call(model.execute("forge_brew_oil", "ironwax").ok, "forge #91: brewing spare ironwax bottle into stock succeeds")
+	var stock_full := int(model.state.forge.oils.get("ironwax", 0))
+	var dup_apply := model.execute("forge_apply_oil", "ironwax@1")
+	check.call(not dup_apply.ok and dup_apply.code == &"forge.oil_already_full" and int(model.state.forge.oils.get("ironwax", 0)) == stock_full,
+		"forge #91: apply_oil rejects re-coating same full-charge oil without destroying stock")
+	# 允许换涂不同药油，也允许消耗 1 场后补满同款药油
+	check.call(model.availability("forge_brew_and_apply_oil", "whetstone@1").ok,
+		"forge #91: switching to a different oil remains allowed even at full charges")
+	model.consume_team_oil(1)
+	check.call(model.execute("forge_apply_oil", "ironwax@1").ok and int(ForgeWorkshop.team_oil_state(model.state, 1).charges) == 3,
+		"forge #91: topping up same oil after losing a charge remains allowed")
 
 
 func _test_spouse_decree_and_override_combat(check: Callable) -> void:

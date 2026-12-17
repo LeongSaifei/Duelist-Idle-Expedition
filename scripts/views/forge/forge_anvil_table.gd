@@ -317,13 +317,7 @@ func _build_table() -> void:
 	_rack_scroll.size = Vector2(964, 174)
 	_rack_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rack_scroll.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
-			var mb := ev as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				var delta_x := -118 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 118
-				_rack_scroll.scroll_horizontal = maxi(0, _rack_scroll.scroll_horizontal + delta_x)
-				_sync_rack_scroll_arrows()
-				accept_event())
+		_handle_rack_wheel(ev, _rack_scroll))
 	add_child(_rack_scroll)
 
 	_rack_row = HBoxContainer.new()
@@ -354,7 +348,8 @@ func _build_table() -> void:
 	_rack_right_btn.visible = false
 	style_index_chip(_rack_right_btn, false, true)
 	_rack_right_btn.pressed.connect(func():
-		_rack_scroll.scroll_horizontal += 468
+		var max_scroll := maxi(0, int(_rack_row.get_combined_minimum_size().x - _rack_scroll.size.x))
+		_rack_scroll.scroll_horizontal = mini(max_scroll, _rack_scroll.scroll_horizontal + 468)
 		sound_requested.emit("paper")
 		_sync_rack_scroll_arrows())
 	add_child(_rack_right_btn)
@@ -428,32 +423,38 @@ func _build_table() -> void:
 	add_child(_focus_slip)
 
 	var fcol := VBoxContainer.new()
+	fcol.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fcol.alignment = BoxContainer.ALIGNMENT_CENTER
 	fcol.add_theme_constant_override("separation", 4)
 	_focus_slip.add_child(fcol)
 
 	var top_r := HBoxContainer.new()
+	top_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_r.alignment = BoxContainer.ALIGNMENT_CENTER
 	top_r.add_theme_constant_override("separation", 10)
 	fcol.add_child(top_r)
 
 	_slip_title = Label.new()
+	_slip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Typography.apply(_slip_title, &"heading", 14)
 	_slip_title.add_theme_color_override("font_color", Color("fbf0d6"))
 	top_r.add_child(_slip_title)
 
 	_slip_eff = Label.new()
+	_slip_eff.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Typography.apply(_slip_eff, &"caption", 12)
 	_slip_eff.add_theme_color_override("font_color", Color("9de899"))
 	top_r.add_child(_slip_eff)
 
 	_cost_row = HBoxContainer.new()
 	_cost_row.name = "AnvilCostRow"
+	_cost_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cost_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cost_row.add_theme_constant_override("separation", 12)
 	fcol.add_child(_cost_row)
 
 	_reason_lbl = Label.new()
+	_reason_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_reason_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(_reason_lbl, &"caption", 11)
 	_reason_lbl.add_theme_color_override("font_color", COST_SHORTAGE_COLOR)
@@ -528,21 +529,7 @@ func _build_table() -> void:
 	_crest_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_crest_row.add_theme_constant_override("separation", 10)
 	_crest_row.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
-			var mb := ev as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_WHEEL_UP and _rail_page > 0:
-				_rail_page -= 1
-				sound_requested.emit("focus_tick")
-				_rebuild_crest_rail()
-				accept_event()
-			elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				var total := _filtered_targets(_rail_filter, "", "").size()
-				var max_p := maxi(0, (total - 1) / RAIL_PAGE_SIZE)
-				if _rail_page < max_p:
-					_rail_page += 1
-					sound_requested.emit("focus_tick")
-					_rebuild_crest_rail()
-					accept_event())
+		_handle_crest_wheel(ev, _crest_row))
 	add_child(_crest_row)
 
 	# Craft-Mode 3-Stage Forging Progression Showcase inside the bottom walnut rail (eliminates empty void!)
@@ -880,6 +867,7 @@ func _rebuild_rack_row(rack_cap: int) -> void:
 					var t := GameText.forge_ui("forge_anvil.back_to_rack")
 					var tsz := Typography.text_size(fc, t, 12)
 					Typography.draw_text(back_peg, fc, Vector2(roundf((back_peg.size.x - tsz.x) * 0.5), 80.0), t, 12, Color("f5dec0")))
+			back_peg.gui_input.connect(func(ev: InputEvent): _handle_rack_wheel(ev, back_peg))
 			back_peg.pressed.connect(func():
 				sound_requested.emit("paper")
 				craft_mode_toggled.emit(false))
@@ -888,6 +876,7 @@ func _rebuild_rack_row(rack_cap: int) -> void:
 			var rid := String(rec.id)
 			var is_sel := (rid == _selected_recipe_id)
 			var peg := _make_medallion_peg(String(rec.name), UIIcons.item_at(inscription_icon_id(rid), 48), Color(String(rec.get("accent", "a83928"))), 0, false, is_sel)
+			peg.gui_input.connect(func(ev: InputEvent): _handle_rack_wheel(ev, peg))
 			peg.pressed.connect(func():
 				sound_requested.emit("anvil_tink")
 				recipe_selected.emit(rid))
@@ -932,6 +921,7 @@ func _rebuild_rack_row(rack_cap: int) -> void:
 				var t := Glossary.verb("inscribe") if not add_peg.disabled else GameText.forge_ui("forge_craft_chrome.draw.t_2")
 				var tsz := Typography.text_size(fc, t, 11)
 				Typography.draw_text(add_peg, fc, Vector2(roundf((w - tsz.x) * 0.5), pr.end.y - 10.0), t, 11, cc))
+		add_peg.gui_input.connect(func(ev: InputEvent): _handle_rack_wheel(ev, add_peg))
 		add_peg.pressed.connect(func():
 			sound_requested.emit("paper")
 			craft_mode_toggled.emit(true))
@@ -939,32 +929,71 @@ func _rebuild_rack_row(rack_cap: int) -> void:
 	call_deferred("_ensure_selected_peg_visible")
 
 
+func _handle_rack_wheel(ev: InputEvent, source: Control) -> bool:
+	if _rack_scroll == null or _rack_row == null:
+		return false
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+		var mb := ev as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			var max_scroll := maxi(0, int(_rack_row.get_combined_minimum_size().x - _rack_scroll.size.x))
+			if max_scroll <= 0:
+				return false
+			var delta_x := -118 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 118
+			_rack_scroll.scroll_horizontal = clampi(_rack_scroll.scroll_horizontal + delta_x, 0, max_scroll)
+			_sync_rack_scroll_arrows()
+			source.accept_event()
+			return true
+	return false
+
+
+func _handle_crest_wheel(ev: InputEvent, source: Control) -> bool:
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+		var mb := ev as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and _rail_page > 0:
+			_rail_page -= 1
+			sound_requested.emit("focus_tick")
+			_rebuild_crest_rail()
+			source.accept_event()
+			return true
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			var total := _filtered_targets(_rail_filter, "", "").size()
+			var max_p := maxi(0, (total - 1) / RAIL_PAGE_SIZE)
+			if _rail_page < max_p:
+				_rail_page += 1
+				sound_requested.emit("focus_tick")
+				_rebuild_crest_rail()
+				source.accept_event()
+				return true
+	return false
+
+
 func _ensure_selected_peg_visible() -> void:
-	if _rack_scroll == null or _selected_peg_ref == null or not is_instance_valid(_selected_peg_ref):
+	if _rack_scroll == null:
 		return
-	var left_x := int(_selected_peg_ref.position.x)
-	var right_x := left_x + int(_selected_peg_ref.size.x)
-	var view_w := int(_rack_scroll.size.x)
-	if view_w <= 0:
-		return
-	var cur := _rack_scroll.scroll_horizontal
-	if left_x < cur:
-		_rack_scroll.scroll_horizontal = maxi(0, left_x - 16)
-	elif right_x > cur + view_w:
-		_rack_scroll.scroll_horizontal = maxi(0, right_x - view_w + 16)
+	if _selected_peg_ref != null and is_instance_valid(_selected_peg_ref):
+		var left_x := int(_selected_peg_ref.position.x)
+		var right_x := left_x + int(_selected_peg_ref.size.x)
+		var view_w := int(_rack_scroll.size.x)
+		if view_w > 0:
+			var cur := _rack_scroll.scroll_horizontal
+			if left_x < cur:
+				_rack_scroll.scroll_horizontal = maxi(0, left_x - 16)
+			elif right_x > cur + view_w:
+				_rack_scroll.scroll_horizontal = maxi(0, right_x - view_w + 16)
 	_sync_rack_scroll_arrows()
 
 
 func _sync_rack_scroll_arrows() -> void:
-	if _rack_left_btn == null or _rack_right_btn == null or _rack_scroll == null:
+	if _rack_left_btn == null or _rack_right_btn == null or _rack_scroll == null or _rack_row == null:
 		return
-	var show_arrows := (not _craft_mode) and _rack.size() > 8
-	if not show_arrows:
+	var max_scroll := maxi(0, int(_rack_row.get_combined_minimum_size().x - _rack_scroll.size.x))
+	if max_scroll <= 4:
+		_rack_scroll.scroll_horizontal = 0
 		_rack_left_btn.visible = false
 		_rack_right_btn.visible = false
 		return
-	var max_scroll := maxi(0, int(_rack_row.get_combined_minimum_size().x - _rack_scroll.size.x))
-	var cur := _rack_scroll.scroll_horizontal
+	var cur := clampi(_rack_scroll.scroll_horizontal, 0, max_scroll)
+	_rack_scroll.scroll_horizontal = cur
 	_rack_left_btn.visible = cur > 4
 	_rack_right_btn.visible = cur < max_scroll - 4
 
@@ -1132,6 +1161,7 @@ func _rebuild_crest_rail() -> void:
 		card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		prep_hit_button(card)
 		var t_copy := t
+		card.gui_input.connect(func(ev: InputEvent): _handle_crest_wheel(ev, card))
 		card.draw.connect(func(): _draw_crest_plaque(card, t_copy, is_mine, locked))
 		card.pressed.connect(func(): equip_toggled.emit(cur_uid, "" if is_mine else tid))
 		_crest_row.add_child(card)
@@ -1149,6 +1179,8 @@ func _draw_crest_plaque(btn: Button, target: Dictionary, is_mine: bool, locked: 
 
 ## ── 悬绳拖拽与铁砧/炭炉绘制 ────────────────────────────────────────────────────
 func _on_peg_gui_input(ev: InputEvent, uid: int, icon_t: Texture2D, btn: Button) -> void:
+	if _handle_rack_wheel(ev, btn):
+		return
 	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var mb := ev as InputEventMouseButton
 		if mb.pressed:

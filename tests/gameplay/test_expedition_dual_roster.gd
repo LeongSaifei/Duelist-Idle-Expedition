@@ -712,6 +712,28 @@ func _check_batch_b_regressions(model: Model, page: Control, prov_a: Provider, p
 	var sup_owned: int = int(page.team_prep.get(0, {}).get("supplies", {}).get("owned", {}).get(Supplies.MEDKIT, 0))
 	check(sup_owned >= 1 and page.supply_prep_button.visible,
 		"#85: Main._on_gameplay_action refreshes expedition supplies after shop_buy_daily")
+
+	# #58: ExpeditionDualRoster.show_feedback auto-hides under reduced motion via _feedback_timer
+	var dual: Control = page.dual_roster
+	dual.set_motion_enabled(false)
+	dual.show_feedback("test feedback")
+	check(dual.feedback_label.visible and dual._feedback_timer != null and not dual._feedback_timer.is_stopped(),
+		"#58: ExpeditionDualRoster schedules auto-hide timer in reduced-motion mode")
+	dual._feedback_timer.timeout.emit()
+	check(not dual.feedback_label.visible,
+		"#58: ExpeditionDualRoster hides feedback when reduced-motion timer fires")
+	dual.set_motion_enabled(true)
+
+	# #91: ExpeditionOilPopover disables full-charge active oil row even with stock > 0
+	model.state.forge.oils["whetstone"] = 2
+	model.state.forge.oils["ironwax"] = 2
+	model.execute("forge_apply_oil", "whetstone@0")
+	var oil_snap: Dictionary = model.snapshot().forge
+	page.oil_slip.present(oil_snap, 0)
+	var row_whet := page.oil_slip.rows_box.get_node_or_null("OilRow_whetstone") as Button
+	var row_wax := page.oil_slip.rows_box.get_node_or_null("OilRow_ironwax") as Button
+	check(row_whet != null and row_whet.disabled and row_wax != null and not row_wax.disabled,
+		"#91: ExpeditionOilPopover disables full-charge active oil row while keeping other oils clickable")
 	model.state.party = ["knight", "ranger", "mage"]
 	shell._on_gameplay_action("party_assign", "mage@0@2", &"roster", {"ok": true})
 	await _frames(2)

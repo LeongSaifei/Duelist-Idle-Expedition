@@ -65,6 +65,57 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.render(model.snapshot())
 	check.call(model.member_by_id("knight").level == lvl_before + 1 and hall.has_active_celebration(),
 		"residence triggers dedicated on-character level-up celebration VFX when upgrading a hero")
+
+	# #55: Residence classic progression UI (breakthrough -> spec -> awaken) & five-class non-duplication
+	var prog_actions: Array = []
+	var prog_cb := func(act: String, pid: String) -> void:
+		prog_actions.append([act, pid])
+		model.execute(act, pid)
+		game.render(model.snapshot())
+	game.action_requested.connect(prog_cb)
+	model.state.camp = 12
+	model.state.metals = 2
+	model.member_by_id("knight").level = 10
+	game.render(model.snapshot())
+	game._select_hero("knight")
+	await tree.process_frame
+	var prog_block: Node = game.pages.roster.progression_block
+	var br_btn: Button = game.pages.roster.breakthrough_btn
+	check.call(prog_block != null and prog_block.visible and br_btn != null and br_btn.visible and not br_btn.disabled,
+		"residence #55: breakthrough button is visible and enabled at Lv 5+ with mithril")
+	br_btn.pressed.emit()
+	await tree.process_frame
+	check.call(bool(model.member_by_id("knight").broken) and model.state.achievements.has("break_first"),
+		"residence #55: clicking breakthrough executes model breakthrough and unlocks break_first")
+	var spec_btn := game.pages.roster.spec_choices_box.get_node_or_null("SpecChoice_bulwark") as Button
+	check.call(spec_btn != null and spec_btn.visible and not spec_btn.disabled,
+		"residence #55: spec choice buttons appear after breakthrough")
+	if spec_btn != null:
+		spec_btn.pressed.emit()
+		await tree.process_frame
+	check.call(String(model.member_by_id("knight").spec) == "bulwark" and model.state.achievements.has("spec_first"),
+		"residence #55: clicking spec choice commits specialization and unlocks spec_first")
+	var aw_btn: Button = game.pages.roster.awaken_btn
+	check.call(aw_btn != null and aw_btn.visible and not aw_btn.disabled,
+		"residence #55: awaken button is visible and enabled at Lv 10+ with mithril")
+	aw_btn.pressed.emit()
+	await tree.process_frame
+	check.call(bool(model.member_by_id("knight").awakened) and model.state.achievements.has("awakened") and not game.pages.roster.awaken_row.visible and not aw_btn.is_visible_in_tree(),
+		"residence #55: clicking awaken completes awakening, unlocks awakened achievement, and hides button")
+	game.action_requested.disconnect(prog_cb)
+	var fc_snap := model.snapshot()
+	fc_snap.members["knight"].hero["design_role"] = "guard"
+	game.render(fc_snap)
+	check.call(not prog_block.visible,
+		"residence #55: ProgressionBlock stays hidden when hero uses five-class progression")
+	model.state.camp = 1
+	model.state.metals = 0
+	model.member_by_id("knight").level = lvl_before + 1
+	model.member_by_id("knight").broken = false
+	model.member_by_id("knight").spec = ""
+	model.member_by_id("knight").awakened = false
+	game.render(model.snapshot())
+
 	check.call(not game.nav.forge.disabled and game.nav.forge.visible and game.nav.forge.get_node("Plaque").visible,
 		"smith building is enabled on camp dock with its visible plaque")
 	var selected: String = game.selected_hero
