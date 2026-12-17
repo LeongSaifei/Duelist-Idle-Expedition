@@ -264,7 +264,7 @@ func dismiss() -> void:
 
 
 func handle_escape() -> bool:
-	if is_active:
+	if is_active and visible:
 		dismiss()
 		return true
 	return false

@@ -41,6 +41,7 @@ const ProjectileDemo = preload("res://scripts/views/codex/codex_projectile_demo.
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
+const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/ui/materials/codex_figure_depth.gdshader")
 
 static var STAT_LABELS := Specs.STAT_LABELS
@@ -68,7 +69,7 @@ var presentation: Dictionary = {}
 var codex_data: Dictionary = {}
 var _page_conditions := {}
 var _page_phenomena: Array = []
-var climate_chronicle: Dictionary = {"phenomena": [], "occasions": [], "terms": []}
+var climate_chronicle: Dictionary = AlmanacContract.normalize_chronicle({})
 var visual_members: Dictionary = {}
 var playable_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
 var upcoming_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
@@ -1089,9 +1090,10 @@ func open_item_codex(item_id := "") -> void:
 
 
 func set_climate_chronicle(chronicle: Dictionary) -> void:
-	if climate_chronicle == chronicle:
+	var normalized := AlmanacContract.normalize_chronicle(chronicle)
+	if climate_chronicle == normalized:
 		return
-	climate_chronicle = chronicle.duplicate(true)
+	climate_chronicle = normalized
 	if almanac_spread != null:
 		almanac_spread.climate_chronicle = climate_chronicle
 		if presentation.has("camp_forage") and almanac_spread.has_method("set_forage_snapshot"):

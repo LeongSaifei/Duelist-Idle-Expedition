@@ -896,7 +896,7 @@ func _test_floating() -> void:
 	check(ui.floating_status._reminder_snapshot.has("bag") and ui.floating_status._reminder_snapshot.has("camp_hub"),
 		"opening floating mode loads its extra snapshot domains")
 	var reminders_snapshot: Dictionary = app.controller.model.snapshot()
-	reminders_snapshot.camp.action.available = false
+	reminders_snapshot.camp.action.ok = false
 	reminders_snapshot.camp_npcs.has_attention = false
 	reminders_snapshot.achievements.pending_count = 0
 	reminders_snapshot.metals = 0
@@ -943,7 +943,7 @@ func _test_floating() -> void:
 		and is_equal_approx(right.get_global_rect().position.x - left.get_global_rect().end.x,
 			float(UI.Typography.field_gap(ui.floating_status.team_a_caption.get_theme_font_size("font_size")))),
 		"both statuses use their banners with a clear gap")
-	reminders_snapshot.camp.action.available = true
+	reminders_snapshot.camp.action.ok = true
 	reminders_snapshot.camp_npcs.has_attention = true
 	reminders_snapshot.achievements.pending_count = 12
 	reminders_snapshot.metals = reminders_snapshot.metal_cap
@@ -967,7 +967,7 @@ func _test_floating() -> void:
 	check(absf(reminders.get_global_rect().get_center().y - reminder_center) <= 1.0,
 		"the reminder text sits vertically between the team header and countdown")
 	await capture("ui-floating-reminders.png")
-	reminders_snapshot.camp.action.available = false
+	reminders_snapshot.camp.action.ok = false
 	reminders_snapshot.camp_npcs.has_attention = false
 	reminders_snapshot.achievements.pending_count = 0
 	reminders_snapshot.metals = 0

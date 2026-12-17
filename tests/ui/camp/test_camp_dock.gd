@@ -1171,3 +1171,14 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 	chime_cues.clear()
 	dock.brush_scenery_at(dock.building_fx.position + chime_rect_on.get_center(), true)
 	check.call(chime_cues.is_empty(), "wind chime #80: brushing former chime position after clearing does not emit wind_chime audio")
+
+	# #59.4: MaterialsRibbon zero-stock items remain clearly legible over daylight sky/roofs while keeping StyleBoxEmpty
+	dock._topbar_ribbons.update_material_row("amber", "0", 0)
+	var zero_row: Dictionary = dock._materials_rows.amber
+	var zero_ink: Color = (zero_row.amount as Label).get_theme_color("font_color")
+	var zero_icon_a: float = (zero_row.icon as TextureRect).modulate.a
+	dock._open_materials_ribbon()
+	var active_rib_rect: Rect2 = dock._topbar_ribbons.active_ribbon_rect()
+	check.call(zero_ink.a >= 0.70 and zero_icon_a >= 0.70 and active_rib_rect.has_area() and dock._materials_popup.get_theme_stylebox("panel") is StyleBoxEmpty,
+		"topbar #59: MaterialsRibbon zero-stock rows maintain legible contrast (ink_a=%.2f, icon_a=%.2f) with boxless canopy cushion" % [zero_ink.a, zero_icon_a])
+	dock.close_ribbons()

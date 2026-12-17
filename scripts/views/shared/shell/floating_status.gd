@@ -572,7 +572,7 @@ func _sync_attention_map(entries: Dictionary[String, String]) -> void:
 		_attention_map["expedition"] = 2
 	if entries.has("achievements"):
 		_attention_map["achievements"] = 1
-	if entries.has("expansion") or entries.has("neighbors") or entries.has("metals"):
+	if entries.has("festival_ritual") or entries.has("expansion") or entries.has("neighbors") or entries.has("metals"):
 		_attention_map["camp"] = 1
 	if entries.has("caravan"):
 		_attention_map["shop"] = 1

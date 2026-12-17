@@ -806,6 +806,29 @@ func run() -> void:
  var fest_text_r56 := Rect2(12.0, 10.0, fest_w56, 16.0)
  check(not fest_text_r56.grow(3.6).has_point(bdot56),
   "batch F #56: today-festival birthday dot avoids overlapping festival title (dot=%s, title_rect=%s)" % [bdot56, fest_text_r56])
+
+ # Batch G #52.3: Main hall tier preview pills sync main_hall_stage blueprint shader state
+ game._navigate("camp"); await settle()
+ page.open_drawer("expansion", true); await settle()
+ var ProcBldg52 = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
+ var cur_t52: int = ProcBldg52.stage_tier(maxi(1, int(page.art.level)))
+ var other_t52: int = (cur_t52 + 1) if cur_t52 < 4 else 0
+ var tier_btn_other: Button = page.hall_tier_bar.get_node_or_null("HallTier_%d" % other_t52) as Button
+ if tier_btn_other != null and not tier_btn_other.disabled and page.main_hall_stage != null:
+  tier_btn_other.pressed.emit(); await process_frame
+  var bp_synced_on: bool = page.art.blueprint_active and page.main_hall_stage.is_blueprint_active()
+  var tier_btn_cur: Button = page.hall_tier_bar.get_node_or_null("HallTier_%d" % cur_t52) as Button
+  if tier_btn_cur != null:
+   tier_btn_cur.pressed.emit(); await process_frame
+  var bp_synced_off: bool = (not page.art.blueprint_active) and (not page.main_hall_stage.is_blueprint_active())
+  check(bp_synced_on and bp_synced_off, "batch G #52: HallTier preview buttons sync main_hall_stage blueprint shader state")
+
+ # Batch G #93: Max-level MainHall expedition button navigates to expedition page instead of staying on camp
+ page._frontier_region_index = 2
+ page.frontier_expedition_requested.emit(2); await settle()
+ check(game.active_page == "expedition" and game.pages.expedition.visible,
+  "batch G #93: MainHall frontier_expedition_requested switches active page to expedition")
+
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

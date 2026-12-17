@@ -306,9 +306,9 @@ static func _draw_sky_chrome(host: Control) -> void:
 
 	# 0. Seamless atmospheric sky canopy fade — smoothly deepens from 1 row (36px) to 2 rows (72px) on hover with zero split boxes!
 	var exp_f = host._canopy_expand
-	var veil_top = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.46, 0.24, dark), lerpf(0.60, 0.38, dark), exp_f))
-	var veil_mid = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.20, 0.10, dark), lerpf(0.56, 0.36, dark), exp_f))
-	var veil_row2 = Color(0.04, 0.055, 0.085, lerpf(0.0, lerpf(0.40, 0.24, dark), exp_f))
+	var veil_top = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.46, 0.24, dark), lerpf(0.68, 0.44, dark), exp_f))
+	var veil_mid = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.20, 0.10, dark), lerpf(0.66, 0.42, dark), exp_f))
+	var veil_row2 = Color(0.04, 0.055, 0.085, lerpf(0.0, lerpf(0.58, 0.34, dark), exp_f))
 	var veil_clear := Color(0.04, 0.055, 0.085, 0.0)
 	var y_mid = lerpf(20.0, 28.0, exp_f)
 	var y_row2 = lerpf(36.0, 56.0, exp_f)
@@ -323,6 +323,12 @@ static func _draw_sky_chrome(host: Control) -> void:
 		target.draw_polygon(
 			PackedVector2Array([Vector2(0, y_row2), Vector2(w, y_row2), Vector2(w, y_end), Vector2(0, y_end)]),
 			PackedColorArray([veil_row2, veil_row2, veil_clear, veil_clear]))
+	if ribbon_open and exp_f > 0.05 and host._topbar_ribbons.has_method("active_ribbon_rect"):
+		var rrect: Rect2 = host._topbar_ribbons.active_ribbon_rect()
+		if rrect.has_area():
+			var cushion := UI.sky_slip(Color(0.045, 0.05, 0.07, lerpf(0.54, 0.34, dark) * exp_f), Color.TRANSPARENT, 6)
+			cushion.set_border_width_all(0)
+			target.draw_style_box(cushion, rrect.grow_individual(6.0, 1.0, 6.0, 1.0))
 
 	# 1. Upper-Left Floating Sky Ink: Camp Lv | Weather & Clock [Festival Seal]
 	var kb_focus := UI.is_keyboard_focus_visible()

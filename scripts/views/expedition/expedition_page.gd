@@ -1338,7 +1338,7 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 					_request_start()
 					return true
 	if not battle_running:
-		if kc == KEY_F or kc == KEY_B:
+		if kc == KEY_F:
 			_toggle_formation()
 			return true
 		elif kc == KEY_C and chapter_bar != null and chapter_bar.visible:

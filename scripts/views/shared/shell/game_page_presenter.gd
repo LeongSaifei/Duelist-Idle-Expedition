@@ -161,7 +161,8 @@ static func _facility_whispers(snapshot: Dictionary, hints: Dictionary, dock: Co
 	var members_dict: Dictionary = snapshot.get("members", {})
 	for mid in members_dict:
 		var mrow: Dictionary = members_dict[mid]
-		if bool(mrow.get("owned", false)) and bool((mrow.get("commands", {}) as Dictionary).get("forge", {}).get("ok", false)):
+		var member_actions: Variant = mrow.get("actions", mrow.get("commands", {}))
+		if bool(mrow.get("owned", false)) and member_actions is Dictionary and bool((member_actions.get("forge", {}) as Dictionary).get("ok", false)):
 			enhance_ready += 1
 	var camp_data: Dictionary = snapshot.get("camp", {})
 	var camp_lv := int(camp_data.get("level", 1))
@@ -217,7 +218,8 @@ static func bind_camp_signals(view: Control) -> void:
 			else:
 				view._open_forge_station("smelt", "", mat_id))
 	if camp.has_signal("frontier_expedition_requested"):
-		camp.frontier_expedition_requested.connect(func(region_idx := -1):
+		camp.frontier_expedition_requested.connect(func(region_idx: int = -1):
+			view._navigate("expedition")
 			if region_idx >= 0 and view.expedition != null and view.expedition.map_view != null and view.expedition.map_view.has_method("scroll_to_region"):
 				view.expedition.map_view.scroll_to_region.call_deferred(region_idx, true)
 			elif view.expedition != null and view.expedition.has_method("_jump_to_frontier"):

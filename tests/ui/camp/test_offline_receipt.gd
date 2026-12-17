@@ -66,6 +66,7 @@ func run() -> void:
  var largest: Label=receipt.cards.iron.get_node("Content/Amount")
  check(largest.get_theme_font("font").get_string_size(largest.text,HORIZONTAL_ALIGNMENT_LEFT,-1,largest.get_theme_font_size("font_size")).x<=largest.size.x+1,"the longest exact six-digit total fits a four-column receipt")
  check(receipt.note.text.contains("8 小时") and receipt.note.text.contains("上限"),"cap reached is explained without inventing additional production")
+ check(game.dialog_window.content_scale_size == receipt.preferred_canvas_size() and game.dialog_window.size.y >= receipt.preferred_canvas_size().y,"batch G #59: offline receipt honors preferred_canvas_size without clamping to DIALOG_SIZE")
  fit(game,"all resources")
  await capture(game,"06-all-resources")
  var actual:=DisplayServer.screen_get_usable_rect(game.get_window().current_screen) if native else Rect2i(0,0,1920,1040)
@@ -110,6 +111,15 @@ func run() -> void:
  game.refs.motion.set_pressed_no_signal(false);game._sync_portrait_playback()
  game.offline_reward=paid;game.show_offline();await settle(3)
  check(receipt.intro_playing,"a new session can introduce its first receipt even if its totals match an earlier session")
+ game._close_modal()
+ var hub_model = Model.new()
+ game.bind_snapshot_source(hub_model.project_domains)
+ game.refresh_model_projection()
+ check(game.SHELL_DOMAINS.has("hub") and game.presentation.has("camp_hub"),"batch G #64: SHELL_DOMAINS includes hub so presentation always carries camp_hub")
+ var decree_name := String((game.presentation.get("camp_hub", {}) as Dictionary).get("decree_name", ""))
+ game.offline_reward={"seconds":3600,"gold":120,"wood":60}
+ game.show_offline();await settle(2)
+ check(not decree_name.is_empty() and receipt.note.visible and receipt.note.text.contains(decree_name),"batch G #64: offline receipt displays active decree bonus tag from camp_hub projection")
  game._close_modal();game.free();await process_frame
  print("OFFLINE_RECEIPT: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

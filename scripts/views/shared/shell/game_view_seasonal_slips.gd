@@ -34,8 +34,10 @@ static func mount_seasonal_slips(view: Control) -> void:
 		view.npc_overlays.interact_requested.connect(view._dispatch_npc_interact)
 		view.npc_overlays.sound_requested.connect(func(kind: String):
 			if view.ui_audio != null:
-				view.ui_audio.play_camp_npc(kind))
+				view.ui_audio.play_camp(kind))
 		view.refs.management_surface.add_child(view.npc_overlays)
+		if view.refs.has("motion"):
+			view.npc_overlays.set_motion_enabled(not view.refs.motion.button_pressed)
 	view.seasonal_slip_dock = null
 
 
@@ -175,28 +177,26 @@ static func check_seasonal_arrival_slips(view: Control) -> void:
 	# Priority 1: Festival / Special Event natural arrival
 	if not occ_id.is_empty() and occ_id != view._last_slip_occ:
 		view._last_slip_occ = occ_id
-		view._last_slip_term = term_name
-		if occ_id == "caravan_market":
+		if occ_id != "caravan_market":
+			var occ_name := String(cond.get("occasion_name", ""))
+			var occ_kind := String(cond.get("occasion_kind", "festival"))
+			var fest_d: Dictionary = cond.get("festival", {})
+			var ev_d: Dictionary = cond.get("special_event", {})
+			var occ_col := Color(String(fest_d.get("color", ev_d.get("color", "9c3e2e"))))
+			var bl_short = String(view.camp_dock.climate_blessing.get("short", ""))
+			var occ_desc := String(fest_d.get("desc", ev_d.get("desc", "")))
+			var night_occasions := ["summer_matsuri", "mid_autumn", "halloween", "christmas", "new_years_eve", "tanabata", "lantern_night", "bonfire_feast", "starlight_watch"]
+			var show_min := 21.5 * 60.0 if occ_id in night_occasions else 10.5 * 60.0
+			var fx_theme := "blossom" if occ_id == "hanami" else ("snow" if occ_id in ["christmas", "new_years_eve"] else ("meteors" if occ_id == "starlight_watch" else "default"))
+			var scene_st := build_showcase_scene_state(view, day_num, s_idx, 0 if occ_id in ["hanami", "mid_autumn", "starlight_watch"] else w_idx, show_min, occ_id if occ_kind == "festival" else "", occ_id if occ_kind != "festival" else "", term_decor)
+			view.show_seasonal_slip(occ_name, occ_desc, AlmanacArt.occasion_stamp_texture(occ_id, true, stamp_size), occ_col, 5.5, {
+				"category": GameText.interface("seasonal_slip_toast.category.festival" if occ_kind == "festival" else "seasonal_slip_toast.category.event"),
+				"blessing": bl_short,
+				"fx_theme": fx_theme,
+				"scene_state": scene_st,
+			})
 			return
-		var occ_name := String(cond.get("occasion_name", ""))
-		var occ_kind := String(cond.get("occasion_kind", "festival"))
-		var fest_d: Dictionary = cond.get("festival", {})
-		var ev_d: Dictionary = cond.get("special_event", {})
-		var occ_col := Color(String(fest_d.get("color", ev_d.get("color", "9c3e2e"))))
-		var bl_short = String(view.camp_dock.climate_blessing.get("short", ""))
-		var occ_desc := String(fest_d.get("desc", ev_d.get("desc", "")))
-		var night_occasions := ["summer_matsuri", "mid_autumn", "halloween", "christmas", "new_years_eve", "tanabata", "lantern_night", "bonfire_feast", "starlight_watch"]
-		var show_min := 21.5 * 60.0 if occ_id in night_occasions else 10.5 * 60.0
-		var fx_theme := "blossom" if occ_id == "hanami" else ("snow" if occ_id in ["christmas", "new_years_eve"] else ("meteors" if occ_id == "starlight_watch" else "default"))
-		var scene_st := build_showcase_scene_state(view, day_num, s_idx, 0 if occ_id in ["hanami", "mid_autumn", "starlight_watch"] else w_idx, show_min, occ_id if occ_kind == "festival" else "", occ_id if occ_kind != "festival" else "", term_decor)
-		view.show_seasonal_slip(occ_name, occ_desc, AlmanacArt.occasion_stamp_texture(occ_id, true, stamp_size), occ_col, 5.5, {
-			"category": GameText.interface("seasonal_slip_toast.category.festival" if occ_kind == "festival" else "seasonal_slip_toast.category.event"),
-			"blessing": bl_short,
-			"fx_theme": fx_theme,
-			"scene_state": scene_st,
-		})
-		return
-	if occ_id.is_empty():
+	elif occ_id.is_empty():
 		view._last_slip_occ = ""
 
 	# Priority 2: Major Solar Term first day (立春/春分/立夏/夏至/立秋/秋分/立冬/冬至)
