@@ -169,9 +169,10 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	var _accent := Color(String(entry.get("accent", "8f6b43")))
 	var apply_offers: Array = entry.get("apply_actions", [])
 	var offer: Dictionary = apply_offers[_selected_team] if _selected_team < apply_offers.size() and apply_offers[_selected_team] is Dictionary else {}
-	var ok := bool(offer.get("ok", false))
 	var has_active := not active_id.is_empty() and active_charges > 0
 	var is_active := has_active and oid == active_id
+	var same_full := is_active and active_charges >= int(entry.get("charges", 3))
+	var ok := bool(offer.get("ok", false)) and not same_full
 	var can_replace := has_active and not is_active and ok
 
 	var btn := Button.new()

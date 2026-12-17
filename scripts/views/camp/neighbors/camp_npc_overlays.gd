@@ -68,11 +68,20 @@ func present_wedding(npc_id: String, snapshot: Dictionary) -> void:
 	sound_requested.emit("chime")
 
 
+func close_all(include_wedding := true) -> void:
+	if date_tray != null and (date_tray.is_open or date_tray.visible):
+		date_tray.close_tray()
+	if include_wedding and wedding_ceremony != null and (wedding_ceremony.is_active or wedding_ceremony.visible):
+		wedding_ceremony.dismiss()
+
+
 func handle_escape() -> bool:
-	if wedding_ceremony != null and wedding_ceremony.handle_escape():
+	if not is_visible_in_tree():
+		return false
+	if wedding_ceremony != null and wedding_ceremony.is_visible_in_tree() and wedding_ceremony.handle_escape():
 		sound_requested.emit("paper")
 		return true
-	if date_tray != null and date_tray.handle_escape():
+	if date_tray != null and date_tray.is_visible_in_tree() and date_tray.handle_escape():
 		sound_requested.emit("paper")
 		return true
 	return false

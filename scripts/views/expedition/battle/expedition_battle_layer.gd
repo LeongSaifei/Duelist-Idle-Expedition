@@ -119,6 +119,7 @@ var _bench_sig := ""
 var deploy_feedback_pill: PanelContainer
 var deploy_feedback_label: Label
 var _deploy_feedback_tween: Tween
+var _deploy_feedback_timer: Timer
 var _is_deploying := false
 var settle_scrim: TextureRect
 var settle_sparks: Control
@@ -205,6 +206,11 @@ func _ready() -> void:
 	_drawer_close_timer.wait_time = 0.24
 	_drawer_close_timer.timeout.connect(_collapse_hovered_drawers)
 	add_child(_drawer_close_timer)
+	_deploy_feedback_timer = Timer.new()
+	_deploy_feedback_timer.one_shot = true
+	_deploy_feedback_timer.wait_time = 1.63
+	_deploy_feedback_timer.timeout.connect(_hide_deployment_feedback)
+	add_child(_deploy_feedback_timer)
 	battle_view.wave_arrived.connect(_on_wave_arrived)
 	battle_view.camera_changed.connect(func(_z): _sync_camera_reset_state())
 	_build_settlement()
@@ -229,22 +235,35 @@ func _on_follow_unit_changed(unit_id: String) -> void:
 	_sync_camera_reset_state()
 
 
+func _hide_deployment_feedback() -> void:
+	if _deploy_feedback_timer != null:
+		_deploy_feedback_timer.stop()
+	TweenSlots.kill_tween(self, &"deploy_feedback_tween")
+	_deploy_feedback_tween = null
+	if is_instance_valid(deploy_feedback_pill):
+		deploy_feedback_pill.visible = false
+		deploy_feedback_pill.modulate.a = 1.0
+
+
 func show_deployment_feedback(reason: String) -> void:
 	if deploy_feedback_pill == null or deploy_feedback_label == null or reason.is_empty():
 		return
-	if _deploy_feedback_tween != null:
-		_deploy_feedback_tween.kill()
-		_deploy_feedback_tween = null
+	if _deploy_feedback_timer != null:
+		_deploy_feedback_timer.stop()
+	TweenSlots.kill_tween(self, &"deploy_feedback_tween")
+	_deploy_feedback_tween = null
 	UI.set_copy(deploy_feedback_label, reason)
 	deploy_feedback_pill.visible = true
 	deploy_feedback_pill.modulate.a = 1.0
-	if _motion_enabled and is_inside_tree():
+	if not is_inside_tree():
+		return
+	if _motion_enabled:
 		_deploy_feedback_tween = TweenSlots.restart_tween(self, &"deploy_feedback_tween")
 		_deploy_feedback_tween.tween_interval(1.35)
 		_deploy_feedback_tween.tween_property(deploy_feedback_pill, "modulate:a", 0.0, 0.28)
-		_deploy_feedback_tween.tween_callback(func():
-			if is_instance_valid(deploy_feedback_pill):
-				deploy_feedback_pill.visible = false)
+		_deploy_feedback_tween.tween_callback(_hide_deployment_feedback)
+	elif _deploy_feedback_timer != null:
+		_deploy_feedback_timer.start()
 
 
 func _process(delta: float) -> void:
@@ -601,7 +620,7 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		if deploy_dock != null:
 			deploy_dock.visible = false
 		if deploy_feedback_pill != null:
-			deploy_feedback_pill.visible = false
+			_hide_deployment_feedback()
 		if corner_left_dock != null:
 			corner_left_dock.visible = false
 		if corner_right_dock != null:
@@ -659,6 +678,13 @@ func set_motion_enabled(enabled: bool) -> void:
 	if not enabled:
 		_reset_wave_highlight()
 		_clear_wave_notice()
+		if _deploy_feedback_tween != null:
+			TweenSlots.kill_tween(self, &"deploy_feedback_tween")
+			_deploy_feedback_tween = null
+			if is_instance_valid(deploy_feedback_pill) and deploy_feedback_pill.visible:
+				deploy_feedback_pill.modulate.a = 1.0
+				if _deploy_feedback_timer != null and is_inside_tree():
+					_deploy_feedback_timer.start()
 
 
 func clear() -> void:

@@ -4,6 +4,7 @@ extends RefCounted
 ## Stateless collaborator operating on GameView (zero RefCounted back-references).
 
 const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
 static func set_compact(view: Control, enabled: bool) -> void:
@@ -207,3 +208,53 @@ static func apply_page_chrome(view: Control, key: String, in_battle := false) ->
 		view.achievement_page.set_shrine_theme(shrine_open)
 	if view.refs.has("toast") and is_instance_valid(view.refs.toast):
 		view.refs.toast.hide()
+
+
+static func toggle_navigate(view: Control, key: String) -> void:
+	if view.modal.visible or view._services().pages.mount_page(key) == null:
+		return
+	var pages: Dictionary = view.pages
+	var refs: Dictionary = view.refs
+	if key == "shop" and view.management_window.visible and view.active_page == "camp" and pages.has("camp"):
+		var shop_open: bool = String(pages.camp.active_drawer) == "shop" or String(pages.camp.get("_pending_room")) == "shop"
+		if shop_open:
+			if pages.has("shop") and pages.shop.has_method("is_drawer_open") and pages.shop.is_drawer_open():
+				pages.shop.handle_escape()
+				return
+			view._return_to_camp()
+			return
+	if view.management_window.visible and view.active_page == key:
+		if key == "camp" and not pages.camp.active_drawer.is_empty():
+			pages.camp.open_drawer("")
+			view.management_window.title = Glossary.window_title("camp")
+			return
+		if key == "forge" and pages.forge.has_method("is_drawer_open") and pages.forge.is_drawer_open():
+			pages.forge.handle_escape()
+			return
+		if key == "shop" and pages.has("shop") and pages.shop.has_method("is_drawer_open") and pages.shop.is_drawer_open():
+			pages.shop.handle_escape()
+			return
+		if key == "roster" and refs.has("roster_browser") and refs.roster_browser.drawer_open:
+			refs.roster_browser.set_drawer_open(false, true)
+			return
+		if key == "codex" and view.codex_page != null and view.codex_page.has_method("handle_escape") and view.codex_page.handle_escape():
+			return
+		view._return_to_camp()
+		return
+	view._navigate(key)
+
+
+static func is_battle_settle_mute_conflict(view: Control, event: InputEventKey) -> bool:
+	return (
+		event.keycode == KEY_M
+		and view.management_window != null
+		and view.management_window.visible
+		and view.active_page == "expedition"
+		and is_instance_valid(view.expedition)
+		and is_instance_valid(view.expedition.battle_layer)
+		and is_instance_valid(view.expedition.battle_layer.settle_panel)
+		and view.expedition.battle_layer.settle_panel.visible
+		and is_instance_valid(view.expedition.battle_layer.settle_map_button)
+		and view.expedition.battle_layer.settle_map_button.visible
+		and not view.expedition.battle_layer.settle_map_button.disabled
+	)

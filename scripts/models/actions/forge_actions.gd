@@ -10,6 +10,7 @@ const ACTIONS: Array[String] = [
 	"forge_craft_inscription",
 	"forge_upgrade_inscription",
 	"forge_equip_inscription",
+	"forge_unequip_inscription",
 	"forge_salvage_inscription",
 	"forge_research",
 	"forge_brew_oil",
@@ -89,6 +90,15 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 					code = &"forge.member_unowned"
 				elif model.member_expedition_locked(option):
 					code = &"forge.target_locked"
+		"forge_unequip_inscription":
+			var uid := int(id) if id.is_valid_int() else -1
+			var item := ForgeWorkshop.inscription_by_uid(state, uid)
+			if item.is_empty():
+				code = &"forge.inscription_missing"
+			elif String(item.get("owner", "")).is_empty():
+				code = &"action.state_changed"
+			elif model.member_expedition_locked(String(item.owner)):
+				code = &"forge.owner_locked"
 		"forge_salvage_inscription":
 			var uid := int(id) if id.is_valid_int() else -1
 			var item := ForgeWorkshop.inscription_by_uid(state, uid)
@@ -131,6 +141,8 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 			elif model.expedition_party_locked(team):
 				code = &"forge.team_locked"
 				args = [model._team_label(team)]
+			elif ForgeWorkshop.team_has_full_oil(state, team, id):
+				code = &"forge.oil_already_full"
 			elif int(block.oils.get(id, 0)) <= 0:
 				code = &"forge.oil_empty"
 		"forge_brew_and_apply_oil":
@@ -141,6 +153,8 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 			elif model.expedition_party_locked(team):
 				code = &"forge.team_locked"
 				args = [model._team_label(team)]
+			elif ForgeWorkshop.team_has_full_oil(state, team, id):
+				code = &"forge.oil_already_full"
 			elif int(state.camp) < int(o_info2.camp):
 				code = &"forge.oil_level"
 				args = [int(o_info2.camp)]
@@ -167,6 +181,8 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 			result.ok = model.forge_upgrade_inscription(int(id))
 		"forge_equip_inscription":
 			result.ok = model.forge_equip_inscription(int(id), option)
+		"forge_unequip_inscription":
+			result.ok = model.forge_equip_inscription(int(id), "")
 		"forge_salvage_inscription":
 			result.ok = model.forge_salvage_inscription(int(id))
 		"forge_research":

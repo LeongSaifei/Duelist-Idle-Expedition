@@ -607,6 +607,8 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	var won  := bool(data.get("won", false))
 	host._last_won = won
 	_apply_settlement_veil(host, won)
+	if host._settling and host.settle_panel != null and host.settle_panel.visible and host.settle_sparks is TriumphBackdrop:
+		(host.settle_sparks as TriumphBackdrop).set_active(host._last_won and host._motion_enabled)
 	if host._settle_dais_stage != null:
 		host._settle_dais_stage.queue_redraw()
 	var mutual  := won and bool(data.get("mutual", false))

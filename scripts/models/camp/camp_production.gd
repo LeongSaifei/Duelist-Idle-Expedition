@@ -48,17 +48,20 @@ class Clock:
 		material_cycles -= steps * Data.MATERIAL_EVERY_N_CAMP_TICKS
 		return steps
 
-	func update_modifiers(state: Dictionary, climate: Dictionary, day: int) -> void:
+	func update_modifiers(state: Dictionary, climate: Dictionary, day: int, calendar_ctx: Dictionary = {}) -> void:
 		var bonds: Dictionary = state.get("npc_bonds", {})
+		var inv: Dictionary = state.get("inventory", {}) if state.get("inventory") is Dictionary else {}
 		var inputs := [bonds.get("entries"), bonds.get("keepsakes"), bonds.get("equipped_keepsakes"),
-			bonds.get("charm_day"), bonds.get("charm_npc_id"), bonds.get("spouse_id"), CampHub.active_decree(state), climate.get("metal_mult", 1.0), day]
+			bonds.get("charm_day"), bonds.get("charm_npc_id"), bonds.get("spouse_id"),
+			inv.get("displayed_curios"), CampHub.active_decree(state),
+			climate.get("metal_mult", 1.0), calendar_ctx.get("weather_id", -1), day]
 		if inputs == production_inputs:
 			return
 		factions = CampNpcs.faction_blessings(state)
 		charm = CampNpcs.active_charm(state, day)
 		keepsakes = CampNpcs.Keepsakes.total_bonuses(state)
 		var spouse := CampNpcs.Romance.spouse_bonuses(state)
-		var curios_m: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+		var curios_m: Dictionary = BagShop.curio_display_bonuses(state, calendar_ctx).bonuses
 		production_inputs = inputs.duplicate(true)
 		var factors := Modifiers.evaluate({"metal": 1.0, "warmth": 1.0}, [
 			Modifiers.entry(&"climate", &"metal", &"mul", maxf(1.0, float(climate.get("metal_mult", 1.0)))),
@@ -97,7 +100,7 @@ static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dict
 	var periods := clock.take_periods()
 	var metal_mult := 1.0
 	if periods > 0 or int(state.metals) < Data.METAL_CAP:
-		clock.update_modifiers(state, climate_blessing, day)
+		clock.update_modifiers(state, climate_blessing, day, calendar_ctx)
 		if int(state.metals) < Data.METAL_CAP:
 			metal_mult = clock.metal_multiplier
 	if periods > 0:

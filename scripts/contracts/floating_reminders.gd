@@ -16,7 +16,8 @@ static func collect(snapshot: Dictionary, defeated_teams: int) -> Dictionary[Str
 	var hub: Dictionary = snapshot.get("camp_hub", {})
 	if bool(hub.get("ritual_active", false)) and not bool(hub.get("ritual_claimed", false)):
 		entries["festival_ritual"] = GameText.interface(COPY_PREFIX + "festival_ritual")
-	if bool(snapshot.get("camp", {}).get("action", {}).get("available", false)):
+	var camp_action: Dictionary = snapshot.get("camp", {}).get("action", {})
+	if bool(camp_action.get("ok", camp_action.get("available", false))):
 		entries["expansion"] = GameText.interface(COPY_PREFIX + "expansion")
 	if bool(snapshot.get("camp_npcs", {}).get("has_attention", false)):
 		entries["neighbors"] = _neighbor_reminder(snapshot)
@@ -88,8 +89,9 @@ static func dock_signals(snapshot: Dictionary, defeated_teams := 0) -> Dictionar
 			if offer is Dictionary and not bool(offer.get("bought", false)):
 				caravan_ready = true
 				break
+	var camp_action: Dictionary = snapshot.get("camp", {}).get("action", {})
 	return {
-		"upgrade_ready": bool(snapshot.get("camp", {}).get("action", {}).get("available", false)),
+		"upgrade_ready": bool(camp_action.get("ok", camp_action.get("available", false))),
 		"neighbor_ready": wish_ready or (not bday_ids.is_empty()) or (not story_ids.is_empty()) or keepsake_ready or spouse_gift or bool(npcs.get("has_attention", false)),
 		"birthday_ids": bday_ids,
 		"story_ids": story_ids,

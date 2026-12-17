@@ -18,9 +18,9 @@ const Cache = preload("res://scripts/models/game_snapshot_cache.gd")
 # resources. Compare the actual inputs so ticks, locks and restores also work.
 const STOCK := ["gold", "wood", "metals", "materials"]
 const PARTY := ["roster", "slots", "party", "party_b"]
-const ROSTER := PARTY + STOCK + ["camp", "seed", "talents", "lobby_rolled", "forge", "npc_bonds"]
+const ROSTER := PARTY + STOCK + ["camp", "seed", "talents", "lobby_rolled", "forge", "npc_bonds", "camp_hub"]
 const FORGE := PARTY + STOCK + ["camp", "forge", "npc_bonds"]
-const INVENTORY := STOCK + ["camp", "inventory", "npc_bonds"]
+const INVENTORY := STOCK + ["camp", "inventory", "npc_bonds", "camp_forage"]
 const SHOP := INVENTORY + ["shop", "forge", "seed", "wins"]
 const HUB := PARTY + STOCK + ["camp", "seed", "camp_hub", "npc_bonds"]
 const ACHIEVEMENTS := PARTY + STOCK + [
@@ -79,7 +79,7 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> 
 		snapshot.merge(cache.read("shop", _inputs(state, SHOP, [day, cache.revision("forge")]),
 			func() -> Dictionary: return {"shop": BagShop.snapshot_shop(model, forge.forge)}))
 	if "neighbors" in domains:
-		snapshot.merge(cache.read("neighbors", _inputs(state, ["npc_bonds"], [camp, day]),
+		snapshot.merge(cache.read("neighbors", _inputs(state, ["npc_bonds", "inventory"], [camp, day]),
 			func() -> Dictionary: return {"camp_npcs": CampNpcs.snapshot(state, camp, day)}))
 	if "hub" in domains:
 		snapshot.merge(cache.read("hub", _inputs(state, HUB, [day, actions, locks, model.camp_calendar_context,
@@ -164,9 +164,10 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 		var spec_id := String(display.get("spec", ""))
 		var mat_id := Data.forge_material(display)
 		catalog.append(hero)
-		var combat_profile := ForgeWorkshop.combat_profile(state, id, archetype) if not member.is_empty() else {}
+		var visual_id := String(hero.get("visual_id", ""))
+		var combat_profile := ForgeWorkshop.combat_profile(state, id, archetype, -1, visual_id) if not member.is_empty() else {}
 		var member_mods: Dictionary = combat_profile.get("totals", {})
-		var inscription_snap: Dictionary = ForgeWorkshop.member_inscription_snapshot(state, id, archetype) if not member.is_empty() else {}
+		var inscription_snap: Dictionary = ForgeWorkshop.member_inscription_snapshot(state, id, archetype, visual_id) if not member.is_empty() else {}
 		var stats := cache.read("stats/" + id, [archetype, display, member_mods], _build_stats.bind(archetype, display, member_mods))
 		members[id] = {
 			"hero": hero, "slot": id, "archetype": archetype,

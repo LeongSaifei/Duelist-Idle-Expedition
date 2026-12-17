@@ -209,3 +209,29 @@ static func confirm_restore(view: Control) -> void:
 		func(): view.restore_requested.emit(),
 		true
 	)
+
+
+static func present_toast_notice(view: Control, value: String, level: StringName = &"info") -> void:
+	view.events.append(value)
+	if view.events.size() > 40:
+		view.events.pop_front()
+	if view.expedition != null and view.expedition.battle_layer != null and is_instance_valid(view.expedition.battle_layer.battle_notice):
+		view.expedition.battle_layer.battle_notice.hide()
+	var refs: Dictionary = view.refs
+	if not (refs.has("toast") and is_instance_valid(refs.toast)):
+		return
+	var trimmed := value.strip_edges()
+	var in_combat: bool = view.active_page == "expedition" and view.expedition != null and view.expedition.battle_running
+	var is_critical: bool = level == NotificationService.LEVEL_CRITICAL or trimmed.contains(GameText.interface("game_view.notice.save_fail_keyword"))
+	var suppress: bool = trimmed.is_empty() or bool(view._is_idle_onboarding_notice(trimmed)) or (in_combat and not is_critical)
+	if view.management_window != null and view.management_window.visible and not suppress:
+		refs.toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		refs.toast.offset_left = -280.0
+		refs.toast.offset_right = 280.0
+		refs.toast.offset_bottom = -10.0
+		refs.toast.offset_top = -42.0
+		UI.set_copy(refs.toast, trimmed)
+		refs.toast.show()
+		refs.toast.get_node("MessageTimer").start()
+	else:
+		refs.toast.hide()

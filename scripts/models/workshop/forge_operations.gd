@@ -179,7 +179,7 @@ static func brew_oil(model: RefCounted, oil_id: String) -> bool:
 static func apply_oil(model: RefCounted, oil_id: String, team: int) -> bool:
 	var state: Dictionary = model.state
 	var idx := clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
-	if model.expedition_party_locked(idx):
+	if model.expedition_party_locked(idx) or ForgeWorkshop.team_has_full_oil(state, idx, oil_id):
 		return false
 	var block := ForgeWorkshop.ensure_state(state)
 	var stock := int(block.oils.get(oil_id, 0))
@@ -197,7 +197,7 @@ static func apply_oil(model: RefCounted, oil_id: String, team: int) -> bool:
 static func brew_and_apply_oil(model: RefCounted, oil_id: String, team: int) -> bool:
 	var state: Dictionary = model.state
 	var idx := clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
-	if model.expedition_party_locked(idx):
+	if model.expedition_party_locked(idx) or ForgeWorkshop.team_has_full_oil(state, idx, oil_id):
 		return false
 	var cost := ForgeWorkshop.oil_cost(state, oil_id)
 	var def := ForgeWorkshop.oil_def(oil_id)

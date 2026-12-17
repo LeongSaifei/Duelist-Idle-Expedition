@@ -794,6 +794,8 @@ static func refresh_hall_tier_bar(host: Control) -> void:
 			else:
 				host.art.blueprint_active = true
 				host.art.set_preview_level(mlv)
+			if host.main_hall_stage != null:
+				host.main_hall_stage.set_blueprint_active(host.art.blueprint_active)
 			host._sync_preview_pills()
 			host._layout_stage_objects())
 		host.hall_tier_bar.add_child(btn)

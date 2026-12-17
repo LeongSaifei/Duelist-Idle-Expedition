@@ -306,8 +306,13 @@ func _on_deployment_reset() -> void:
 
 func _on_deployment_confirm() -> void:
 	var provider := _viewing()
-	if provider != null:
-		provider.confirm_deployment()
+	if provider == null:
+		return
+	var res: Dictionary = provider.confirm_deployment()
+	if not bool(res.get("ok", false)) and page.has_method("show_deployment_feedback"):
+		var reason := String(res.get("reason", ""))
+		if not reason.is_empty():
+			page.show_deployment_feedback(reason)
 
 
 func _on_deployment_cancel() -> void:

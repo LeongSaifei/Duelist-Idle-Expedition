@@ -50,6 +50,11 @@ static func _bind_forge(view: Control, page: Control) -> void:
 	page.npc_interact_requested.connect(view._dispatch_npc_interact)
 	page.npc_codex_requested.connect(func(npc_id: String):
 		view.open_codex_entry("neighbors", npc_id))
+	if page.has_signal("npc_veranda_requested"):
+		page.npc_veranda_requested.connect(view._open_neighbor_from_dock)
+	if page.has_signal("station_changed"):
+		page.station_changed.connect(func(_st: String):
+			view._sync_audio_context())
 	page.camp_expand_requested.connect(func():
 		view._navigate("camp")
 		if view.pages.camp.has_method("open_drawer"):

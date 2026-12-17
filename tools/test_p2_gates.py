@@ -44,7 +44,14 @@ class ContentPipelineTests(unittest.TestCase):
     def test_bond_leak_regex_catches_raw_deltas_but_allows_prose(self):
         self.assertIsNotNone(check_content_pipeline.BOND_LEAK_RE.search("完成对话后情谊+15"))
         self.assertIsNotNone(check_content_pipeline.BOND_LEAK_RE.search("好感度+10"))
+        self.assertIsNotNone(check_content_pipeline.BOND_LEAK_RE.search("赠 %s 与 %s +%d 情谊"))
+        self.assertIsNotNone(check_content_pipeline.BOND_LEAK_RE.search("橘猫享用鲜鱼 +%d 情谊"))
+        self.assertIsNotNone(check_content_pipeline.BOND_LEAK_RE.search("奖励 +8 情谊"))
+        self.assertIsNotNone(check_content_pipeline.BOND_LEAK_RE.search("本次互动 +{bond} 好感度"))
+        self.assertIsNotNone(check_content_pipeline.BOND_LEAK_RE.search("情谊 +%d"))
         self.assertIsNone(check_content_pipeline.BOND_LEAK_RE.search("彼此情谊更深了一分"))
+        self.assertIsNone(check_content_pipeline.BOND_LEAK_RE.search("赠 %s 与 %s，情谊愈厚"))
+        self.assertIsNone(check_content_pipeline.BOND_LEAK_RE.search("橘猫享用鲜鱼，颇为受用"))
 
     def test_repo_passes_content_pipeline(self):
         errors, stats = check_content_pipeline.validate_repo()

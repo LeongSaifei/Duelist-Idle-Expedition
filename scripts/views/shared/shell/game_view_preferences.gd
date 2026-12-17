@@ -2,6 +2,7 @@ extends RefCounted
 ## Settings preference application and serialization helpers for GameView.
 
 const WindowMode = preload("res://scripts/views/shared/shell/window_mode.gd")
+const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 
 
@@ -42,14 +43,7 @@ static func apply_preferences(view: Control, values: Dictionary) -> void:
 	view._apply_ambient_audio(amb_on)
 	var stored_chronicle: Variant = values.get("climate_chronicle", {})
 	if stored_chronicle is Dictionary:
-		var ph: Variant = stored_chronicle.get("phenomena", [])
-		var tm: Variant = stored_chronicle.get("terms", [])
-		var oc: Variant = stored_chronicle.get("occasions", [])
-		view.climate_chronicle = {
-			"phenomena": ph.duplicate() if ph is Array else [],
-			"terms": tm.duplicate() if tm is Array else [],
-			"occasions": oc.duplicate() if oc is Array else [],
-		}
+		view.climate_chronicle = AlmanacContract.normalize_chronicle(stored_chronicle)
 		if view.codex_page != null and view.codex_page.has_method("set_climate_chronicle"):
 			view.codex_page.set_climate_chronicle(view.climate_chronicle)
 	var stored_favs: Variant = values.get("codex_favorites", {})
