@@ -391,8 +391,8 @@ static func validate_self() -> Array[String]:
 		errors.append("TEAM_NAMES must define at least 2 teams")
 	if BOND_TITLES.size() != 6:
 		errors.append("BOND_TITLES must define 6 tiers (0..5)")
-	if REGIONS.size() != 10:
-		errors.append("REGIONS must define 10 expedition regions")
+	if REGIONS.size() != 20:
+		errors.append("REGIONS must define 20 expedition regions")
 	if ITEMS.is_empty():
 		errors.append("ITEMS is empty")
 	if NPC_NAMES.is_empty() or NPC_TITLES.size() != NPC_NAMES.size():

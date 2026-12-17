@@ -1043,7 +1043,7 @@ func _test_art_binding() -> void:
 		check(not used.has(visual_id), "art: %s 的 visual_id 没有被别的角色占用（%s）" % [id, visual_id])
 		used[visual_id] = true
 	check(used.size() == Data.HEROES.size(), "art: 每个角色都有独立的美术绑定")
-	# 全百名角色接入守卫：50 位人类全在 VISUAL_POOLS，50 种魔物全在十境远征（40 常规 + 10 首领，零重复零撞车）。
+	# 全百名角色接入守卫：50 位人类全在 VISUAL_POOLS，每幕十境均覆盖全部 50 种魔物（40 常规 + 10 首领，零重复零撞车）。
 	var gallery_raw := FileAccess.get_file_as_string("res://assets/characters/gallery_catalog.json")
 	var gallery_parsed: Variant = JSON.parse_string(gallery_raw)
 	check(gallery_parsed is Dictionary, "art: gallery_catalog.json 可解析")
@@ -1064,22 +1064,27 @@ func _test_art_binding() -> void:
 			if not g_humans.has(h):
 				human_ok = false
 		check(human_ok, "art: 全部 50 位现役人类已接入招募立绘池且与 gallery_catalog 完全一致")
-		var reg_monsters := {}
-		var boss_monsters := {}
-		var overlap := false
-		for r_table in Expedition.REGION_ENEMY_VISUALS:
-			for cid in ["warrior", "archer", "mage", "tank"]:
-				var mv := String((r_table as Dictionary).get(cid, ""))
-				if mv.is_empty() or reg_monsters.has(mv) or not g_monsters.has(mv):
+		var per_act := Expedition.ExpeditionCatalog.REGIONS_PER_ACT
+		check(Expedition.REGION_ENEMY_VISUALS.size() == 2 * per_act and Expedition.BOSS_VISUALS.size() == 2 * per_act,
+			"art: both campaign acts have a lineup and boss per region")
+		for act in 2:
+			var first := act * per_act
+			var reg_monsters := {}
+			var boss_monsters := {}
+			var overlap := false
+			for r_table in Expedition.REGION_ENEMY_VISUALS.slice(first, first + per_act):
+				for cid in ["warrior", "archer", "mage", "tank"]:
+					var mv := String((r_table as Dictionary).get(cid, ""))
+					if mv.is_empty() or reg_monsters.has(mv) or not g_monsters.has(mv):
+						overlap = true
+					reg_monsters[mv] = true
+			for bv in Expedition.BOSS_VISUALS.slice(first, first + per_act):
+				var sbv := String(bv)
+				if sbv.is_empty() or boss_monsters.has(sbv) or reg_monsters.has(sbv) or not g_monsters.has(sbv):
 					overlap = true
-				reg_monsters[mv] = true
-		for bv in Expedition.BOSS_VISUALS:
-			var sbv := String(bv)
-			if sbv.is_empty() or boss_monsters.has(sbv) or reg_monsters.has(sbv) or not g_monsters.has(sbv):
-				overlap = true
-			boss_monsters[sbv] = true
-		check(not overlap and reg_monsters.size() == 40 and boss_monsters.size() == 10 and (reg_monsters.size() + boss_monsters.size()) == g_monsters.size(),
-			"art: 全部 50 种现役魔物已接入十境远征（40 常规 + 10 首领，零重复且首领与杂兵零撞车）")
+				boss_monsters[sbv] = true
+			check(not overlap and reg_monsters.size() == 40 and boss_monsters.size() == 10 and (reg_monsters.size() + boss_monsters.size()) == g_monsters.size(),
+				"art: act %d covers all 40 regular enemies and 10 distinct bosses" % (act + 1))
 
 
 func _test_achievements() -> void:
@@ -1681,17 +1686,20 @@ func _test_expedition() -> void:
 
 
 ## Rehearse every production encounter with legal, progressively stronger parties.
-## An alternate deployment must reverse the losses of the reference split.
+## Counter the losing split with a fixed formation or loadout at the same progression budget.
 func _test_expedition_ladder() -> void:
 	var rows: Array = []
 	var previous_hp := 0.0
 	var split := [[2, 5], [0, 3], [2, 2], [1, 6], [1, 0]]
 	var upper := [[2, 3], [0, 2], [2, 2], [1, 3], [1, 2]]
 	var lower := [[2, 4], [0, 5], [2, 5], [1, 4], [1, 5]]
+	var flank := [[2, 2], [1, 5], [2, 5], [0, 6], [0, 3]]
+	var center := [[2, 4], [0, 4], [2, 3], [1, 5], [1, 2]]
 	var alternatives := {
-		19: upper, 26: lower, 34: upper, 46: lower, 49: upper,
-		58: lower, 68: upper, 74: upper, 79: lower, 81: upper, 82: upper, 83: upper,
-		84: lower, 87: upper, 94: upper,
+		19: upper, 26: lower, 32: flank, 34: flank, 46: lower, 49: flank, 50: center,
+		55: split, 60: split, 65: split, 68: lower, 70: center, 74: flank, 76: flank,
+		81: upper, 82: flank, 83: lower, 84: lower, 88: lower, 89: center, 90: flank,
+		92: flank, 94: flank, 95: [[2, 1], [0, 4], [2, 6], [1, 2], [1, 5]], 99: flank, 100: split,
 	}
 	for stage in Expedition.total_stages():
 		var number := stage + 1
@@ -1704,31 +1712,18 @@ func _test_expedition_ladder() -> void:
 		var fire := Five.fire_cap(state)
 		check(level <= Five.level_cap(fire, 4) and size <= int(Five.book.camp_progression.party_slots[fire - 1]),
 			"ladder: stage %d party and level are reachable before clearing" % number)
-		var f: Dictionary = state.five_class
-		f.buildings.fire = fire
-		f.buildings.tent = 0
-		var roster := []
-		for id: String in crew:
-			var m := Five.member(id, level)
-			var d := Five.development(level)
-			d.copies = rows[2]
-			for key in ["tech", "ult"]:
-				var thresholds: Array = Five.book.skill[key].levels
-				d[key] = mini(rows[3], thresholds.filter(func(t: float) -> bool: return level >= t).size())
-			for i in Five.talent_count(level):
-				d.paths[i] = 1
-			if rows[0] >= 0:
-				for slot in Five.SLOTS:
-					var item: String = id + "_" + slot
-					f.inventory[item] = {"style": 0, "q": rows[0]}
-					d.items[slot] = item
-					d.enhance[slot] = rows[1]
-			f.members[id] = d
-			m.five = Five.profile(m, f)
-			roster.append(m)
+		var roster := _reference_roster(state, crew, level, rows)
 		var passed := _campaign_clear(stage, crew, roster, state.slots, split)
 		if alternatives.has(number):
 			check(not passed, "ladder: split deployment is vulnerable on stage %d" % number)
+			if number in [74, 82, 83, 84, 88, 89, 99, 100]:
+				crew[1] = "cleric4"
+			if number == 89:
+				crew[4] = "s11"
+			if number == 100:
+				crew[4] = "s10"
+			var change_trinkets: bool = number in [55, 60, 65, 70] or crew[1] == "cleric4"
+			roster = _reference_roster(state, crew, level, rows, change_trinkets, number == 74)
 			passed = _campaign_clear(stage, crew, roster, state.slots, alternatives[number])
 		check(passed, "ladder: stage %d clears at reference cost with %d members" % [number, size])
 		check(is_equal_approx(Expedition.wave_limit(stage), 250.0), "legacy wave budget %d" % number)
@@ -1740,6 +1735,37 @@ func _test_expedition_ladder() -> void:
 					if enemy.get("boss", false):
 						check(enemy.hp > previous_hp, "base boss health rises across regions")
 						previous_hp = enemy.hp
+
+
+func _reference_roster(state: Dictionary, crew: Array, level: int, rows: Array, change_trinkets := false, change_armor := false) -> Array:
+	var f: Dictionary = state.five_class
+	f.buildings.fire = Five.fire_cap(state)
+	f.buildings.tent = 0
+	var roster := []
+	for id: String in crew:
+		var m := Five.member(id, level)
+		var d := Five.development(level)
+		d.copies = rows[2]
+		for key in ["tech", "ult"]:
+			var thresholds: Array = Five.book.skill[key].levels
+			d[key] = mini(rows[3], thresholds.filter(func(t: float) -> bool: return level >= t).size())
+		for i in Five.talent_count(level):
+			d.paths[i] = 1
+		if rows[0] >= 0:
+			for slot in Five.SLOTS:
+				var item: String = id + "_" + slot
+				var style := 0
+				if slot == "trinket" and change_trinkets:
+					style = 2 if Five.job(id) == "cleric" else 1
+				if slot == "armor" and change_armor:
+					style = 2
+				f.inventory[item] = {"style": style, "q": rows[0]}
+				d.items[slot] = item
+				d.enhance[slot] = rows[1]
+		f.members[id] = d
+		m.five = Five.profile(m, f)
+		roster.append(m)
+	return roster
 
 
 func _campaign_clear(stage: int, crew: Array, roster: Array, slots: Dictionary, positions: Array) -> bool:
@@ -2940,7 +2966,8 @@ func _test_class_camp_progression() -> void:
 func _test_class_expedition_damage() -> void:
 	var boss: Dictionary = Expedition.template_of(19).waves[0].enemies[0]
 	var stats := Expedition.encounter_stats(19, 0, boss, 15.0)
-	check(stats.hp == 4114 and stats.damage == 170 and stats.armor == 21
+	check(boss.armor == 21, "stage 20 retains the legacy Hydra armor")
+	check(stats.hp == 4114 and stats.damage == 170 and stats.armor == 13
 		and stats == Expedition.encounter_stats(19, 0, boss, 100.0, true), "stage 20 fixed Hydra encounter")
 	var hunter: Dictionary = Expedition.template_of(18).waves[3].enemies[2]
 	stats = Expedition.encounter_stats(18, 3, hunter, 15.0)
