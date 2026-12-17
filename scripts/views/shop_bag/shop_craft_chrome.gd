@@ -678,7 +678,7 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 	var is_set_partner := false
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(96, 102)
+		custom_minimum_size = Vector2(84, 102)
 		ShopCraftChrome.style_empty_button(self)
 
 	func _hover_target() -> float:

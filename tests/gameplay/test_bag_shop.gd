@@ -654,6 +654,23 @@ func _test_trade_value_bounds(check: Callable) -> void:
 	check.call(not model.execute("shop_buy_staple", "timber_bundle@3").ok and model.export_state() == state_before,
 		"insufficient funds rejects an exact order without settling any unit")
 
+	# #49: BagShopActions.availability() forwards camp_calendar_context before daily shelf init (night/rare weather parity)
+	var m_cli := Model.new()
+	m_cli.state.camp = 6
+	m_cli.state.gold = 50000
+	m_cli.state.game_seconds = 1050.0 # night phase
+	m_cli.calendar.weather_override = 29 # rare synoptic weather
+	m_cli.state.shop.day = -1
+	m_cli.state.shop.offers = []
+	var cli_quote := m_cli.availability("shop_buy_daily", "0@1")
+	var cli_daily: Array = m_cli.snapshot().shop.daily
+	var cli_gold0 := int(m_cli.state.gold)
+	var cli_exec := m_cli.execute("shop_buy_daily", "0@1")
+	check.call(bool(cli_quote.ok) and bool(cli_exec.ok) and not cli_daily.is_empty()
+		and int(cli_quote.gold_cost) == int(cli_daily[0].price)
+		and cli_gold0 - int(m_cli.state.gold) == int(cli_quote.gold_cost),
+		"bag_shop #49: shop_buy_daily availability matches snapshot price and settlement under night/climate context")
+
 
 func _test_harvest_factor_parity(check: Callable) -> void:
 	var CampProdScript = preload("res://scripts/models/camp/camp_production.gd")
