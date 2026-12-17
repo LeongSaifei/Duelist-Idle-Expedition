@@ -19,6 +19,7 @@ boot_splash/bg_color=Color(0, 0, 0, 0)
 boot_splash/show_image=false
 config/icon="res://assets/icons/application/expedition-guild.png"
 config/macos_native_icon="res://assets/icons/application/expedition-guild.icns"
+config/windows_native_icon="res://assets/icons/application/expedition-guild.ico"
 
 [audio]
 
