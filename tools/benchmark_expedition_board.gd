@@ -57,12 +57,18 @@ func _run() -> void:
 		var parts := {}
 		for key in ["advance", "adapt", "sprites", "other_view", "hud", "other_signals", "background_signal"]:
 			parts[key] = PackedInt64Array()
+		var groups := {"attack": {}, "regular": {}, "idle": {}}
+		for group: Dictionary in groups.values():
+			for key in parts.keys() + ["total"]:
+				group[key] = PackedInt64Array()
 		var pushes := [0, 0]
 		var start := Time.get_ticks_usec()
 		for i in Bench.WARMUP + Bench.FRAMES:
 			var wait := start + roundi((i + 1) * 1000000.0 / Bench.HZ) - Time.get_ticks_usec()
 			if wait > 0:
 				OS.delay_usec(wait)
+			var serial: int = providers[0]._published_attack_serial
+			var windups: Variant = providers[0]._published_windups
 			var before := Time.get_ticks_usec()
 			for p: Provider in providers:
 				p.tick(1.0 / Bench.HZ)
@@ -84,6 +90,11 @@ func _run() -> void:
 				parts.hud.append(hud)
 				parts.other_signals.append(front - hud - view)
 				parts.background_signal.append(back)
+				var edge: bool = serial != providers[0]._published_attack_serial or windups != providers[0]._published_windups
+				var bucket: Dictionary = groups.attack if edge else (groups.regular if front or back else groups.idle)
+				bucket.total.append(cost)
+				for key in parts:
+					bucket[key].append(parts[key][-1])
 				pushes[0] += int(front > 0)
 				pushes[1] += int(back > 0)
 			else:
@@ -100,6 +111,11 @@ func _run() -> void:
 			return
 		for key in parts:
 			parts[key] = _stats(parts[key])
+		for name in groups:
+			var stats := {}
+			for key in groups[name]:
+				stats[key] = _stats(groups[name][key])
+			print("GROUP ", JSON.stringify({"speed": speed, "kind": name, "parts": stats}))
 		print("PARTS ", JSON.stringify({"speed": speed, "pushes": pushes, "parts": parts}))
 		print("BOARD ", JSON.stringify({"speed": speed, "total": _stats(times), "signal": _stats(submit),
 			"wall_s": (Time.get_ticks_usec() - start) / 1000000.0,
@@ -113,6 +129,9 @@ func _run() -> void:
 
 
 func _stats(samples: PackedInt64Array) -> Dictionary:
+	var count := samples.size()
+	if count == 0:
+		return {"count": 0}
 	var over := 0
 	var total := 0
 	for sample in samples:
@@ -120,5 +139,5 @@ func _stats(samples: PackedInt64Array) -> Dictionary:
 		if sample > 5000:
 			over += 1
 	samples.sort()
-	return {"avg_ms": total / (samples.size() * 1000.0), "p95_ms": samples[569] / 1000.0,
-		"p99_ms": samples[593] / 1000.0, "max_ms": samples[-1] / 1000.0, "over": over}
+	return {"count": count, "avg_ms": total / (samples.size() * 1000.0), "p95_ms": samples[ceili(count * 0.95) - 1] / 1000.0,
+		"p99_ms": samples[ceili(count * 0.99) - 1] / 1000.0, "max_ms": samples[-1] / 1000.0, "over": over}
