@@ -9,7 +9,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
-BOND_LEAK_RE = re.compile(r"(?:情谊|好感)(?:值|度)?\s*[+＋\-－]\s*\d+|(?:情谊值|好感度|好感值)\s*[:：]?\s*\d+")
+_BOND_NUM = r"(?:\d+|%(?:\([^)]+\))?[dfs]|\{[^}]+\})"
+BOND_LEAK_RE = re.compile(
+    rf"(?:情谊|好感)(?:值|度)?\s*[+＋\-－]\s*{_BOND_NUM}"
+    rf"|(?:情谊值|好感度|好感值)\s*[:：]?\s*{_BOND_NUM}"
+    rf"|[+＋\-－]\s*{_BOND_NUM}\s*(?:点)?\s*(?:情谊|好感)(?:值|度)?"
+)
 LEGACY_LEVEL_COPY_RE = re.compile(r"\bLv\.\s*\d")
 VALID_TOKEN_PREFIXES = ("term:", "icon:", "level:")
 
@@ -155,14 +160,13 @@ def validate_repo(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
     if unknown_favs:
         errors.append(f"npc_trinkets.json:favorite_reactions references unknown npc_id(s): {unknown_favs}")
 
-    # Zero bond-number leaks in NPC story/trinket copy tables
-    for p, obj in ((stories_path, stories), (trinkets_path, trinkets)):
-        rel = p.relative_to(root).as_posix()
-        for key_path, text in _iter_strings(obj):
-            if BOND_LEAK_RE.search(text):
-                errors.append(f"{rel}:{key_path} exposes raw bond value/delta: {text!r}")
+    # Zero bond-number leaks in NPC story tables (data/copy/**/*.json is checked in step 2)
+    rel_stories = stories_path.relative_to(root).as_posix()
+    for key_path, text in _iter_strings(stories):
+        if BOND_LEAK_RE.search(text):
+            errors.append(f"{rel_stories}:{key_path} exposes raw bond value/delta: {text!r}")
 
-    # 2. Validate markup tokens, duplicate keys, legacy Lv.N, and brace balance across ALL data/copy/**/*.json
+    # 2. Validate markup tokens, duplicate keys, legacy Lv.N, bond privacy, and brace balance across ALL data/copy/**/*.json
     copy_files = sorted((data / "copy").rglob("*.json"))
     copy_string_count = 0
     for cf in copy_files:
@@ -180,6 +184,8 @@ def validate_repo(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
                 errors.append(f"{rel}:{key_path}: {berr}")
             if LEGACY_LEVEL_COPY_RE.search(text):
                 errors.append(f"{rel}:{key_path}: legacy dot-level notation 'Lv.N' forbidden (use [[level:N]] or Lv N)")
+            if BOND_LEAK_RE.search(text):
+                errors.append(f"{rel}:{key_path} exposes raw bond value/delta: {text!r}")
 
     # 3. Validate expedition stages cross-references against layouts.json & waves.json
     layouts = json.loads((data / "expedition" / "layouts.json").read_text(encoding="utf-8"))

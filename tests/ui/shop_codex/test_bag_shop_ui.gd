@@ -617,6 +617,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(BagShop.item_qty(model.state, "trinket_crooked_iron_pony") == 1 and BagShop.item_qty(model.state, "trinket_rare_windbell") == 1,
 		"bag_shop ui: second click on clear_dups_btn sells excess trinkets while keeping 1 copy each")
+	# #46: Fish bulk sell button uses camp_forage.bag.sell_bulk copy instead of 清重
+	var fblock := CampForage.ensure_state(model.state, model.journey_day())
+	fblock.fish_bag["crucian_carp"] = 1
+	fblock["fresh_fish"] = 1
+	bag_p.render(model.snapshot())
+	bag_p._select_category("fish")
+	await tree.process_frame
+	check.call(bag_p.clear_dups_btn != null and bag_p.clear_dups_btn.visible
+		and bag_p.clear_dups_btn.text.contains("一键寄售凡雅鱼") and not bag_p.clear_dups_btn.text.contains("清重"),
+		"bag_shop ui #46: fish bulk sell button uses camp_forage.bag.sell_bulk copy instead of 清重 (got '%s')" % bag_p.clear_dups_btn.text)
+	bag_p.clear_dups_btn.pressed.emit()
+	check.call(bag_p._clear_dups_armed_cat == "fish" and not bag_p.clear_dups_btn.text.contains("清重"),
+		"bag_shop ui #46: armed fish bulk sell confirmation avoids 清重 copy (got '%s')" % bag_p.clear_dups_btn.text)
+	bag_p._clear_dups_armed_cat = ""
+	fblock.fish_bag.erase("crucian_carp")
+	fblock["fresh_fish"] = 0
+	bag_p.render(model.snapshot())
+	await tree.process_frame
 	# Red string knot filters ineligible neighbors & shows proposal seal
 	bag_p.select_item_by_id("red_string_knot")
 	await tree.process_frame

@@ -81,34 +81,68 @@ func run(_tree: SceneTree, check: Callable) -> void:
 		"forage fish: bulk sell clears unlocked common/uncommon while preserving rare & legendary catches")
 	var g_pre_cof := int(m.state.gold)
 	var cof_res: Dictionary = m.execute("forage_open_coffer", "driftwood_coffer")
-	check.call(bool(cof_res.ok) and int(m.state.gold) > g_pre_cof and not block.fish_bag.has("driftwood_coffer"),
-		"forage fish: opening driftwood_coffer grants gold + camp material and consumes coffer")
+	var cof_mat := String(cof_res.forage.get("mat_id", ""))
+	var cof_amt := int(cof_res.forage.get("mat_amount", 0))
+	var cof_amt_ok := (cof_amt >= 2) if cof_mat == "wood" else (cof_amt == 1)
+	check.call(bool(cof_res.ok) and int(m.state.gold) > g_pre_cof and not block.fish_bag.has("driftwood_coffer") and cof_amt_ok,
+		"forage fish #74: opening driftwood_coffer grants gold + camp material, consumes coffer, and reports exact mat_amount")
 	var rel_res: Dictionary = m.execute("forage_release_fish", "king_sakura_koi")
 	var rel_dup: Dictionary = m.execute("forage_release_fish", "king_sakura_koi")
 	check.call(bool(rel_res.ok) and not bool(rel_dup.ok) and is_equal_approx(CampForage.king_prod_bonus(m.state), 0.02),
 		"forage fish: releasing Legendary King permanently grants +2% camp prod and blocks duplicate release")
 
-	# 4. Neighbor fish gifting & ginger cat feeding
+	# 4. Neighbor fish gifting & ginger cat feeding (#46)
 	block.fish_bag["kohaku_koi"] = 2
 	block.fish_bag["river_shrimp"] = 2
+	block.fish_bag["driftwood_coffer"] = 1
 	var tea_before := int(CampNpcs.entry_row(m.state, "innkeeper_osuzu").get("bond", 0))
 	var gift_res: Dictionary = m.execute("forage_gift_fish", "innkeeper_osuzu@kohaku_koi")
 	var tea_after := int(CampNpcs.entry_row(m.state, "innkeeper_osuzu").get("bond", 0))
-	check.call(bool(gift_res.ok) and tea_after >= tea_before + 3 and int(block.fish_bag.get("kohaku_koi", 0)) == 1,
-		"forage gift: gifting rare fish to neighbor awards rarity-scaled bond and consumes 1 fish")
-	var owned_gifts := CampNpcs.owned_bag_gifts(m.snapshot(), "innkeeper_osuzu")
-	check.call(owned_gifts.any(func(g): return String(g.get("id", "")).begins_with("fish:")),
-		"forage gift: owned unlocked fish appear in CampNpcs.owned_bag_gifts tea dossier popup")
+	var codex_met := bool(m.state.get("codex", {}).get("neighbors", {}).get("innkeeper_osuzu", {}).get("met", false))
+	check.call(bool(gift_res.ok) and tea_after >= tea_before + 3 and int(block.fish_bag.get("kohaku_koi", 0)) == 1
+		and String(gift_res.get("npc_id", "")) == "innkeeper_osuzu" and String(gift_res.get("verb", "")) == "gift"
+		and codex_met,
+		"forage gift #46: gifting rare fish awards rarity-scaled bond, consumes 1 fish, records codex neighbor_met, and exposes NPC feedback fields")
+	var gift_dup: Dictionary = m.execute("forage_gift_fish", "innkeeper_osuzu@kohaku_koi")
+	check.call(not bool(gift_dup.ok) and int(block.fish_bag.get("kohaku_koi", 0)) == 1
+		and int(CampNpcs.entry_row(m.state, "innkeeper_osuzu").get("bond", 0)) == tea_after,
+		"forage gift #46: repeat same-day fish gift to same neighbor is rejected without destroying fish")
+	var owned_gifts_done := CampNpcs.owned_bag_gifts(m.snapshot(), "innkeeper_osuzu")
+	var owned_gifts_other := CampNpcs.owned_bag_gifts(m.snapshot(), "blacksmith_genzo")
+	check.call(not owned_gifts_done.any(func(g: Dictionary) -> bool: return String(g.get("id", "")).begins_with("fish:"))
+		and owned_gifts_other.any(func(g: Dictionary) -> bool: return String(g.get("id", "")).begins_with("fish:")),
+		"forage gift #46: owned_bag_gifts hides fish for neighbor already gifted today while keeping fish for other neighbors")
+	# Explicit fish gift rejects locked fish, driftwood_coffer, and locked (un-unlocked) neighbors
+	m.execute("forage_toggle_lock_fish", "kohaku_koi")
+	var gift_locked: Dictionary = m.execute("forage_gift_fish", "blacksmith_genzo@kohaku_koi")
+	var gift_coffer: Dictionary = m.execute("forage_gift_fish", "blacksmith_genzo@driftwood_coffer")
+	var gift_unmet_tier: Dictionary = m.execute("forage_gift_fish", "monk_genkai@river_shrimp")
+	check.call(not bool(gift_locked.ok) and not bool(gift_coffer.ok) and not bool(gift_unmet_tier.ok)
+		and int(block.fish_bag.get("kohaku_koi", 0)) == 1 and int(block.fish_bag.get("driftwood_coffer", 0)) == 1
+		and int(block.fish_bag.get("river_shrimp", 0)) == 2,
+		"forage gift #46: rejects locked fish, driftwood_coffer, and un-unlocked neighbor without consuming fish")
+	# availability("forage_feed_cat") rejects when only locked fish & coffer exist
+	var saved_shrimp := int(block.fish_bag.get("river_shrimp", 0))
+	block.fish_bag.erase("river_shrimp")
+	block["fresh_fish"] = CampForage._bag_total(block.fish_bag)
+	var avail_cat_blocked: Dictionary = m.availability("forage_feed_cat", "")
+	check.call(not bool(avail_cat_blocked.ok),
+		"forage cat #46: availability rejects feeding cat when only locked fish or driftwood_coffer remain")
+	block.fish_bag["river_shrimp"] = saved_shrimp
+	block.fish_bag.erase("driftwood_coffer")
+	block["fresh_fish"] = CampForage._bag_total(block.fish_bag)
+	m.execute("forage_toggle_lock_fish", "kohaku_koi")
 
 	var cat_before := int(CampNpcs.entry_row(m.state, CampForage.CAT_NPC_ID).get("bond", 0))
 	var feed1: Dictionary = m.execute("forage_feed_cat", "")
 	var cat_after_1 := int(CampNpcs.entry_row(m.state, CampForage.CAT_NPC_ID).get("bond", 0))
+	var fish_after_feed1 := int(block.fresh_fish)
 	check.call(bool(feed1.ok) and bool(feed1.forage.first_today) and cat_after_1 >= cat_before + 2,
 		"forage cat: first fish feeding today awards cat bond and consumes 1 fish")
 	var feed2: Dictionary = m.execute("forage_feed_cat", "")
 	var cat_after_2 := int(CampNpcs.entry_row(m.state, CampForage.CAT_NPC_ID).get("bond", 0))
-	check.call(bool(feed2.ok) and not bool(feed2.forage.first_today) and cat_after_2 == cat_after_1,
-		"forage cat: second feeding same day stays fun without duplicating bond gain")
+	check.call(not bool(feed2.ok) and cat_after_2 == cat_after_1 and int(block.fresh_fish) == fish_after_feed1,
+		"forage cat #46: second same-day cat feed is blocked without destroying a second fish")
 	block.fish_bag.clear()
 	block["fresh_fish"] = 0
 	var feed_empty: Dictionary = m.execute("forage_feed_cat", "")

@@ -628,6 +628,9 @@ static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Arra
 	var occ_now := active_festival_id(env, snap)
 	var npcs_data: Dictionary = snap.get("camp_npcs", {})
 	var cur_day := int(npcs_data.get("day", 1))
+	var forage_data: Dictionary = snap.get("camp_forage", {}) if snap.get("camp_forage") is Dictionary else {}
+	var gifted_map: Dictionary = forage_data.get("fish_gifted_day", {}) if forage_data.get("fish_gifted_day") is Dictionary else {}
+	var fish_gifted_today := int(gifted_map.get(npc_id, 0)) == cur_day
 	var is_bday := Stories.is_birthday(npc_id, cur_day)
 	for s_raw in bag.get("slots", []):
 		if not (s_raw is Dictionary):
@@ -637,7 +640,7 @@ static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Arra
 		if qty <= 0:
 			continue
 		if skind == "fish":
-			if bool(s_raw.get("locked", false)) or bool(s_raw.get("is_coffer", false)):
+			if fish_gifted_today or bool(s_raw.get("locked", false)) or bool(s_raw.get("is_coffer", false)):
 				continue
 			var frar := String(s_raw.get("rarity", "common"))
 			var ftag := "★珍鱼" if frar in ["rare", "epic", "legendary"] else "鲜鱼"

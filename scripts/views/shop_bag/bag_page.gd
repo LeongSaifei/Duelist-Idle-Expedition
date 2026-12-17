@@ -1301,7 +1301,7 @@ func _update_clear_dups_btn() -> void:
 		return
 	var armed := (_clear_dups_armed_cat == active_category)
 	BagDeskChrome.style_clear_dups_tag(clear_dups_btn, armed)
-	UI.set_copy(clear_dups_btn, (GameText.shop_bag_ui("bag_page.desk.clear_dups_confirm_fmt") % ResourceText.compact_amount(int(info.gold))) if armed else (GameText.shop_bag_ui("bag_page.desk.clear_dups_fmt") % cnt))
+	UI.set_copy(clear_dups_btn, BagSlotControls.clear_dups_label(active_category, armed, cnt, int(info.gold)))
 
 
 func _on_clear_dups_pressed() -> void:

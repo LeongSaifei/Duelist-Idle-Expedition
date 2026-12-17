@@ -255,9 +255,12 @@ static func resolve_companion_state(snapshot: Dictionary) -> Dictionary:
 	if picked.is_empty():
 		return {}
 	var forage: Dictionary = snapshot.get("camp_forage", {}) if snapshot.get("camp_forage") is Dictionary else {}
-	var best_fish := _pick_best_gift_fish(forage)
+	var pid := String(picked.get("id", ""))
+	var gifted_map: Dictionary = forage.get("fish_gifted_day", {}) if forage.get("fish_gifted_day") is Dictionary else {}
+	var already_gifted := int(gifted_map.get(pid, 0)) == int(forage.get("day", 1))
+	var best_fish := "" if already_gifted else _pick_best_gift_fish(forage)
 	return {
-		"npc_id": String(picked.get("id", "")),
+		"npc_id": pid,
 		"npc_name": String(picked.get("name", "")),
 		"is_spouse": bool(picked.get("is_spouse", false)),
 		"spouse_gift_ready": bool(picked.get("spouse_gift_ready", false)),

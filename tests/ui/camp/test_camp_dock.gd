@@ -1031,3 +1031,143 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 			all_icons_ok = false
 			break
 	check.call(all_icons_ok, "fish icons: all 28 species generate valid 32x32 pixel textures via ItemIcons")
+
+	# 9. Batch E regressions: #37 facility hit-testing, #47 zen/motion/living_fx hibernation, #70 plaque restore,
+	#    #74 coffer wood float amount, #75 villagers close_friend_ids, #80 wind_chime_rect clear, #94 bond privacy.
+	dock.size = Vector2(1280.0, 160.0)
+	dock.arrange()
+	# #37: pond, trees, open sky/road must NOT be intercepted by full-height facility buttons; building art & plaque DO hit.
+	var pond_in_dock: Vector2 = dock.forage_layer.position + dock.forage_layer.pond_rect.get_center()
+	var pond_blocked := false
+	for fkey in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var fbtn: Button = dock.nav[fkey]
+		if bool(fbtn._has_point(pond_in_dock - fbtn.position)):
+			pond_blocked = true
+	check.call(not pond_blocked, "facility hit #37: brook pond center passes through facility buttons to CampDock")
+	var tree_blocked := false
+	for tname in dock.forage_layer.tree_rects:
+		var t_dock: Vector2 = dock.forage_layer.position + (dock.forage_layer.tree_rects[tname] as Rect2).get_center()
+		for fkey in ["roster", "forge", "camp", "achievements", "pvp"]:
+			var fbtn: Button = dock.nav[fkey]
+			if bool(fbtn._has_point(t_dock - fbtn.position)):
+				tree_blocked = true
+	check.call(not tree_blocked, "facility hit #37: all 4 seasonal trees pass through facility buttons to CampDock")
+	var forge_btn: Button = dock.nav.forge
+	var forge_pieces: Array[Rect2] = forge_btn.piece_rects()
+	var forge_art_hit: bool = not forge_pieces.is_empty() and bool(forge_btn._has_point(forge_pieces[0].get_center()))
+	var forge_plaque: Control = forge_btn.get("plaque_node") as Control
+	var forge_plaque_hit: bool = forge_plaque != null and bool(forge_btn._has_point(forge_plaque.get_rect().get_center()))
+	check.call(forge_art_hit and forge_plaque_hit, "facility hit #37: visible building art and plaque still hit their facility button")
+	# Dispatch mouse click directly via CampDock._gui_input at pond center
+	dock.forage_layer.fish_state = dock.forage_layer.FishState.IDLE
+	var click_ev := InputEventMouseButton.new()
+	click_ev.button_index = MOUSE_BUTTON_LEFT
+	click_ev.pressed = true
+	click_ev.position = pond_in_dock
+	dock._gui_input(click_ev)
+	check.call(dock.forage_layer.fish_state == dock.forage_layer.FishState.CASTING,
+		"facility hit #37: CampDock._gui_input at pond center casts fishing rod")
+	dock.forage_layer.fish_state = dock.forage_layer.FishState.IDLE
+
+	# #70 & #47: Zen mode plaque restore, topbar mouse_filter, mouse_exited reset, utility 0.26 dim
+	dock.set_zen_mode(true)
+	var zen_plaques_hidden := true
+	for fkey in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var fbtn: Button = dock.nav[fkey]
+		if fbtn.plaque_node != null and fbtn.plaque_node.visible:
+			zen_plaques_hidden = false
+	check.call(zen_plaques_hidden and dock.nav.bag.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and is_equal_approx(dock._system_menu_btn.modulate.a, 0.26),
+		"zen mode #47/#70: enables hover-only plaques, sets hidden topbar to MOUSE_FILTER_IGNORE, and dims utility to 0.26")
+	# Hovering dock body in zen mode must keep utility alpha at 0.26
+	dock._dock_hovered = true
+	dock._sync_utility_visibility(true)
+	check.call(is_equal_approx(dock._system_menu_btn.modulate.a, 0.26),
+		"zen mode #47: dock hover does not overwrite 0.26 utility dim alpha while topbar is hidden")
+	# Moving into topbar reveals chrome and restores MOUSE_FILTER_STOP
+	var top_motion := InputEventMouseMotion.new()
+	top_motion.position = Vector2(dock.nav.bag.position.x + 8.0, 12.0)
+	dock._gui_input(top_motion)
+	check.call(dock._zen_top_reveal and dock.nav.bag.mouse_filter == Control.MOUSE_FILTER_STOP
+		and is_equal_approx(dock.nav.bag.modulate.a, 1.0),
+		"zen mode #47: moving mouse into topbar reveals controls and restores MOUSE_FILTER_STOP")
+	# Leaving dock resets _zen_top_reveal
+	dock.mouse_exited.emit()
+	check.call(not dock._zen_top_reveal and dock.nav.bag.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"zen mode #47: mouse_exited resets _zen_top_reveal and re-hides topbar")
+	dock.set_zen_mode(false)
+	var zen_plaques_restored := true
+	for fkey in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var fbtn: Button = dock.nav[fkey]
+		if fbtn.plaque_node != null and not fbtn.plaque_node.visible:
+			zen_plaques_restored = false
+	check.call(zen_plaques_restored and dock.nav.bag.mouse_filter == Control.MOUSE_FILTER_STOP,
+		"zen mode #70: turning Zen mode off restores plaque_node.visible on all 5 facilities")
+
+	# #47: reduced motion propagates to forage_layer & companion_badge, and living_fx hibernates when hidden
+	dock.set_companion_state({"npc_id": "innkeeper_osuzu", "npc_name": "铃子", "is_spouse": true, "spouse_gift_ready": true, "bond_level": 5})
+	dock.set_motion_enabled(false)
+	check.call(not bool(dock.forage_layer.motion_enabled) and not dock.forage_layer.is_processing()
+		and not bool(dock.companion_badge.motion_enabled) and not dock.companion_badge.is_processing(),
+		"motion #47: set_motion_enabled(false) propagates to forage_layer and companion_badge and halts idle _process")
+	dock.set_motion_enabled(true)
+	dock.living_fx._critters.clear()
+	dock.living_fx._critters.append({"kind": "butterfly", "pos": Vector2(100.0, 80.0), "dir": 1.0, "phase": 0.0, "speed": 14.0})
+	dock.living_fx.set_process(true)
+	dock.living_fx.visible = false
+	check.call(not dock.living_fx.is_processing(),
+		"living_fx #47: hiding CampLivingFx stops _process even when _critters is non-empty")
+	dock.living_fx._critters.clear()
+	dock.living_fx.visible = true
+	dock.set_companion_state({})
+
+	# #74 & #94: coffer float shows exact wood amount, gift_fish & feed_cat floats hide bond point numbers
+	dock.forage_layer._floats.clear()
+	dock.forage_layer.show_action_feedback({"kind": "coffer", "mat_id": "wood", "mat_amount": 4, "gold": 15})
+	var coffer_txt := String((dock.forage_layer._floats[-1] as Dictionary).get("text", ""))
+	check.call(coffer_txt.contains("木材 +4") and not coffer_txt.contains("木材 +1"),
+		"forage float #74: coffer wood float displays real wood amount (+4) instead of hardcoded +1 (got '%s')" % coffer_txt)
+	dock.forage_layer._floats.clear()
+	dock.forage_layer.show_action_feedback({"kind": "gift_fish", "fish_name": "溪鲫", "npc_name": "源藏", "bond_gain": 8})
+	var gift_txt := String((dock.forage_layer._floats[-1] as Dictionary).get("text", ""))
+	dock.forage_layer.show_action_feedback({"kind": "feed_cat", "bond_gain": 5, "first_today": true})
+	var cat_txt := String((dock.forage_layer._floats[-1] as Dictionary).get("text", ""))
+	check.call(not gift_txt.contains("+") and not gift_txt.contains("8")
+		and not cat_txt.contains("+") and not cat_txt.contains("5"),
+		"bond privacy #94: gift_fish and feed_cat floats hide numeric bond points (got '%s' / '%s')" % [gift_txt, cat_txt])
+	dock.forage_layer._floats.clear()
+
+	# #75: CampVillagersSim reads info.bond_level (not info.level) to populate close_friend_ids
+	dock.villagers.sync_npc_status_from_snapshot({
+		"camp_npcs": {
+			"wish_ids": [],
+			"spouse_id": "",
+			"by_id": {
+				"blacksmith_genzo": {"unlocked": true, "bond_level": 4, "greeted_today": true},
+				"innkeeper_osuzu": {"unlocked": true, "bond_level": 2, "greeted_today": true},
+			},
+		},
+	})
+	check.call(dock.villagers.close_friend_ids.has("blacksmith_genzo") and not dock.villagers.close_friend_ids.has("innkeeper_osuzu"),
+		"villagers #75: sync_npc_status_from_snapshot populates close_friend_ids from bond_level >= 3")
+
+	# #80: wind_chime_rect clears when season/term changes, festival overrides, or decor_enabled turns false
+	var chime_cues: Array[String] = []
+	dock.scenery_audio_requested.connect(func(k: String):
+		if k == "wind_chime":
+			chime_cues.append(k))
+	dock.building_fx.decor_enabled = true
+	dock.building_fx.set_occasion("", "", "wind_chime")
+	var chime_rect_on: Rect2 = dock.building_fx.wind_chime_rect
+	check.call(chime_rect_on.has_area(), "wind chime #80: sets wind_chime_rect when term_decor == 'wind_chime'")
+	dock.building_fx.set_occasion("summer_matsuri", "", "wind_chime")
+	check.call(not dock.building_fx.wind_chime_rect.has_area(), "wind chime #80: festival override clears wind_chime_rect")
+	dock.building_fx.set_occasion("", "", "wind_chime")
+	dock.building_fx.decor_enabled = false
+	check.call(not dock.building_fx.wind_chime_rect.has_area(), "wind chime #80: disabling decor_enabled clears wind_chime_rect")
+	dock.building_fx.decor_enabled = true
+	dock.building_fx.set_occasion("", "", "persimmon")
+	check.call(not dock.building_fx.wind_chime_rect.has_area(), "wind chime #80: changing solar term clears wind_chime_rect")
+	chime_cues.clear()
+	dock.brush_scenery_at(dock.building_fx.position + chime_rect_on.get_center(), true)
+	check.call(chime_cues.is_empty(), "wind chime #80: brushing former chime position after clearing does not emit wind_chime audio")
