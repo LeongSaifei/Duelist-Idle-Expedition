@@ -103,14 +103,24 @@ static func _trigger_hitstop(host: Control, seconds: float) -> void:
 	_set_hitstop_pause(host, true)
 
 
-static func _set_hitstop_pause(host: Control, paused: bool) -> void:
-	if host._hitstop_active == paused:
-		return
-	host._hitstop_active = paused
-	var resume_speed := 0.30 if (host._motion_enabled and host._finisher_slowmo > 0.0 and not host.snapshot.get("finished", false)) else 1.0
+static func _target_sprite_speed(host: Control) -> float:
+	if host._hitstop_active or bool(host.snapshot.get("paused", false)):
+		return 0.0
+	if host._motion_enabled and host._finisher_slowmo > 0.0 and not bool(host.snapshot.get("finished", false)):
+		return 0.30
+	return 1.0
+
+
+static func _sync_sprite_speeds(host: Control) -> void:
+	var target := _target_sprite_speed(host)
 	for sprite: AnimatedSprite2D in host._sprites.values():
-		if is_instance_valid(sprite):
-			sprite.speed_scale = 0.0 if paused or host.snapshot.get("paused", false) else resume_speed
+		if is_instance_valid(sprite) and not is_equal_approx(sprite.speed_scale, target):
+			sprite.speed_scale = target
+
+
+static func _set_hitstop_pause(host: Control, paused: bool) -> void:
+	host._hitstop_active = paused
+	_sync_sprite_speeds(host)
 
 
 const PARTICLE_GROUP_LIMIT := 24

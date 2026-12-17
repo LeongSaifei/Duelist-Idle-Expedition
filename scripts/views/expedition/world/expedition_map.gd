@@ -497,7 +497,8 @@ func _input(event: InputEvent) -> void:
 				_last_drag_msec = Time.get_ticks_msec()
 			elif _pointer_down and event.button_index==_pointer_button:
 				_pointer_down=false
-				_scroll_velocity = 0.0
+				if not _dragged or not motion_enabled or (Time.get_ticks_msec() - _last_drag_msec) > 150:
+					_scroll_velocity = 0.0
 				if not _dragged and _pointer_button == MOUSE_BUTTON_LEFT:
 					if not _check_locked_marker_click(event.position):
 						if not _point_hits_any_marker(event.position):
@@ -512,7 +513,8 @@ func _input(event: InputEvent) -> void:
 			if direction!=0:
 				_scroll_velocity = 0.0
 				_cancel_smooth_scroll()
-				set_scroll_offset(scroll_offset+direction*STEP*.6*event.factor)
+				var factor := absf(event.factor) if not is_zero_approx(event.factor) else 1.0
+				set_scroll_offset(scroll_offset+direction*STEP*.6*factor)
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _pointer_down:
 		var distance: Vector2=event.position-_pointer_origin

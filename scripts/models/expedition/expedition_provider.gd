@@ -482,9 +482,20 @@ func _bench_members() -> Array:
 	return bench
 
 
+func _prune_deploy_cells() -> bool:
+	var party := _party_ids()
+	var removed := false
+	for hid in _deploy_cells.keys():
+		if not party.has(String(hid)):
+			_deploy_cells.erase(hid)
+			removed = true
+	return removed
+
+
 func _emit_deploy_snapshot() -> void:
 	if not _deploying or stage_index < 0:
 		return
+	_prune_deploy_cells()
 	var slots: Dictionary = model.state.get("slots", {})
 	var party := _party_ids()
 	var deployed_party := _deployed_party_ids()
@@ -496,7 +507,7 @@ func _emit_deploy_snapshot() -> void:
 		"roster_line": roster_line(),
 		"paused": false,
 		"playback_speed": playback_speed,
-		"party_count": party.size(),
+		"party_count": deployed_party.size(),
 		"party_cap": model.party_cap(),
 		"party_cost": model.party_cost_of(team),
 		"party_budget": model.party_budget(),
@@ -511,6 +522,14 @@ func _publish_deployment_party_change() -> void:
 	for peer in peers:
 		if peer != null and peer != self:
 			peer._emit_deploy_snapshot()
+
+
+func sync_deployment_party() -> void:
+	if not _deploying or stage_index < 0:
+		return
+	_prune_deploy_cells()
+	_combat_roster = roster_line()
+	_publish_deployment_party_change()
 
 
 ## 进入战前排兵布阵阶段：允许空队进关并开放纯备战席直拖增减与换位（开战时再锁队）。
@@ -534,6 +553,7 @@ func request_deploy() -> void:
 func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
+	_prune_deploy_cells()
 	var party := _party_ids()
 	if not party.has(hero_id):
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.move_deployment.reason")}
@@ -562,6 +582,7 @@ func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 func recall_deployed_hero(hero_id: String) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
+	_prune_deploy_cells()
 	var party := _party_ids()
 	if not party.has(hero_id) or not _deploy_cells.has(hero_id):
 		return {"ok": false, "reason": ""}
@@ -575,6 +596,7 @@ func recall_deployed_hero(hero_id: String) -> Dictionary:
 func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
+	_prune_deploy_cells()
 	var party := _party_ids()
 	if not party.has(hero_id):
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.move_deployment.reason")}
@@ -604,6 +626,7 @@ func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
 func move_deployment(hero_id: String, cell: Vector2i) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
+	_prune_deploy_cells()
 	var party := _party_ids()
 	if not party.has(hero_id):
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.move_deployment.reason")}
@@ -618,7 +641,7 @@ func move_deployment(hero_id: String, cell: Vector2i) -> Dictionary:
 		return {"ok": true, "reason": ""}
 	var occupant := ""
 	for other_id in _deploy_cells:
-		if String(other_id) != hero_id and _deploy_cells[other_id] == cell:
+		if String(other_id) != hero_id and _deploy_cells[other_id] == cell and party.has(String(other_id)):
 			occupant = String(other_id)
 			break
 	if not occupant.is_empty():
@@ -647,13 +670,19 @@ func reset_deployment() -> void:
 
 
 ## 确认布阵开战：校验至少 1 名出战队员后沿用当前已校验格点进入实时战斗。
-func confirm_deployment() -> void:
-	if not can_start(stage_index, true).ok:
-		return
+func confirm_deployment() -> Dictionary:
+	_prune_deploy_cells()
+	var gate := can_start(stage_index, true)
+	if not bool(gate.ok):
+		_emit_deploy_snapshot()
+		return gate
 	var cells := _deploy_cells.duplicate()
 	_deploying = false
 	_deploy_cells.clear()
 	_start_with_placements(cells)
+	if not run.active():
+		return {"ok": false, "reason": _result_text}
+	return {"ok": true, "reason": ""}
 
 
 ## 取消布阵返回舆图：解锁编队、不扣任何进度或资源。
