@@ -1,13 +1,14 @@
 {
   "id": "expedition-guild",
-  "created": "2026-11-01",
-  "generator": "ImageGen visual exploration; native SVG implementation; Godot direct vector rasterization and iconutil packaging.",
-  "artwork": "Flowing mountain-and-wind emblem: ink teal and sage folded strokes on a mist-white tile.",
+  "created": "2026-12-17",
+  "generator": "tools/icons/build_application_icons.py (PIL superellipse composition + macOS iconutil + 7-size PNG-in-ICO).",
+  "artwork": "Moonlit Japanese camp gate (kabukimon) in crisp pixel art: warm glowing central paper lantern, crimson mountain-sun and jade-diamond expedition banners, full moon halo, and stone sanctuary path.",
   "prompts": "prompts.json",
-  "master": "expedition-guild.svg",
+  "master": "originals/expedition-guild-source.png",
   "runtime": "expedition-guild.png",
   "native_macos": "expedition-guild.icns",
   "native_windows": "expedition-guild.ico",
+  "menu_bar": "menu_bar.svg",
   "macos_logical_sizes": [
     16,
     32,
@@ -29,9 +30,10 @@
     256
   ],
   "sha256": {
-    "expedition-guild.svg": "d1a8caa665ccedf370374c65ee8d7e6d892803568c74c1de613d6c8ea171d709",
-    "expedition-guild.png": "aa74f06e20105aba2a7b5ccb49d61bf243630cee0bcc3a7878bbd8449d53cdaf",
-    "expedition-guild.icns": "3ddcd938aa384bcfa96aa7335939f81fc9bde21c3b743d3d8cf0234bb09561d3",
-    "expedition-guild.ico": "05ae582eb8255ac857e5585d7e7ac5220a62072792614764d9e93764357bd9a5"
+    "originals/expedition-guild-source.png": "2c123588a4ae4ce09bc12992026a1c2351025bfc53e807e1ad009ae32ad2cefa",
+    "expedition-guild.png": "6a690d08e24fc8a9f33c9d557416afb89858318c7a9823f3980ffaa0e3bcc2c4",
+    "expedition-guild.icns": "db01f5c3b12b5f528787b6235fef0591029f070d7746e24996af4d8799fad0d7",
+    "expedition-guild.ico": "0abcad3b01e9860b67b7c0251a9f09f05379884c4b79ab6c5cdc2084d7397442",
+    "menu_bar.svg": "3f61e3c1ffd855c693ea2fcf2065e6e609335691d9ddecaa92414c21ff6bac78"
   }
 }
