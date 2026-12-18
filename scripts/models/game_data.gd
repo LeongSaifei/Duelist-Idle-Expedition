@@ -513,9 +513,9 @@ const AWAKEN_LEVEL := 10
 const METAL_PER_MILESTONE := 1
 const RESPEC_COST := 1
 
-## 秘银是唯一不可挂机刷的资源：12 小时产 1 枚，最多存 3 枚。
+## 秘银每 12 小时自然凝练 1 枚，库存上限为 5 枚。
 static var METAL_PERIOD: int = _production_values.get("metal_period", 0)
-const METAL_CAP := 3
+const METAL_CAP := 5
 
 ## 营地结算周期：30 秒一跳。**不要动它**。
 ##
@@ -1024,8 +1024,7 @@ const STAGES_PER_REGION := ExpeditionCatalog.STAGES_PER_REGION
 const DUEL_STAGE := ExpeditionCatalog.DUEL_STAGE
 const PROGRESS_FULL := 4
 const DUEL_FOLLOWERS := 3
-## 区域决斗首通的那一枚秘银。秘银是突破/觉醒的唯一货币（星台 12 小时 1 枚、上限 3 枚），
-## 所以这一枚约等于 12 小时的挂机产出，是真正有分量的首通大奖。
+## 区域决斗首通奖励 2 枚秘银，用于角色突破与天赋等关键养成节点。
 static var _stage_rewards: Dictionary = Catalog.table("expedition", "rewards", Catalog.EMPTY_DICTIONARY)
 static var DUEL_METALS: int = _stage_rewards.get("duel_metals", 0)
 ## 重复刷同一关只给这个折扣档。它是**两条挂机线在奖励结构上的分界**：
@@ -1053,7 +1052,7 @@ static func canonical_stage_id(id: String) -> String:
 
 ## 关卡奖励的**唯一口径**：自动战斗与远征都从这里取，
 ## 不会出现"打同一关、两条线给不同的钱"。
-## 挑战关卡 = 区域基准 × (1 + 0.25 × (序号-1))；区域决斗 = 再多三倍并附一枚秘银（只有首通发）。
+## 挑战关卡 = 区域基准 × (1 + 0.25 × (序号-1))；区域决斗 = 再多三倍并附秘银奖励（只有首通发）。
 ## 木材始终是金币的一半 —— 营火成本也是 2:1，两条资源线同一比例，谁都不会单独卡住。
 static func stage_reward(region: int, stage: int) -> Dictionary:
 	var base: Dictionary = REGIONS[clampi(region, 0, REGIONS.size() - 1)]

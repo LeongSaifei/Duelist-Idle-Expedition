@@ -555,7 +555,7 @@ func set_metals_status(metals: int, metal_cap: int) -> void:
 func present_reminders(snapshot: Dictionary) -> void:
 	_reminder_snapshot = snapshot
 	if snapshot.has("metals") or snapshot.has("metal_cap"):
-		set_metals_status(int(snapshot.get("metals", 0)), int(snapshot.get("metal_cap", 3)))
+		set_metals_status(int(snapshot.get("metals", 0)), int(snapshot.get("metal_cap", 5)))
 	var entries := FloatingReminders.collect(snapshot, _team_kinds.count(TeamStatus.Kind.FAILED))
 	_sync_attention_map(entries)
 	if _reminders == entries:

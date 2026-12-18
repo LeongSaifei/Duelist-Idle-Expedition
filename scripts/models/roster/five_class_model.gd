@@ -112,7 +112,7 @@ func _settlement(region: int, stage: int, first: bool, clock: Dictionary, team: 
 	var total := int(clock.wins[0]) + int(clock.wins[1])
 	if not first: clock.wins[team] = wins + 1
 	return {
-		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0, "metals": 1 if first and stage == Data.DUEL_STAGE else 0,
+		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0, "metals": Data.DUEL_METALS if first and stage == Data.DUEL_STAGE else 0,
 		"xp": Rules.first_clear_xp(region, stage) if first else _repeat_xp(wins + 1) - _repeat_xp(wins),
 		"materials": Rules.stage_materials(region, stage, first, total, clock.drops),
 	}
@@ -239,7 +239,10 @@ func _effective_seconds(seconds: float, until: float) -> float:
 
 func _produce(seconds: float, until := -1.0) -> Dictionary:
 	state.game_seconds += seconds
-	return _credit_production(_effective_seconds(seconds, progression_time() if until < 0.0 or use_camp_clock else until))
+	var totals := _credit_production(_effective_seconds(seconds, progression_time() if until < 0.0 or use_camp_clock else until))
+	# Prepaid forge jobs use elapsed time, independent of the daily income reduction.
+	ForgeOperations.advance_smelt(self, seconds)
+	return totals
 
 ## Convert effective production time into the same per-team XP and resource batches for all callers.
 func _credit_production(seconds: float) -> Dictionary:
@@ -277,7 +280,6 @@ func _credit_production(seconds: float) -> Dictionary:
 		totals.gold = receipt.gold
 		totals.wood = receipt.wood
 		gathered = int(receipt.materials.get(focus, 0))
-	ForgeOperations.advance_smelt(self, seconds)
 	totals.exchanged = _advance_exchange(seconds)
 	totals.gathered = gathered
 	return totals

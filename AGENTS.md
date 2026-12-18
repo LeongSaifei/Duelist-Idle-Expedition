@@ -60,7 +60,7 @@
 - **和纸与木构表达层次。** 用材质、明度、柔和投影与方向高光表达层次，禁止给面板、卡片、按钮、木牌和输入框加显性外框、双线框或粗横条（键盘焦点环保留）。优先使用 `assets/ui/game_theme.tres` 的 `Theme` Type Variations 与 `UI.set_spacing()` / `UI.set_panel_style()` / `UI.set_ink()` / `Typography.apply()`，零裸 `StyleBoxFlat.new()` 与零裸 `create_tween()`（统一走 `UIMotion` / `TweenSlots`）。显示字体用 Crimson Pro + 方正FW筑紫A老明朝简D，正文用 IBM Plex Sans + 霞鹜文楷，实体木匾用字酷堂匡山楷书；像素素材严格近邻采样。
 - **图鉴详情。** 正式名下说明一律进入共享 `CodexFactTable`（每行最多五项），故事区用黑体正文只展示背景与角色原话；技能说明、未读角标与重复领奖已移除。见 [图鉴规范](docs/UI/README.md#图鉴)。
 - **小悬浮窗待办统一登记。** 通过 `FloatingReminders.collect()` 汇总持续提醒，新增待办在同一处登记稳定 ID、状态来源和优先顺序，文案入 `data/copy/interface.json`，空态显示「放松一下吧」。见 [小悬浮窗待办规范](docs/UI/README.md#小悬浮窗待办)。
-- **默认禁用悬停提示。** 仅保留资材不足（`ResourceTooltip.set_shortages()`）、庭院节庆祈福器物名称、邻里手绘姓名与行动浮签（`Artifacts.draw_action_slip()`）、商铺与锻造坊现有舞台浮签。原生、富文本和手绘提示同守白名单，定位走 `HoverPlacement`。新增例外须经维护者批准并同步门禁。见 [悬停提示规范](docs/UI/design-principles.md#tooltip-悬停提示)。
+- **默认禁用悬停提示。** 仅保留资材图标中文名称、资材不足（`ResourceTooltip.set_shortages()`）、庭院节庆祈福器物名称、邻里手绘姓名与行动浮签（`Artifacts.draw_action_slip()`）、商铺与锻造坊现有舞台浮签。原生、富文本和手绘提示同守白名单，定位走 `HoverPlacement`。新增例外须经维护者批准并同步门禁。见 [悬停提示规范](docs/UI/design-principles.md#tooltip-悬停提示)。
 
 ---
 

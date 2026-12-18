@@ -239,7 +239,13 @@ static func smelt_quote(state: Dictionary, from_mat: String, to_mat: String, bat
 		return {"ok": false}
 	var kind := "wood_to_spec" if from_mat == "wood" else ("spec_to_wood" if to_mat == "wood" else "spec_to_spec")
 	var ratio := smelt_ratio(kind, doctrine_level(state, "smelting"))
+	var job: Dictionary = state.get("forge", {}).get("smelt_job", {})
+	var matches: bool = job.get("from", "") == from_mat and job.get("target", "") == to_mat
+	if matches and int(job.cost_in) < int(job.paid): return {"ok":false}
+	if matches:
+		ratio = {"unit_in":roundi(float(job.cost_in) / int(job.paid)), "unit_out":int(job.unit)}
 	var quote := smelt_batch_quote(ratio, batches, genzo_discount(state))
+	quote["busy"] = not job.is_empty() and not matches
 	quote.merge({
 		"ok": true,
 		"from": from_mat,
@@ -249,7 +255,8 @@ static func smelt_quote(state: Dictionary, from_mat: String, to_mat: String, bat
 		"unit_out": int(ratio.unit_out),
 		"ratio_text": "%d %s → %d %s" % [ratio.unit_in, Data.material_name(from_mat), ratio.unit_out, Data.material_name(to_mat)],
 	})
-	quote["fits_output"] = int(quote.output) <= smelt_output_room(CampResources.material_amount(state, to_mat))
+	var pending := int(job.get("left", 0)) * int(job.get("unit", 0)) - int(job.get("delivered", 0)) if matches else 0
+	quote["fits_output"] = int(quote.output) + pending <= smelt_output_room(CampResources.material_amount(state, to_mat))
 	return quote
 
 

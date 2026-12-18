@@ -75,6 +75,15 @@ class Clock:
 
 
 ## A long update can span several camp days with different production bonuses.
+static func progress(state: Dictionary, camp_clock: float) -> Dictionary:
+	var result := {"fraction": clampf(camp_clock / Data.CAMP_PERIOD, 0.0, 1.0), "remaining": maxf(0.0, Data.CAMP_PERIOD - camp_clock)}
+	var job: Dictionary = state.get("forge", {}).get("smelt_job", {})
+	if not job.is_empty():
+		result.smelt_progress = float(job.progress)
+		result.smelt_left = int(job.left) * int(job.unit) - int(job.get("delivered", 0))
+	return result
+
+
 static func advance_online(state: Dictionary, clock: Clock, calendar: Data.Calendar,
 		ledger: EconomyLedger, message: Signal, changed: Signal, elapsed: float) -> void:
 	while elapsed > 0.0:

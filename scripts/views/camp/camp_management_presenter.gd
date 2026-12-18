@@ -102,6 +102,10 @@ static func _present_costs(host: Control, snapshot: Dictionary, capped: bool) ->
 			var gap := maxi(0, amount - stock)
 			UI.set_ink(label, ESTATE_ALERT if gap > 0 else ESTATE_IVORY)
 			ResourceTooltip.set_shortages(chip, {key: gap})
+			var icon: Control = chip.get_child(0)
+			ResourceTooltip.identify(icon, key)
+			if gap > 0:
+				icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var reason: RichTextLabel = host.expansion.get_node("CampReason")
 	var action: Dictionary = camp.action
@@ -255,7 +259,7 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 				"note": String(spec.get("note", CopyCatalog.CAMP["material_locked_short"])),
 			})
 	if not snapshot.has("class_materials") or int(snapshot.get("metals", 0)) > 0:
-		entries.append({"id": "metal", "name": UI.Resources.display_name("metals"), "amount": snapshot.get("metals", 0), "income": 0, "period": GameCatalogView.METAL_PERIOD, "remaining": ceili(float(snapshot.get("metal_remaining", 0)) / 60.0), "cap": snapshot.get("metal_cap", 3)})
+		entries.append({"id": "metal", "name": UI.Resources.display_name("metals"), "amount": snapshot.get("metals", 0), "income": 0, "period": GameCatalogView.METAL_PERIOD, "remaining": ceili(float(snapshot.get("metal_remaining", 0)) / 60.0), "cap": snapshot.get("metal_cap", 5)})
 	var signature := JSON.stringify(entries)
 	if signature == host.material_signature:
 		return
@@ -583,7 +587,7 @@ static func refresh_veranda_hub_chips(host: Control, snapshot: Dictionary) -> vo
 		specs.append({"id": "tea_todo", "text": GameText.camp_ui("camp_veranda.chip.tea_todo") % todo_count, "border": "9e794c", "dot": Color("f5d26b"), "arg": first_todo_id})
 	if specs.size() < 3 and bool(hub.get("caravan_active", false)) and int(hub.get("caravan_offers_left", 0)) > 0:
 		specs.append({"id": "caravan", "text": GameText.camp_ui("camp_veranda.chip.caravan"), "border": "6c86a3", "dot": Color("9cc4e4"), "arg": "caravan"})
-	if specs.size() < 3 and int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3))):
+	if specs.size() < 3 and int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 5))):
 		specs.append({"id": "mithril_full", "text": GameText.camp_ui("camp_veranda.chip.mithril_full"), "border": "6a99b8", "dot": Color("9fd8f5"), "arg": "metal"})
 
 	var sig := JSON.stringify(specs)

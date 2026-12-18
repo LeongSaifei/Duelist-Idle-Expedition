@@ -13,6 +13,9 @@ func run(tree: SceneTree,check: Callable) -> void:
  var values: Dictionary={}
  for key in ResourceText.NAMES:
   var texture:=UI.icon(UI.resource_symbol(key));paths[texture.resource_path]=true;values[key]=321
+  var icon:=UI.icon_rect(UI.resource_symbol(key))
+  check.call(icon.tooltip_text==ResourceText.NAMES[key] and icon.mouse_filter==Control.MOUSE_FILTER_PASS,"resource: icon identifies "+str(key))
+  icon.free()
   check.call(texture.get_size()==Vector2(48,48),"resource: high-density texture covers "+str(key))
  row.set_amounts(values)
  await tree.process_frame
@@ -78,7 +81,7 @@ func run(tree: SceneTree,check: Callable) -> void:
  var stock_snapshot:=model.snapshot()
  stock_snapshot.gold=999951234;stock_snapshot.wood=10000000000;stock_snapshot.metals=2
  dock.present_resources(stock_snapshot)
- check.call(dock.RESOURCES.size()==ResourceText.NAMES.size() and game.refs.gold.text=="999M" and game.refs.wood.text=="10B" and game.refs.metals.text.ends_with("/3"),"resource: header covers all eight stocks and abbreviates large non-round values")
+ check.call(dock.RESOURCES.size()==ResourceText.NAMES.size() and game.refs.gold.text=="999M" and game.refs.wood.text=="10B" and game.refs.metals.text.ends_with("/5"),"resource: header covers all eight stocks and abbreviates large non-round values")
  var previous_end: float=1280.0/2.0+dock.TAB_WIDTH
  for entry in dock.RESOURCES:
   var label: Label=game.refs[entry.key]
@@ -126,7 +129,7 @@ func run(tree: SceneTree,check: Callable) -> void:
   "levels: reverting to plain copy restores the native theme color")
  sample.free()
 
- check.call(game.refs.gold.tooltip_text.is_empty() and game.refs.gold_icon.tooltip_text.is_empty(),"resource: header labels and icons show no stock tooltip")
+ check.call(game.refs.gold.tooltip_text.is_empty() and game.refs.gold_icon.tooltip_text=="金币","resource: only the header icon names the resource")
  game.render(model.snapshot())
  var browser=game.refs.roster_browser
  check.call(game.refs.search.icon_expand_mode!=LineEdit.EXPAND_MODE_FIT_TO_TEXT

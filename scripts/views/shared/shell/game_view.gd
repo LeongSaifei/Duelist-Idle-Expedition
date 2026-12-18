@@ -196,6 +196,10 @@ func render_model_snapshot(snapshot: Dictionary, domain_rev: Dictionary) -> void
 	_refresh()
 
 func update_progress(progress: Dictionary) -> void:
+	if progress.has("smelt_progress") and active_page == "forge" and pages.has("forge"):
+		var table: Control = pages.forge.smelt_table
+		if table != null and table.is_visible_in_tree():
+			table.update_smelt_progress(progress.smelt_left, progress.smelt_progress)
 	camp_progress = progress.duplicate(true)
 	_sync_dock_progress()
 	if window_mode.compact:

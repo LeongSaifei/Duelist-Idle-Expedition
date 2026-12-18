@@ -76,7 +76,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 
 	# 4. One-line crisp icon widget factory & button binder (including custom procedural textures)
 	var rect := UI.icon_rect("gold", 16, &"dark_color", true)
-	check.call(rect.custom_minimum_size == Vector2(16, 16) and rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and rect.stretch_mode == TextureRect.STRETCH_KEEP_CENTERED and rect.mouse_filter == Control.MOUSE_FILTER_IGNORE and rect.texture == UIIconsRef.texture_at("gold", 16, &"dark_color"), "arch: UI.icon_rect creates crisp pixel-aligned dark-surface TextureRect in one call")
+	check.call(rect.custom_minimum_size == Vector2(16, 16) and rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and rect.stretch_mode == TextureRect.STRETCH_KEEP_CENTERED and rect.mouse_filter == Control.MOUSE_FILTER_PASS and rect.tooltip_text == "金币" and rect.texture == UIIconsRef.texture_at("gold", 16, &"dark_color"), "arch: UI.icon_rect creates crisp pixel-aligned dark-surface TextureRect in one call")
 	rect.free()
 	var custom_rect := UI.texture_rect(coin_light, 28, true)
 	check.call(custom_rect.custom_minimum_size == Vector2(28, 28) and custom_rect.texture == coin_light and custom_rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and custom_rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and custom_rect.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and custom_rect.mouse_filter == Control.MOUSE_FILTER_IGNORE, "arch: UI.texture_rect wraps arbitrary pixel textures with uniform nearest-neighbor layout")

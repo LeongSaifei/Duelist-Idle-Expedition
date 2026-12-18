@@ -106,7 +106,7 @@ func _test_copy_term_references() -> void:
 	ResourceTooltip.set_shortages(button, {"gold": 75, "wood": 2, "iron": 0, "unknown": 3})
 	var hover = button.call("_make_custom_tooltip", button.tooltip_text)
 	check(button.tooltip_text == "还差 75 %s\n还差 2 %s" % [gold, Glossary.resource_name("wood")]
-		and hover != null and hover.get_parsed_text().contains("75") and hover.source_text.contains("[[icon:wood]]"),
+		and hover != null and hover.get_parsed_text().contains("75") and hover.get_parsed_text().contains(gold) and hover.source_text.contains("[[icon:wood]]"),
 		"only positive shortages for known resources are rendered")
 	if hover != null:
 		root.add_child(hover)

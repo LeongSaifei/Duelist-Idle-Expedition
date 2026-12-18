@@ -119,6 +119,9 @@ func _sync_layout() -> void:
 		_value = _source
 		_surface = surface
 		_layout.rebuild(Typography.copy_runs(_source, font, font_size, surface))
+	mouse_filter = MOUSE_FILTER_IGNORE if _layout.names.is_empty() else MOUSE_FILTER_PASS
+	if not _layout.names.is_empty():
+		size = _host.size
 	paragraph.line_spacing = _host.get_theme_constant("line_spacing")
 	paragraph.break_flags = TextServer.BREAK_MANDATORY | _host.autowrap_trim_flags
 	match _host.autowrap_mode:
@@ -147,7 +150,23 @@ func _content_bounds() -> Rect2:
 	return bounds
 
 
+func _has_point(point: Vector2) -> bool:
+	return not _icon_name(point).is_empty()
+
+
+func _get_tooltip(point: Vector2) -> String:
+	return _icon_name(point)
+
+
+func _icon_name(point: Vector2) -> String:
+	for id: int in _layout.icon_bounds:
+		if _layout.icon_bounds[id].has_point(point):
+			return _layout.names[id]
+	return ""
+
+
 func _draw() -> void:
+	_layout.icon_bounds.clear()
 	var paragraph := _layout.paragraph
 	var bounds := _content_bounds()
 	var origin := bounds.position

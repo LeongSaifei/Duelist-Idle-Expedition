@@ -581,7 +581,7 @@ func restore_state(value: Dictionary) -> void:
 	notify_changed()
 
 func progress() -> Dictionary:
-	return {"fraction": clampf(camp_clock / Data.CAMP_PERIOD, 0.0, 1.0), "remaining": maxf(0.0, Data.CAMP_PERIOD - camp_clock)}
+	return CampProduction.progress(state, camp_clock)
 
 func snapshot() -> Dictionary:
 	return GameSnapshotBuilder.build(self, _snapshot_cache)

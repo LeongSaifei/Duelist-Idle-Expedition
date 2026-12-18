@@ -210,7 +210,7 @@ static func update_floating(view: Control) -> void:
 		GameText.interface("game_window_shell.update_floating_3") % [camp.gold_per_tick, camp.wood_per_tick]
 	)
 	if view.floating_status.has_method("set_metals_status"):
-		view.floating_status.set_metals_status(int(view.presentation.get("metals", 0)), int(view.presentation.get("metal_cap", 3)))
+		view.floating_status.set_metals_status(int(view.presentation.get("metals", 0)), int(view.presentation.get("metal_cap", 5)))
 
 
 static func get_chrome_frame(cache: Dictionary, key: String, map_open: bool, shrine_open: bool, settings_open: bool, camp_open: bool, almanac_open: bool) -> StyleBox:

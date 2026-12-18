@@ -10,25 +10,35 @@ const Data = preload("res://scripts/models/game_data.gd")
 static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches := 1) -> bool:
 	var state: Dictionary = model.state
 	var quote := ForgeWorkshop.smelt_quote(state, from_mat, to_mat, batches)
-	if state.forge.has("smelt_job") or not bool(quote.ok) or not bool(quote.fits_output):
+	if not bool(quote.ok) or quote.busy or not bool(quote.fits_output):
 		return false
 	var mats := {from_mat: int(quote.input)}
 	if not model._spend_workshop_resources(int(quote.gold), mats, GameText.forge_ui("forge_operations.smelt") % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):
 		return false
-	state.forge.smelt_job = {
-		"target": to_mat,
-		"left": batches,
-		"unit": int(quote.unit_out),
-		"progress": 0.0,
-		"from": from_mat,
-		"cost_in": int(quote.input),
-		"cost_gold": int(quote.gold),
-		"paid": batches,
-	}
+	var job: Dictionary = state.forge.get("smelt_job", {})
+	if job.is_empty():
+		state.forge.smelt_job = {
+			"target": to_mat,
+			"left": batches,
+			"delivered": 0,
+			"unit": int(quote.unit_out),
+			"progress": 0.0,
+			"from": from_mat,
+			"cost_in": int(quote.input),
+			"cost_gold": int(quote.gold),
+			"paid": batches,
+		}
+	else:
+		# Rebase refundable costs on unfinished batches only. Keep partial work intact.
+		var remaining := float(job.left) / int(job.paid)
+		job.cost_in = roundi(int(job.cost_in) * remaining) + int(quote.input)
+		job.cost_gold = floori(float(job.cost_gold) * int(job.left) / int(job.paid)) + int(quote.gold)
+		job.left = int(job.left) + batches
+		job.paid = job.left
 	var block := ForgeWorkshop.ensure_state(state)
 	block.stats["smelts"] = int(block.stats.get("smelts", 0)) + 1
 	model._check_achievements()
-	model.notify_message(GameText.forge_ui("forge_operations.smelt_2") % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
+	model.notify_message(GameText.forge_ui("forge_operations.smelt_2" if job.is_empty() else "smelt.appended") % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
 	model.notify_changed()
 	return true
 
@@ -37,16 +47,22 @@ static func advance_smelt(model: RefCounted, seconds: float) -> void:
 	var state: Dictionary = model.state
 	var job: Dictionary = state.forge.get("smelt_job", {})
 	if job.is_empty() or seconds <= 0: return
-	var per_batch := float(ForgeWorkshop.smelt_batch_duration(state, int(job.unit)))
-	var work := float(job.progress) + seconds / per_batch
-	var ready := mini(int(job.left), floori(work + 1e-9))
+	# Keep whole recipes for pricing. Track individual deliveries inside the first recipe.
+	var unit := int(job.unit)
+	var delivered := int(job.get("delivered", 0))
+	var pending := int(job.left) * unit - delivered
+	# Old saves measured work in whole recipes and had no partial deliveries.
+	var work := float(job.progress) * (1 if job.has("delivered") else unit)
+	work += seconds / ForgeWorkshop.batch_seconds(state)
 	var room := ForgeWorkshop.smelt_output_room(model.material_amount(job.target))
-	var done := mini(ready, floori(float(room) / int(job.unit)))
-	job.progress = clampf(work - done, 0.0, 1.0)
-	if done <= 0: return
-	var amount := done * int(job.unit)
+	var amount := mini(mini(pending, room), floori(work + 1e-9))
+	job.progress = clampf(work - amount, 0.0, 1.0)
 	var key := String(job.target)
-	job.left = int(job.left) - done
+	var completed := delivered + amount
+	job.delivered = completed % unit
+	@warning_ignore("integer_division")
+	job.left = int(job.left) - completed / unit
+	if amount <= 0: return
 	if job.left == 0: state.forge.erase("smelt_job")
 	Rewards.grant(model, {"materials": {key: amount}}, "workshop",
 		{"note": GameText.forge_ui("forge_operations.smelt.note") % amount, "record_daily": false, "check_achievements": false})
@@ -59,8 +75,9 @@ static func cancel_smelt(model: RefCounted) -> bool:
 	var job: Dictionary = state.forge.get("smelt_job", {})
 	if job.is_empty():
 		return false
-	var left := maxi(0, int(job.get("left", 0)))
-	var paid := maxi(1, int(job.get("paid", 0)))
+	var unit := int(job.unit)
+	var left := int(job.left) * unit - int(job.get("delivered", 0))
+	var paid := maxi(1, int(job.get("paid", 0))) * unit
 	var from_mat := String(job.get("from", ""))
 	var refund_in := int(floor(float(job.get("cost_in", 0)) * float(left) / float(paid)))
 	var refund_gold := int(floor(float(job.get("cost_gold", 0)) * float(left) / float(paid)))

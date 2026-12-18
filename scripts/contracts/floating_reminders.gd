@@ -21,7 +21,7 @@ static func collect(snapshot: Dictionary, defeated_teams: int) -> Dictionary[Str
 		entries["expansion"] = GameText.interface(COPY_PREFIX + "expansion")
 	if bool(snapshot.get("camp_npcs", {}).get("has_attention", false)):
 		entries["neighbors"] = _neighbor_reminder(snapshot)
-	if int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3))):
+	if int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 5))):
 		entries["metals"] = GameText.interface(COPY_PREFIX + "metals")
 	if bool(hub.get("caravan_active", false)):
 		for offer in hub.get("caravan_offers", []):
@@ -99,7 +99,7 @@ static func dock_signals(snapshot: Dictionary, defeated_teams := 0) -> Dictionar
 		"achievement_ready": int(snapshot.get("achievements", {}).get("pending_count", 0)) > 0,
 		"ritual_ready": ritual_ready,
 		"caravan_ready": caravan_ready,
-		"mithril_full": int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3))),
+		"mithril_full": int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 5))),
 		"bag_unseen": int(snapshot.get("bag", {}).get("unseen_count", 0)) > 0,
 		"defeated_teams": defeated_teams,
 	}

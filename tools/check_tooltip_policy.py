@@ -41,7 +41,8 @@ def main() -> int:
                 if line.startswith("#"):
                     continue
                 shortage_label_hook = name == SHORTAGE_LABEL and line.startswith("func _make_custom_tooltip(")
-                if NATIVE.search(line) and name != SHORTAGE_API and not shortage_label_hook:
+                icon_hook = name == "scripts/views/shared/widgets/level_copy.gd" and line.startswith("func _get_tooltip(")
+                if NATIVE.search(line) and name != SHORTAGE_API and not shortage_label_hook and not icon_hook:
                     errors.append((name, line_no, "native tooltip outside the shortage component"))
                 if INLINE.search(line):
                     errors.append((name, line_no, "inline hover tooltip"))
