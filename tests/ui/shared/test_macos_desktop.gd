@@ -29,6 +29,19 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var ui = app.view
+	var ribbons = ui.camp_dock._topbar_ribbons
+	var parent = ribbons.get_parent()
+	var ribbon_index: int = ribbons.get_index()
+	ribbons.system_ribbon.show()
+	ribbons.schedule_close_check()
+	if DisplayServer.get_name() != "headless":
+		check(not ribbons._close_timer.is_stopped(), "hover exit schedules the live ribbon timer")
+	parent.remove_child(ribbons)
+	ribbons.schedule_close_check()
+	check(ribbons._close_timer == null or ribbons._close_timer.is_stopped(), "detached ribbons ignore late hover exit")
+	parent.add_child(ribbons)
+	parent.move_child(ribbons, ribbon_index)
+	ribbons.close_all()
 	var menu = app.get_node("MacOSMenu")
 	if OS.get_name() == "macOS" and DisplayServer.get_name() != "headless":
 		check(ui.window_mode.indicator != null and ui.window_mode.indicator.visible, "menu bar icon exists immediately at launch")
@@ -88,6 +101,19 @@ func _run() -> void:
 	check(ui.window_mode.compact, "menu switches to floating mode")
 	ui.handle_desktop_action("show")
 	check(not ui.window_mode.compact and not ui.window_mode.concealed and not ui.management_window.visible, "show camp restores full camp from floating mode")
+	var mode = ui.window_mode
+	var original: Dictionary = mode.export_dock_preferences()
+	mode.restore_dock_preferences({"compact": true, "positions": {"floating": Vector2i(-50000, 50000)}})
+	var area: Rect2i = mode._usable(mode._screen(root))
+	check(area.encloses(Rect2i(root.position, root.size)), "off-screen floating position is clamped after monitor removal")
+	mode.restore_dock_preferences(original)
+	for bounds in [Rect2i(-1920, -80, 1920, 1040), Rect2i(1920, 0, 3840, 2100), Rect2i(0, 0, 1280, 680)]:
+		for factor in [1.0, 1.25, 1.5, 2.0]:
+			var plan: Dictionary = mode.Layout.plan(bounds, factor)
+			check(bounds.encloses(plan.dock) and bounds.encloses(plan.dialog)
+				and bounds.encloses(plan.floating) and bounds.encloses(plan.management_bounds)
+				and plan.management_bounds.encloses(plan.management) and plan.management_bounds.encloses(plan.showcase),
+				"desktop windows stay within monitor %s at scale %s" % [bounds, factor])
 	ui.handle_desktop_action("about")
 	check(ui.has_active_dialog(), "About opens a game dialog")
 	ui.handle_desktop_action("hide")

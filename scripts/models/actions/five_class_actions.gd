@@ -253,7 +253,7 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 	var recipe: Dictionary = Rules.book.gear_recipe
 	var level := int(model.member_by_id(id).level)
 	if slot == "trinket" and Rules.job(id) == "cleric" and preload("res://scripts/models/expedition/core_switch.gd").enabled():
-		var speed := action in ["five_craft","five_gift"] and uid == "1"
+		var speed := action in ["five_craft","five_gift"] and uid.is_valid_int() and int(uid) == 1
 		if action == "five_wear": speed = item.get("style", -1) == 1
 		if speed: return fail(GameText.five_class("pending.effect"), "priest_speed")
 	var payment := ""

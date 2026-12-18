@@ -124,6 +124,7 @@ func _initialize() -> void:
 	print([layouts.size(), waves, enemies, bridges, fixed])
 	check([layouts.size(), waves, enemies, bridges, fixed] == [23, 280, 909, 84, 43], "campaign coverage")
 	check(duel_layouts.size() == 14 and second_duels.size() == 10 and skills.size() == 50, "boss arenas and monster kits")
+	_rogue_weapon_hits()
 	_gear_recovery()
 	_hero_kits()
 	_hit_energy()
@@ -132,6 +133,7 @@ func _initialize() -> void:
 		check(trial.ok, "effect %d %s" % [sample, trial.result])
 	_progression()
 
+	_trinket_costs()
 	_progression_skills()
 	_fresh_party()
 	_save_compatibility()
@@ -438,6 +440,15 @@ func _teaching_maps() -> void:
 	var lab := Publisher.build()
 	check(book == JSON.parse_string(JSON.stringify(lab, "", true, true)), "rebuild teaching catalogue after editing lab data")
 	check(book.lessons.size() == 21 and Expedition.total_stages() == 100, "independent lesson and campaign counts")
+	# Old preview IDs must never select a reward-bearing stage or published lesson.
+	var reserved := ["stage_demo_001", "stage_demo_002", "stage_demo_003"]
+	for lesson: Dictionary in book.lessons:
+		check(not reserved.has(lesson.id), "unique lesson " + lesson.id)
+		reserved.append(lesson.id)
+	for index in Expedition.total_stages():
+		var stage_id := Expedition.stage_id_at(index)
+		check(not reserved.has(stage_id), "unique campaign stage " + stage_id)
+		reserved.append(stage_id)
 	var locations := Training.locations(book)
 	check(locations.size() == book.lessons.size(), "one route marker per lesson")
 	for i in book.lessons.size():
@@ -727,6 +738,37 @@ func _timed_fast_forward() -> void:
 	provider.run.close()
 
 
+func _wallet(model: Model) -> Array:
+	var state := model.state
+	return [state.gold, state.wood, state.metals, state.materials.duplicate(true)]
+
+
+func _trinket_costs() -> void:
+	var model := Model.new()
+	var state := model.state
+	var key := "rogue@trinket"
+	state.materials.dust = 5000
+	state.gold = 0
+	check(not model.execute("five_craft", key + "@0").ok and state.materials.dust == 5000, "no partial trinket payment")
+	state.gold = 5000
+	for style in ["1", "01", "+1"]:
+		var denied := model.execute("five_craft", "cleric@trinket@" + style)
+		check(not denied.ok and denied.get("code", "") == "five.priest_speed", "priest speed restriction " + style)
+	check(state.gold == 5000 and state.materials.dust == 5000, "blocked trinkets are free of charges")
+	var quote := model.availability("five_craft", key + "@0")
+	var made := model.execute("five_craft", key + "@0")
+	check(made.ok and state.gold == 5000 - quote.cost and state.materials.dust == 5000 - quote.materials.dust, "opening energy craft charged once")
+	if not made.ok: return
+	check(model.execute("five_wear", key + "@" + made.uid).ok, "wear opening energy trinket")
+	var gold: int = state.gold
+	var dust: int = state.materials.dust
+	check(not model.execute("five_enhance", key).ok and state.gold == gold and state.materials.dust == dust, "enhance gate before payment")
+	model.member_by_id("rogue").level = 5
+	quote = model.availability("five_enhance", key)
+	check(model.execute("five_enhance", key).ok and state.gold == gold - quote.cost and state.materials.dust == dust - quote.materials.dust, "enhance charged once")
+	check(model.execute("five_remove", key).ok and state.five_class.members.rogue.items.trinket == "", "remove opening energy trinket")
+
+
 func _progression_skills() -> void:
 	# Durable targets let the real clock run past the energy and cooldown gates.
 	for role: String in Setup.Five.book.roles:
@@ -741,6 +783,9 @@ func _progression_skills() -> void:
 			dev.paths = [1,2]
 			state.five_class.members[id] = dev
 			dev.items.trinket = Setup.Five.new_item(state.five_class,"trinket",0,2,role)
+			if id == party.back(): dev.enhance.trinket = 3
+			if role == "mage" and id == party.front():
+				dev.items.weapon = Setup.Five.new_item(state.five_class, "weapon", 0, 0, role)
 			member.five = Setup.Five.profile(member, state.five_class)
 			roster.append(member)
 		var cells := Expedition.resolve_placements(Expedition.map_of(0),party,roster,state.slots)
@@ -751,10 +796,21 @@ func _progression_skills() -> void:
 		var sim := Sim.new()
 		check(sim.start_wave(setup,0).is_empty() and sim.class_combat != null, "v2 roster " + role)
 		if sim.class_combat == null: continue
+		if role in ["rogue", "mage"]:
+			var foe: Dictionary = sim._units_by_id.e00
+			var armor: float = foe.get("armor", 0)
+			foe.armor = 0.0
+			for source in ["p0", "p1"]:
+				var hit := {"source_id": source, "kind": "tech", "amount": 100.0}
+				var expected := 125.44 if role == "mage" and source == "p0" else 112.0
+				check(is_equal_approx(sim.class_combat.mitigate(hit, foe), expected), "tech talent and weapon " + role + source)
+				hit.kind = "extra"
+				check(is_equal_approx(sim.class_combat.mitigate(hit, foe), 100.0), "no tech bonus on extra " + role + source)
+			foe.armor = armor
 		for i in party.size():
 			var key := "p%d" % i
 			var actor: Dictionary = sim.class_combat.actors[key]
-			check(actor.energy == Setup.Five.book.roles[role].energy[0] + 9, "trinket energy " + party[i])
+			check(actor.energy == Setup.Five.book.roles[role].energy[0] + (10.5 if i == party.size() - 1 else 9.0), "trinket energy " + party[i])
 			sim._units_by_id[key].energy = 100.0
 			var unit: Dictionary = sim._units_by_id[key]
 			unit.hp *= 0.35
@@ -805,7 +861,9 @@ func _deployment() -> void:
 	for frame in 6:
 		provider.tick(1.0 / 60.0)
 	check(is_equal_approx(provider.run.snapshot().elapsed, 11.0 / 60.0), "2x consumes tick zero and 11 combat steps")
+	var wallet := _wallet(model)
 	check(provider.abort_run() and not model.expedition_cleared(Expedition.stage_id_at(0)), "no abort reward")
+	check(_wallet(model) == wallet, "abort leaves wallet unchanged")
 	for member: Dictionary in model.state.roster:
 		member.five.hp = 10000
 		member.five.atk = 500
@@ -818,16 +876,20 @@ func _deployment() -> void:
 	var terminal := provider._last_snap.duplicate(true)
 	check(terminal.settlement.first_clear and terminal.settlement.xp > 0 and terminal.reward.xp == terminal.settlement.xp, "real v2 payout")
 	var balances: Dictionary = model.state.five_class.duplicate(true)
+	wallet = _wallet(model)
 	provider._settle(terminal)
+	check(_wallet(model) == wallet, "duplicate leaves wallet unchanged")
 	check(model.state.five_class == balances, "duplicate terminal frame cannot pay twice")
 	check(provider._repeat_clock > 0.0, "auto countdown")
 	provider.tick(5.1)
 	check(provider.run.active() and provider.stage_index == 1, "first clear advances")
+	wallet = _wallet(model)
 	provider.run._play._status = "error"
 	provider.run._play._append_error("injected playback fault")
 	provider.tick(0.05)
 	check(not provider.run.active() and not provider.run.finished() and provider._repeat_clock <= 0.0, "stop failed session")
 	check(not model.expedition_cleared(Expedition.stage_id_at(1)), "no reward or legacy retry on failure")
+	check(_wallet(model) == wallet, "playback fault leaves wallet unchanged")
 	provider.request_deploy()
 	check(provider._deploying, "team released")
 	provider.cancel_deployment()
@@ -1023,6 +1085,48 @@ func _hero_kits() -> void:
 			check(casts.has(id + "ult") and units[id].energy == 0, "ult " + kits.profiles[id].id)
 		check(not kits.hits.any(func(hit): return hit.source_id == "p2"), "support only")
 		check(sim.start_wave(setup, 0).is_empty() and sim.class_combat.now == 0 and sim.class_combat.delayed.is_empty(), "kit reset")
+
+
+func _rogue_weapon_hits() -> void:
+	for mode in ["counter", "timeout", "blocked", "direct"]:
+		var id := "rogue" if mode == "direct" else "rogue5"
+		var state := Setup.Five.fresh()
+		var member := Setup.Five.member(id, 85)
+		var dev := Setup.Five.development(85)
+		dev.tech = 5
+		dev.items.weapon = Setup.Five.new_item(state.five_class, "weapon", 1, 0, "rogue")
+		state.five_class.members[id] = dev
+		member.five = Setup.Five.profile(member, state.five_class)
+		var cells := Expedition.resolve_placements(Expedition.map_of(0), [id], [member], state.slots)
+		var setup := Setup.build(0, [id], [member], 7, cells, state.slots, {})
+		var sim := Sim.new()
+		check(sim.start_wave(setup, 0).is_empty(), "rogue weapon wave " + mode)
+		var kits = sim.class_combat
+		var units := sim._units_by_id
+		var hero: Dictionary = units.p0
+		units.e00.position = hero.position + Vector2(0.7, 0)
+		units.e01.position = hero.position + Vector2(1.6, 0)
+		for enemy in [units.e00, units.e01]:
+			enemy.max_hp = 10000.0
+			enemy.hp = 10000.0
+			enemy.armor = 0.0
+		kits.actors.p0.skill_at = 0
+		kits.tick_skills()
+		if mode != "direct":
+			check(kits.hits.is_empty(), "stance alone cannot cleave " + mode)
+			if mode == "counter":
+				kits.strike(units.e01, hero, 10, "melee")
+				sim._flush_skills(0)
+			else:
+				if mode == "blocked": kits.shield(units.e00, units.e00, 5000.0, 4, "tech")
+				for tick in 120: kits.before_skills()
+		sim._flush_skills(120)
+		var neighbor: Dictionary = units.e00 if mode == "counter" else units.e01
+		var expected: float = 0.0 if mode == "blocked" else hero.damage * 0.42
+		check(is_equal_approx(10000.0 - neighbor.hp, expected), "single cleave at resolved target " + mode)
+		if mode == "counter":
+			for tick in 120: kits.before_skills()
+			check(kits.hits.is_empty(), "consumed counter cannot cleave again at timeout")
 
 
 func _gear_recovery() -> void:

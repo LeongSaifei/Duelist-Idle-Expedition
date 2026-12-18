@@ -146,15 +146,19 @@ const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd
 const CampNpcOverlays = preload("res://scripts/views/camp/neighbors/camp_npc_overlays.gd")
 var npc_overlays: CampNpcOverlays
 var _project_domains := Callable()
+var _settlement_pending := false
 var _visual_catalog: Array = []
 
 func bind_snapshot_source(source: Callable) -> void:
 	_project_domains = source
 
 
+func refresh_battle_settlement() -> bool:
+	return PagePresenter.refresh_battle_settlement(self)
+
+
 func refresh_model_projection() -> void:
-	var projection: Dictionary = PagePresenter.shell_projection(self)
-	render_model_snapshot(projection.snapshot, projection.revisions)
+	PagePresenter.refresh_shell(self)
 
 
 func render(snapshot: Dictionary) -> void:
@@ -163,6 +167,7 @@ func render(snapshot: Dictionary) -> void:
 
 ## The controller hands off the already detached model snapshot.
 func render_model_snapshot(snapshot: Dictionary, domain_rev: Dictionary) -> void:
+	_settlement_pending = false
 	_domain_rev = domain_rev
 	presentation = snapshot
 	if _visual_catalog != presentation.catalog:
@@ -196,16 +201,7 @@ func render_model_snapshot(snapshot: Dictionary, domain_rev: Dictionary) -> void
 	_refresh()
 
 func update_progress(progress: Dictionary) -> void:
-	if progress.has("smelt_progress") and active_page == "forge" and pages.has("forge"):
-		var table: Control = pages.forge.smelt_table
-		if table != null and table.is_visible_in_tree():
-			table.update_smelt_progress(progress.smelt_left, progress.smelt_progress)
-	camp_progress = progress.duplicate(true)
-	_sync_dock_progress()
-	if window_mode.compact:
-		_update_floating()
-	if refs.has("camp_progress") and management_window.visible and active_page == "camp":
-		pages.camp.update_progress(camp_progress)
+	PagePresenter.update_progress(self, progress)
 
 func _sync_dock_progress() -> void:
 	if camp_dock == null:
@@ -1576,7 +1572,10 @@ func _navigate(key: String, initial_volume := "", linked := false) -> void:
 		_roster_drawer_pinned = false
 	if key == "roster" and page_changed and not _roster_drawer_pinned and refs.has("roster_browser") and refs.roster_browser.has_method("set_drawer_open"):
 		refs.roster_browser.set_drawer_open(false, false)
-	_refresh()
+	if _settlement_pending and _project_domains.is_valid():
+		refresh_model_projection()
+	else:
+		_refresh()
 	if not management_window.visible:
 		_present_page(key)
 	var registry := _services().pages
@@ -1752,6 +1751,8 @@ func reset_session() -> void:
 
 
 func tick_display(delta: float) -> void:
+	if _settlement_pending and _project_domains.is_valid() and (not management_window.visible or active_page != "expedition" or not expedition.battle_running):
+		refresh_model_projection()
 	character_library.poll_prewarm()
 	window_mode.tick(delta)
 	if camp_dock != null:
