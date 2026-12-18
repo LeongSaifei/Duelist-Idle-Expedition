@@ -229,9 +229,12 @@ func set_motion_enabled(enabled: bool) -> void:
 
 
 func set_environment(new_daylight: Vector3, new_env := {}) -> void:
+	# present() independently refreshes the cast when progression changes.
+	if daylight == new_daylight and env_context == new_env and not actors.is_empty():
+		return
 	daylight = new_daylight
 	if not new_env.is_empty():
-		env_context = new_env.duplicate()
+		env_context = new_env.duplicate(true)
 	_rebuild_cast_if_needed()
 	_sync_actor_states()
 	if quick_menu != null and quick_menu.is_open:

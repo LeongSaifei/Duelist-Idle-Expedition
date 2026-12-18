@@ -849,7 +849,7 @@ func set_offline_reward(reward: Dictionary) -> void:
 	_refresh_ledger_popover()
 
 
-func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, new_wind := 0.0, new_minute := -1.0, new_weather_id := -1, new_rain := -1.0, new_snow := -1.0, new_snow_depth := -1.0, new_wetness := -1.0, new_storm := Vector3(-1, -1, -1), new_moon_phase := -1.0, new_phenomena := Vector4(-1, -1, -1, -1), new_celestial := Vector4(-9, -9, -9, -9), new_frost := -1.0) -> void:
+func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, new_wind := 0.0, new_minute := -1.0, new_weather_id := -1, new_rain := -1.0, new_snow := -1.0, new_snow_depth := -1.0, new_wetness := -1.0, new_storm := Vector3(-1, -1, -1), new_moon_phase := -1.0, new_phenomena := Vector4(-1, -1, -1, -1), new_celestial := Vector4(-9, -9, -9, -9), new_frost := -1.0, npc_env: Dictionary = {}) -> void:
 	env_daylight = new_daylight
 	env_season = clampi(new_season, 0, 3)
 	env_mist = clampf(new_mist, 0.0, 2.0)
@@ -877,6 +877,8 @@ func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, ne
 	if new_storm.x >= 0.0:
 		env_storm = new_storm
 	if not is_node_ready():
+		if not npc_env.is_empty():
+			set_npc_env_context(new_daylight, npc_env, env_season)
 		return
 	var lvl := maxi(1, int(art.level)) if art != null else 1
 	if art != null and art.has_method("set_environment"):
@@ -891,11 +893,12 @@ func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, ne
 		shop_panel.set_environment(env_daylight, env_season, env_moon_phase)
 	if backdrop != null:
 		backdrop.set_environment(env_daylight, env_season, env_mist, env_rain, env_snow, env_snow_depth, env_wetness, env_storm, env_wind, env_moon_phase, env_phenomena, env_celestial, env_frost)
-	var occ := env_festival_id if not env_festival_id.is_empty() else env_event_id
-	var wmode := "light_snow" if env_snow > 0.1 else ("rain" if env_rain > 0.1 else "clear")
-	var phase := "late_night" if env_daylight.x >= 0.56 else ("evening" if env_daylight.y >= 0.24 else "day")
-	var v_env := {"weather_mode": wmode, "phase": phase, "minute": env_minute, "occasion": occ}
-	set_npc_env_context(env_daylight, v_env, env_season)
+	if npc_env.is_empty():
+		var wmode := "light_snow" if env_snow > 0.1 else ("rain" if env_rain > 0.1 else "clear")
+		var phase := "late_night" if env_daylight.x >= 0.56 else ("evening" if env_daylight.y >= 0.24 else "day")
+		var occ := env_festival_id if not env_festival_id.is_empty() else env_event_id
+		npc_env = {"weather_mode": wmode, "phase": phase, "minute": env_minute, "occasion": occ}
+	set_npc_env_context(env_daylight, npc_env, env_season)
 
 
 func set_npc_env_context(new_daylight: Vector3, env: Dictionary, new_season := -1) -> void:
@@ -1845,6 +1848,5 @@ func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:
 	update_progress(context.get("camp_progress", {}))
 
 func apply_environment_context(env: Dictionary) -> void:
-	set_environment(env.daylight, int(env.season), float(env.sky_z), float(env.wind), float(env.minute), int(env.weather), float(env.rain_rate), float(env.snow_rate), float(env.snow_depth), float(env.wetness), env.storm, float(env.moon_phase), env.phenomena_vec, env.celestial_vec, float(env.frost))
-	if not env.npc_env.is_empty(): set_npc_env_context(env.daylight, env.npc_env, int(env.season))
+	set_environment(env.daylight, int(env.season), float(env.sky_z), float(env.wind), float(env.minute), int(env.weather), float(env.rain_rate), float(env.snow_rate), float(env.snow_depth), float(env.wetness), env.storm, float(env.moon_phase), env.phenomena_vec, env.celestial_vec, float(env.frost), env.npc_env)
 	set_occasion(String(env.festival_id), String(env.event_id), String(env.term_decor))

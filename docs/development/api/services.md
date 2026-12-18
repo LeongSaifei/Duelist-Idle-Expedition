@@ -6,7 +6,7 @@
 本页由 `tools/api_doc_extractor.py` 从 `scripts/services/*.gd` 自动抽取生成，严禁手工编辑生成区块。运行 `python3 tools/sync_docs_generated.py` 同步最新签名。
 
 <!-- GENERATED:BEGIN:api_services -->
-> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **16** 份模块、**8** 个信号、**159** 个公开方法）；严禁手工修改生成区。
+> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **16** 份模块、**8** 个信号、**163** 个公开方法）；严禁手工修改生成区。
 
 跨系统基础设施均通过 `AppServices.of(self)` 获取，严禁 Autoload。持久化细分校验器（`scripts/services/save_validation/`，13 份）与版本迁移链（`scripts/services/save_migrations/`，4 份）由 `SaveStore` / `SaveSchema` 统一调度。
 
@@ -258,6 +258,9 @@
 
 | 公开方法签名 | 说明 |
 | --- | --- |
+| `func autosave_writer() -> RefCounted` | — |
+| `func write_autosave(snapshot: Dictionary, records: Array = []) -> void` | — |
+| `func accept_autosave(writer: RefCounted) -> Error` | Called on the main thread only after the worker has finished. |
 | `func replace_with_backup(previous: Dictionary, initial: Dictionary, progression := false) -> Error` | — |
 | `func restore_latest() -> Dictionary` | 恢复最近一次"重置前"的备份。恢复本身也可回退：write() 会先把当前主存档复制成 .bak， 所以"重置 → 恢复 → 又想回到重置后的状态"这条路没有断。 |
 | `func latest_reset_backup_info() -> Dictionary` | 返回最近一次重置/导入前备份的元信息（路径与 unix 秒级时间戳），供档案页展示。 |
@@ -278,6 +281,7 @@
 | --- | --- |
 | `func submit(work: Callable, on_done: Callable = Callable(), description := "", high_priority := false) -> int` | — |
 | `func cancel(task_id: int) -> void` | — |
+| `func is_running(task_id: int) -> bool` | Completed tasks may already have been collected by stats() or submit(). |
 | `func wait(task_id: int) -> Variant` | — |
 | `func pending_count() -> int` | — |
 | `func stats() -> Dictionary` | — |

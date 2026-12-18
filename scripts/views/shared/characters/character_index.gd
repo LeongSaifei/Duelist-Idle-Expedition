@@ -61,10 +61,10 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 	_resize_cards()
 	return card
 
-func prepare_card(library: RefCounted, id: String, _include_covered_preview := false) -> void:
+func prepare_card(library: RefCounted, id: String, _include_covered_preview := false, still := false) -> void:
 	var card = cards[id]
-	if card.preview.visual_id.is_empty():
-		card.preview.set_visual(library, id)
+	const Actor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
+	card.preview.set_visual(library, id, Actor.VisualMode.STILL if still else Actor.VisualMode.ALL_ACTIONS)
 	card.set_motion_enabled(motion_enabled)
 
 func visible_ids() -> Array:

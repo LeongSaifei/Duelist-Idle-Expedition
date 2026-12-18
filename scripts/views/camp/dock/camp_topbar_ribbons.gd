@@ -448,12 +448,14 @@ func update_material_row(key: String, compact_text: String, amount: int) -> void
 	var row: Dictionary = materials_rows[key]
 	var amt_l: Label = row.amount
 	var ico: TextureRect = row.icon
-	UI.set_copy(amt_l, compact_text)
+	if amt_l.text != compact_text:
+		UI.set_copy(amt_l, compact_text)
 	row.button.accessibility_name = "%s，%s" % [Glossary.resource_name(key), compact_text]
 	var ink_alpha := 1.0 if amount > 0 else 0.78
 	var icon_alpha := 1.0 if amount > 0 else 0.74
 	var ink_c := Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, ink_alpha)
-	UI.set_ink(amt_l, ink_c)
+	if not amt_l.has_theme_color_override(&"font_color") or amt_l.get_theme_color(&"font_color") != ink_c:
+		UI.set_ink(amt_l, ink_c)
 	ico.modulate = Color(1.0, 1.0, 1.0, icon_alpha)
 
 

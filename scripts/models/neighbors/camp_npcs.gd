@@ -498,9 +498,9 @@ static func current_schedule_for(id: String, env := {}, daylight := Vector3.ZERO
 	if routine.is_empty():
 		return {"slot": "midday", "venue": home_venue_of(id), "venue_label": venue_label(home_venue_of(id)), "activity": GameText.npc_interactions("camp_npcs.current_schedule_for.activity"), "sleeping": is_sleeping(id, env, daylight)}
 	var slot := time_slot_for(env, daylight)
-	var stop: Dictionary = routine.get(slot, routine.get("midday", {"venue": home_venue_of(id), "activity": GameText.npc_interactions("camp_npcs.current_schedule_for.activity")}))
-	var v_id := String(stop.get("venue", home_venue_of(id)))
-	var act := String(stop.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
+	var stop: Dictionary = routine[slot] if routine.has(slot) else routine.get("midday", {})
+	var v_id := String(stop.venue) if stop.has("venue") else home_venue_of(id)
+	var act := String(stop.activity) if stop.has("activity") else GameText.npc_interactions("camp_npcs.current_schedule_for.activity")
 	var asleep := is_sleeping(id, env, daylight)
 	if asleep:
 		act = GameText.npc_interactions("camp_npcs.current_schedule_for.act")

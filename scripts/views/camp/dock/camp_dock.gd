@@ -1112,10 +1112,12 @@ func present_resources(snapshot: Dictionary) -> void:
 		var amount := int(amounts[key])
 		var is_base := BASE_RESOURCES.has(key)
 		var label: Label = refs[key]
-		UI.set_copy(label, compact_amount(amount))
+		var caption := compact_amount(amount)
 		if key == "metals":
-			label.text += "/" + compact_amount(mat_cap)
+			caption += "/" + compact_amount(mat_cap)
 			_materials_mithril_full = mat_cap > 0 and amount >= mat_cap
+		if label.text != caption:
+			UI.set_copy(label, caption)
 		if is_base:
 			label.visible = amount > 0
 			refs[key + "_icon"].visible = amount > 0
