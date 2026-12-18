@@ -162,8 +162,8 @@ func _build_ui() -> void:
 
 	# Carved Wooden Drawer Divider Tabs tucked directly into the chest's top lip
 	var tab_margin := MarginContainer.new()
-	tab_margin.add_theme_constant_override("margin_left", 14)
-	tab_margin.add_theme_constant_override("margin_right", 14)
+	tab_margin.add_theme_constant_override("margin_left", 10)
+	tab_margin.add_theme_constant_override("margin_right", 10)
 	chest_col.add_child(tab_margin)
 
 	var cat_row := HBoxContainer.new()
@@ -379,10 +379,11 @@ func _build_ui() -> void:
 	reply_slip = BagDeskChrome.RegiftReplySlip.new()
 	reply_slip.motion_enabled = motion_enabled
 	reply_slip.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	reply_slip.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	reply_slip.offset_left = 10
 	reply_slip.offset_right = -10
-	reply_slip.offset_top = -76
-	reply_slip.offset_bottom = -28
+	reply_slip.offset_top = -36
+	reply_slip.offset_bottom = -36
 	slip_wrap.add_child(reply_slip)
 
 	# 4. Bottom Desk Prop Row (Hanko Seal + On-demand Wooden Pass + Drawstring Coin Pouch + Shop Bell)
@@ -463,12 +464,7 @@ func _build_tokonoma_rack(parent: Control) -> void:
 		stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_24"))
 		bag_action_requested.emit("bag_display_curio", cid))
 	curio_display_bar.curio_place_requested.connect(func(slot_idx: int):
-		var cur_sel := _find_selected()
-		if not cur_sel.is_empty() and String(cur_sel.get("category", "")) == "curios" and not bool(cur_sel.get("displayed", false)):
-			sound_requested.emit("porcelain_tap")
-			ritual_fx.play_ritual("curio", _to_local(curio_display_bar.slot_global_center(slot_idx)))
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
-			bag_action_requested.emit("bag_display_curio", String(cur_sel.id)))
+		_try_display_curio(_find_selected(), slot_idx))
 	curio_display_bar.curio_hovered.connect(func(gpos: Vector2):
 		if ritual_fx != null:
 			ritual_fx.play_ritual("sparkle", _to_local(gpos)))
@@ -486,10 +482,9 @@ func _build_keepsake_silk_rack(parent: Control) -> void:
 	keepsake_bonus_lbl = keepsake_equip_bar.keepsake_bonus_lbl
 	keepsake_equip_bar.keepsake_focused.connect(func(kid: String):
 		sound_requested.emit("silk_rustle")
-		selected_key = "keepsake:" + kid
+		selected_key = "ks:" + kid
 		_sell_armed_key = ""
-		if flip_slip != null:
-			flip_slip.reset_to_front()
+		_reset_slip_overlays()
 		_rebuild_grid()
 		_rebuild_detail())
 	keepsake_equip_bar.keepsake_remove_requested.connect(func(kid: String):
@@ -613,11 +608,15 @@ func reset_session() -> void:
 	_neighbors_expanded = false
 	sort_mode = 0
 	_sell_timer = 0.0
+	_reset_slip_overlays()
+	_sync_motion_process()
+
+
+func _reset_slip_overlays() -> void:
 	if flip_slip != null:
 		flip_slip.reset_to_front()
 	if reply_slip != null:
 		reply_slip.dismiss()
-	_sync_motion_process()
 
 
 func finish_session_reset(snapshot: Dictionary) -> void:
@@ -682,10 +681,7 @@ func select_item_by_id(item_id: String, category := "") -> void:
 	_clear_dups_armed_cat = ""
 	_neighbors_expanded = false
 	_use_batch = 1
-	if flip_slip != null:
-		flip_slip.reset_to_front()
-	if reply_slip != null:
-		reply_slip.dismiss()
+	_reset_slip_overlays()
 	_refresh_categories()
 	_rebuild_grid()
 	_rebuild_detail()
@@ -741,10 +737,7 @@ func _select_category(cat_id: String, slide_dir := 0) -> void:
 	_clear_dups_armed_cat = ""
 	_neighbors_expanded = false
 	_use_batch = 1
-	if flip_slip != null:
-		flip_slip.reset_to_front()
-	if reply_slip != null:
-		reply_slip.dismiss()
+	_reset_slip_overlays()
 	sound_requested.emit("drawer_open")
 	_refresh_categories()
 	_rebuild_grid()
@@ -813,8 +806,24 @@ func _material_sound_for(slot: Dictionary) -> String:
 	return BagDeskChrome.material_sound_for(slot)
 
 
+func _is_displayable_curio(slot: Dictionary) -> bool:
+	return String(slot.get("kind", "")) == "item" and (bool(slot.get("can_display", false)) or String(slot.get("category", "")) == "curios" or GameCatalogView.bag_is_curio_id(String(slot.get("id", ""))))
+
+
+func _try_display_curio(slot: Dictionary, slot_idx: int) -> void:
+	if not _is_displayable_curio(slot) or bool(slot.get("displayed", false)):
+		return
+	var disp_ids: Array = _bag.get("displayed_curios", [])
+	if disp_ids.size() >= int(_bag.get("curio_max_displayed", 3)):
+		return
+	sound_requested.emit("porcelain_tap")
+	ritual_fx.play_ritual("curio", _to_local(curio_display_bar.slot_global_center(slot_idx)))
+	stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
+	bag_action_requested.emit("bag_display_curio", String(slot.id))
+
+
 func _is_drag_curio() -> bool:
-	return String(_drag_slot.get("kind", "")) == "item" and (String(_drag_slot.get("category", "")) == "curios" or GameCatalogView.bag_is_curio_id(String(_drag_slot.get("id", ""))))
+	return _is_displayable_curio(_drag_slot)
 
 
 func _begin_drag(slot: Dictionary, local_pos: Vector2) -> void:
@@ -899,15 +908,8 @@ func _finish_drag(local_pos: Vector2) -> void:
 		return
 
 	# 2. Curio or displayable trinket dropped onto Miniature Tokonoma Alcove -> display in Tokonoma!
-	if kind == "item" and (String(slot.get("category", "")) == "curios" or GameCatalogView.bag_is_curio_id(iid)) and curio_display_bar != null and curio_display_bar.visible and curio_display_bar.get_global_rect().has_point(gp):
-		if not bool(slot.get("displayed", false)):
-			var disp_ids: Array = _bag.get("displayed_curios", [])
-			var max_disp := int(_bag.get("curio_max_displayed", 3))
-			if disp_ids.size() < max_disp:
-				sound_requested.emit("porcelain_tap")
-				ritual_fx.play_ritual("curio", _to_local(curio_display_bar.slot_global_center(disp_ids.size())))
-				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
-				bag_action_requested.emit("bag_display_curio", iid)
+	if _is_displayable_curio(slot) and curio_display_bar != null and curio_display_bar.visible and curio_display_bar.get_global_rect().has_point(gp):
+		_try_display_curio(slot, (_bag.get("displayed_curios", []) as Array).size())
 		return
 
 	# 3. Keepsake dropped onto Woven Obi Silk Cord -> tie & equip!
@@ -1146,10 +1148,7 @@ func _rebuild_grid() -> void:
 				_clear_dups_armed_cat = ""
 				_neighbors_expanded = false
 				_use_batch = 1
-				if flip_slip != null:
-					flip_slip.reset_to_front()
-				if reply_slip != null:
-					reply_slip.dismiss()
+				_reset_slip_overlays()
 				sound_requested.emit(_material_sound_for(slot_copy))
 				_rebuild_grid()
 				_rebuild_detail())
@@ -1302,7 +1301,7 @@ func _update_clear_dups_btn() -> void:
 		return
 	var armed := (_clear_dups_armed_cat == active_category)
 	BagDeskChrome.style_clear_dups_tag(clear_dups_btn, armed)
-	UI.set_copy(clear_dups_btn, (GameText.shop_bag_ui("bag_page.desk.clear_dups_confirm_fmt") % ResourceText.compact_amount(int(info.gold))) if armed else (GameText.shop_bag_ui("bag_page.desk.clear_dups_fmt") % cnt))
+	UI.set_copy(clear_dups_btn, BagSlotControls.clear_dups_label(active_category, armed, cnt, int(info.gold)))
 
 
 func _on_clear_dups_pressed() -> void:
@@ -1334,7 +1333,7 @@ func _set_seal(label: String, enabled: bool, cb: Callable, tone := "vermilion") 
 func _rule() -> ColorRect:
 	var r := ColorRect.new(); r.custom_minimum_size = Vector2(0, 1); r.color = Color(0.56, 0.45, 0.31, 0.22); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; return r
 
-func snapshot_domains() -> Array[String]: return ["common", "roster", "bag", "neighbors"]
+func snapshot_domains() -> Array[String]: return ["common", "roster", "bag", "neighbors", "hub"]
 func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void: render(snapshot)
 
 

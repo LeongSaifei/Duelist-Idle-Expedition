@@ -58,7 +58,10 @@ func quick_deploy_bench_hero(_hero_id: String) -> Dictionary:
 func reset_deployment() -> void:
 	pass
 
-func confirm_deployment() -> void:
+func confirm_deployment() -> Dictionary:
+	return {"ok": false, "reason": ""}
+
+func sync_deployment_party() -> void:
 	pass
 
 func cancel_deployment() -> void:

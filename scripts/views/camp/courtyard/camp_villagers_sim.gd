@@ -53,9 +53,9 @@ static func sync_npc_status_from_snapshot(host: Control, snapshot: Dictionary) -
 		var info: Dictionary = by_id[nid]
 		if not bool(info.get("unlocked", false)):
 			continue
-		if bool(info.get("favor_available", false)) and not bool(info.get("favor_done_today", false)):
+		if bool(info.get("favor_pending", false)):
 			favor_ids.append(String(nid))
-		if int(info.get("level", 0)) >= 3:
+		if int(info.get("bond_level", 0)) >= 3:
 			close_ids.append(String(nid))
 		if not bool(info.get("greeted_today", false)):
 			ungreet_ids.append(String(nid))

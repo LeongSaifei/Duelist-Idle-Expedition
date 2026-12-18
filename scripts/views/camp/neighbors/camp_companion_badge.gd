@@ -5,6 +5,7 @@ extends Control
 ## Silent at rest; triggers restrained smoky-ink highlight whispers on rare fish, victory, weather shift, or late night.
 
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 
@@ -51,13 +52,33 @@ func _ready() -> void:
 		_hovered = false
 		hover_exited.emit()
 		queue_redraw())
-	set_process(true)
+	set_meta("camp_fx_motion", true)
+	MotionGuard.bind(self, _sync_process)
+
+
+func _needs_process() -> bool:
+	return has_companion() and (motion_enabled or _react_timer > 0.0 or not _whisper_text.is_empty() or not _hearts.is_empty())
+
+
+func _sync_process() -> void:
+	MotionGuard.sync(self, _needs_process())
+
+
+func set_motion_enabled(enabled: bool) -> void:
+	motion_enabled = enabled
+	if not enabled:
+		_blink_open = true
+		_hearts.clear()
+	_sync_process()
+	queue_redraw()
 
 
 func apply_state(info: Dictionary) -> void:
 	var next_id := String(info.get("npc_id", ""))
 	if next_id != npc_id:
 		_whisper_text = ""
+		_whisper_life = 0.0
+		_react_timer = 0.0
 		_hearts.clear()
 	npc_id = next_id
 	npc_name = String(info.get("npc_name", ""))
@@ -67,6 +88,7 @@ func apply_state(info: Dictionary) -> void:
 	has_gift_fish = bool(info.get("has_gift_fish", false))
 	best_fish_id = String(info.get("best_fish_id", ""))
 	accessibility_name = ("%s %s" % [GameText.camp_ui("camp_companion.ribbon.visit"), npc_name]).strip_edges()
+	_sync_process()
 	queue_redraw()
 
 
@@ -91,12 +113,14 @@ func show_whisper(text: String, heart := false, duration := 3.4) -> void:
 	_whisper_dur = maxf(1.5, duration)
 	if heart:
 		trigger_reaction()
+	_sync_process()
 	queue_redraw()
 
 
 func trigger_reaction() -> void:
 	_react_timer = 1.25
 	if not motion_enabled:
+		_sync_process()
 		queue_redraw()
 		return
 	for i in 3:
@@ -107,6 +131,7 @@ func trigger_reaction() -> void:
 			"life": 0.0,
 			"max_life": 0.95 + float(i) * 0.14,
 		})
+	_sync_process()
 	queue_redraw()
 
 
@@ -137,10 +162,12 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not visible or not has_companion():
+	if not MotionGuard.visible(self) or not _needs_process():
+		set_process(false)
 		return
 	var dt := minf(delta, 0.05)
-	_elapsed += dt
+	if motion_enabled:
+		_elapsed += dt
 	var dirty := false
 	if motion_enabled:
 		_blink_timer -= dt
@@ -168,6 +195,8 @@ func _process(delta: float) -> void:
 		dirty = true
 	if dirty:
 		queue_redraw()
+	if not _needs_process():
+		set_process(false)
 
 
 func _draw() -> void:

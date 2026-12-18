@@ -83,8 +83,10 @@ var _focus_ring_fn: Callable
 var _hairline_fn: Callable
 var forage_strip_btn: Button
 var forage_detail_box: PanelContainer
+var forage_detail_scroll: ScrollContainer
 var forage_detail_label: Label
 var _forage_snapshot: Dictionary = {}
+var _left_page_rect: Rect2 = Rect2()
 
 
 func set_forage_snapshot(snap: Dictionary) -> void:
@@ -289,18 +291,37 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	forage_strip_btn.pressed.connect(func():
 		if is_instance_valid(forage_detail_box):
 			forage_detail_box.visible = not forage_detail_box.visible
+			if forage_detail_box.visible:
+				_layout_forage_detail()
 			sound_requested.emit("paper"))
 	left_page.add_child(forage_strip_btn)
 
 	forage_detail_box = PanelContainer.new()
 	forage_detail_box.name = "ForageJournalDetail"
+	forage_detail_box.z_index = 6
+	forage_detail_box.clip_contents = true
+	var forage_box := UI.make_box(Color("faf3e4"), Color.TRANSPARENT, 6, 0, 10.0, 8.0)
+	forage_box.shadow_size = 6
+	forage_box.shadow_color = Color(0.16, 0.11, 0.06, 0.16)
+	forage_box.shadow_offset = Vector2(0, 2)
+	UI.set_panel_style(forage_detail_box, forage_box)
 	forage_detail_box.hide()
+	forage_detail_scroll = ScrollContainer.new()
+	forage_detail_scroll.name = "ForageJournalScroll"
+	forage_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	forage_detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	forage_detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	forage_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	forage_detail_box.add_child(forage_detail_scroll)
 	forage_detail_label = Label.new()
 	forage_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	forage_detail_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Typography.apply(forage_detail_label, &"caption", 11)
-	forage_detail_label.modulate = Color("6f5d49")
-	forage_detail_box.add_child(forage_detail_label)
-	left_page.add_child(forage_detail_box)
+	UI.set_ink(forage_detail_label, Color("5f4e3c"))
+	forage_detail_scroll.add_child(forage_detail_label)
+	add_child(forage_detail_box)
+	if not _forage_snapshot.is_empty():
+		set_forage_snapshot(_forage_snapshot)
 
 	right_host = Control.new()
 	right_host.name = "AlmanacRightHost"
@@ -436,12 +457,30 @@ func bind_whisper(show_fn: Callable, hide_fn: Callable) -> void:
 
 
 func layout_pages(lp: Rect2, rp: Rect2) -> void:
+	_left_page_rect = lp
 	if left_page != null:
 		left_page.position = lp.position
 		left_page.size = lp.size
 	if right_host != null:
 		right_host.position = rp.position
 		right_host.size = rp.size
+	_layout_forage_detail()
+
+
+func _layout_forage_detail() -> void:
+	if not is_instance_valid(forage_detail_box):
+		return
+	var lp := _left_page_rect
+	if lp.size.x <= 1.0 and left_page != null:
+		lp = Rect2(left_page.position, left_page.size)
+	if lp.size.x < 40.0 or lp.size.y < 60.0:
+		return
+	var strip_h := maxf(24.0, forage_strip_btn.size.y if is_instance_valid(forage_strip_btn) else 24.0)
+	var box_h := clampf(floorf(lp.size.y * 0.36), 112.0, 176.0)
+	var box_y := maxf(lp.position.y + 8.0, lp.end.y - strip_h - box_h - 6.0)
+	forage_detail_box.position = Vector2(lp.position.x, box_y)
+	forage_detail_box.size = Vector2(lp.size.x, box_h)
+	move_child(forage_detail_box, get_child_count() - 1)
 
 
 func get_right_page() -> Control:
@@ -474,6 +513,11 @@ func play_hanko_stamp(animated := true) -> void:
 
 
 func tuck_margin_slip(emit_audio := false) -> bool:
+	if is_instance_valid(forage_detail_box) and forage_detail_box.visible:
+		forage_detail_box.hide()
+		if emit_audio:
+			sound_requested.emit("paper")
+		return true
 	if margin_slip != null and margin_slip.is_open:
 		margin_slip.set_open(false, emit_audio)
 		return true
@@ -601,6 +645,8 @@ func select_category(cat_id: String, emit_cue := true) -> void:
 	var next_idx := GameCatalogView.ALMANAC_CATEGORY_ORDER.find(target)
 	active_category = target
 	active_entry_key = ""
+	if is_instance_valid(forage_detail_box):
+		forage_detail_box.hide()
 	tuck_margin_slip()
 	if emit_cue:
 		sound_requested.emit(CodexContract.SOUND_INK_BRUSH)

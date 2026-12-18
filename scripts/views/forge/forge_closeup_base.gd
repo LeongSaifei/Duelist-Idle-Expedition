@@ -100,7 +100,7 @@ static func prep_hit_button(btn: Button) -> void:
 
 static func make_focus_slip_panel(dark := true) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var st := UI.flat_box({
 		"bg_color": Color("1e130ce0") if dark else Color("f6eedcf0"),
 		"corner_radius": 3,
@@ -132,6 +132,7 @@ static func fill_cost_row(row: HBoxContainer, costs: Dictionary, stock: Dictiona
 		row.add_child(cost)
 		cost.add_theme_font_size_override("normal_font_size", 12)
 		cost.set_costs({id: costs[id]}, stock, COST_SHORTAGE_COLOR if dark else COST_SHORTAGE_INK, amount_first)
+		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE if cost.tooltip_text.is_empty() else Control.MOUSE_FILTER_PASS
 	row.visible = row.get_child_count() > 0
 
 

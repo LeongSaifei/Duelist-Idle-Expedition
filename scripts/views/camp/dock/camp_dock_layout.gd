@@ -160,22 +160,133 @@ static func show_expedition_pulse(host: Control, text: String) -> void:
 static func sync_zen_chrome(host: Control) -> void:
 	var zen: bool = bool(host.zen_mode)
 	var ribbon_open: bool = is_instance_valid(host._topbar_ribbons) and host._topbar_ribbons.is_any_open()
-	var top_alpha: float = 0.0 if (zen and not bool(host._zen_top_reveal) and not ribbon_open) else 1.0
+	var top_hidden: bool = zen and not bool(host._zen_top_reveal) and not ribbon_open
+	var top_alpha: float = 0.0 if top_hidden else 1.0
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		if host.nav.has(key) and is_instance_valid(host.nav[key]):
 			host.nav[key].hover_only_plaque = zen
-	var top_nodes: Array = [host.refs.get("camp_shortcut"), host.nav.get("almanac"), host.nav.get("bag"), host.nav.get("codex"), host.nav.get("expedition"), host.companion_badge, host.refs.get("gold"), host.refs.get("gold_icon"), host.refs.get("wood"), host.refs.get("wood_icon")]
-	for ctrl in top_nodes:
+	var interactive_top: Array = [host.refs.get("camp_shortcut"), host.nav.get("almanac"), host.nav.get("bag"), host.nav.get("codex"), host.nav.get("expedition"), host.companion_badge]
+	for ctrl in interactive_top:
 		if ctrl is Control and is_instance_valid(ctrl):
 			(ctrl as Control).modulate.a = top_alpha
-	var util_alpha: float = 0.26 if (zen and not bool(host._zen_top_reveal) and not ribbon_open) else 0.90
-	for uctrl in [host.refs.get("compact_dock"), host._system_menu_btn]:
-		if uctrl is Control and is_instance_valid(uctrl):
-			(uctrl as Control).modulate.a = util_alpha
+			(ctrl as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE if top_hidden else Control.MOUSE_FILTER_STOP
+	if is_instance_valid(host._occasion_pill):
+		host._occasion_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE if top_hidden else (Control.MOUSE_FILTER_STOP if bool(host._ritual_ready) else Control.MOUSE_FILTER_IGNORE)
+	for ctrl in [host.refs.get("gold"), host.refs.get("gold_icon"), host.refs.get("wood"), host.refs.get("wood_icon")]:
+		if ctrl is Control and is_instance_valid(ctrl):
+			(ctrl as Control).modulate.a = top_alpha
 	if host.has_node("CampBadge"):
 		(host.get_node("CampBadge") as Control).modulate.a = top_alpha
+	if host.has_method("_sync_utility_visibility"):
+		host._sync_utility_visibility(true)
 	if is_instance_valid(host.sky_chrome_layer):
 		host.sky_chrome_layer.queue_redraw()
+
+
+static func is_any_topbar_control_hovered(host: Control) -> bool:
+	for ctrl in [host.refs.get("camp_shortcut"), host.nav.get("almanac"), host.nav.get("bag"), host.nav.get("codex"), host.nav.get("expedition"), host.refs.get("compact_dock"), host._system_menu_btn]:
+		if ctrl is Control and is_instance_valid(ctrl) and (ctrl as Control).is_hovered():
+			return true
+	return is_instance_valid(host.companion_badge) and bool(host.companion_badge.get("_hovered"))
+
+
+static func has_foreground_hotspot_at(host: Control, local_pos: Vector2) -> bool:
+	if local_pos.y < float(host.TOP):
+		return false
+	if is_instance_valid(host.forage_layer) and host.forage_layer.has_method("has_hotspot_at") and bool(host.forage_layer.has_hotspot_at(local_pos - host.forage_layer.position)):
+		return true
+	if is_instance_valid(host.villagers):
+		var v_pos: Vector2 = local_pos - host.villagers.position
+		if not String(host.villagers.pick_npc_at(v_pos)).is_empty():
+			return true
+		for c_raw: Variant in host.villagers.commuters:
+			if c_raw is Dictionary:
+				var c: Dictionary = c_raw
+				if String(c.get("state", "inside")) == "inside" or float(c.get("alpha", 0.0)) < 0.5:
+					continue
+				if Vector2(float(c.x), float(c.y) - 5.0).distance_to(v_pos) < 14.0:
+					return true
+	return false
+
+
+static func clear_zen_reveal(host: Control, respect_hover := false) -> void:
+	if not bool(host._zen_top_reveal):
+		return
+	if respect_hover and is_any_topbar_control_hovered(host):
+		return
+	host._zen_top_reveal = false
+	if bool(host.zen_mode):
+		sync_zen_chrome(host)
+
+
+static func is_zen_utility_dim(host: Control) -> bool:
+	var pop_open: bool = is_instance_valid(host._system_popup) and host._system_popup.visible
+	var ribbon_open: bool = is_instance_valid(host._topbar_ribbons) and host._topbar_ribbons.is_any_open()
+	return bool(host.zen_mode) and not bool(host._zen_top_reveal) and not ribbon_open and not pop_open
+
+
+static func sync_utility_visibility(host: Control, instant := false) -> void:
+	var pop_open: bool = is_instance_valid(host._system_popup) and host._system_popup.visible
+	var revealed: bool = bool(host._dock_hovered) or String(host.active_page) == "settings" or pop_open
+	var target: float = 0.26 if is_zen_utility_dim(host) else (1.0 if revealed else 0.88)
+	if host._utility_tween != null:
+		host._utility_tween.kill()
+		host._utility_tween = null
+	if instant or not host.is_inside_tree() or Engine.is_editor_hint():
+		set_utility_alpha(host, target)
+		return
+	host._utility_tween = TweenSlots.restart_tween(host, &"utility_tween")
+	host._utility_tween.tween_method(host._set_utility_alpha, float(host._utility_alpha), target, 0.14 if revealed else 0.20).set_trans(Tween.TRANS_SINE)
+
+
+static func set_utility_alpha(host: Control, value: float) -> void:
+	host._utility_alpha = clampf(value, 0.0, 1.0)
+	var pop_open: bool = is_instance_valid(host._system_popup) and host._system_popup.visible
+	var base_alpha: float = 0.26 if is_zen_utility_dim(host) else float(host._utility_alpha)
+	for btn in [host.refs.get("compact_dock"), host._system_menu_btn]:
+		if is_instance_valid(btn):
+			var bright: bool = btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible()) or (btn == host._system_menu_btn and (String(host.active_page) == "settings" or pop_open))
+			btn.modulate = Color(1.0, 1.0, 1.0, 1.0 if bright else base_alpha)
+	if is_instance_valid(host.sky_chrome_layer):
+		host.sky_chrome_layer.queue_redraw()
+
+
+static func on_facility_mouse_entered(host: Control) -> void:
+	if is_instance_valid(host.villagers):
+		host.villagers.set_hovered_npc("")
+	if is_instance_valid(host.forage_layer) and host.forage_layer.has_method("clear_hover"):
+		host.forage_layer.clear_hover()
+	host._on_dock_hover_changed()
+
+
+static func handle_dock_motion_input(host: Control) -> void:
+	var det := host.get_global_transform_with_canvas().determinant()
+	if is_zero_approx(det):
+		return
+	var local_pos := host.get_local_mouse_position()
+	var in_dock := local_pos.x >= 0.0 and local_pos.x <= host.size.x and local_pos.y >= 0.0 and local_pos.y <= host.size.y
+	if bool(host.zen_mode):
+		var want_reveal := in_dock and local_pos.y < float(host.TOP) + 6.0
+		if bool(host._zen_top_reveal) != want_reveal:
+			host._zen_top_reveal = want_reveal
+			sync_zen_chrome(host)
+	if in_dock and local_pos.y >= float(host.TOP):
+		host.brush_scenery_at(local_pos, false)
+
+
+static func propagate_motion_enabled(host: Control, enabled: bool) -> void:
+	if is_instance_valid(host.building_fx):
+		host.building_fx.set_motion_enabled(enabled)
+	if is_instance_valid(host.tactile_fx):
+		host.tactile_fx.set_motion_enabled(enabled)
+	if is_instance_valid(host.villagers):
+		host.villagers.set_motion_enabled(enabled)
+	if is_instance_valid(host.living_fx):
+		host.living_fx.set_motion_enabled(enabled)
+	if is_instance_valid(host.forage_layer):
+		host.forage_layer.set_motion_enabled(enabled)
+	if is_instance_valid(host.companion_badge):
+		host.companion_badge.set_motion_enabled(enabled)
 
 
 static func _draw_sky_hairline(host: Control, target: CanvasItem, x: float) -> void:
@@ -195,9 +306,9 @@ static func _draw_sky_chrome(host: Control) -> void:
 
 	# 0. Seamless atmospheric sky canopy fade — smoothly deepens from 1 row (36px) to 2 rows (72px) on hover with zero split boxes!
 	var exp_f = host._canopy_expand
-	var veil_top = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.46, 0.24, dark), lerpf(0.60, 0.38, dark), exp_f))
-	var veil_mid = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.20, 0.10, dark), lerpf(0.56, 0.36, dark), exp_f))
-	var veil_row2 = Color(0.04, 0.055, 0.085, lerpf(0.0, lerpf(0.40, 0.24, dark), exp_f))
+	var veil_top = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.46, 0.24, dark), lerpf(0.68, 0.44, dark), exp_f))
+	var veil_mid = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.20, 0.10, dark), lerpf(0.66, 0.42, dark), exp_f))
+	var veil_row2 = Color(0.04, 0.055, 0.085, lerpf(0.0, lerpf(0.58, 0.34, dark), exp_f))
 	var veil_clear := Color(0.04, 0.055, 0.085, 0.0)
 	var y_mid = lerpf(20.0, 28.0, exp_f)
 	var y_row2 = lerpf(36.0, 56.0, exp_f)
@@ -212,6 +323,12 @@ static func _draw_sky_chrome(host: Control) -> void:
 		target.draw_polygon(
 			PackedVector2Array([Vector2(0, y_row2), Vector2(w, y_row2), Vector2(w, y_end), Vector2(0, y_end)]),
 			PackedColorArray([veil_row2, veil_row2, veil_clear, veil_clear]))
+	if ribbon_open and exp_f > 0.05 and host._topbar_ribbons.has_method("active_ribbon_rect"):
+		var rrect: Rect2 = host._topbar_ribbons.active_ribbon_rect()
+		if rrect.has_area():
+			var cushion := UI.sky_slip(Color(0.045, 0.05, 0.07, lerpf(0.54, 0.34, dark) * exp_f), Color.TRANSPARENT, 6)
+			cushion.set_border_width_all(0)
+			target.draw_style_box(cushion, rrect.grow_individual(6.0, 1.0, 6.0, 1.0))
 
 	# 1. Upper-Left Floating Sky Ink: Camp Lv | Weather & Clock [Festival Seal]
 	var kb_focus := UI.is_keyboard_focus_visible()

@@ -67,7 +67,6 @@ static func restock(model: RefCounted) -> bool:
 	var quote := BagShop.purchase_quote(state, day, "shop_restock", "", 1, cal_ctx)
 	if not quote.ok:
 		return false
-	BagShop.ensure_daily_offers(state, day, cal_ctx)
 	var cost := int(quote.gold_cost)
 	state.gold = int(state.gold) - cost
 	BagShop.reroll_daily_offers(state, day, cal_ctx)

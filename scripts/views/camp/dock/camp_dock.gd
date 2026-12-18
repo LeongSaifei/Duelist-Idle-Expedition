@@ -219,8 +219,9 @@ func set_dock_status_hints(hints: Dictionary) -> void:
 	_caravan_ready = next_car
 	_materials_mithril_full = next_mit
 	if is_instance_valid(_occasion_pill):
-		_occasion_pill.mouse_filter = Control.MOUSE_FILTER_STOP if _ritual_ready else Control.MOUSE_FILTER_IGNORE
-		SkyRibbon.set_cursor_safe(_occasion_pill, Control.CURSOR_POINTING_HAND if _ritual_ready else Control.CURSOR_ARROW)
+		var zen_hidden := DockLayout.is_zen_utility_dim(self)
+		_occasion_pill.mouse_filter = Control.MOUSE_FILTER_STOP if (_ritual_ready and not zen_hidden) else Control.MOUSE_FILTER_IGNORE
+		SkyRibbon.set_cursor_safe(_occasion_pill, Control.CURSOR_POINTING_HAND if (_ritual_ready and not zen_hidden) else Control.CURSOR_ARROW)
 	if dirty and is_instance_valid(sky_chrome_layer):
 		sky_chrome_layer.queue_redraw()
 	if is_instance_valid(villagers) and villagers.has_method("set_npc_highlights"):
@@ -334,7 +335,7 @@ func _ready() -> void:
 			button.toggled.connect(func(_pressed): queue_redraw())
 	for fkey in ["roster", "forge", "camp", "achievements", "pvp"]:
 		if nav.has(fkey):
-			nav[fkey].mouse_entered.connect(_on_dock_hover_changed)
+			nav[fkey].mouse_entered.connect(_on_facility_mouse_entered)
 			nav[fkey].mouse_exited.connect(_on_dock_hover_changed)
 	mouse_entered.connect(_on_dock_hover_changed)
 	mouse_exited.connect(func():
@@ -342,6 +343,7 @@ func _ready() -> void:
 			_resources_hovered = false
 			_sync_resource_colors()
 			queue_redraw()
+		DockLayout.clear_zen_reveal(self, true)
 		_on_dock_hover_changed())
 	_sync_utility_visibility(true)
 	resized.connect(arrange)
@@ -359,6 +361,10 @@ func _mount_sky_layers() -> void:
 	CampDockChrome.mount_sky_layers(self)
 
 
+func _on_facility_mouse_entered() -> void: DockLayout.on_facility_mouse_entered(self)
+func has_foreground_hotspot_at(local_pos: Vector2) -> bool: return DockLayout.has_foreground_hotspot_at(self, local_pos)
+
+
 func _on_dock_hover_changed() -> void:
 	var over := false
 	var det := get_global_transform_with_canvas().determinant()
@@ -368,34 +374,15 @@ func _on_dock_hover_changed() -> void:
 		if is_instance_valid(btn) and (btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())):
 			over = true
 			break
+	if not over:
+		DockLayout.clear_zen_reveal(self, true)
 	if over != _dock_hovered:
 		_dock_hovered = over
 		_sync_utility_visibility(false)
 
 
-func _sync_utility_visibility(instant := false) -> void:
-	var pop_open := is_instance_valid(_system_popup) and _system_popup.visible
-	var revealed := _dock_hovered or active_page == "settings" or pop_open
-	var target := 1.0 if revealed else 0.88
-	if _utility_tween != null:
-		_utility_tween.kill()
-		_utility_tween = null
-	if instant or not is_inside_tree() or Engine.is_editor_hint():
-		_set_utility_alpha(target)
-		return
-	_utility_tween = TweenSlots.restart_tween(self, &"utility_tween")
-	_utility_tween.tween_method(_set_utility_alpha, _utility_alpha, target, 0.14 if revealed else 0.20).set_trans(Tween.TRANS_SINE)
-
-
-func _set_utility_alpha(value: float) -> void:
-	_utility_alpha = clampf(value, 0.0, 1.0)
-	var pop_open := is_instance_valid(_system_popup) and _system_popup.visible
-	for btn in [refs.get("compact_dock"), _system_menu_btn]:
-		if is_instance_valid(btn):
-			var bright: bool = btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible()) or (btn == _system_menu_btn and (active_page == "settings" or pop_open))
-			btn.modulate = Color(1.0, 1.0, 1.0, 1.0 if bright else _utility_alpha)
-	if is_instance_valid(sky_chrome_layer):
-		sky_chrome_layer.queue_redraw()
+func _sync_utility_visibility(instant := false) -> void: DockLayout.sync_utility_visibility(self, instant)
+func _set_utility_alpha(value: float) -> void: DockLayout.set_utility_alpha(self, value)
 
 
 func _upgrade_contact_shadows() -> void:
@@ -626,12 +613,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	if is_instance_valid(scenery) and scenery.has_method("set_motion_enabled"):
 		scenery.set_motion_enabled(enabled)
 	scenery.get_node("FallingLeaves").set_motion_enabled(enabled and seasonal_particles_enabled)
-	if is_instance_valid(building_fx):
-		building_fx.set_motion_enabled(enabled)
-	if is_instance_valid(tactile_fx):
-		tactile_fx.set_motion_enabled(enabled)
-	if is_instance_valid(villagers):
-		villagers.set_motion_enabled(enabled)
+	DockLayout.propagate_motion_enabled(self, enabled)
 
 func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dictionary = {}, daily: Dictionary = {}) -> void:
 	var wall_now := Time.get_unix_time_from_system()
@@ -1300,6 +1282,9 @@ func brush_scenery_at(local_pos: Vector2, force := false) -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		close_ribbons()
+		DockLayout.clear_zen_reveal(self)
+	elif what == NOTIFICATION_WM_MOUSE_EXIT:
+		DockLayout.clear_zen_reveal(self)
 
 
 func _input(event: InputEvent) -> void:
@@ -1308,12 +1293,7 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(_topbar_ribbons):
 		_topbar_ribbons.dismiss_on_outside_click(event)
 	if event is InputEventMouseMotion:
-		var det := get_global_transform_with_canvas().determinant()
-		if is_zero_approx(det):
-			return
-		var local_pos := get_local_mouse_position()
-		if local_pos.x >= 0.0 and local_pos.x <= size.x and local_pos.y >= TOP and local_pos.y <= size.y:
-			brush_scenery_at(local_pos, false)
+		DockLayout.handle_dock_motion_input(self)
 
 func window_polygon() -> PackedVector2Array:
 	# The continuous paper header and its native input region share one outline.

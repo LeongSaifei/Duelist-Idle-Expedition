@@ -9,6 +9,7 @@ extends Control
 ## - Ginger cat fish-feeding arc & restrained hover whispers (zero native tooltip_text).
 
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ForageContract = preload("res://scripts/contracts/camp_forage_contract.gd")
@@ -68,7 +69,15 @@ func _ready() -> void:
 	clip_contents = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_rng.randomize()
-	set_process(true)
+	MotionGuard.bind(self, _sync_process)
+
+
+func _needs_process() -> bool:
+	return fish_state != FishState.IDLE or not _floats.is_empty() or not _motes.is_empty() or not _ripples.is_empty() or not _cat_fish_arcs.is_empty() or (motion_enabled and pond_rect.has_area())
+
+
+func _sync_process() -> void:
+	MotionGuard.sync(self, _needs_process())
 
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -77,6 +86,7 @@ func set_motion_enabled(enabled: bool) -> void:
 		_motes.clear()
 		_ripples.clear()
 		_cat_fish_arcs.clear()
+	_sync_process()
 	queue_redraw()
 
 
@@ -150,6 +160,7 @@ func sync_layout(dock: Control) -> void:
 	if dock.refs.has("gold") and is_instance_valid(dock.refs.gold):
 		var gr2: Rect2 = (dock.refs.gold as Control).get_global_rect()
 		gold_target_pos = gr2.get_center() - origin
+	_sync_process()
 	queue_redraw()
 
 
@@ -157,6 +168,22 @@ func _pond_hit_rect() -> Rect2:
 	if not pond_rect.has_area():
 		return Rect2()
 	return Rect2(pond_rect.position + Vector2(-4.0, -14.0), pond_rect.size + Vector2(8.0, 16.0))
+
+
+func has_hotspot_at(local_pos: Vector2) -> bool:
+	if _pond_hit_rect().has_point(local_pos):
+		return true
+	for tname: String in tree_rects:
+		var r: Rect2 = tree_rects[tname]
+		if r.has_point(local_pos):
+			return true
+	return false
+
+
+func clear_hover() -> void:
+	if not _hovered_target.is_empty():
+		_hovered_target = ""
+		queue_redraw()
 
 
 func update_hover(local_pos: Vector2) -> bool:
@@ -177,6 +204,24 @@ func update_hover(local_pos: Vector2) -> bool:
 
 func has_fresh_fish() -> bool:
 	return int(_forage_snap.get("fresh_fish", 0)) > 0
+
+
+func can_feed_cat_today() -> bool:
+	if bool(_forage_snap.get("cat_fed_today", false)):
+		return false
+	var bag_raw: Variant = _forage_snap.get("fish_bag", null)
+	if bag_raw is Dictionary:
+		var bag: Dictionary = bag_raw
+		var locked: Array = _forage_snap.get("locked_fish", []) if _forage_snap.get("locked_fish") is Array else []
+		for k in bag:
+			var fid := String(k)
+			if int(bag[k]) <= 0 or locked.has(fid):
+				continue
+			var fdef := ForageContract.fish_def(fid)
+			if not fdef.is_empty() and not bool(fdef.get("is_coffer", false)):
+				return true
+		return false
+	return has_fresh_fish()
 
 
 func handle_click(local_pos: Vector2, right_click: bool, dock: Control) -> bool:
@@ -234,14 +279,16 @@ func handle_click(local_pos: Vector2, right_click: bool, dock: Control) -> bool:
 
 
 func trigger_cat_fish_toss(cat_local_pos: Vector2) -> void:
-	var start := pond_rect.get_center() if pond_rect.has_area() else (cat_local_pos + Vector2(28.0, 0.0))
-	_cat_fish_arcs.append({
-		"from": start,
-		"to": cat_local_pos,
-		"t": 0.0,
-		"dur": 0.52,
-		"col": Color("9ad4e8"),
-	})
+	if motion_enabled:
+		var start := pond_rect.get_center() if pond_rect.has_area() else (cat_local_pos + Vector2(28.0, 0.0))
+		_cat_fish_arcs.append({
+			"from": start,
+			"to": cat_local_pos,
+			"t": 0.0,
+			"dur": 0.52,
+			"col": Color("9ad4e8"),
+		})
+		_sync_process()
 	action_triggered.emit("forage_feed_cat", "")
 	queue_redraw()
 
@@ -289,8 +336,9 @@ func show_action_feedback(feedback: Dictionary, anchor_override := Vector2.ZERO)
 		"coffer":
 			var cg := int(feedback.get("gold", 0))
 			var mat_id := String(feedback.get("mat_id", "iron"))
+			var mat_amount := maxi(1, int(feedback.get("mat_amount", 1)))
 			var pos := pond_rect.get_center() - Vector2(0.0, 14.0) if pond_rect.has_area() else Vector2(260.0, 108.0)
-			_push_float(pos, GameText.camp_ui("camp_forage.float.fish_mat") % [Glossary.resource_name(mat_id), cg], Color("f5d26b"))
+			_push_float(pos, GameText.camp_ui("camp_forage.float.fish_mat") % [Glossary.resource_name(mat_id), mat_amount, cg], Color("f5d26b"))
 			if cg > 0:
 				_spawn_motes(pos, gold_target_pos, Color("f5d26b"), 3)
 		"release":
@@ -302,13 +350,12 @@ func show_action_feedback(feedback: Dictionary, anchor_override := Vector2.ZERO)
 		"gift_fish":
 			var gname := String(feedback.get("fish_name", ""))
 			var gnpc := String(feedback.get("npc_name", ""))
-			var gbond := int(feedback.get("bond_gain", 0))
 			var pos := anchor_override if anchor_override != Vector2.ZERO else Vector2(size.x * 0.56, 46.0)
-			_push_float(pos, GameText.camp_ui("camp_forage.float.fish_gifted") % [gname, gnpc, gbond], Color("ffb5c6"))
+			_push_float(pos, GameText.camp_ui("camp_forage.float.fish_gifted") % [gname, gnpc], Color("ffb5c6"))
 		"feed_cat":
-			var bg := int(feedback.get("bond_gain", 0))
+			var first_today := bool(feedback.get("first_today", true))
 			var pos := anchor_override if anchor_override != Vector2.ZERO else Vector2(140.0, 104.0)
-			var text := (GameText.camp_ui("camp_forage.float.cat_fed") % bg) if bg > 0 else GameText.camp_ui("camp_forage.float.cat_happy")
+			var text := GameText.camp_ui("camp_forage.float.cat_fed") if first_today else GameText.camp_ui("camp_forage.float.cat_happy")
 			_push_float(pos - Vector2(0.0, 14.0), text, Color("ffb5c6"))
 		"leaf":
 			var pos := anchor_override if anchor_override != Vector2.ZERO else Vector2(size.x * 0.5, size.y - 24.0)
@@ -340,6 +387,7 @@ func _start_cast() -> void:
 	fish_state = FishState.CASTING
 	fish_timer = 0.28
 	_spawn_ripple(_bobber_pos, 11.0)
+	_sync_process()
 	audio_cue_requested.emit("water")
 	fishing_state_changed.emit(true)
 
@@ -366,6 +414,7 @@ func _spawn_chop_burst(origin: Vector2, tree_kind: String) -> void:
 			"max_life": _rng.randf_range(0.45, 0.75),
 			"col": chip_col if i % 2 == 0 else Color("855d37"),
 		})
+	_sync_process()
 
 
 func _spawn_motes(from: Vector2, to: Vector2, col: Color, count: int) -> void:
@@ -381,6 +430,7 @@ func _spawn_motes(from: Vector2, to: Vector2, col: Color, count: int) -> void:
 			"arc": -26.0 - float(i) * 6.0,
 			"col": col,
 		})
+	_sync_process()
 
 
 func _push_float(pos: Vector2, text: String, col: Color) -> void:
@@ -393,17 +443,25 @@ func _push_float(pos: Vector2, text: String, col: Color) -> void:
 		"life": 0.0,
 		"max_life": 1.9,
 	})
+	_sync_process()
 
 
 func _spawn_ripple(pos: Vector2, max_r: float) -> void:
+	if not motion_enabled:
+		return
 	if _ripples.size() >= 10:
 		_ripples.pop_front()
 	_ripples.append({"pos": pos, "life": 0.0, "max_life": 0.75, "radius": max_r})
+	_sync_process()
 
 
 func _process(delta: float) -> void:
+	if not MotionGuard.visible(self):
+		set_process(false)
+		return
 	var dt := minf(delta, 0.05)
-	_elapsed += dt
+	if motion_enabled:
+		_elapsed += dt
 	var dirty := false
 
 	# Fishing state machine
@@ -481,6 +539,8 @@ func _process(delta: float) -> void:
 
 	if dirty:
 		queue_redraw()
+	if not _needs_process():
+		set_process(false)
 
 
 func _env_tint(col: Color) -> Color:
@@ -547,15 +607,15 @@ func _draw_pond() -> void:
 			# Chipped dark ice-fishing hole
 			draw_rect(Rect2(_bobber_pos.x - 4.0, _bobber_pos.y - 2.0, 8.0, 4.0), _env_tint(Color("27475e")))
 	else:
-		var shim := sin(_elapsed * 2.4) * 2.5
+		var shim := (sin(_elapsed * 2.4) * 2.5) if motion_enabled else 0.0
 		draw_rect(Rect2(roundf(r.position.x + 8.0 + shim), r.position.y + 4.0, 7.0, 1.0), Color(water_hi.r, water_hi.g, water_hi.b, 0.72))
 		draw_rect(Rect2(roundf(r.end.x - 17.0 - shim * 0.7), r.end.y - 4.0, 6.0, 1.0), Color(water_hi.r, water_hi.g, water_hi.b, 0.55))
 		if daylight.x > 0.35:
-			var lamp_a := smoothstep(0.35, 0.75, daylight.x) * (0.45 + 0.15 * sin(_elapsed * 3.5))
+			var lamp_a := smoothstep(0.35, 0.75, daylight.x) * ((0.45 + 0.15 * sin(_elapsed * 3.5)) if motion_enabled else 0.50)
 			draw_rect(Rect2(roundf(r.get_center().x - 5.0), r.position.y + 5.0, 10.0, 2.0), Color(0.98, 0.80, 0.42, lamp_a))
 		# Lazy swimming underwater fish shadow when idle
 		if fish_state == FishState.IDLE:
-			var fx := r.position.x + 10.0 + (0.5 + 0.5 * sin(_elapsed * 0.85)) * maxf(4.0, r.size.x - 22.0)
+			var fx := r.position.x + 10.0 + ((0.5 + 0.5 * sin(_elapsed * 0.85)) if motion_enabled else 0.5) * maxf(4.0, r.size.x - 22.0)
 			draw_rect(Rect2(roundf(fx), roundf(r.position.y + r.size.y * 0.52), 4.0, 2.0), Color(0.14, 0.25, 0.32, 0.45))
 
 	# Permanently swimming released Legendary King fish in the brook pond!
@@ -564,7 +624,7 @@ func _draw_pond() -> void:
 		var kdef := ForageContract.fish_def(String(kings[ki]))
 		var kcol := _env_tint(Color(String(kdef.get("color", "f2a4b8"))))
 		var kacc := Color(String(kdef.get("accent", "ffe680")))
-		var phase := _elapsed * (0.55 + float(ki) * 0.14) + float(ki) * 1.7
+		var phase := ((_elapsed * (0.55 + float(ki) * 0.14)) if motion_enabled else 0.0) + float(ki) * 1.7
 		var u := 0.5 + 0.5 * sin(phase)
 		var dir := 1.0 if cos(phase) >= 0.0 else -1.0
 		var kx := roundf(r.position.x + 7.0 + u * maxf(4.0, r.size.x - 16.0))
@@ -572,7 +632,7 @@ func _draw_pond() -> void:
 		var alpha := 0.48 if frozen else 0.92
 		draw_rect(Rect2(kx - 2.0, ky, 5.0, 2.0), Color(kcol.r, kcol.g, kcol.b, alpha))
 		draw_rect(Rect2(kx - dir * 3.0, ky - 0.5, 2.0, 3.0), Color(kacc.r, kacc.g, kacc.b, alpha * 0.85))
-		if not frozen and sin(_elapsed * 4.5 + float(ki)) > 0.55:
+		if not frozen and motion_enabled and sin(_elapsed * 4.5 + float(ki)) > 0.55:
 			draw_rect(Rect2(kx, ky - 1.0, 1.5, 1.0), Color(1.0, 0.95, 0.72, 0.85))
 
 	# Slanted bamboo fishing rod on left bank
@@ -590,13 +650,13 @@ func _draw_pond() -> void:
 
 	# Fishing line, bobber & leaping fish
 	if fish_state in [FishState.CASTING, FishState.WAITING, FishState.BITING]:
-		var dip := (sin(_elapsed * 22.0) * 2.0 + 1.5) if fish_state == FishState.BITING else sin(_elapsed * 3.0) * 0.6
+		var dip := ((sin(_elapsed * 22.0) * 2.0 + 1.5) if fish_state == FishState.BITING else sin(_elapsed * 3.0) * 0.6) if motion_enabled else (1.5 if fish_state == FishState.BITING else 0.0)
 		var bp := _bobber_pos + Vector2(0.0, dip)
 		draw_line(tip, bp, Color(0.95, 0.93, 0.88, 0.62), 1.0)
 		draw_rect(Rect2(roundf(bp.x - 1.0), roundf(bp.y - 2.0), 2.0, 2.0), Color("e64937"))
 		draw_rect(Rect2(roundf(bp.x - 1.0), roundf(bp.y), 2.0, 1.0), Color("f7f3e8"))
 		if fish_state == FishState.BITING:
-			var pulse := 0.55 + 0.45 * sin(_elapsed * 14.0)
+			var pulse := (0.55 + 0.45 * sin(_elapsed * 14.0)) if motion_enabled else 0.90
 			draw_circle(bp - Vector2(0.0, 5.0), 3.0, Color(1.0, 0.88, 0.42, 0.36 * pulse))
 			draw_rect(Rect2(roundf(bp.x - 0.5), roundf(bp.y - 7.0), 1.5, 3.0), Color(1.0, 0.94, 0.64, 0.95))
 	elif fish_state == FishState.REELING:

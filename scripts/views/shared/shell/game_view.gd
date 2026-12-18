@@ -16,6 +16,7 @@ const CharacterBrowser = preload("res://scripts/views/shared/characters/characte
 const SeasonalSlipToast = preload("res://scripts/views/shared/widgets/seasonal_slip_toast.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
+const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 static var PAGE_NAMES: Dictionary = Glossary.PAGE_NAMES
@@ -122,7 +123,7 @@ var _last_chime_ms := 0
 var ui_sfx_enabled := true
 var _dragging_volume := false
 var _dragging_bgm := false
-var climate_chronicle := {"phenomena": [], "terms": []}
+var climate_chronicle := AlmanacContract.normalize_chronicle({})
 var codex_favorites := {}
 ## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
 ## 秘银也列在里面——它是货币不是材料线，只在顶栏出现的话玩家不知道去哪攒。
@@ -140,7 +141,7 @@ var talent_attempt: Label:
 var talent_talisman_btn: Button:
 	get: return pages.roster.talent_talisman_btn
 
-const SHELL_DOMAINS := ["common", "calendar", "clock", "roster", "neighbors", "achievements", "economy"]
+const SHELL_DOMAINS := ["common", "calendar", "clock", "roster", "neighbors", "achievements", "economy", "hub"]
 const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
 const CampNpcOverlays = preload("res://scripts/views/camp/neighbors/camp_npc_overlays.gd")
 var npc_overlays: CampNpcOverlays
@@ -330,6 +331,8 @@ func _register_core_services() -> void:
 		svc.pages.register("floating_status", floating_status, {"is_page": false, "motion_method": &"set_motion_enabled"})
 	if is_instance_valid(seasonal_slip_mgmt):
 		svc.pages.register("seasonal_slip_mgmt", seasonal_slip_mgmt, {"is_page": false})
+	if is_instance_valid(npc_overlays):
+		svc.pages.register("npc_overlays", npc_overlays, {"is_page": false, "motion_method": &"set_motion_enabled"})
 	if refs.has("offline_receipt") and is_instance_valid(refs.offline_receipt):
 		svc.pages.register("offline_receipt", refs.offline_receipt, {"is_page": false})
 	if refs.has("roster_browser") and is_instance_valid(refs.roster_browser):
@@ -344,6 +347,10 @@ func _register_back_handlers(router: InputRouter) -> void:
 			_close_modal()
 			return true
 		return false)
+	router.register_back_handler(&"npc_overlays", InputRouter.PRIORITY_OVERLAY + 50, func() -> bool:
+		if modal != null and modal.visible or management_window == null or not management_window.visible:
+			return false
+		return npc_overlays != null and npc_overlays.is_visible_in_tree() and npc_overlays.handle_escape())
 	router.register_back_handler(&"camp_ribbons", InputRouter.PRIORITY_OVERLAY, func() -> bool:
 		return not management_window.visible and is_instance_valid(camp_dock) and camp_dock.is_visible_in_tree() and camp_dock.close_ribbons(), false, true)
 	router.register_back_handler(&"battle_card_or_deployment", InputRouter.PRIORITY_OVERLAY, func() -> bool:
@@ -364,6 +371,8 @@ func _register_back_handlers(router: InputRouter) -> void:
 		if active_page == "expedition":
 			return false
 		if _services().pages.dispatch_escape(active_page):
+			if active_page == "camp" and pages.has("camp") and String(pages.camp.active_drawer) != "shop":
+				management_window.title = Glossary.window_title("camp")
 			return true
 		if active_page == "roster":
 			if refs.roster_browser.has_method("is_drawer_open") and refs.roster_browser.is_drawer_open():
@@ -520,10 +529,6 @@ func _bind_scene() -> void:
 	expedition.team_status_changed.connect(_on_expedition_team_status_celebration)
 	expedition.region_changed.connect(_sync_audio_context)
 	pages.camp.room_changed.connect(_sync_audio_context)
-	if pages.has("forge") and pages.forge.has_signal("station_changed"):
-		pages.forge.station_changed.connect(func(_st: String): _sync_audio_context())
-	if pages.has("forge") and pages.forge.has_signal("npc_veranda_requested"):
-		pages.forge.npc_veranda_requested.connect(_open_neighbor_from_dock)
 	expedition.settlement_state_changed.connect(func(_waiting: bool):
 		GameWindowShell.sync_expedition_entry(self)
 		_sync_audio_context())
@@ -830,7 +835,7 @@ func play_action_success(action: String, payload: String) -> void:
 				music.duck_for_cue(-4.0, 0.55)
 			if is_instance_valid(camp_dock.ambient_audio):
 				camp_dock.ambient_audio.add_room_activity()
-		"expand":
+		"camp", "expand", "camp_upgrade":
 			cue = "festival_kagura_bell"
 			if is_instance_valid(camp_dock) and camp_dock.has_method("trigger_milestone_celebration"):
 				camp_dock.trigger_milestone_celebration("upgrade")
@@ -838,7 +843,7 @@ func play_action_success(action: String, payload: String) -> void:
 				pages.camp.trigger_festival_celebration("new_year")
 			if is_instance_valid(camp_dock.ambient_audio):
 				camp_dock.ambient_audio.add_room_activity()
-		"camp_upgrade", "recruit":
+		"recruit":
 			if is_instance_valid(camp_dock.ambient_audio):
 				camp_dock.ambient_audio.add_room_activity()
 		"forge_smelt": cue = "furnace_bellows"
@@ -959,6 +964,7 @@ func _apply_master_volume() -> void:
 	_services().audio.set_bus_volume(AudioService.BUS_MASTER, master_volume)
 	if is_instance_valid(camp_dock) and camp_dock.has_method("set_master_muted"):
 		camp_dock.set_master_muted(master_volume <= 0)
+	PagePresenter.sync_audio_ribbon_state(self)
 	_sync_audio_context()
 
 
@@ -1264,6 +1270,8 @@ func _return_to_camp() -> void:
 	_roster_drawer_pinned = false
 	if refs.has("roster_browser") and refs.roster_browser.has_method("set_drawer_open"):
 		refs.roster_browser.set_drawer_open(false, false)
+	if npc_overlays != null:
+		npc_overlays.close_all(true)
 	management_window.hide()
 	_apply_fps_cap()
 	for button in nav.values():
@@ -1376,7 +1384,7 @@ func _open_forge_station(station_key: String, focus_member := "", target_mat := 
 
 
 func _toggle_navigate(key: String) -> void:
-	GameWindowShell.toggle_page(self, key)
+	GameWindowShell.toggle_navigate(self, key)
 
 func _open_expedition_team_from_dock(team: int) -> void:
 	if modal.visible:
@@ -1409,8 +1417,8 @@ func _open_floating_reminder(reminder_id: String) -> void:
 			_navigate("shop")
 		"bag":
 			_navigate("bag")
-		_:
-			_navigate("camp")
+		"festival_ritual", _:
+			PagePresenter.open_festival_ritual_from_dock(self)
 
 
 func _play_floating_sound(kind: String) -> void:
@@ -1531,6 +1539,7 @@ func _navigate(key: String, initial_volume := "", linked := false) -> void:
 			return
 		_navigate("camp", "", linked)
 		pages.camp.open_drawer("shop", true)
+		management_window.title = Glossary.window_title("shop")
 		return
 	if modal.visible or _services().pages.mount_page(key) == null:
 		return
@@ -1546,6 +1555,8 @@ func _navigate(key: String, initial_volume := "", linked := false) -> void:
 	var page_changed := active_page != key or not management_window.visible
 	active_page = key
 	if page_changed:
+		if prev_page != key and npc_overlays != null:
+			npc_overlays.close_all(true)
 		_services().bus.emit_page_navigated(prev_page, key)
 	management_window.title = Glossary.window_title(key)
 	_apply_page_chrome(key, key == "expedition" and expedition.battle_running)
@@ -1637,7 +1648,7 @@ func _present_page(key: String) -> void:
 	var frame := presentation
 	var revisions := _domain_rev
 	if _project_domains.is_valid() and not _domain_rev.is_empty():
-		var extra := registry.snapshot_domains(key).filter(func(domain): return domain not in SHELL_DOMAINS)
+		var extra := registry.snapshot_domains(key).filter(func(domain: String) -> bool: return domain not in SHELL_DOMAINS or domain == "hub")
 		if not extra.is_empty():
 			var projection: Dictionary = _project_domains.call(extra)
 			frame = presentation.merged(projection.snapshot, true)
@@ -1748,26 +1759,8 @@ func show_message(value: String) -> void:
 	_services().notifications.notify(value, &"", "", 0)
 
 
-func _present_toast_notice(value: String, _level: StringName = &"info") -> void:
-	events.append(value)
-	if events.size() > 40:
-		events.pop_front()
-	# Never pop unsolicited top-of-page notifications; only surface critical save failures along the bottom margin.
-	if expedition != null and expedition.battle_layer != null and is_instance_valid(expedition.battle_layer.battle_notice):
-		expedition.battle_layer.battle_notice.hide()
-	if not (refs.has("toast") and is_instance_valid(refs.toast)):
-		return
-	if management_window != null and management_window.visible and value.contains(GameText.interface("game_view.notice.save_fail_keyword")):
-		refs.toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		refs.toast.offset_left = -280.0
-		refs.toast.offset_right = 280.0
-		refs.toast.offset_bottom = -10.0
-		refs.toast.offset_top = -42.0
-		UI.set_copy(refs.toast, value)
-		refs.toast.show()
-		refs.toast.get_node("MessageTimer").start()
-	else:
-		refs.toast.hide()
+func _present_toast_notice(value: String, level: StringName = &"info") -> void:
+	GameModalController.present_toast_notice(self, value, level)
 
 func set_save_status(text: String, failed: bool) -> void:
 	save_status = text
@@ -1811,8 +1804,6 @@ func _input(event: InputEvent) -> void:
 	_handle_input(event, get_viewport())
 
 func _handle_back_action(allow_close_window := true, from_keyboard := false) -> bool:
-	if npc_overlays != null and npc_overlays.handle_escape():
-		return true
 	return _services().input.dispatch_back(allow_close_window, from_keyboard)
 
 
@@ -1863,6 +1854,10 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 		viewport.set_input_as_handled()
 		return
 	if _handle_page_shortcuts(event, viewport):
+		viewport.set_input_as_handled()
+		return
+	if not GameWindowShell.is_battle_settle_mute_conflict(self, event) and router.match_action(event, InputActions.TOGGLE_MUTE):
+		_toggle_master_mute()
 		viewport.set_input_as_handled()
 
 func _request_quit() -> void:

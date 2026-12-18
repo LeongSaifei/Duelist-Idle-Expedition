@@ -643,6 +643,7 @@ func open_store_focus(res_id: String, instant := false) -> void:
 	sound_requested.emit("wood")
 	if _effective_room() == "store" and not transition_active:
 		_pending_store_focus = ""
+		_hide_store_bay_slip()
 		if storehouse_stage != null:
 			storehouse_stage.set_focused_resource(norm)
 			storehouse_stage.jostle_bay(norm)
@@ -1098,8 +1099,7 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 	var in_neighbors := active_drawer == "neighbors"
 	var in_shop := active_drawer == "shop"
 	var full_interior := in_store or in_tea or in_neighbors or in_shop
-	if welcome_ceremony != null and welcome_ceremony.is_active:
-		welcome_ceremony.visible = not in_room
+	InputHelper.dismiss_room_overlays(self, in_room, in_store, in_tea)
 
 	# Reset stale hover/cursor states across all rooms on switch
 	if art != null:
@@ -1172,7 +1172,7 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 	if neighbors_panel != null:
 		neighbors_panel.visible = in_neighbors
 		if not in_neighbors:
-			neighbors_panel.set_dossier_open(false, false)
+			neighbors_panel.reset_session()
 			_pending_neighbor_id = ""
 		else:
 			if not _full_snapshot.is_empty():

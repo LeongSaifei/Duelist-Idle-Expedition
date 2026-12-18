@@ -955,6 +955,62 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(not back_rect.intersects(lp_rect) and not back_rect.intersects(rp_rect),
 		"codex v10: single-step back stamp sits cleanly in top spine gutter without overlapping left or right page content")
 
+	# ── Batch F regressions (#45 Almanac forage journal sync & overlay, #60 Items empty-filter right-page reset) ──
+	var f45_snap := model.snapshot()
+	f45_snap["camp_forage"] = {
+		"caught_count": 3, "fish_total": 28, "wood_count": 2, "wood_total": 5,
+		"caught_species": {"crucian": 1, "carp": 1, "ayu": 1},
+		"collected_woods": {"pinecone": 1, "acorn": 1},
+	}
+	page.open_almanac_chronicle("phenomena")
+	await tree.process_frame
+	page.render(f45_snap)
+	await tree.process_frame
+	var alm_sp = page.almanac_spread
+	var strip45_ok: bool = alm_sp.forage_strip_btn.text.contains("3/28") and alm_sp.forage_strip_btn.text.contains("2/5") \
+		and not alm_sp.forage_detail_label.text.strip_edges().is_empty()
+	alm_sp.forage_strip_btn.pressed.emit()
+	await tree.process_frame
+	var fbox45: PanelContainer = alm_sp.forage_detail_box
+	var fstyle45 := fbox45.get_theme_stylebox("panel")
+	var lp45_r := Rect2(alm_sp.left_page.position, alm_sp.left_page.size)
+	var fbox45_r := Rect2(fbox45.position, fbox45.size)
+	check.call(strip45_ok and fbox45.visible and fbox45.get_parent() != alm_sp.left_page
+		and fstyle45 is StyleBoxFlat and (fstyle45 as StyleBoxFlat).border_width_left == 0
+		and alm_sp.forage_detail_scroll != null and lp45_r.grow(1.0).encloses(fbox45_r),
+		"batch F #45: Almanac forage strip syncs on render and detail opens as a zero-outline scrollable washi overlay inside left page")
+	alm_sp.forage_strip_btn.pressed.emit()
+	await tree.process_frame
+
+	page.open_item_codex("item:sandglass")
+	await tree.process_frame
+	var isp60 = page.items_spread
+	var zero_cat60 := "curios"
+	for cid60: String in ["trinkets", "curios", "oils", "inscriptions", "consumables"]:
+		var any_owned60 := false
+		for ent60: Dictionary in isp60._entries:
+			if String(ent60.category) == cid60 and bool(ent60.collected):
+				any_owned60 = true
+				break
+		if not any_owned60:
+			zero_cat60 = cid60
+			break
+	isp60.category_buttons[zero_cat60].pressed.emit()
+	isp60.ownership_filter = "owned"
+	isp60._rebuild_grid(true)
+	await tree.process_frame
+	var empty60_ok: bool = isp60.empty_box.visible and isp60.active_item_id.is_empty() and isp60._active_entry().is_empty() \
+		and not isp60.jump_btn.visible and not isp60.hanko_seal.visible and not isp60.summary_bar.visible \
+		and not isp60.story_label.visible and not isp60.drop_source_box.visible and not isp60.colophon_box.visible \
+		and isp60.stage_bg_rect.texture == null and not isp60.rubbing_overlay.visible
+	isp60.ownership_filter = "all"
+	isp60.category_buttons["all"].pressed.emit()
+	await tree.process_frame
+	var recover60_ok: bool = not isp60.empty_box.visible and not isp60.active_item_id.is_empty() \
+		and isp60.hanko_seal.visible and isp60.summary_bar.visible and isp60.stage_bg_rect.texture != null
+	check.call(empty60_ok and recover60_ok,
+		"batch F #60: CodexItemsSpread clears all right-page detail widgets & jump seal on 0-match filter and recovers cleanly")
+
 	game.refs.motion.set_pressed(true)
 	check.call(not page.motion_enabled and not page.is_processing() and not page.interactive_layer.is_processing()
 		and is_zero_approx(page._ribbon_angle) and is_zero_approx(page._ribbon_vel)

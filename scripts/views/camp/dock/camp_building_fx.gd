@@ -54,7 +54,10 @@ var facility_layouts: Dictionary = {} # key -> {"rect": Rect2, "ground_y": float
 var streetlamp_anchors: Array[Vector2] = [] # Fire-box centers in overlay local space
 var streetlamp_lit := PackedFloat32Array() # West-to-East dusk stagger per lamp
 var growth_tier := 0 # 0..4 camp level / achievement courtyard ornaments
-var decor_enabled := true # user weather/festival decor preference
+var decor_enabled := true: # user weather/festival decor preference
+	set(value):
+		decor_enabled = value
+		_update_wind_chime_rect()
 var plaque_anchors: Array[Vector2] = [] # Building doorway plaque centers in overlay local space
 var forge_anchor := Vector2(-1.0, -1.0) # Active forge hearth mouth in overlay local space
 
@@ -98,6 +101,7 @@ func set_hq_layout(pack: Dictionary, local_rect: Rect2) -> void:
 	hq_pack = pack
 	hq_rect = local_rect
 	_update_teru_hit_rect()
+	_update_wind_chime_rect()
 	queue_redraw()
 
 
@@ -125,6 +129,18 @@ func _update_teru_hit_rect() -> void:
 		teru_hit_rect = Rect2(pt.x - 10.0, pt.y - 3.0, 20.0, 22.0)
 	else:
 		teru_hit_rect = Rect2()
+
+
+func _update_wind_chime_rect() -> void:
+	if not decor_enabled or not active_occasion().is_empty() or term_decor != "wind_chime":
+		wind_chime_rect = Rect2()
+		return
+	var has_hq := not hq_pack.is_empty() and hq_rect.size.x > 12.0
+	var hq_l := hq_rect.position.x if has_hq else size.x * 0.44
+	var hq_eave_y := hq_rect.position.y + hq_rect.size.y * 0.58 if has_hq else size.y * 0.54
+	var wx := roundf(hq_l + 8.0)
+	var wy := roundf(hq_eave_y + 1.0)
+	wind_chime_rect = Rect2(wx - 8.0, wy - 2.0, 16.0, 16.0)
 
 
 func set_light_anchors(lamps: Array[Vector2], plaques: Array[Vector2]) -> void:
@@ -173,6 +189,7 @@ func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> v
 	festival_id = new_fest
 	event_id = new_ev
 	term_decor = new_term_decor
+	_update_wind_chime_rect()
 	queue_redraw()
 
 
@@ -557,6 +574,7 @@ func _draw_garland(y_top: float, x0: float, x1: float, colors: Array[Color], glo
 
 
 func _draw_occasion_decor(t: float, night_air: float, plaque_lamp: float) -> void:
+	wind_chime_rect = Rect2()
 	var occ := active_occasion()
 	var has_hq := not hq_pack.is_empty() and hq_rect.size.x > 12.0
 	var ground_y := hq_rect.end.y - 3.0 if has_hq else size.y * 0.84

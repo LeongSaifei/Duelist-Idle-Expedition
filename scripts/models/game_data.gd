@@ -892,7 +892,7 @@ static func stats_precise(member: Dictionary, forge_mods := {}) -> Dictionary:
 	var mult := _growth_multipliers(member, forge_mods, base, spec)
 	return {"hp": float(base.hp) * float(mult.hp),
 		"atk": float(base.atk) * float(mult.damage),
-		"def": float(base.def) + armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0)) + float(forge_mods.get("armor", 0.0)),
+		"def": (float(base.def) + armor(int(member.get("level", 1))) + float(spec.get("armor", 0.0)) + float(forge_mods.get("armor", 0.0))) * float(forge_mods.get("def_mult", 1.0)),
 		"interval": maxf(0.20, float(base.interval) * float(mult.interval) * float(spec.get("interval_mult", 1.0))),
 		"range": attack_range(base, spec, forge_mods)}
 

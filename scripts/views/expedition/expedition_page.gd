@@ -255,7 +255,6 @@ func _ready() -> void:
 		sound_requested.emit(kind, vol))
 	arena_host.add_child(supply_slip)
 	_build_active_charm_badge()
-	_build_climate_resonance_pill()
 	training_button = Button.new()
 	training_button.name = "TeachingMaps"
 	UI.set_copy(training_button, GameText.battle_ui("training.title"))
@@ -952,7 +951,7 @@ func battle_music_context() -> Dictionary:
 	if not has_audible_battle():
 		return {}
 	var wave := int(viewed.get("wave", 0))
-	var wave_total := maxi(1, int(viewed.get("wave_count", viewed.get("total_waves", 1))))
+	var wave_total := maxi(1, int(viewed.get("waves", viewed.get("wave_count", viewed.get("total_waves", 1)))))
 	var boss := false
 	var boss_low := false
 	var ally_hp := 0.0
@@ -1053,7 +1052,6 @@ func _render_view() -> void:
 	var snapshot: Dictionary = team_snaps.get(viewing_team, {}) if viewing_team >= 0 else {}
 	battle_running = not snapshot.is_empty()
 	if battle_running: _cancel_departure()
-	_refresh_climate_resonance_pill()
 	battle_layer.set_snapshot(snapshot)
 	battle_layer.present_team_navigation(viewing_team, team_snaps)
 	settlement_state_changed.emit(bool(snapshot.get("finished", false)))
@@ -1236,88 +1234,6 @@ func _draw_charm_slip() -> void:
 		UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 48.0), extra, 11, Color("9a3b2e"))
 
 
-var _climate_pill: PanelContainer
-var _climate_pill_icon: TextureRect
-var _climate_pill_label: Label
-var _climate_env: Dictionary = {}
-
-func _build_climate_resonance_pill() -> void:
-	if arena_host == null or _climate_pill != null:
-		return
-	_climate_pill = PanelContainer.new()
-	_climate_pill.name = "ExpeditionClimatePill"
-	_climate_pill.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_climate_pill.offset_left = 14.0
-	_climate_pill.offset_top = 12.0
-	_climate_pill.z_index = MAP_OVERLAY_Z
-	_climate_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.set_panel_style(_climate_pill, UI.floating_slip(10.0, 10.0, 4.0))
-	_climate_pill.visible = false
-	arena_host.add_child(_climate_pill)
-
-	var row := HBoxContainer.new()
-	UI.set_spacing(row, 6)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_climate_pill.add_child(row)
-
-	_climate_pill_icon = UI.texture_rect(null, 14)
-	_climate_pill_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_climate_pill_icon)
-
-	_climate_pill_label = Label.new()
-	_climate_pill_label.theme_type_variation = "CaptionLabel"
-	_climate_pill_label.add_theme_font_size_override("font_size", 11)
-	UI.set_ink(_climate_pill_label, Color("3d3124"))
-	_climate_pill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_climate_pill_label)
-
-
-func apply_environment_context(env: Dictionary) -> void:
-	if env.is_empty():
-		return
-	_climate_env = env.duplicate(true)
-	_refresh_climate_resonance_pill()
-
-
-func _refresh_climate_resonance_pill() -> void:
-	if _climate_pill == null or _climate_pill_label == null:
-		return
-	var cond: Dictionary = _climate_env.get("conditions", {})
-	if cond.is_empty() or viewing_team >= 0:
-		_climate_pill.visible = false
-		return
-	var daylight: Vector3 = _climate_env.get("daylight", Vector3.ZERO)
-	var ctx := {
-		"day": int(cond.get("day", 1)),
-		"weather": int(cond.get("weather", 0)),
-		"is_night": daylight.x >= 0.5,
-		"spell_id": String(cond.get("spell_id", "")),
-		"prayer_active": bool(cond.get("prayer_active", false)),
-		"moon_phase_id": int(cond.get("moon_phase_id", 0)),
-		"blessing": cond.get("blessing", {}),
-	}
-	var bonus := GameCatalogView.expedition_weather_bonus(ctx)
-	if not bool(bonus.get("active", false)):
-		_climate_pill.visible = false
-		return
-	var weathers := GameCatalogView.calendar_weathers()
-	var wid := clampi(int(cond.get("weather", 0)), 0, weathers.size() - 1)
-	var bl: Dictionary = cond.get("blessing", {})
-	var btitle := String(bl.get("title", String(weathers[wid].name)))
-	var parts: Array[String] = []
-	var gp := roundi(float(bonus.get("gold_pct", 0.0)) * 100.0)
-	var wp := roundi(float(bonus.get("wood_pct", 0.0)) * 100.0)
-	if gp > 0:
-		parts.append("%s +%d%%" % [Glossary.resource_name("gold"), gp])
-	if wp > 0:
-		parts.append("%s +%d%%" % [Glossary.resource_name("wood"), wp])
-	if _climate_pill_icon != null:
-		_climate_pill_icon.texture = UIIcons.texture_at("almanac/weather_%d" % wid, 14, &"light", &"night" if daylight.x >= 0.5 else &"default")
-	UI.set_copy(_climate_pill_label, CopyFormat.meta(btitle, CopyFormat.join_meta(parts)))
-	_climate_pill.visible = not parts.is_empty()
-
-
-
 func _selected_team_locked() -> bool:
 	var teams: Array = _projection.get("teams", [])
 	return selected_team < teams.size() and bool(teams[selected_team].get("locked", false))
@@ -1456,7 +1372,7 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 					_request_start()
 					return true
 	if not battle_running:
-		if kc == KEY_F or kc == KEY_B:
+		if kc == KEY_F:
 			_toggle_formation()
 			return true
 		elif kc == KEY_C and chapter_bar != null and chapter_bar.visible:

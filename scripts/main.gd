@@ -143,10 +143,19 @@ func bind_expedition() -> void:
 	expedition_controller.bind_providers(expedition_providers)
 
 
-func _on_gameplay_action(action: String, _id: String, _domain: StringName, result: Dictionary) -> void:
-	if action != "bag_use" or not bool(result.get("ok", false)):
+func _on_gameplay_action(action: String, _id: String, domain: StringName, result: Dictionary) -> void:
+	if not bool(result.get("ok", false)):
+		return
+	var party_changed := action in ["party", "party_slot", "party_assign", "party_swap_teams"]
+	var sync_deploy := party_changed or domain == &"roster"
+	var sync_prep := sync_deploy or action == "bag_use" or action == "camp_caravan_buy" \
+		or action.begins_with("shop_buy_") or action.begins_with("shop_sell_") \
+		or domain in [&"forge", &"camp"]
+	if not sync_prep:
 		return
 	for provider in expedition_providers:
+		if sync_deploy:
+			provider.sync_deployment_party()
 		provider.refresh_preparation()
 
 

@@ -20,6 +20,10 @@ const AlmanacChromeRef = preload("res://scripts/views/camp/almanac/almanac_chrom
 const AlmanacChronicleRef = preload("res://scripts/views/camp/almanac/almanac_chronicle_overlay.gd")
 const AlmanacForecastRef = preload("res://scripts/views/camp/almanac/almanac_forecast_view.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
+const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
+const PagePresenter = preload("res://scripts/views/shared/shell/game_page_presenter.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const SeasonalSlips = preload("res://scripts/views/shared/shell/game_view_seasonal_slips.gd")
 
 
 func run(tree: SceneTree, check: Callable) -> void:
@@ -221,6 +225,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not music.fighting, "audio: pre-battle deployment stays in preparation music")
 	game.management_window.push_input(combat_esc, true)
 	check.call(cancels.size() == 1 and game.management_window.visible, "arch: Escape cancels deployment once without closing management")
+	await _test_batch_g_shell_regressions(tree, game, services, check)
 	game.queue_free()
 	await tree.process_frame
 	services.dispose()
@@ -255,3 +260,214 @@ func run(tree: SceneTree, check: Callable) -> void:
 	UI.set_keyboard_focus_visible(true)
 	check.call(UI.is_keyboard_focus_visible(), "arch: UI.set_keyboard_focus_visible toggles keyboard focus visibility cleanly")
 	UI.set_keyboard_focus_visible(prev_kb)
+
+
+func _test_batch_g_shell_regressions(tree: SceneTree, game: Control, services: AppServices, check: Callable) -> void:
+	# #44: All 10 festival/wind_chime cues pass UiAudio.play() gate, and camp expansion action ("camp") triggers celebration
+	var festival_cues: Array[String] = [
+		"festival_taiko_far", "festival_kagura_bell", "festival_sleigh_bell",
+		"festival_night_owl", "festival_lantern_whoosh", "festival_market_chime",
+		"festival_star_chime", "festival_firework_crackle", "festival_new_year_bell",
+		"wind_chime",
+	]
+	var all_cues_played := true
+	for cue: String in festival_cues:
+		if not game.ui_audio.play(cue):
+			all_cues_played = false
+			break
+	check.call(all_cues_played, "batch G #44: all 10 camp festival and wind_chime cues pass UiAudio.play() gate")
+	game.ui_audio.clear_requested_log()
+	game.ui_audio._last_play_by_kind.clear()
+	game.play_action_success("camp", "")
+	check.call(game.ui_audio.last_requested_kind == "festival_kagura_bell",
+		"batch G #44: camp expansion action 'camp' triggers festival_kagura_bell celebration cue")
+
+	# #52.1 & #52.2: Floating shop & codex buttons toggle closed on second click; shop sets window title
+	game.expedition.set_battle({})
+	game._return_to_camp()
+	game._toggle_navigate("shop")
+	await tree.process_frame
+	var shop_opened: bool = game.management_window.visible and game.active_page == "camp" and String(game.pages.camp.active_drawer) == "shop" and game.management_window.title == Glossary.window_title("shop")
+	game._toggle_navigate("shop")
+	var shop_closed: bool = not game.management_window.visible
+	check.call(shop_opened and shop_closed, "batch G #52: shop toggle sets shop window title and closes management window on second click")
+	game._toggle_navigate("codex")
+	await tree.process_frame
+	var codex_opened: bool = game.management_window.visible and game.active_page == "codex" and game.codex_page != null and game.codex_page.is_detail_open()
+	game._toggle_navigate("codex")
+	var codex_closed: bool = not game.management_window.visible
+	check.call(codex_opened and codex_closed, "batch G #52: codex toggle closes management window on second click even on two-page spreads")
+
+	# #59.2: Non-combat action notices (export blocked / diagnostics) surface in toast while onboarding stays suppressed
+	game._navigate("settings")
+	game.show_message(CopyCatalog.HELP["export_blocked_test"])
+	var blocked_shown: bool = game.refs.toast.visible and game.refs.toast.text == CopyCatalog.HELP["export_blocked_test"]
+	services.notifications.notify("已导出诊断包至 user://diagnostics/test.json", &"diagnostics", "", 0)
+	var diag_shown: bool = game.refs.toast.visible and game.refs.toast.text.contains("诊断包")
+	game.show_message("点击营地设施进行管理；从远征入口准备出发。")
+	var onboarding_hidden: bool = not game.refs.toast.visible
+	check.call(blocked_shown and diag_shown and onboarding_hidden, "batch G #59: user-triggered notices render in toast while passive onboarding remains suppressed")
+
+	# #59.3: FloatingStatus lights camp badge for festival_ritual and clicking reminder closes old camp drawer
+	var ritual_snap := GameModel.new().snapshot()
+	ritual_snap.camp.action.ok = false
+	ritual_snap.camp_npcs.has_attention = false
+	ritual_snap.metals = 0
+	ritual_snap.camp_hub.ritual_active = true
+	ritual_snap.camp_hub.ritual_claimed = false
+	game.floating_status.present_reminders(ritual_snap)
+	var has_ritual_dot: bool = int(game.floating_status._attention_map.get("camp", 0)) == 1
+	game._navigate("camp")
+	game.pages.camp.open_drawer("store", true)
+	game._open_floating_reminder("festival_ritual")
+	var closing_from_camp: bool = game.active_page == "camp" and String(game.pages.camp._effective_room()).is_empty()
+	game.pages.camp.open_drawer("store", true)
+	game._navigate("settings")
+	game._open_floating_reminder("festival_ritual")
+	check.call(has_ritual_dot and closing_from_camp and game.active_page == "camp" and String(game.pages.camp.active_drawer).is_empty(),
+		"batch G #59: festival_ritual lights FloatingStatus camp badge and reminder click closes open camp drawer")
+
+	# #62: FloatingReminders reads camp.action.ok and GamePagePresenter reads members[id].actions.forge.ok
+	var rich_model := GameModel.new()
+	rich_model.state.gold = 99999
+	rich_model.state.wood = 99999
+	rich_model.state.materials["iron"] = 999
+	var rich_snap := rich_model.snapshot()
+	var rem62 := FloatingReminders.collect(rich_snap, 0)
+	var sig62 := FloatingReminders.dock_signals(rich_snap, 0)
+	var whisp62 := PagePresenter._facility_whispers(rich_snap, sig62, game.camp_dock)
+	check.call(rem62.has("expansion") and bool(sig62.upgrade_ready) and String(whisp62.forge) != GameText.camp_ui("camp_dock.whisper.forge_idle"),
+		"batch G #62: reminders, dock upgrade badge, and forge whispers read live snapshot keys (camp.action.ok / members.actions.forge.ok)")
+
+	# #65: climate_chronicle.spells survives apply_preferences round-trip into view and codex_page
+	game.apply_preferences({
+		"climate_chronicle": {
+			"phenomena": ["aurora"],
+			"terms": ["立春"],
+			"occasions": ["new_year"],
+			"spells": ["sakura_blizzard", "plum_rain"],
+		},
+	})
+	var spells_view: Array = game.climate_chronicle.get("spells", [])
+	var spells_codex: Array = game.codex_page.climate_chronicle.get("spells", []) if game.codex_page != null else []
+	check.call(spells_view == ["sakura_blizzard", "plum_rain"] and spells_codex == ["sakura_blizzard", "plum_rain"],
+		"batch G #65: apply_preferences preserves climate_chronicle.spells across view and codex")
+
+	# #67: Management window size stays identical between full dock and compact FloatingStatus mode
+	game.window_mode.screen_metrics = func(_s: int) -> Dictionary: return {"usable": Rect2i(0, 0, 1440, 860), "scale": 1.0}
+	game.window_mode.dock_anchored = true
+	game._set_compact(false)
+	game._navigate("settings")
+	var full_mgmt_size: Vector2i = game.management_window.size
+	game._set_compact(true)
+	game._navigate("settings")
+	var compact_mgmt_size: Vector2i = game.management_window.size
+	game.window_mode.screen_metrics = Callable()
+	game._set_compact(false)
+	check.call(full_mgmt_size == compact_mgmt_size,
+		"batch G #67: management window keeps identical size in compact FloatingStatus mode (%s == %s)" % [compact_mgmt_size, full_mgmt_size])
+
+	# #79: Coinciding occasion + major solar term Day 1 does not swallow the solar term slip
+	var saved_cond: Dictionary = game.camp_dock.conditions.duplicate(true)
+	game._seasonal_slip_primed = true
+	game._last_slip_day = 1
+	game._last_slip_occ = ""
+	game._last_slip_term = "大寒"
+	game.camp_dock.conditions = saved_cond.merged({
+		"day": 1, "season": 0, "weather": 0,
+		"occasion_id": "caravan_market", "occasion_name": "行商集市", "occasion_kind": "event",
+		"solar_term_major": true, "solar_term_day": 1, "solar_term_name": "立春",
+		"solar_term_hint": "春回", "solar_term_phenology": "东风解冻", "solar_term_custom": "迎春",
+	}, true)
+	SeasonalSlips.check_seasonal_arrival_slips(game)
+	var caravan_allows_term: bool = game.seasonal_slip_mgmt != null and game.seasonal_slip_mgmt.current_title() == "立春"
+	game._last_slip_occ = ""
+	game._last_slip_term = "大寒"
+	game.camp_dock.conditions["occasion_id"] = "new_year"
+	game.camp_dock.conditions["occasion_name"] = "元旦"
+	game.camp_dock.conditions["occasion_kind"] = "festival"
+	SeasonalSlips.check_seasonal_arrival_slips(game)
+	var fest_kept_term_unseen: bool = game.seasonal_slip_mgmt.current_title() == "元旦" and game._last_slip_term == "大寒"
+	SeasonalSlips.check_seasonal_arrival_slips(game)
+	var term_after_fest: bool = game.seasonal_slip_mgmt.current_title() == "立春"
+	game.camp_dock.conditions = saved_cond
+	if is_instance_valid(game.seasonal_showcase_window):
+		game.seasonal_showcase_window.visible = false
+	check.call(caravan_allows_term and fest_kept_term_unseen and term_after_fest,
+		"batch G #79: coinciding caravan_market or festival does not swallow major solar term Day-1 slip")
+
+	# #87 & #90: npc_overlays respects PRIORITY_MODAL, closes on navigate/return_to_camp, and receives reduced-motion broadcast
+	game._navigate("camp")
+	game.npc_overlays.date_tray.open_for("innkeeper_osuzu")
+	game.show_modal("确认提示", "测试模态框优先级")
+	var esc_handled_modal: bool = game._handle_back_action(true, true)
+	var modal_first_ok: bool = esc_handled_modal and not game.modal.visible and game.npc_overlays.date_tray.is_open
+	var esc_handled_tray: bool = game._handle_back_action(true, true)
+	var tray_second_ok: bool = esc_handled_tray and not game.npc_overlays.date_tray.is_open
+	game.npc_overlays.date_tray.open_for("innkeeper_osuzu")
+	game._navigate("settings")
+	var closed_on_nav: bool = not game.npc_overlays.date_tray.is_open
+	game.npc_overlays.date_tray.open_for("innkeeper_osuzu")
+	game._return_to_camp()
+	var closed_on_return: bool = not game.npc_overlays.date_tray.is_open
+	check.call(modal_first_ok and tray_second_ok and closed_on_nav and closed_on_return,
+		"batch G #87: npc_overlays yields to PRIORITY_MODAL and closes on page switch or return to camp")
+
+	game._navigate("camp")
+	game.refs.motion.set_pressed_no_signal(false)
+	game._sync_portrait_playback()
+	game.npc_overlays.wedding_ceremony.begin_wedding("innkeeper_osuzu", "测试同心")
+	var petals_before: int = game.npc_overlays.wedding_ceremony._petals.size()
+	game.refs.motion.set_pressed_no_signal(true)
+	game._sync_portrait_playback()
+	var motion_broadcast_ok: bool = (
+		petals_before > 0
+		and not game.npc_overlays.motion_enabled
+		and not game.npc_overlays.wedding_ceremony.motion_enabled
+		and game.npc_overlays.wedding_ceremony._petals.is_empty()
+	)
+	game.npc_overlays.close_all(true)
+	game.refs.motion.set_pressed_no_signal(false)
+	game._sync_portrait_playback()
+	check.call(motion_broadcast_ok, "batch G #90: PageRegistry motion broadcast disables CampNpcOverlays animations under reduced motion")
+
+	# #88: M key toggles master mute globally except during expedition battle settlement
+	game._navigate("settings")
+	game.master_volume = 80
+	game._apply_master_volume()
+	var m_ev := InputEventKey.new()
+	m_ev.keycode = KEY_M
+	m_ev.pressed = true
+	game._handle_input(m_ev, game.management_window)
+	var muted_by_m: bool = game.master_volume == 0
+	game._handle_input(m_ev, game.management_window)
+	var unmuted_by_m: bool = game.master_volume == 80
+	game._navigate("expedition")
+	game.expedition.battle_layer.settle_panel.visible = true
+	game.expedition.battle_layer.settle_map_button.visible = true
+	game.expedition.battle_layer.settle_map_button.disabled = false
+	game._handle_input(m_ev, game.management_window)
+	var skipped_in_settle: bool = game.master_volume == 80
+	game.expedition.battle_layer.settle_panel.visible = false
+	check.call(muted_by_m and unmuted_by_m and skipped_in_settle,
+		"batch G #88: InputActions.TOGGLE_MUTE (M) toggles master mute and yields to expedition settlement M hotkey")
+
+	# #89: Expedition pre-battle formation uses F (no dead KEY_B conflict with global nav_bag)
+	game._navigate("expedition")
+	game.expedition.set_battle({})
+	var f_ev := InputEventKey.new()
+	f_ev.keycode = KEY_F
+	f_ev.pressed = true
+	var b_ev := InputEventKey.new()
+	b_ev.keycode = KEY_B
+	b_ev.pressed = true
+	var exp_b_ignored: bool = not game.expedition.handle_shortcut(b_ev, game.management_window)
+	var roster_before: bool = game.expedition.dual_roster.visible
+	var exp_f_handled: bool = game.expedition.handle_shortcut(f_ev, game.management_window)
+	var roster_toggled: bool = game.expedition.dual_roster.visible != roster_before
+	if game.expedition.dual_roster.visible:
+		game.expedition.close_dual_roster()
+	game._handle_input(b_ev, game.management_window)
+	var b_opens_bag: bool = game.active_page == "bag"
+	check.call(exp_b_ignored and exp_f_handled and roster_toggled and b_opens_bag,
+		"batch G #89: expedition formation uses F cleanly while B routes to global nav_bag")

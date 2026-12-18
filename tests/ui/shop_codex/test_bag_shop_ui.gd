@@ -99,10 +99,19 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"bag_shop ui: CampPage courtyard mounts permanent Shop stall hotspot and embeds ShopPage as unified 5th sub-room")
 	check.call(ui.pages.has("bag") and ui.pages.has("shop"), "bag_shop ui: BagPage and ShopPage are mounted")
 
-	# 3. 行囊页面测试：分类切换、零 OptionButton、二段快捷寄售
+	# 3. 行囊页面测试：分类切换、零 OptionButton、二段快捷寄售、1120×700 宽不超界 (#42)
 	ui._navigate("bag")
 	await tree.process_frame
 	check.call(ui.active_page == "bag" and ui.pages.bag.visible, "bag_shop ui: navigates to BagPage")
+	var desk_col: Control = ui.pages.bag.find_child("AppraisalDesk", true, false) as Control
+	var chest_col_node: Control = ui.pages.bag.find_child("PaulowniaChest", true, false) as Control
+	check.call(BagShop.CATEGORY_ORDER.size() == 10 and ui.pages.bag.cat_buttons.size() == 10
+		and ui.pages.bag.get_combined_minimum_size().x <= 1120.0
+		and desk_col != null and desk_col.get_global_rect().end.x <= 1120.0
+		and chest_col_node != null and ui.pages.bag.chest_body.get_global_rect().end.x <= desk_col.get_global_rect().position.x + 1.0
+		and ui.pages.bag.lamp_prop.get_global_rect().end.x <= 1120.0
+		and ui.pages.bag.shop_bell_btn.get_global_rect().end.x <= 1120.0,
+		"bag_shop ui #42: BagPage with 10 category tabs fits cleanly within 1120px canvas without clipping AppraisalDesk")
 	check.call(ui.pages.bag.find_child("GoItemCodexButton", true, false) == null
 		and ui.pages.bag.find_child("GoShopButton", true, false) != null,
 		"bag_shop ui: header links to the shop")
@@ -185,9 +194,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 		and closeup.primary_seal_source_text().ends_with("[[icon:gold]] %d" % int(bulk_quote.gold_cost))
 		and closeup.primary_seal_button().has_meta(&"_level_copy"),
 		"bag_shop ui: a bulk purchase above capacity explains the block and renders its price icon natively via LevelCopy")
+	check.call(closeup.note_reason_label().size.x >= 160.0
+		and closeup._note_panel.get_rect().end.y <= closeup._note_rect.end.y + 1.0,
+		"bag_shop ui #57: WashiAppraisalNote gives NoteReason full width without redundant spacer or vertical overflow")
 	check.call(closeup.adjust_quantity(-1), "bag_shop ui: stepping quantity down updates staple count")
 	await tree.process_frame
 	check.call(not closeup.primary_seal_button().disabled and not closeup.note_reason_label().visible
+		and closeup.primary_seal_button().get_global_rect().end.x >= closeup._note_panel.get_global_rect().end.x - 20.0
 		and closeup.primary_seal_source_text().ends_with("[[icon:gold]] %d" % int(model.availability("shop_buy_staple", "timber_bundle@1").gold_cost)),
 		"bag_shop ui: reducing the order to fit the remaining space enables checkout")
 
@@ -255,8 +268,38 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(shop_page.get_active_station() == expected_next,
 		"bag_shop ui: clicking edge-peeking adjacent prop switches stations seamlessly")
 
-	# 4c. 寄售柜台：拖物上黄铜天平左盘称重估价，再点右盘金堆成交 + 空寄售列表安全复位
+	# 4c. 寄售柜台：拖物上黄铜天平左盘称重估价，再点右盘金堆成交 + 8 号格不吞翻页折角 (#57) + 空寄售列表安全复位
+	BagShop.add_item(model.state, "gold_leaf_fan", 1)
+	BagShop.add_item(model.state, "ancient_mirror", 1)
+	BagShop.add_item(model.state, "makie_inro", 1)
+	BagShop.add_item(model.state, "maple_comb", 1)
+	shop_page.present(model.snapshot())
 	shop_page.open_station("sell")
+	await tree.process_frame
+	var sell_rects_paged: Array[Rect2] = closeup.item_slot_rects()
+	check.call(sell_rects_paged.size() == 9 and closeup._sell_total_pages() >= 2
+		and not sell_rects_paged[8].intersects(closeup._cloth_corner_rect),
+		"bag_shop ui #57: sell slot 8 does not intersect folded cloth page-turn corner")
+	var corner_pt: Vector2 = closeup._cloth_corner_rect.get_center()
+	var corner_hov := InputEventMouseMotion.new()
+	corner_hov.position = corner_pt
+	closeup._gui_input(corner_hov)
+	check.call(closeup._hover_zone == "cloth_corner" and closeup._hover_slot_idx == -1,
+		"bag_shop ui #57: hovering folded cloth corner targets cloth_corner instead of slot 8")
+	var corner_dn := InputEventMouseButton.new()
+	corner_dn.button_index = MOUSE_BUTTON_LEFT
+	corner_dn.pressed = true
+	corner_dn.position = corner_pt
+	closeup._gui_input(corner_dn)
+	var corner_up := InputEventMouseButton.new()
+	corner_up.button_index = MOUSE_BUTTON_LEFT
+	corner_up.pressed = false
+	corner_up.position = corner_pt
+	closeup._gui_input(corner_up)
+	await tree.process_frame
+	check.call(closeup.sell_page == 1, "bag_shop ui #57: clicking folded cloth corner turns sell cloth page")
+	closeup._gui_input(corner_dn)
+	closeup._gui_input(corner_up)
 	await tree.process_frame
 	var gold_before_sell := int(model.state.gold)
 	var sell_rects: Array[Rect2] = closeup.item_slot_rects()
@@ -327,14 +370,26 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not shop_page.stage.motion_enabled and not closeup.motion_enabled,
 		"bag_shop ui: reduced motion disables both shop stage and close-up tabletop animation")
 
-	# 5. 行囊「信物」分页：生效总加成摘要 + 拜访挚友直达本阵暖廊
+	# 5. 行囊「信物」分页：生效总加成摘要 + 信物丝绦点击精准聚焦 (#49) + 拜访挚友直达本阵暖廊
 	var nb_k := CampNpcs.ensure_state(model.state)
 	nb_k.entries["blacksmith_genzo"] = {"met": true, "bond": 300}
+	nb_k.entries["innkeeper_osuzu"] = {"met": true, "bond": 300}
 	model.execute("npc_interact", "blacksmith_genzo@keepsake")
+	model.execute("npc_interact", "innkeeper_osuzu@keepsake")
 	model.execute("bag_equip_keepsake", "ks_blacksmith_genzo")
+	model.execute("bag_equip_keepsake", "ks_innkeeper_osuzu")
 	ui._navigate("bag")
 	await tree.process_frame
 	ui.pages.bag._select_category("keepsakes")
+	await tree.process_frame
+	var first_ks_id := String(ui.pages.bag._find_selected().get("id", ""))
+	var other_ks_id := "ks_innkeeper_osuzu" if first_ks_id == "ks_blacksmith_genzo" else "ks_blacksmith_genzo"
+	ui.pages.bag.keepsake_equip_bar.keepsake_focused.emit(other_ks_id)
+	await tree.process_frame
+	check.call(ui.pages.bag.selected_key == "ks:" + other_ks_id
+		and String(ui.pages.bag._find_selected().get("id", "")) == other_ks_id,
+		"bag_shop ui #49: clicking equipped keepsake on obi rack focuses exact ks:<id> slot")
+	ui.pages.bag.keepsake_equip_bar.keepsake_focused.emit("ks_blacksmith_genzo")
 	await tree.process_frame
 	check.call(ui.pages.bag.keepsake_bonus_lbl.visible and ui.pages.bag.keepsake_bonus_lbl.text.contains("强化省金"),
 		"bag_shop ui: BagPage keepsakes bar displays live active keepsake bonus summary")
@@ -499,14 +554,41 @@ func run(tree: SceneTree, check: Callable) -> void:
 		tr_back_txt += "\n" + (lbl as Label).text
 	check.call(tr_back_txt.contains("铃子眉批") and tr_back_txt.contains("边角料"),
 		"bag_shop ui: trinket back-face renders Osuzu margin quote cleanly")
-	# Regifting triggers RegiftReplySlip and Esc dismisses it
+	# Regifting triggers RegiftReplySlip (multiline stays above FlipCornerButton & DeskPropRow) and Esc dismisses it (#57)
 	bag_p.primary_seal_btn.pressed.emit()
 	await tree.process_frame
 	check.call(bag_p.reply_slip != null and bag_p.reply_slip.visible,
 		"bag_shop ui: regifting a trinket surfaces handwritten RegiftReplySlip reaction")
+	bag_p.show_action_reply("innkeeper_osuzu", "这枚小物件收在木匣里真是越看越欢喜，明儿一早我便摆到柜台最显眼处，好让往来客商都瞧瞧这手艺！")
+	await tree.process_frame
+	var slip_wrap_node: Control = bag_p.flip_slip.get_parent() as Control
+	var flip_btn_rect: Rect2 = bag_p.flip_slip.flip_corner_btn.get_global_rect()
+	var reply_rect: Rect2 = bag_p.reply_slip.get_global_rect()
+	var front_scroll_node: ScrollContainer = bag_p.flip_slip.find_child("FrontScroll", true, false) as ScrollContainer
+	var back_scroll_node: ScrollContainer = bag_p.flip_slip.find_child("BackScroll", true, false) as ScrollContainer
+	check.call(reply_rect.end.y <= flip_btn_rect.position.y + 0.5
+		and reply_rect.end.y <= slip_wrap_node.get_global_rect().end.y + 0.5
+		and reply_rect.position.y >= slip_wrap_node.get_global_rect().position.y - 0.5,
+		"bag_shop ui #57: multiline RegiftReplySlip grows upward without overlapping FlipCornerButton or DeskPropRow")
+	check.call(front_scroll_node != null and back_scroll_node != null
+		and front_scroll_node.get_global_rect().end.y <= flip_btn_rect.position.y + 0.5,
+		"bag_shop ui #57: FlipWashiSlip scroll area clears 32px FlipCornerButton cleanly")
+	front_scroll_node.scroll_vertical = 32
+	back_scroll_node.scroll_vertical = 48
+	bag_p.flip_slip.reset_to_front()
+	check.call(front_scroll_node.scroll_vertical == 0 and back_scroll_node.scroll_vertical == 0,
+		"bag_shop ui #57: FlipWashiSlip.reset_to_front() resets both FrontScroll and BackScroll scroll_vertical")
 	check.call(bag_p.handle_escape() and not bag_p.reply_slip.visible,
 		"bag_shop ui: Escape dismisses visible RegiftReplySlip cleanly")
-	# Displayable rare trinket expands Tokonoma, exposes click-accessible display pass, marks set partner & focuses accurately
+	# Displayable rare trinket expands Tokonoma, exposes click-accessible display pass, Tokonoma base click (#57), marks set partner & focuses accurately
+	bag_p.select_item_by_id("trinket_rare_miniforge")
+	await tree.process_frame
+	bag_p.curio_display_bar.curio_place_requested.emit(0)
+	await tree.process_frame
+	check.call(BagShop.is_curio_displayed(model.state, "trinket_rare_miniforge"),
+		"bag_shop ui #57: clicking empty Tokonoma pedestal places selected displayable trinket")
+	bag_p.curio_display_bar.curio_remove_requested.emit("trinket_rare_miniforge")
+	await tree.process_frame
 	bag_p.select_item_by_id("trinket_rare_windbell")
 	await tree.process_frame
 	check.call(bag_p.curio_display_bar.visible and bag_p.context_pass_btn.visible,
@@ -535,6 +617,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(BagShop.item_qty(model.state, "trinket_crooked_iron_pony") == 1 and BagShop.item_qty(model.state, "trinket_rare_windbell") == 1,
 		"bag_shop ui: second click on clear_dups_btn sells excess trinkets while keeping 1 copy each")
+	# #46: Fish bulk sell button uses camp_forage.bag.sell_bulk copy instead of 清重
+	var fblock := CampForage.ensure_state(model.state, model.journey_day())
+	fblock.fish_bag["crucian_carp"] = 1
+	fblock["fresh_fish"] = 1
+	bag_p.render(model.snapshot())
+	bag_p._select_category("fish")
+	await tree.process_frame
+	check.call(bag_p.clear_dups_btn != null and bag_p.clear_dups_btn.visible
+		and bag_p.clear_dups_btn.text.contains("一键寄售凡雅鱼") and not bag_p.clear_dups_btn.text.contains("清重"),
+		"bag_shop ui #46: fish bulk sell button uses camp_forage.bag.sell_bulk copy instead of 清重 (got '%s')" % bag_p.clear_dups_btn.text)
+	bag_p.clear_dups_btn.pressed.emit()
+	check.call(bag_p._clear_dups_armed_cat == "fish" and not bag_p.clear_dups_btn.text.contains("清重"),
+		"bag_shop ui #46: armed fish bulk sell confirmation avoids 清重 copy (got '%s')" % bag_p.clear_dups_btn.text)
+	bag_p._clear_dups_armed_cat = ""
+	fblock.fish_bag.erase("crucian_carp")
+	fblock["fresh_fish"] = 0
+	bag_p.render(model.snapshot())
+	await tree.process_frame
 	# Red string knot filters ineligible neighbors & shows proposal seal
 	bag_p.select_item_by_id("red_string_knot")
 	await tree.process_frame
@@ -559,6 +659,18 @@ func run(tree: SceneTree, check: Callable) -> void:
 		if not (UiAudioScript.KNOWN_KINDS as Array).has(cue) or not (UiAudioScript.SHOP_VOLUME_DB as Dictionary).has(cue):
 			new_cues_ok = false
 	check.call(new_cues_ok, "bag_shop ui: all 6 new material/ritual procedural foley cues are registered cleanly")
+
+	# 6a-hub. 行囊页 snapshot_domains() 含 hub 域，岁时节庆期间正确同步 camp_hub.occasion_id (#63)
+	check.call(bag_p.snapshot_domains().has("hub"), "bag_shop ui #63: BagPage.snapshot_domains() declares hub domain")
+	model.state.game_seconds = 14.0 * 1200.0 + 400.0 # Year 1 Spring Day 15 = hanami
+	ui._navigate("expedition")
+	ui._navigate("bag")
+	await tree.process_frame
+	check.call(bag_p._snapshot.has("camp_hub")
+		and String((bag_p._snapshot.get("camp_hub", {}) as Dictionary).get("occasion_id", "")) == "hanami"
+		and String(bag_p._desk_env_dict().get("occasion_id", "")) == "hanami"
+		and CampNpcs.active_festival_id({}, bag_p._snapshot) == "hanami",
+		"bag_shop ui #63: BagPage receives camp_hub.occasion_id through partial domain projection during festivals")
 
 	# 6b. 远征符令挂札
 	ui._navigate("expedition")

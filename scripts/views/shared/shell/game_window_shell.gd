@@ -4,24 +4,9 @@ extends RefCounted
 ## Stateless collaborator operating on GameView (zero RefCounted back-references).
 
 const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
-
-
-## The two docks represent the same open task. Switching pages never dispatches a battle action.
-static func toggle_page(view: Control, key: String) -> void:
-	if view.modal.visible:
-		return
-	var window: Window = view.management_window
-	var minimized := DisplayServer.get_name() != "headless" and window.mode == Window.MODE_MINIMIZED
-	if window.visible and view.active_page == key and not minimized:
-		if key == "expedition" and view.expedition.battle_running:
-			view._return_to_camp()
-		else:
-			view._handle_back_action(true)
-		return
-	var target := "team" if key == "expedition" and view.expedition.viewing_team >= 0 else ""
-	view._navigate(key, target, true)
 
 
 static func sync_expedition_entry(view: Control) -> void:
@@ -285,3 +270,59 @@ static func apply_page_chrome(view: Control, key: String, in_battle := false) ->
 		view.achievement_page.set_shrine_theme(shrine_open)
 	if view.refs.has("toast") and is_instance_valid(view.refs.toast):
 		view.refs.toast.hide()
+
+
+static func toggle_navigate(view: Control, key: String) -> void:
+	if view.modal.visible or view._services().pages.mount_page(key) == null:
+		return
+	var pages: Dictionary = view.pages
+	var refs: Dictionary = view.refs
+	var window: Window = view.management_window
+	var showing := window.visible and (DisplayServer.get_name() == "headless" or window.mode != Window.MODE_MINIMIZED)
+	if key == "shop" and showing and view.active_page == "camp" and pages.has("camp"):
+		var shop_open: bool = String(pages.camp.active_drawer) == "shop" or String(pages.camp.get("_pending_room")) == "shop"
+		if shop_open:
+			if pages.has("shop") and pages.shop.has_method("is_drawer_open") and pages.shop.is_drawer_open():
+				pages.shop.handle_escape()
+				return
+			view._return_to_camp()
+			return
+	if showing and view.active_page == key:
+		if key == "camp" and not pages.camp.active_drawer.is_empty():
+			pages.camp.open_drawer("")
+			view.management_window.title = Glossary.window_title("camp")
+			return
+		if key == "forge" and pages.forge.has_method("is_drawer_open") and pages.forge.is_drawer_open():
+			pages.forge.handle_escape()
+			return
+		if key == "shop" and pages.has("shop") and pages.shop.has_method("is_drawer_open") and pages.shop.is_drawer_open():
+			pages.shop.handle_escape()
+			return
+		if key == "roster" and refs.has("roster_browser") and refs.roster_browser.drawer_open:
+			refs.roster_browser.set_drawer_open(false, true)
+			return
+		if key == "codex" and view.codex_page != null and view.codex_page.has_method("handle_escape") and view.codex_page.handle_escape():
+			return
+		if key == "expedition" and view.expedition.battle_running:
+			view._return_to_camp()
+		else:
+			view._handle_back_action(true)
+		return
+	var target := "team" if key == "expedition" and view.expedition.viewing_team >= 0 else ""
+	view._navigate(key, target, true)
+
+
+static func is_battle_settle_mute_conflict(view: Control, event: InputEventKey) -> bool:
+	return (
+		event.keycode == KEY_M
+		and view.management_window != null
+		and view.management_window.visible
+		and view.active_page == "expedition"
+		and is_instance_valid(view.expedition)
+		and is_instance_valid(view.expedition.battle_layer)
+		and is_instance_valid(view.expedition.battle_layer.settle_panel)
+		and view.expedition.battle_layer.settle_panel.visible
+		and is_instance_valid(view.expedition.battle_layer.settle_map_button)
+		and view.expedition.battle_layer.settle_map_button.visible
+		and not view.expedition.battle_layer.settle_map_button.disabled
+	)

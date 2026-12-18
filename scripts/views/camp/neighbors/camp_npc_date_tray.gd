@@ -255,7 +255,7 @@ func close_tray() -> void:
 
 
 func handle_escape() -> bool:
-	if is_open:
+	if is_open and visible:
 		close_tray()
 		return true
 	return false

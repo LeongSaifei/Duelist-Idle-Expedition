@@ -267,7 +267,10 @@ static func _show_post_recruit_bar(host: Control, hero_id: String, hero_name: St
 	host.post_recruit_bar.reset_size()
 	var sz: Vector2 = host.post_recruit_bar.get_combined_minimum_size()
 	var vw: float = host.teahouse_view.size.x if host.teahouse_view != null and host.teahouse_view.size.x > 80.0 else host.size.x
-	host.post_recruit_bar.position = Vector2(floorf((vw - sz.x) * 0.5), 58.0)
+	var top_bottom := 61.0
+	if host.room_top_bar != null and host.room_top_bar.visible:
+		top_bottom = maxf(top_bottom, host.room_top_bar.position.y + maxf(51.0, host.room_top_bar.size.y))
+	host.post_recruit_bar.position = Vector2(floorf((vw - sz.x) * 0.5), floorf(top_bottom + 8.0))
 	host.post_recruit_bar.size = sz
 	if host._post_recruit_timer == null:
 		host._post_recruit_timer = Timer.new()

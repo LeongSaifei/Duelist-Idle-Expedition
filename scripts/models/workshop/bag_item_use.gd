@@ -9,6 +9,7 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Recruitment = preload("res://scripts/models/roster/recruitment.gd")
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const Data = preload("res://scripts/models/game_data.gd")
+const CampProduction = preload("res://scripts/models/camp/camp_production.gd")
 const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
 const NeighborInteraction = preload("res://scripts/models/neighbors/neighbor_interaction.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
@@ -214,6 +215,22 @@ static func _open_materials(model: RefCounted, def: Dictionary, target: String) 
 	return {"ok": true, "used": batch, "note": note}
 
 
+static func _harvest_factors(model: RefCounted, cal_ctx: Dictionary) -> Dictionary:
+	var state: Dictionary = model.state
+	var keepsake_bonuses := CampNpcs.Keepsakes.total_bonuses(state)
+	var curio_bonuses: Dictionary = BagShop.curio_display_bonuses(state, cal_ctx).bonuses
+	var climate: Dictionary = cal_ctx.get("blessing", {}) if cal_ctx.get("blessing") is Dictionary else {}
+	var factions := CampNpcs.faction_blessings(state)
+	var charm := CampNpcs.active_charm(state, model.journey_day())
+	var factors := CampProduction.production_factors(state, climate, factions, charm, keepsake_bonuses, cal_ctx)
+	var harvest_mult := 1.0 + float(keepsake_bonuses.get("sandglass_bonus", 0.0)) + float(curio_bonuses.get("sandglass_bonus", 0.0))
+	return {
+		"gold": float(factors.gold) * harvest_mult,
+		"wood": float(factors.wood) * harvest_mult,
+		"material": float(factors.material) * harvest_mult,
+	}
+
+
 static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
 	var state: Dictionary = model.state
 	BagShop.remove_item(state, String(def.id), 1)
@@ -221,13 +238,10 @@ static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -
 	var seconds := 1200.0 if is_brew else float(BagShop.SANDGLASS_SECONDS)
 	var periods := int(floor(seconds / Data.CAMP_PERIOD))
 	var camp := maxi(1, int(state.camp))
-	var keepsake_bonuses := CampNpcs.Keepsakes.total_bonuses(state)
 	var cal_ctx := BagShop.CalendarModel.context_of(model)
-	var curio_bonuses: Dictionary = BagShop.curio_display_bonuses(state, cal_ctx).bonuses
-	var harvest_multiplier := 1.0 + float(keepsake_bonuses.get("sandglass_bonus", 0.0)) + float(curio_bonuses.get("sandglass_bonus", 0.0))
-	var blessing := (CampNpcs.bond_blessing_mult(state) + float(keepsake_bonuses.get("camp_prod", 0.0)) + float(curio_bonuses.get("camp_prod", 0.0))) * harvest_multiplier
-	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * blessing))
-	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * blessing))
+	var mult := _harvest_factors(model, cal_ctx)
+	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * float(mult.gold)))
+	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * float(mult.wood)))
 	state.gold = int(state.gold) + gold_gain
 	state.wood = int(state.wood) + wood_gain
 	var ledger_note := GameText.interface("bag_item_use.camp_harvest.ledger_note") if is_brew else GameText.interface("bag_item_use.camp_harvest.ledger_note_2")
@@ -242,7 +256,7 @@ static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -
 		return {"ok": true, "note": brew_note}
 
 	var mat_ticks := int(floor(float(periods) / float(Data.MATERIAL_EVERY_N_CAMP_TICKS)))
-	var mat_mult := ForgeWorkshop.specialty_material_mult(state) * (1.0 + float(keepsake_bonuses.get("mat_prod", 0.0)) + float(curio_bonuses.get("mat_prod", 0.0))) * harvest_multiplier
+	var mat_mult := float(mult.material)
 	var m_parts: Array[String] = []
 	var lines: Dictionary = Data.material_lines(state.roster, camp)
 	for mid in lines:
@@ -460,12 +474,10 @@ static func _weather_hearth(model: RefCounted, def: Dictionary, _target: String)
 	var boosted := BagShop.CalendarModel.weather_resonance_matched(cal_ctx, String(def.get("weather_bonus", "snow_frost")))
 	var periods := int(floor(900.0 / Data.CAMP_PERIOD))
 	var camp := maxi(1, int(state.camp))
-	var keepsake_bonuses := CampNpcs.Keepsakes.total_bonuses(state)
-	var curio_bonuses: Dictionary = BagShop.curio_display_bonuses(state, cal_ctx).bonuses
-	var harvest_mult := (1.0 + float(keepsake_bonuses.get("sandglass_bonus", 0.0)) + float(curio_bonuses.get("sandglass_bonus", 0.0))) * (1.40 if boosted else 1.0)
-	var blessing := (CampNpcs.bond_blessing_mult(state) + float(keepsake_bonuses.get("camp_prod", 0.0)) + float(curio_bonuses.get("camp_prod", 0.0))) * harvest_mult
-	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * blessing))
-	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * blessing))
+	var mult := _harvest_factors(model, cal_ctx)
+	var boost_mult := 1.40 if boosted else 1.0
+	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * float(mult.gold) * boost_mult))
+	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * float(mult.wood) * boost_mult))
 	state.gold = int(state.gold) + gold_gain
 	state.wood = int(state.wood) + wood_gain
 	model._ledger("in", "camp", gold_gain, wood_gain, GameText.interface("bag_item_use.weather_hearth.ledger"))

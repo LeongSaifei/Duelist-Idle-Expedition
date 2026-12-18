@@ -645,6 +645,8 @@ class RegiftReplySlip extends PanelContainer:
 			return
 		UI.set_copy(_title_lbl, title_txt)
 		UI.set_copy(_body_lbl, CopyFormat.quote(line))
+		if grow_vertical == Control.GROW_DIRECTION_BEGIN:
+			offset_top = offset_bottom
 		visible = true
 		UIMotion.kill_tween(self, &"reply")
 		if motion_enabled:
@@ -856,7 +858,8 @@ class ChestDrawerTab extends MotionGuard.HoverButton:
 	var has_unseen := false
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(58, 30)
+		custom_minimum_size = Vector2(52, 30)
+		clip_text = true
 		BagDeskChrome.style_transparent_button(self)
 
 	func _hover_target() -> float:
@@ -1202,6 +1205,8 @@ class FlipWashiSlip extends Control:
 	var motion_enabled := true
 	var _corner_hovered := false
 	var _sheet_pivot: Control
+	var _front_scroll: ScrollContainer
+	var _back_scroll: ScrollContainer
 
 	func _init() -> void:
 		name = "FlipWashiSlip"
@@ -1221,36 +1226,14 @@ class FlipWashiSlip extends Control:
 		pad.add_theme_constant_override("margin_left", 15)
 		pad.add_theme_constant_override("margin_right", 14)
 		pad.add_theme_constant_override("margin_top", 22)
-		pad.add_theme_constant_override("margin_bottom", 26)
+		pad.add_theme_constant_override("margin_bottom", 34)
 		pad.mouse_filter = Control.MOUSE_FILTER_PASS
 		_sheet_pivot.add_child(pad)
 
-		var f_scroll := ScrollContainer.new()
-		f_scroll.name = "FrontScroll"
-		f_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		f_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		f_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		pad.add_child(f_scroll)
-
-		front_body = VBoxContainer.new()
-		front_body.name = "FrontBody"
-		front_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		UI.set_spacing(front_body, 7)
-		f_scroll.add_child(front_body)
-
-		var b_scroll := ScrollContainer.new()
-		b_scroll.name = "BackScroll"
-		b_scroll.visible = false
-		b_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		b_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		pad.add_child(b_scroll)
-
-		back_body = VBoxContainer.new()
-		back_body.name = "BackBody"
-		back_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		UI.set_spacing(back_body, 6)
-		b_scroll.add_child(back_body)
+		front_body = _make_scroll_face(pad, "FrontScroll", "FrontBody", 7, true)
+		_front_scroll = front_body.get_parent() as ScrollContainer
+		back_body = _make_scroll_face(pad, "BackScroll", "BackBody", 6, false)
+		_back_scroll = back_body.get_parent() as ScrollContainer
 
 		# Dedicated corner flip trigger mounted above scrolls so mouse & keyboard never get occluded!
 		flip_corner_btn = Button.new()
@@ -1274,6 +1257,21 @@ class FlipWashiSlip extends Control:
 		resized.connect(func():
 			_sheet_pivot.pivot_offset = _sheet_pivot.size * 0.5)
 
+	func _make_scroll_face(parent: Control, scroll_name: String, body_name: String, spacing: int, shown: bool) -> VBoxContainer:
+		var sc := ScrollContainer.new()
+		sc.name = scroll_name
+		sc.visible = shown
+		sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		parent.add_child(sc)
+		var body := VBoxContainer.new()
+		body.name = body_name
+		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		UI.set_spacing(body, spacing)
+		sc.add_child(body)
+		return body
+
 	func _sync_corner_btn() -> void:
 		if flip_corner_btn != null:
 			flip_corner_btn.visible = has_back_content or is_back
@@ -1284,6 +1282,10 @@ class FlipWashiSlip extends Control:
 	func reset_to_front() -> void:
 		UIMotion.kill_tween(self, &"bag_slip_flip")
 		is_back = false
+		if _front_scroll != null:
+			_front_scroll.scroll_vertical = 0
+		if _back_scroll != null:
+			_back_scroll.scroll_vertical = 0
 		_sync_face_visibility()
 		_sync_corner_btn()
 		_sheet_pivot.scale = Vector2.ONE
@@ -1313,12 +1315,10 @@ class FlipWashiSlip extends Control:
 		flipped_changed.emit(next_back)
 
 	func _sync_face_visibility() -> void:
-		var fs := _sheet_pivot.find_child("FrontScroll", true, false)
-		var bs := _sheet_pivot.find_child("BackScroll", true, false)
-		if fs != null:
-			fs.visible = not is_back
-		if bs != null:
-			bs.visible = is_back
+		if _front_scroll != null:
+			_front_scroll.visible = not is_back
+		if _back_scroll != null:
+			_back_scroll.visible = is_back
 
 	func _draw_sheet() -> void:
 		var s := _sheet_pivot.size

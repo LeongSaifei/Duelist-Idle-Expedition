@@ -243,8 +243,9 @@ func _layout_ceremony() -> void:
 	var card_slide := 0.0
 	if motion_enabled:
 		var ct := clampf((elapsed - 0.15) / 0.45, 0.0, 1.0)
-		card_slide = pow(1.0 - ct, 3.0) * 34.0
-	_card_rect = Rect2(floorf((w - cw) * 0.5), floorf(h - ch - 18.0 + card_slide), cw, ch)
+		card_slide = pow(1.0 - ct, 3.0) * 16.0
+	var card_y := minf(h - ch - 2.0, floorf(h - ch - 18.0 + card_slide))
+	_card_rect = Rect2(floorf((w - cw) * 0.5), card_y, cw, ch)
 	var ack_text := String(CopyCatalog.CAMP["welcome_ack"])
 	var ack_width := ceilf(Typography.text_width(Typography.CAPTION, ack_text, ACK_FONT_SIZE)) + ACK_PADDING * 2.0
 	_dismiss_rect = Rect2(_card_rect.end.x - 14.0 - ack_width, _card_rect.position.y + 9.0, ack_width, 22.0)

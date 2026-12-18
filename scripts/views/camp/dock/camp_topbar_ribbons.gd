@@ -435,6 +435,13 @@ func arrange() -> void:
 		expedition_ribbon.arrange_in(w, float(_expedition_right_fn.call()) + 2.0 + Ribbon.ACTION_PADDING + pie_space)
 
 
+func active_ribbon_rect() -> Rect2:
+	for ribbon in [materials_ribbon, system_ribbon, expedition_ribbon, companion_ribbon]:
+		if is_instance_valid(ribbon) and ribbon.visible and ribbon.size.x > 0.0 and ribbon.size.y > 0.0:
+			return Rect2(ribbon.position, ribbon.size)
+	return Rect2()
+
+
 func update_material_row(key: String, compact_text: String, amount: int) -> void:
 	if not materials_rows.has(key):
 		return
@@ -443,10 +450,11 @@ func update_material_row(key: String, compact_text: String, amount: int) -> void
 	var ico: TextureRect = row.icon
 	UI.set_copy(amt_l, compact_text)
 	row.button.accessibility_name = "%s，%s" % [Glossary.resource_name(key), compact_text]
-	var alpha := 1.0 if amount > 0 else 0.42
-	var ink_c := Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, alpha)
+	var ink_alpha := 1.0 if amount > 0 else 0.78
+	var icon_alpha := 1.0 if amount > 0 else 0.74
+	var ink_c := Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, ink_alpha)
 	UI.set_ink(amt_l, ink_c)
-	ico.modulate = Color(1.0, 1.0, 1.0, alpha)
+	ico.modulate = Color(1.0, 1.0, 1.0, icon_alpha)
 
 
 func open_materials() -> void:

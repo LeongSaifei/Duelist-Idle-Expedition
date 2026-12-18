@@ -171,6 +171,8 @@ func _sync_playback() -> void:
 		_ground_impacts.clear()
 		_step_dust.clear()
 		_finisher_rings.clear()
+		_finisher_slowmo = 0.0
+		_finisher_flash = 0.0
 		_death_bursts.clear()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
@@ -722,8 +724,7 @@ func set_snapshot(value: Dictionary) -> void:
 	if was_paused != bool(value.get("paused", false)):
 		if is_instance_valid(_effects):
 			_effects.motion_override = _motion_enabled and not value.get("paused", false)
-		for actor: AnimatedSprite2D in _sprites.values():
-			actor.speed_scale = 0.0 if value.get("paused", false) or _hitstop_active else 1.0
+		VfxCanvas._sync_sprite_speeds(self)
 	_sync_playback()
 	if value.get("settlement", {}).is_empty():
 		_final_falls.clear()
@@ -734,9 +735,7 @@ func set_snapshot(value: Dictionary) -> void:
 	_cols = int(map_data.get("width", _cols))
 	_rows = int(map_data.get("height", _rows))
 	var map_key:=str(map_data.get("id",""))+":"+str(_cols)+":"+str(_rows)
-	var wave_key := map_key + ":" + str(value.get("stage_id", "")) + ":" + str(value.get("team", 0))
-	if value.get("core_v2", false):
-		wave_key += ":" + str(value.get("encounter_id", 0))
+	var wave_key := map_key + ":" + str(value.get("stage_id", "")) + ":" + str(value.get("team", 0)) + ":" + str(value.get("encounter_id", -1))
 	var wave := int(value.get("wave", 0))
 	var same_wave := wave_key == _wave_key and wave == _last_wave
 	if not same_wave:
@@ -1011,6 +1010,7 @@ func set_snapshot(value: Dictionary) -> void:
 		mark.age = maxf(float(mark.get("age", 0.0)), float(snapshot.get("hit_life", 0.26)) - life)
 		observed[key] = mark
 	if snapshot.get("finished", false):
+		_finisher_slowmo = 0.0
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 	VfxCanvas.apply_impact_camera(self)
@@ -1358,10 +1358,7 @@ func _process(delta: float) -> void:
 	if _finisher_slowmo > 0.0:
 		_finisher_slowmo = maxf(0.0, _finisher_slowmo - delta)
 		if not _hitstop_active:
-			var sp := 0.30 if (_motion_enabled and _finisher_slowmo > 0.0 and not snapshot.get("finished", false)) else 1.0
-			for sprite: AnimatedSprite2D in _sprites.values():
-				if is_instance_valid(sprite):
-					sprite.speed_scale = sp
+			VfxCanvas._sync_sprite_speeds(self)
 	for sid in _step_cooldown.keys():
 		_step_cooldown[sid] = float(_step_cooldown[sid]) - delta
 		if float(_step_cooldown[sid]) <= 0.0:

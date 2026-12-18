@@ -52,11 +52,12 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 		"camp_decree":
 			if not CampHub.is_valid_decree(raw_id):
 				code = &"action.state_changed"
-		"forage_chop", "forage_fish", "forage_leaf", "forage_wish", "forage_sell_fish", "forage_sell_fish_all", "forage_toggle_lock_fish", "forage_release_fish", "forage_open_coffer", "forage_gift_fish":
+		"forage_chop", "forage_fish", "forage_leaf", "forage_wish", "forage_sell_fish", "forage_sell_fish_all", "forage_toggle_lock_fish", "forage_release_fish", "forage_open_coffer":
 			return {"ok": true, "code": &"", "args": [], "cost": 0, "gold_cost": 0}
+		"forage_gift_fish":
+			return CampForage.gift_fish_availability(state, model.journey_day(), raw_id)
 		"forage_feed_cat":
-			var fs := int(CampForage.ensure_state(state, model.journey_day()).get("fresh_fish", 0))
-			return {"ok": fs > 0, "code": &"" if fs > 0 else &"camp.no_fresh_fish", "args": [], "cost": 0, "gold_cost": 0}
+			return CampForage.gift_fish_availability(state, model.journey_day(), CampForage.CAT_NPC_ID)
 	return {"ok": code == &"", "code": code, "args": args, "cost": cost, "gold_cost": 0}
 
 
