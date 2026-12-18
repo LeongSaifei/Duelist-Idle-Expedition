@@ -1,7 +1,4 @@
 {
-  "Home": {
-    "text": "[[term:SETTLEMENT_NAME]]"
-  },
   "Bag": {
     "text": "[[term:PAGE_NAMES/bag]]"
   },
@@ -9,7 +6,7 @@
     "text": "[[term:PAGE_NAMES/codex]]"
   },
   "Expedition": {
-    "text": "[[term:PAGE_NAMES/expedition]]"
+    "text": "[[term:PAGE_NAMES/expedition]]地图"
   },
   "CampShortcut": {
     "accessibility_name": "查看[[term:CAMPFIRE_NAME]]等级，打开[[term:PAGE_NAMES/camp]]"

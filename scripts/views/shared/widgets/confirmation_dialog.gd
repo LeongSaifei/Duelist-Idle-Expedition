@@ -439,7 +439,7 @@ func configure_presentation(title: String, body: String, receipt: bool, _has_can
 		_ok_btn.custom_minimum_size = Vector2(96, 34)
 
 	var line_breaks := body.count("\n")
-	var compact_text := not receipt and body.length() <= 170 and line_breaks <= 4
+	var compact_text := not receipt and _body_rt.visible and body.length() <= 170 and line_breaks <= 4
 	if compact_text:
 		_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var est_h := clampf(18.0 + float(maxi(1, line_breaks + 1)) * 26.0 + float(body.length()) * 0.35, 52.0, 172.0)

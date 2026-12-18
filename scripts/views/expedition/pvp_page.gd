@@ -9,6 +9,10 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 signal npc_interact_requested(npc_id: String, verb: String)
 signal npc_codex_requested(npc_id: String)
 signal npc_veranda_requested(npc_id: String)
+signal online_requested(action: String, args: Dictionary)
+signal settings_requested
+const RacePanel = preload("res://scripts/views/expedition/race_panel.gd")
+var race: RacePanel
 
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
@@ -428,6 +432,13 @@ func _build_board() -> void:
 	_stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_stats_label.visible = false
 	if rail_row != null:
+		var open := Button.new()
+		open.name = "OnlineRace"
+		UI.set_copy(open, GameText.battle_ui("race.open"))
+		UI.style_war_order_button(open, "vermilion", 18, 7)
+		open.custom_minimum_size = Vector2(142, 42)
+		open.pressed.connect(open_online)
+		rail_row.add_child(open)
 		rail_row.add_child(_stats_label)
 		var nav_btn := rail_row.find_child("NavigateButton", true, false) as Button
 		if nav_btn != null:
@@ -566,7 +577,41 @@ func apply_npc_feedback(result: Dictionary) -> void:
 		dojo_neighbors.apply_venue_feedback(result)
 
 
+func open_online() -> void:
+	if race == null:
+		race = RacePanel.new()
+		race.name = "RacePanel"
+		race.hide()
+		race.action.connect(online_requested.emit)
+		race.settings_requested.connect(settings_requested.emit)
+		race.back.connect(_close_online)
+		add_child(race)
+		race.visibility_changed.connect(_sync_online)
+		race.set_motion_enabled(_motion_enabled)
+	$ScrollContainer.hide()
+	race.show()
+
+func _sync_online() -> void:
+	online_requested.emit("open" if race.is_visible_in_tree() else "hide", {})
+
+func _close_online() -> void:
+	if race.stop_replay():
+		return
+	race.hide()
+	$ScrollContainer.show()
+
+func present_online(data: Dictionary) -> void:
+	if race != null and race.is_visible_in_tree() and data.has("catalog"):
+		race.present(data)
+
+func present_race_frame(snapshot: Dictionary) -> void:
+	if race != null and race.is_visible_in_tree():
+		race.present_frame(snapshot)
+
 func handle_escape() -> bool:
+	if race != null and race.visible:
+		_close_online()
+		return true
 	if dojo_neighbors != null and visible and dojo_neighbors.handle_escape():
 		return true
 	return false
@@ -574,6 +619,8 @@ func handle_escape() -> bool:
 
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
+	if race != null:
+		race.set_motion_enabled(enabled)
 	if _stage_panel is SparringBoardStage:
 		(_stage_panel as SparringBoardStage).motion_enabled = enabled
 	if dojo_neighbors != null:
@@ -605,6 +652,8 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 
 
 func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	if race != null and race.visible:
+		return false
 	var focus_owner := viewport.gui_get_focus_owner()
 	var kc := event.keycode
 	if (kc == KEY_SPACE or kc == KEY_ENTER or kc == KEY_KP_ENTER) and not (focus_owner is BaseButton):

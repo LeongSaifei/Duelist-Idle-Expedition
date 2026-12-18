@@ -219,7 +219,7 @@ static func bind_camp_signals(view: Control) -> void:
 				view._open_forge_station("smelt", "", mat_id))
 	if camp.has_signal("frontier_expedition_requested"):
 		camp.frontier_expedition_requested.connect(func(region_idx: int = -1):
-			view._navigate("expedition")
+			view._navigate("expedition", "map")
 			if region_idx >= 0 and view.expedition != null and view.expedition.map_view != null and view.expedition.map_view.has_method("scroll_to_region"):
 				view.expedition.map_view.scroll_to_region.call_deferred(region_idx, true)
 			elif view.expedition != null and view.expedition.has_method("_jump_to_frontier"):

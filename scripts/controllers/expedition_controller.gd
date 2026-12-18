@@ -130,7 +130,6 @@ func bind_providers(list: Array) -> void:
 	_listen(page.team_selection_requested, _on_team_selection)
 	_listen(page.start_requested, _on_start)
 	_listen(page.abort_requested, _on_abort)
-	_listen(page.close_requested, _on_close)
 	_listen(page.settle_action_requested, _on_settle_action)
 	_listen(page.battle_pause_toggled, _on_battle_pause_toggled)
 	_listen(page.battle_speed_requested, _on_battle_speed_requested)
@@ -331,12 +330,6 @@ func _on_abort() -> void:
 	var provider := _viewing()
 	if provider != null:
 		provider.abort_run()
-
-
-func _on_close() -> void:
-	for provider in providers:
-		if provider != null and not provider.abort_run():
-			provider.return_to_map()
 
 
 func _on_battle_pause_toggled() -> void:

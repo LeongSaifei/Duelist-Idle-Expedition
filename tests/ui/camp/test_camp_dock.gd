@@ -800,6 +800,18 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 		var sb: StyleBox = tab.get_theme_stylebox("normal")
 		check.call(sb is StyleBoxEmpty and sb.content_margin_left >= 6.0 and is_equal_approx(tab.position.y, 4.0) and is_equal_approx(tab.size.y, 24.0), "topbar: center tab centers tightly on cy=16 optical baseline (%s)" % tab.name)
 
+	var tab_font_size: int = dock.nav.codex.get_theme_font_size("font_size")
+	var caption_text := ""
+	var caption_width := 0.0
+	for glyph: Label in dock._expedition_caption._letters:
+		check.call(glyph.get_theme_font_size("font_size") == tab_font_size, "topbar: expedition glyphs use the same size as the other tabs")
+		caption_text += glyph.text
+		caption_width += glyph.get_minimum_size().x
+	check.call(dock.nav.expedition.size.x >= 100 and not caption_text.is_empty() and caption_text == dock.nav.expedition.text
+		and is_equal_approx(dock._expedition_caption.size.x, caption_width)
+		and dock.nav.expedition.get_global_rect().encloses(dock._expedition_caption.get_global_rect()),
+		"topbar: the expedition map has a stable full caption inside the original button")
+
 	# 2. Right system zone pruned cleanly to 2 legible full-color 16x16 glyphs (compact + settings menu)
 	check.call(dock.refs.compact_dock.visible and is_instance_valid(dock._system_menu_btn) and dock._system_menu_btn.visible, "topbar: right system strip displays exactly 2 primary utility glyphs")
 	check.call(not dock.refs.hide_dock.visible and not dock.nav.settings.visible and not dock.refs.quit.visible and not dock.refs.save.visible, "topbar: secondary system actions fold cleanly inside the system menu")

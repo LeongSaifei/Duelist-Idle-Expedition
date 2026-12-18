@@ -213,6 +213,16 @@ expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
 
+[node name="Account" type="Button" parent="Navigation/Body/Categories"]
+layout_mode = 2
+theme_type_variation = "QuietButton"
+custom_minimum_size = Vector2(0, 36)
+mouse_default_cursor_shape = 2
+texture_filter = 1
+expand_icon = true
+theme_override_constants/icon_max_width = 18
+text = "@copy"
+
 [node name="FolioPlate" type="Control" parent="Navigation/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -798,7 +808,7 @@ icon = SubResource("icon_clock")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
-metadata/game_action = {"method": "_navigate", "arguments": ["almanac"]}
+metadata/game_action = {"method": "_navigate", "arguments": ["almanac", "", true]}
 text = "@copy"
 
 [node name="Summary" type="HBoxContainer" parent="Main/Body/Pages/Almanac/Content"]
@@ -2409,6 +2419,19 @@ autowrap_mode = 3
 mouse_filter = 2
 metadata/game_ref = "economy_summary"
 text = "@copy"
+
+[node name="Account" type="ScrollContainer" parent="Main/Body/Pages"]
+script = ExtResource("overlay_scroll")
+layout_mode = 2
+visible = false
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Main/Body/Pages/Account"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
 
 [node name="SceneCopy" type="Node" parent="."]
 script = ExtResource("scene_copy")

@@ -17,6 +17,9 @@
   "Navigation/Body/Categories/Developer": {
     "text": "开发工具"
   },
+  "Navigation/Body/Categories/Account": {
+    "text": "账号与云存档"
+  },
   "Main/Body/Pages/Display/Content/VisualHeading": {
     "text": "画面"
   },

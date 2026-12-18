@@ -24,7 +24,7 @@ static func mount_sky_layers(host: Control) -> void:
 		host.add_child(host.sky_chrome_layer)
 	host.move_child(host.sky_chrome_layer, host.get_child_count() - 1)
 	var top_controls: Array[Node] = []
-	for node_name in ["Home", "Bag", "Codex", "Expedition", "CampShortcut", "CampBadge", "Almanac", "CompactDock", "Save", "HideDock", "DockDrag", "Settings", "Quit"]:
+	for node_name in ["Bag", "Codex", "Expedition", "CampShortcut", "CampBadge", "Almanac", "CompactDock", "Save", "HideDock", "DockDrag", "Settings", "Quit"]:
 		if host.has_node(node_name):
 			top_controls.append(host.get_node(node_name))
 	for entry in host.RESOURCES:
@@ -297,18 +297,20 @@ static func arrange_center_tabs(host: Control) -> void:
 		top_tabs.append(host.nav.bag)
 	top_tabs.append(host.nav.codex)
 	top_tabs.append(host.nav.expedition)
-	var seg_w: float = (host.TAB_WIDTH * 2.0) / float(top_tabs.size())
+	var seg_w: float = (host.TAB_WIDTH * 2.0 - 104.0) / float(top_tabs.size() - 1)
 	for i in range(top_tabs.size()):
 		var btn: Button = top_tabs[i]
 		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		var x0 := roundf(rail_left + seg_w * float(i))
-		var x1 := roundf(rail_left + seg_w * float(i + 1))
+		var is_map: bool = btn == host.nav.expedition
+		var x1 := roundf(cx + host.TAB_WIDTH) if is_map else roundf(rail_left + seg_w * float(i + 1))
 		var bw := x1 - x0
 		btn.position = Vector2(x0, 4.0)
 		btn.size = Vector2(bw, 24.0)
 		var font := btn.get_theme_font("font")
-		var text_w := ceilf(UI.Typography.text_width(font, btn.text, 12)) if font != null else 24.0
-		var icon_gap := UI.Typography.inline_gap(12)
+		var px := btn.get_theme_font_size("font_size")
+		var text_w := ceilf(UI.Typography.text_width(font, btn.text, px)) if font != null else 24.0
+		var icon_gap := UI.Typography.inline_gap(px)
 		var content_w := 14.0 + icon_gap + text_w
 		var pad_x := maxf(4.0, floorf((bw - content_w) * 0.5))
 		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
@@ -318,7 +320,7 @@ static func arrange_center_tabs(host: Control) -> void:
 				sb.content_margin_right = pad_x
 				sb.content_margin_top = 0.0
 				sb.content_margin_bottom = 0.0
-		if btn == host.nav.expedition:
+		if is_map:
 			host._expedition_caption.position.x = pad_x + 14.0 + icon_gap
 			host._expedition_caption.arrange()
 
@@ -572,7 +574,7 @@ static func arrange_resources(host: Control) -> void:
 
 
 static func style_chrome(host: Control) -> void:
-	var chrome_btns: Array = [host.refs.home, host.nav.expedition, host.nav.codex]
+	var chrome_btns: Array = [host.nav.expedition, host.nav.codex]
 	if host.nav.has("bag"):
 		chrome_btns.append(host.nav.bag)
 	for button in chrome_btns:

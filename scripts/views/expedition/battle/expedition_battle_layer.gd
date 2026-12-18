@@ -439,12 +439,23 @@ func _wake_ally_strip() -> void:
 func handle_keyboard_back() -> bool:
 	if not is_visible_in_tree():
 		return false
+	if dismiss_inspection():
+		return true
+	if _is_deploying:
+		deployment_cancel_requested.emit()
+		return true
+	return false
+
+
+func dismiss_inspection() -> bool:
 	if not _settling and battle_view != null and battle_view.has_method("get_pinned_unit") and not String(battle_view.get_pinned_unit()).is_empty():
 		battle_view.set_pinned_unit("")
 		sound_requested.emit("paper", -18.0)
 		return true
-	if _is_deploying:
-		deployment_cancel_requested.emit()
+	if disarm_retreat_if_armed():
+		return true
+	if _command_drawer_pinned:
+		toggle_command_drawer()
 		return true
 	return false
 
@@ -492,7 +503,7 @@ func _dim_side_hud() -> void:
 	if not keep_corners:
 		var corner_tw := TweenSlots.restart_tween(self, &"corner_dim_tween").set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		if corner_left_dock != null:
-			corner_tw.tween_property(corner_left_dock, "modulate:a", 0.46, 0.32)
+			corner_tw.tween_property(corner_left_dock, "modulate:a", 0.84, 0.32)
 		if corner_right_dock != null:
 			corner_tw.tween_property(corner_right_dock, "modulate:a", 0.46, 0.32)
 

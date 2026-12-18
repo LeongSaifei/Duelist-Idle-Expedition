@@ -57,11 +57,6 @@ script = ExtResource("registered_icon")
 size_px = 16
 icon_id = "camp/member"
 
-[sub_resource type="AtlasTexture" id="icon_shared_7"]
-script = ExtResource("registered_icon")
-size_px = 18
-icon_id = "camp/home"
-
 [sub_resource type="AtlasTexture" id="icon_shared_8"]
 script = ExtResource("registered_icon")
 size_px = 18
@@ -131,26 +126,6 @@ shader = ExtResource("chrome_shader")
 resource_local_to_scene = true
 shader = ExtResource("air_shader")
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nerfn"]
-content_margin_left = 20.0
-content_margin_right = 20.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cwjsx"]
-content_margin_left = 20.0
-content_margin_right = 20.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xtypw"]
-content_margin_left = 20.0
-content_margin_right = 20.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_86ign"]
-content_margin_left = 20.0
-content_margin_right = 20.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_66dp2"]
-content_margin_left = 20.0
-content_margin_right = 20.0
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ogott"]
 content_margin_left = 10.0
 content_margin_right = 10.0
@@ -196,33 +171,6 @@ offset_right = 0.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Home" type="Button" parent="." unique_id=402003009]
-visible = false
-texture_filter = 1
-layout_mode = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -98.0
-offset_right = -98.0
-offset_bottom = 32.0
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/icon_max_width = 18
-theme_override_styles/normal = SubResource("StyleBoxEmpty_nerfn")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_cwjsx")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_xtypw")
-theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_86ign")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_66dp2")
-toggle_mode = true
-button_pressed = true
-icon = SubResource("icon_shared_7")
-icon_alignment = 2
-expand_icon = true
-metadata/game_ref = "home"
-metadata/dock_ref = "home"
-text = "@copy"
 
 [node name="Bag" type="Button" parent="."]
 texture_filter = 1

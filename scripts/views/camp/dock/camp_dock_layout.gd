@@ -3,7 +3,7 @@ extends RefCounted
 
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
-const TAB_WIDTH := 96.0
+const TAB_WIDTH := 116.0
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 const ProceduralFacilities = preload("res://scripts/views/camp/dock/camp_facilities_procedural.gd")
 const CampForageLayer = preload("res://scripts/views/camp/dock/camp_forage_layer.gd")
@@ -365,7 +365,7 @@ static func _draw_sky_chrome(host: Control) -> void:
 		var comp_sep_x: float = (host._almanac_plaque_rect.end.x + host.companion_badge.position.x) * 0.5
 		_draw_sky_hairline(host, target, comp_sep_x)
 
-	# 2. Upper-Center Pure Frameless Sky-Ink Navigation: 行囊 | 图鉴 | 远征
+	# Paint against the actual button bounds so the map can have a wider, stable hit target.
 	var top_tabs: Array[Button] = []
 	var has_bag_tab: bool = host.nav.has("bag") and is_instance_valid(host.nav.bag)
 	if has_bag_tab:
@@ -373,15 +373,11 @@ static func _draw_sky_chrome(host: Control) -> void:
 	top_tabs.append(host.nav.codex)
 	top_tabs.append(host.nav.expedition)
 	var exp_idx := top_tabs.size() - 1
-	var rail_left = roundf(w * 0.5 - TAB_WIDTH)
-	var seg_w := (TAB_WIDTH * 2.0) / float(top_tabs.size())
 	for i in range(top_tabs.size()):
 		var button: Button = top_tabs[i]
 		var selected := button.button_pressed
 		var hovered := button.is_hovered() or (button.has_focus() and kb_focus)
-		var x = roundf(rail_left + seg_w * float(i))
-		var bw = roundf(rail_left + seg_w * float(i + 1)) - x
-		var seg_rect = Rect2(x + 2.0, 4.0, bw - 4.0, 24.0)
+		var seg_rect := button.get_rect().grow_individual(-2, 0, -2, 0)
 		if selected or hovered:
 			var bg := Color(0.07, 0.065, 0.06, 0.40 if selected else 0.34)
 			target.draw_style_box(host._make_sky_slip_box(bg, Color(1.0, 0.96, 0.88, 0.22), 4), seg_rect)
@@ -405,7 +401,7 @@ static func _draw_sky_chrome(host: Control) -> void:
 			target.draw_rect(Rect2(ebar_x, ebar_y, maxf(2.0, roundf(ebar_w * clampf(float(host._expedition_progress), 0.0, 1.0))), 1.5), Color("8cc07c"))
 	# Consistent whisper 1x10px vertical hairlines dividing the 3 center navigation items
 	for sep_i in range(1, top_tabs.size()):
-		var sep_x = roundf(rail_left + seg_w * float(sep_i))
+		var sep_x := top_tabs[sep_i].position.x
 		_draw_sky_hairline(host, target, sep_x)
 
 	# 3. Upper-Right Economy Zone: Gold · Wood (hover seamlessly unfurls 2nd sky row!) | [Compact] [Settings]

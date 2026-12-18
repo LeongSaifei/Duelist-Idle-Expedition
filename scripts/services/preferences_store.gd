@@ -88,9 +88,27 @@ func read() -> Dictionary:
 	return values
 
 
+## Keep only an installation flag, never an identity, password or session token.
+func account_initialized() -> bool:
+	var config := ConfigFile.new()
+	return config.load(path) == OK and config.get_value("account", "initialized", false) == true
+
+
+func mark_account_initialized() -> Error:
+	var config := ConfigFile.new()
+	if FileAccess.file_exists(path):
+		var result := config.load(path)
+		if result != OK:
+			return result
+	config.set_value("account", "initialized", true)
+	return config.save(path)
+
+
 ## Writes whitelisted keys in `values` to the `[display]` section.
 func write(values: Dictionary) -> Error:
 	var config := ConfigFile.new()
+	if account_initialized():
+		config.set_value("account", "initialized", true)
 	for key in DISPLAY_KEYS:
 		if values.has(key):
 			config.set_value(SECTION, key, values[key])

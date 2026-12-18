@@ -62,6 +62,10 @@
 | `export_state()` / `restore_state(state)` | 导出／恢复独立状态副本；读档不自动开始战斗 |
 | `initial_state()` / `apply_offline(now)` | 新旅团状态／离线结算结果 `{seconds, gold, wood}`，资源只结算一次 |
 
+`SaveStore.write_runs()` 在主存档写锁内保存同名 `.runs` 文件。`read_runs()` 只接受与主存档 SHA-256 一致的断点。存档格式仍为 v17。空闲、已撤退或仅在布阵的队伍没有断点。
+
+`/api/v2/upload` 用 `revision` 校验版本，`away=true` 将离线计时交给服务器，最多 8 小时。服务器用同一战斗核心续跑，按版本写入。下载时补算最后一段时间并交还控制权，客户端不再补算这段离线收益。联网服务使用单个进程，启动时从 SQLite 恢复未过期房间并重算中断的竞速。
+
 `snapshot()` 字段（当前居所与营地页面消费的结构）：
 
 | 字段 | 内容 |

@@ -1,0 +1,25 @@
+[Unit]
+Description=Duelist online rooms and cloud saves
+After=network.target expedition.service
+
+[Service]
+DynamicUser=yes
+StateDirectory=duel-race
+LoadCredential=email-key:/etc/duel-race/email-key
+WorkingDirectory=/opt/duel-race/game
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=LD_LIBRARY_PATH=/opt/duel-race/lib
+Environment=HOME=/var/lib/duel-race
+ExecStart=/opt/expedition/venv/bin/python -m uvicorn tools.online.app:app --host 127.0.0.1 --port 18081 --workers 1 --no-access-log --limit-concurrency 64
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+MemoryMax=1250M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

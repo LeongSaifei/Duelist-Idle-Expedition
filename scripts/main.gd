@@ -87,6 +87,9 @@ func _ready() -> void:
 	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
+		controller.awaiting_account = not release_smoke and save_path == SaveStore.DEFAULT_PATH \
+			and storage.writable and storage.warning.is_empty() and not controller._is_economy_test_active() \
+			and not preferences.account_initialized()
 	# Restore the game clock before preferences restore weather and leaf piles.
 	view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.refresh_model_projection()
@@ -105,6 +108,7 @@ func _ready() -> void:
 	# 战斗模型也由下面的 _process 按帧推进。开关见 GameData.EXPEDITION_ENABLED。
 	if Data.EXPEDITION_ENABLED:
 		_setup_expedition_teams()
+		controller.attach_teams(expedition_providers)
 	services.bus.action_executed.connect(_on_gameplay_action)
 	if not smoke and not release_smoke and DisplayServer.get_name() != "headless":
 		services.install_performance_monitors({
@@ -119,6 +123,8 @@ func _ready() -> void:
 		_run_release_smoke.call_deferred()
 	elif smoke:
 		_run_smoke.call_deferred()
+	elif controller.awaiting_account:
+		GameModalController.show_welcome(view)
 
 ## 建 `Data.EXPEDITION_TEAMS` 个 provider 并让它们互相认识。
 ## 每队一个实例（而不是一个实例跑多条 lane）是刻意的：队伍编号只在"取哪份编队"和
@@ -155,6 +161,8 @@ func _on_gameplay_action(action: String, _id: String, domain: StringName, result
 
 
 func _process(delta: float) -> void:
+	if controller.closing or controller.awaiting_account:
+		return
 	controller.tick(delta)
 	# 两队各自推进：不在一队身上等另一队，刷关的倒计时也各算各的。
 	var timed := _bench and expedition_providers.size() == 2

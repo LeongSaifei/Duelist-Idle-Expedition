@@ -416,8 +416,10 @@ func run() -> void:
 	var bview = live_layer.battle_view
 	var brect: Rect2 = bview._board_rect()
 	var bcell: float = brect.size.x / 10.0
-	var from_pt := brect.position + Vector2(1.5, 2.5) * bcell
-	var to_pt := brect.position + Vector2(2.5, 2.5) * bcell
+	# The board rect is local to the battle view. Window input includes the return tab and shadow.
+	var to_window: Transform2D = bview.get_global_transform_with_canvas()
+	var from_pt := to_window * (brect.position + Vector2(1.5, 2.5) * bcell)
+	var to_pt := to_window * (brect.position + Vector2(2.5, 2.5) * bcell)
 	var win: Window = game.management_window
 	var ev_m1 := InputEventMouseMotion.new(); ev_m1.position = from_pt; ev_m1.global_position = from_pt
 	var ev_b1 := InputEventMouseButton.new(); ev_b1.position = from_pt; ev_b1.global_position = from_pt; ev_b1.button_index = MOUSE_BUTTON_LEFT; ev_b1.pressed = true
