@@ -29,7 +29,7 @@ static func mount(view: Control, key: String) -> Control:
 
 
 static func _bind_pvp(view: Control, page: Control) -> void:
-	page.settings_requested.connect(view._navigate.bind("settings"))
+	page.settings_requested.connect(view._navigate.bind("settings", "account", true))
 	page.online_requested.connect(view.online_requested.emit)
 	view.online_updated.connect(page.present_online)
 	view.race_frame.connect(page.present_race_frame)
@@ -83,7 +83,7 @@ static func _bind_bag(view: Control, page: Control) -> void:
 		view._open_forge_station(st_key))
 	if page.has_signal("expedition_requested"):
 		page.expedition_requested.connect(func():
-			view._navigate("expedition", "", true))
+			view._navigate("expedition", "map", true))
 	if page.has_signal("camp_lobby_requested"):
 		page.camp_lobby_requested.connect(func():
 			view._navigate("camp", "", true)
@@ -151,7 +151,7 @@ static func bind_codex(view: Control, page: Control) -> void:
 		page.neighbor_divorce_requested.connect(func(npc_id: String): view._dispatch_npc_interact(npc_id, "divorce"))
 	if page.has_signal("expedition_stage_requested"):
 		page.expedition_stage_requested.connect(func(stage_id: String):
-			view._navigate("expedition", "", true)
+			view._navigate("expedition", "map", true)
 			if view.expedition != null and not view.expedition.battle_running and not stage_id.is_empty():
 				view.expedition.stage_location_requested.emit(stage_id))
 	if page.has_signal("bag_requested"):
@@ -169,7 +169,7 @@ static func bind_codex(view: Control, page: Control) -> void:
 			view._open_forge_station(st_key))
 	if page.has_signal("expedition_requested"):
 		page.expedition_requested.connect(func():
-			view._navigate("expedition", "", true))
+			view._navigate("expedition", "map", true))
 	if page.has_signal("camp_neighbor_requested"):
 		page.camp_neighbor_requested.connect(func(npc_id: String):
 			if not npc_id.is_empty():

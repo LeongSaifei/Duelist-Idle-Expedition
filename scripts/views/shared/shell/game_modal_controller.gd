@@ -14,10 +14,12 @@ static func show_welcome(view: Control) -> void:
 	view.refs.modal_body.get_parent().add_child(form)
 	form.action.connect(view.online_requested.emit)
 	form.finished.connect(view._close_modal)
-	form.signed_in.connect(func(): UI.set_copy(view.refs.modal_ok, GameText.battle_ui("race.local")))
+	form.entry_changed.connect(func(ready_to_enter: bool, downloading: bool):
+		view.refs.modal_ok.disabled = downloading
+		UI.set_copy(view.refs.modal_ok, GameText.battle_ui("race.local") if ready_to_enter or downloading else GameText.battle_ui("race.exit_local")))
 	view.online_updated.connect(form.present_welcome)
 	view.online_requested.emit("welcome", {})
-	show_modal(view, GameText.battle_ui("race.welcome"), "", GameText.battle_ui("race.offline"), Callable(), false, false, true)
+	show_modal(view, GameText.battle_ui("race.welcome"), "", GameText.battle_ui("race.exit_local"), Callable(), false, false, true)
 	form.identifier.grab_focus()
 
 
@@ -115,6 +117,10 @@ static func close_modal(view: Control) -> void:
 	var refs: Dictionary = view.refs
 	var form: Control = refs.modal_body.get_parent().get_node_or_null("WelcomeAccount")
 	if form != null:
+		if not form.confirmed or not form.can_enter():
+			view.focus_dialog()
+			return
+		refs.modal_ok.disabled = false
 		view.online_updated.disconnect(form.present_welcome)
 		form.get_parent().remove_child(form)
 		form.queue_free()
@@ -143,6 +149,14 @@ static func close_modal(view: Control) -> void:
 
 
 static func accept_modal(view: Control) -> void:
+	var form: Control = view.refs.modal_body.get_parent().get_node_or_null("WelcomeAccount")
+	if form != null:
+		if view.refs.modal_ok.disabled:
+			return
+		if not form.can_enter():
+			view.quit_requested.emit()
+			return
+		form.confirmed = true
 	var callback: Callable = view.modal_action
 	close_modal(view)
 	if callback.is_valid():

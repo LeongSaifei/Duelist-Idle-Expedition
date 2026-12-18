@@ -17,6 +17,9 @@
   "Navigation/Body/Categories/Developer": {
     "text": "开发工具"
   },
+  "Navigation/Body/Categories/Account": {
+    "text": "账号与云存档"
+  },
   "Main/Body/Pages/Display/Content/VisualHeading": {
     "text": "画面"
   },
@@ -253,9 +256,6 @@
   },
   "Main/Body/Pages/Progress/Content/SaveHeader/SaveHeading": {
     "text": "当前进度"
-  },
-  "Main/Body/Pages/Progress/Content/SaveHeader/CloudSaveButton": {
-    "text": "账号与云存档"
   },
   "Main/Body/Pages/Progress/Content/SaveHeader/ExportSaveButton": {
     "text": "导出"

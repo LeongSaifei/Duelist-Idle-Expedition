@@ -22,6 +22,7 @@ var _catalog := {}
 var _pending := ""
 var _queued := {}
 var _visible := false
+var _account_open := false
 var _welcome := false
 var _poll := 0.0
 var _battle: RefCounted
@@ -74,6 +75,9 @@ func _clear_user() -> void:
 func _sync_clock() -> void:
 	set_process(_visible and not _welcome and (_battle != null or _room.get("phase", "done") not in FINAL))
 
+func signed_in() -> bool:
+	return not _token.is_empty() and _revision >= 0 and _pending.is_empty()
+
 func finish_welcome() -> void:
 	_welcome = false
 	_visible = false
@@ -104,14 +108,26 @@ func command(action: String, args: Dictionary) -> void:
 	match action:
 		"welcome":
 			_welcome = true
-			_visible = true
+			return
+		"account_open":
+			_account_open = true
+			_visible = false
+			_message = ""
+			_publish()
+			if not _token.is_empty() and _pending.is_empty():
+				_send("info", {})
+			return
+		"account_hide":
+			_account_open = false
 			return
 		"restore_welcome":
 			if _welcome and _revision > 0:
 				_confirm("download", str(args.user), int(args.revision))
 			return
 		"open":
+			_account_open = false
 			_visible = true
+			_message = ""
 			if _catalog.is_empty():
 				_catalog = Race.catalog()
 			_publish()
@@ -362,7 +378,7 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		return
 	if data.has("room"):
 		_accept_room(data.room)
-	if changed and not silent:
+	if changed and (not silent or _account_open):
 		_message = "saved" if action == "upload" else ("loaded" if action == "download" else "")
 		if conflict:
 			_message = "conflict"
@@ -439,11 +455,14 @@ func _feedback(key: String) -> void:
 
 func _publish() -> void:
 	_sync_clock()
-	if not _visible:
+	if not _visible and not _account_open and not _welcome:
 		return
 	var data := {"user": _username, "revision": _revision, "stamp": _stamp, "message": _message,
-		"linked": _linked, "away": _away,
-		"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch, "cloud": _cloud_allowed()}
-	if not _welcome and _room.get("phase") == "plan" and not _plan.is_empty():
+		"linked": _linked, "away": _away, "cloud": _cloud_allowed()}
+	if _welcome or _account_open:
+		presented.emit(data)
+		return
+	data.merge({"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch})
+	if _room.get("phase") == "plan" and not _plan.is_empty():
 		data.preview = Race.preview(_room, _plan)
 	presented.emit(data.duplicate(true))

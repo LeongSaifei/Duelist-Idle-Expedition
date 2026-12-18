@@ -7,6 +7,8 @@ const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.g
 const Bindings = preload("res://scripts/views/shared/widgets/scene_bindings.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const AccountForm = preload("res://scripts/views/shared/widgets/account_form.gd")
+const ACCOUNT_SECTION := 5
 const DeskArt = preload("res://scripts/views/settings/settings_desk_art.gd")
 const Chrome = preload("res://scripts/views/settings/settings_page_chrome.gd")
 const AlmanacHelper = preload("res://scripts/views/settings/settings_page_almanac.gd")
@@ -38,6 +40,7 @@ var selected_section := 0
 var compact := false
 var advanced_open := false
 var nav_buttons: Array[Button] = []
+var account := AccountForm.new()
 
 @onready var nav_panel: PanelContainer = $Navigation
 @onready var nav_body: BoxContainer = nav_panel.get_node("Body")
@@ -115,6 +118,8 @@ func _ready() -> void:
 	material = _desk_mat
 	_setup_ledger_chrome()
 	_setup_pages()
+	account.name = "GameAccount"
+	sections[ACCOUNT_SECTION].get_node("Content").add_child(account)
 	_connect_controls()
 	select_section(0, true)
 	_arrange.call_deferred()
@@ -141,6 +146,7 @@ func _draw_folio_numeral() -> void:
 		GameText.settings_ui("settings_page.draw_folio_numeral.numerals_3"),
 		GameText.settings_ui("settings_page.draw_folio_numeral.numerals_4"),
 		GameText.settings_ui("settings_page.draw_folio_numeral.numerals_5"),
+		GameText.settings_ui("settings_page.draw_folio_numeral.numerals_6"),
 	]
 	if selected_section < 0 or selected_section >= numerals.size():
 		return
@@ -708,7 +714,7 @@ func _arrange() -> void:
 	nav_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nav_list.vertical = true
 	nav_buttons[4].visible = advanced_open
-	folio_plate.custom_minimum_size.y = 156 if advanced_open else 192
+	folio_plate.custom_minimum_size.y = 118 if advanced_open else 156
 	_sync_switches()
 
 	var nav_focus := UI.ornament("00000000", "9e4232", 4, "focus")
@@ -737,10 +743,9 @@ func _arrange() -> void:
 
 
 func step_section(delta: int) -> bool:
-	var count := 5 if advanced_open else 4
-	if count <= 1:
-		return false
-	var next_idx := posmod(selected_section + delta, count)
+	var next_idx := posmod(selected_section + delta, sections.size())
+	if next_idx == 4 and not advanced_open:
+		next_idx = posmod(next_idx + delta, sections.size())
 	if next_idx == selected_section:
 		return false
 	select_section(next_idx, false)

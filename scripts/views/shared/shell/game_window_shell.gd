@@ -303,12 +303,14 @@ static func toggle_navigate(view: Control, key: String) -> void:
 			return
 		if key == "codex" and view.codex_page != null and view.codex_page.has_method("handle_escape") and view.codex_page.handle_escape():
 			return
-		if key == "expedition" and view.expedition.battle_running:
+		if key == "camp" or (key == "expedition" and view.expedition.battle_running):
 			view._return_to_camp()
 		else:
 			view._handle_back_action(true)
 		return
-	var target := "team" if key == "expedition" and view.expedition.viewing_team >= 0 else ""
+	var target := ""
+	if key == "expedition":
+		target = "team" if view.expedition.viewing_team >= 0 else "map"
 	view._navigate(key, target, true)
 
 

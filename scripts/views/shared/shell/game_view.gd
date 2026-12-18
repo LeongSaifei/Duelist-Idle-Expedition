@@ -642,6 +642,8 @@ func _inspect_lobby_candidate(id: String) -> void:
 
 
 func _bind_settings_controls() -> void:
+	pages.settings.account.action.connect(online_requested.emit)
+	online_updated.connect(pages.settings.account.present_account)
 	var slider: HSlider = refs.camp_time
 	slider.drag_started.connect(func():
 		dragging_camp_time = true
@@ -1327,7 +1329,7 @@ func _filter_roster(index: int) -> void:
 func _open_expedition_party() -> void:
 	if modal.visible:
 		return
-	_navigate("expedition", "", true)
+	_navigate("expedition", "map", true)
 	if is_instance_valid(expedition) and not expedition.battle_running and not expedition.team_button.disabled and not expedition.formation.visible:
 		expedition._toggle_formation()
 
@@ -1543,9 +1545,12 @@ func _navigate(key: String, initial_volume := "", linked := false) -> void:
 		return
 	if modal.visible or _services().pages.mount_page(key) == null:
 		return
+	if key == "settings" and initial_volume == "account" and active_page == "pvp":
+		# An explicit login link always returns to its room, even after visiting settings earlier.
+		_page_trail.erase(key)
 	if initial_volume != "resume":
 		GameWindowShell.track_page(_page_trail, active_page, key, linked and management_window.visible)
-	if key == "expedition" and initial_volume.is_empty():
+	if key == "expedition" and initial_volume == "map":
 		expedition.open_map()
 	if key == "codex" and initial_volume not in ["", "resume"]:
 		codex_page.prepare_initial_volume(initial_volume)
@@ -1581,8 +1586,8 @@ func _navigate(key: String, initial_volume := "", linked := false) -> void:
 	registry.open_page(key, page_changed)
 	_adapt_layout()
 	window_mode.open_management(get_window(), management_window)
-	if key == "pvp" and initial_volume == "online":
-		pages.pvp.open_online(true)
+	if key == "settings" and initial_volume == "account":
+		pages.settings.select_section(pages.settings.ACCOUNT_SECTION)
 	_sync_audio_context()
 	_apply_fps_cap()
 	if page_changed:
@@ -1744,6 +1749,8 @@ func reset_session() -> void:
 	offline_reward = {}
 	_services().pages.finish_session_reset(presentation)
 	events.clear()
+	if active_page == "settings" and pages.settings.selected_section == pages.settings.ACCOUNT_SECTION:
+		return
 	_navigate("expedition")
 
 

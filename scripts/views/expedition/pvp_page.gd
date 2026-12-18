@@ -13,7 +13,6 @@ signal online_requested(action: String, args: Dictionary)
 signal settings_requested
 const RacePanel = preload("res://scripts/views/expedition/race_panel.gd")
 var race: RacePanel
-var _account_from_settings := false
 
 const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
@@ -578,40 +577,31 @@ func apply_npc_feedback(result: Dictionary) -> void:
 		dojo_neighbors.apply_venue_feedback(result)
 
 
-func open_online(from_settings := false) -> void:
+func open_online() -> void:
 	if race == null:
 		race = RacePanel.new()
 		race.name = "RacePanel"
 		race.hide()
 		race.action.connect(online_requested.emit)
+		race.settings_requested.connect(settings_requested.emit)
 		race.back.connect(_close_online)
 		add_child(race)
 		race.visibility_changed.connect(_sync_online)
 		race.set_motion_enabled(_motion_enabled)
-	_account_from_settings = from_settings
-	race.set_back_destination(from_settings)
 	$ScrollContainer.hide()
 	race.show()
 
 func _sync_online() -> void:
 	online_requested.emit("open" if race.is_visible_in_tree() else "hide", {})
-	if not race.is_visible_in_tree() and _account_from_settings:
-		_account_from_settings = false
-		race.hide()
-		$ScrollContainer.show()
 
 func _close_online() -> void:
 	if race.stop_replay():
 		return
-	var to_settings := _account_from_settings
-	_account_from_settings = false
 	race.hide()
 	$ScrollContainer.show()
-	if to_settings:
-		settings_requested.emit()
 
 func present_online(data: Dictionary) -> void:
-	if race != null:
+	if race != null and race.is_visible_in_tree() and data.has("catalog"):
 		race.present(data)
 
 func present_race_frame(snapshot: Dictionary) -> void:

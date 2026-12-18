@@ -14,7 +14,9 @@
 | macOS | 将 Godot 4.7.2 放入「应用程序」，双击 [Start-Game.command](Start-Game.command)。 |
 | Godot 编辑器 | 导入 [project.godot](project.godot)，按 `F5` 运行主场景 `scenes/main.tscn`。 |
 
-首次启动可用邮箱和密码注册、登录或先离线游玩。已有本机存档时，点**设置**<!-- term:PAGE_NAMES/settings -->里的“账号与云存档”登录。旧账号仍可使用用户名登录。
+首次进入游戏须用邮箱注册或登录。旧账号可用用户名登录。已有本机进度会保留。若账号有云存档，可选“从云存档继续”或“继续本机进度”。
+
+之后可直接玩本机存档。重新启动后，在**设置**<!-- term:PAGE_NAMES/settings -->的“账号与云存档”中登录、同步进度或退出账号。
 
 新注册账号会自动同步。已有云存档时，选“下载云端进度”接回离线成果，或选“上传本机进度”覆盖云端。下载前自动备份本机存档。同步期间每分钟上传一次有变化的进度，云端有新版时停止覆盖。
 
@@ -42,7 +44,7 @@
 | `1` | **远征**<!-- term:PAGE_NAMES/expedition --> | `7` | **历书**<!-- term:PAGE_NAMES/almanac --> |
 | `2` | **居所**<!-- term:PAGE_NAMES/roster --> | `8` | **图鉴**<!-- term:PAGE_NAMES/codex --> |
 | `3` | **本阵**<!-- term:PAGE_NAMES/camp --> | `9` | **锻造坊**<!-- term:PAGE_NAMES/forge --> |
-| `4` | **道场**<!-- term:PAGE_NAMES/pvp -->（账号与联网竞速） | `0` | **商铺**<!-- term:PAGE_NAMES/shop --> |
+| `4` | **道场**<!-- term:PAGE_NAMES/pvp -->（双人竞速） | `0` | **商铺**<!-- term:PAGE_NAMES/shop --> |
 | `5` | **设置**<!-- term:PAGE_NAMES/settings --> | `B` | **行囊**<!-- term:PAGE_NAMES/bag --> |
 | `6` | **功绩阁**<!-- term:PAGE_NAMES/achievements --> | | |
 

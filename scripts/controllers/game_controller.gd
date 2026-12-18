@@ -8,6 +8,7 @@ var teams: Array = []
 var _pending_runs := []
 var _checkpoint_clock := 0.0
 var closing := false
+var awaiting_account := false
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 signal exit_requested
 signal session_reset
@@ -139,7 +140,7 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.show_message(GameText.interface("game_controller.attach_view"))
 	if not saves.warning.is_empty():
 		view.show_message(saves.warning)
-	elif int(offline_reward.get("seconds", 0)) >= 60:
+	elif not awaiting_account and int(offline_reward.get("seconds", 0)) >= 60:
 		view.show_offline()
 	# 洗过脏档要说出来：玩家刚看到过 9.99 亿，突然变成几十，必须知道发生了什么。
 	if not pollution_notice.is_empty():
@@ -148,10 +149,16 @@ func attach_view(value: Control, load_preferences := true) -> void:
 
 func _online_command(action: String, args: Dictionary) -> void:
 	if action == "finish_welcome":
-		if is_instance_valid(online):
-			online.finish_welcome()
+		if not awaiting_account or not is_instance_valid(online) or not online.signed_in():
+			return
+		online.finish_welcome()
+		awaiting_account = false
+		if preferences.mark_account_initialized() != OK:
+			view.show_message(GameText.interface("game_controller.save_preferences"))
 		if not FileAccess.file_exists(saves.path):
 			save(false)
+		if int(offline_reward.get("seconds", 0)) >= 60:
+			view.show_offline.call_deferred()
 		return
 	if not is_instance_valid(online):
 		online = OnlineSession.new()
@@ -193,6 +200,8 @@ func set_economy_test(enabled: bool) -> void:
 	refresh()
 
 func request_action(action: String, id: String) -> void:
+	if awaiting_account:
+		return
 	if view.has_active_dialog():
 		return
 	perform(action, id)
@@ -266,7 +275,7 @@ func _clear_pending_save() -> void:
 
 
 func flush_pending_save() -> void:
-	if _save_dirty and not _is_economy_test_active() and is_instance_valid(view):
+	if not awaiting_account and _save_dirty and not _is_economy_test_active() and is_instance_valid(view):
 		save(false)
 
 
@@ -420,6 +429,9 @@ func save_preferences(values: Dictionary) -> void:
 
 func request_quit() -> void:
 	if closing:
+		return
+	if awaiting_account:
+		exit_requested.emit()
 		return
 	if view.has_active_dialog():
 		view.focus_dialog()

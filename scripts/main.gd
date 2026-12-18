@@ -80,8 +80,6 @@ func _ready() -> void:
 	})
 	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else BattleCoreSwitch.save_path(SaveStore.DEFAULT_PATH)
 	var storage := SaveStore.new(save_path, services.logger)
-	var first_launch := save_path == SaveStore.DEFAULT_PATH and not FileAccess.file_exists(save_path) \
-		and not FileAccess.file_exists(save_path + ".bak")
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
 	var model: Model = Model.new(services.actions) if smoke else ClassModel.new(services.actions)
 	if model is ClassModel and save_path != SaveStore.DEFAULT_PATH:
@@ -89,6 +87,9 @@ func _ready() -> void:
 	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
+		controller.awaiting_account = not release_smoke and save_path == SaveStore.DEFAULT_PATH \
+			and storage.writable and storage.warning.is_empty() and not controller._is_economy_test_active() \
+			and not preferences.account_initialized()
 	# Restore the game clock before preferences restore weather and leaf piles.
 	view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.refresh_model_projection()
@@ -122,7 +123,7 @@ func _ready() -> void:
 		_run_release_smoke.call_deferred()
 	elif smoke:
 		_run_smoke.call_deferred()
-	elif first_launch and storage.writable and storage.warning.is_empty() and not controller._is_economy_test_active():
+	elif controller.awaiting_account:
 		GameModalController.show_welcome(view)
 
 ## 建 `Data.EXPEDITION_TEAMS` 个 provider 并让它们互相认识。
@@ -160,7 +161,7 @@ func _on_gameplay_action(action: String, _id: String, domain: StringName, result
 
 
 func _process(delta: float) -> void:
-	if controller.closing:
+	if controller.closing or controller.awaiting_account:
 		return
 	controller.tick(delta)
 	# 两队各自推进：不在一队身上等另一队，刷关的倒计时也各算各的。

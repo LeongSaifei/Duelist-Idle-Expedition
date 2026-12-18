@@ -2,6 +2,7 @@ extends VBoxContainer
 ## Two-player race lobby. The controller owns the roster and match, this view only edits a proposed plan.
 signal action(key: String, args: Dictionary)
 signal back
+signal settings_requested
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
@@ -9,7 +10,6 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Battle = preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 const Actor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
-const AccountForm = preload("res://scripts/views/shared/widgets/account_form.gd")
 const SLOTS := ["weapon", "armor", "trinket"]
 const INK := Color("342820")
 const MUTED := Color("725738")
@@ -33,7 +33,6 @@ var _slot := ""
 var _board: Battle
 var _detail: Label
 var _motion := true
-var _account: AccountForm
 var _invite: LineEdit
 var _buttons := {}
 var _watch_caption: Label
@@ -58,9 +57,6 @@ func _ready() -> void:
 func _t(key: String) -> String:
 	var path := "race." + key
 	return GameText.battle_ui(path)
-
-func set_back_destination(from_settings: bool) -> void:
-	UI.set_copy(_back, _t("back_settings" if from_settings else "back"))
 
 func stop_replay() -> bool:
 	if int(_data.get("watch", -1)) < 0:
@@ -151,21 +147,16 @@ func present(data: Dictionary) -> void:
 	var heading := _t("title")
 	if not _room.is_empty():
 		heading = CopyFormat.join_meta([_t("number") % _room.code, _cat.maps[str(int(_room.stage))], _t(phase)])
-	elif not data.user.is_empty():
-		heading = CopyFormat.meta(heading, data.user)
 	UI.set_copy(_title, heading)
 	UI.set_copy(_status, _t(data.message) if not data.message.is_empty() else "")
 	_refresh.visible = not data.user.is_empty()
 	var screen := str([phase, data.user, _room.get("code", ""), _room.get("bans", []), data.watch,
-		_room.get("locked", []), data.revision, data.stamp, data.get("linked"), data.get("away")])
+		_room.get("locked", [])])
 	if _screen == screen:
 		if phase == "plan":
 			_update_plan()
-		elif phase == "login":
-			_account.set_busy(data.message == "busy_wait")
 		return
 	_screen = screen
-	_account = null
 	_buttons.clear()
 	_picked = ""
 	_slot = ""
@@ -192,18 +183,18 @@ func present(data: Dictionary) -> void:
 func _login() -> void:
 	var row := _row(_body, 16)
 	row.size_flags_vertical = SIZE_EXPAND_FILL
-	var left := _paper(row, 1.25, "efe1c3")
+	_rules(_paper(row, 1.25, "efe1c3"))
+	var right := _paper(row)
+	_label(right, _t("login_required"), 16, INK, true)
+	_button(right, _t("settings_login"), settings_requested.emit, true, "GoToSettings")
+
+func _rules(left: Control) -> void:
 	_label(left, _t("title"), 26, RED)
 	var party := _row(left, 8)
 	for job: String in _cat.jobs:
 		_portrait(party, _cat.jobs[job][0], 68)
 	for key in ["step_1", "step_2", "step_3"]:
 		_label(left, _t(key), 16, INK, true)
-	var right := _paper(row)
-	_label(right, _t("account"), 20)
-	_account = AccountForm.new()
-	_account.action.connect(action.emit)
-	right.add_child(_account)
 
 func _lobby() -> void:
 	var row := _row(_body, 16)
@@ -233,22 +224,7 @@ func _lobby() -> void:
 	enter.add_child(_invite)
 	_invite.text_submitted.connect(func(_input_text: String): _join())
 	_button(enter, _t("join"), _join, true, "Join")
-	_label(left, _t("step_2"), 14, MUTED, true)
-	var right := _paper(row, 1.0, "efe1c3")
-	_label(right, _t("cloud"), 19, RED)
-	if not _data.cloud:
-		_label(right, _t("disabled"), 15, MUTED, true)
-	elif int(_data.revision) < 0:
-		_label(right, _t("refresh_cloud"), 15, MUTED, true)
-	else:
-		var stamp := Time.get_datetime_string_from_unix_time(int(_data.stamp), true)
-		_label(right, _t("cloud_version") % [int(_data.revision), stamp] if int(_data.revision) > 0 else _t("empty"), 14, INK, true)
-		_button(right, _t("upload"), _emit.bind("upload"), false, "Upload")
-		if int(_data.revision) > 0:
-			_button(right, _t("download"), _emit.bind("download"), false, "Download")
-		var hint := "linked" if _data.get("linked", false) else ("away" if _data.get("away", false) else "manual")
-		_label(right, _t(hint), 13, MUTED, true)
-	_button(right, _t("logout"), _emit.bind("logout"), false, "Logout")
+	_rules(_paper(row, 1.0, "efe1c3"))
 
 func _select_map(n: int) -> void:
 	_stage = n
