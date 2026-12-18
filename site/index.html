@@ -4,26 +4,101 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>远征旅团 · Expedition Guild — 官方下载</title>
-  <meta name="description" content="和风桌面放置远征游戏《远征旅团 · Expedition Guild》Windows 与 macOS 官方下载入口。" />
+  <meta name="description" content="栖于桌案一隅的和风放置远征游戏《远征旅团 · Expedition Guild》Windows 与 macOS 官方下载入口。" />
+  <link rel="icon" type="image/png" href="./assets/app-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="lantern-glow lantern-glow-left"></div>
+    <div class="lantern-glow lantern-glow-right"></div>
+    <div class="washi-grain"></div>
+  </div>
+
   <div class="paper-shell">
-    <header class="hero">
-      <div class="seal-tag" aria-hidden="true">远征旅团</div>
-      <h1>远征旅团 <span class="en-sub">Expedition Guild</span></h1>
-      <p class="tagline">栖于桌案一隅的和风放置远征游戏 · 支持 Windows 与 macOS</p>
-      <div class="version-strip" id="version-strip">
-        <span class="badge" id="version-badge">正在读取最新版本…</span>
-        <span class="meta-text" id="release-date"></span>
-        <a class="text-link" id="releases-link" href="https://github.com/LeongSaifei/Duelist-Idle-Expedition/releases" target="_blank" rel="noopener noreferrer">查看全部历史版本 ↗</a>
+    <header class="hero-card">
+      <div class="hero-ornament hero-ornament-tl" aria-hidden="true"></div>
+      <div class="hero-ornament hero-ornament-br" aria-hidden="true"></div>
+
+      <div class="hero-top">
+        <div class="app-medallion">
+          <img src="./assets/app-icon.png" alt="远征旅团图标" width="84" height="84" />
+        </div>
+        <div class="hero-title-group">
+          <div class="title-row">
+            <span class="vermilion-seal" aria-hidden="true">远征</span>
+            <h1>远征旅团 <span class="en-sub">Expedition Guild</span></h1>
+          </div>
+          <p class="tagline">栖于桌案一隅的和风放置远征游戏 · 营火、茶亭、锻造与五职小队</p>
+        </div>
+      </div>
+
+      <div class="hero-bar">
+        <div class="version-pill" id="version-strip">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="badge" id="version-badge">正在读取最新版本…</span>
+          <span class="pill-sep" aria-hidden="true">·</span>
+          <span class="meta-text" id="release-date">检测发布时间</span>
+        </div>
+
+        <div class="hero-cta-group">
+          <a class="btn btn-hero disabled" id="hero-download-btn" href="#download-heading">
+            <span id="hero-download-label">读取下载入口…</span>
+          </a>
+          <a class="text-link" id="releases-link" href="https://github.com/LeongSaifei/Duelist-Idle-Expedition/releases" target="_blank" rel="noopener noreferrer">全部历史版本 ↗</a>
+        </div>
+      </div>
+
+      <div class="feature-tags" aria-label="游戏特色">
+        <span>桌案常驻小窗</span>
+        <span>四季晴雨昼夜</span>
+        <span>五职小队百关远征</span>
+        <span>锻造刀铭与药油</span>
+        <span>好友道场竞速</span>
+        <span>云端存档同步</span>
       </div>
     </header>
 
     <main>
+      <section class="gallery-section" aria-labelledby="gallery-heading">
+        <div class="section-head">
+          <h2 id="gallery-heading">实景画卷</h2>
+          <p class="muted">原汁原味像素木构与和纸手账界面</p>
+        </div>
+        <div class="gallery-grid">
+          <figure class="gallery-card">
+            <div class="pixel-frame">
+              <img src="./assets/main-hall.png" alt="本阵主殿实景" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>本阵营火</strong>
+              <span>扩建营地、调度远征，随四季风雪与昼夜流转。</span>
+            </figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <div class="pixel-frame">
+              <img src="./assets/teahouse.png" alt="茶亭招贤与邻里实景" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>茶亭烟火</strong>
+              <span>招贤纳士、与街坊邻里品茶结谊，闲时摸猫听雨。</span>
+            </figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <div class="pixel-frame">
+              <img src="./assets/smithy.png" alt="锻造坊实景" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>锻造工坊</strong>
+              <span>熔炉转料、镌刻刀铭、调制战前药油，打磨出征战备。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section class="download-panel" aria-labelledby="download-heading">
         <div class="section-head">
-          <h2 id="download-heading">下载客户端</h2>
+          <h2 id="download-heading">获取客户端</h2>
           <p class="detected-os" id="detected-os">正在识别当前系统…</p>
         </div>
 
@@ -36,9 +111,16 @@
         <div class="platform-grid" id="platform-grid">
           <article class="platform-card" id="card-windows" data-platform="windows">
             <div class="card-top">
-              <div>
-                <h3>Windows 版</h3>
-                <p class="card-sub">Windows 10 / 11（64 位 · 免安装压缩包）</p>
+              <div class="platform-title">
+                <span class="os-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M3 5.5 10.8 4.4v7.1H3V5.5zm0 13 7.8 1.1v-7.1H3v6zm8.9 1.2L21 21v-8.5h-9.1v7.2zm0-15.4v7.2H21V3l-9.1 1.3z"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3>Windows 版</h3>
+                  <p class="card-sub">Windows 10 / 11 · 64 位免安装绿色包</p>
+                </div>
               </div>
               <span class="rec-pill hidden">推荐当前系统</span>
             </div>
@@ -51,9 +133,16 @@
 
           <article class="platform-card" id="card-macos" data-platform="macos">
             <div class="card-top">
-              <div>
-                <h3>macOS 版</h3>
-                <p class="card-sub">macOS 11+（Apple Silicon &amp; Intel 通用包）</p>
+              <div class="platform-title">
+                <span class="os-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.5-1.7-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.5-.1 0-2.5-1-2.5-3.4zM14.4 6.3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3>macOS 版</h3>
+                  <p class="card-sub">macOS 11+ · Apple Silicon &amp; Intel 通用</p>
+                </div>
               </div>
               <span class="rec-pill hidden">推荐当前系统</span>
             </div>
@@ -66,46 +155,56 @@
         </div>
       </section>
 
-      <section class="notes-panel" aria-labelledby="notes-heading">
-        <div class="section-head">
-          <h2 id="notes-heading">更新日志</h2>
-        </div>
-        <div class="notes-body" id="release-notes">
-          <p class="muted">发布新版本后，此处会自动展示最新更新内容。</p>
-        </div>
-      </section>
+      <div class="two-col-lower">
+        <section class="notes-panel" aria-labelledby="notes-heading">
+          <div class="section-head">
+            <h2 id="notes-heading">更新日志</h2>
+            <span class="muted" id="notes-version-tag"></span>
+          </div>
+          <div class="notes-body" id="release-notes">
+            <p class="muted">正在加载最新更新说明…</p>
+          </div>
+        </section>
 
-      <section class="guide-panel" aria-labelledby="guide-heading">
-        <div class="section-head">
-          <h2 id="guide-heading">首次打开说明</h2>
-          <p class="muted">游戏目前为独立开发构建，尚未购买商业数字签名证书，首次启动时系统可能会弹出安全提示，按下方步骤放行即可：</p>
-        </div>
-        <div class="guide-grid">
-          <div class="guide-card">
-            <h3>Windows 首次运行</h3>
-            <ol>
-              <li>右键下载好的 <code>.zip</code> 压缩包，选择「全部解压缩」到任意目录。</li>
-              <li>双击 <code>ExpeditionGuild.exe</code> 启动游戏。</li>
-              <li>若出现蓝色「Windows 已保护你的电脑」提示，点击<strong>「更多信息」→「仍要运行」</strong>即可。</li>
+        <section class="guide-panel" aria-labelledby="guide-heading">
+          <div class="section-head">
+            <h2 id="guide-heading">首次运行指引</h2>
+            <div class="tab-group" role="tablist" aria-label="选择系统指引">
+              <button class="tab-btn active" id="tab-windows" type="button" role="tab" aria-selected="true" data-guide="windows">Windows</button>
+              <button class="tab-btn" id="tab-macos" type="button" role="tab" aria-selected="false" data-guide="macos">macOS</button>
+            </div>
+          </div>
+          <p class="guide-intro">独立开发构建暂未购买商业签名证书，首次打开如遇系统安全提示，按以下三步放行即可：</p>
+
+          <div class="guide-pane" id="pane-windows" role="tabpanel">
+            <ol class="step-list">
+              <li><span class="step-num">1</span><div>右键下载好的 <code>.zip</code> 压缩包，选择「全部解压缩」到任意目录。</div></li>
+              <li><span class="step-num">2</span><div>双击目录里的 <code>ExpeditionGuild.exe</code> 即可启动游戏（无需安装其他运行库）。</div></li>
+              <li><span class="step-num">3</span><div>若弹出蓝色「Windows 已保护你的电脑」，点击<strong>「更多信息」→「仍要运行」</strong>即可。</div></li>
             </ol>
           </div>
-          <div class="guide-card">
-            <h3>macOS 首次运行</h3>
-            <ol>
-              <li>双击 <code>.zip</code> 解压得到 <code>ExpeditionGuild.app</code>，建议拖入「应用程序」文件夹。</li>
-              <li>若提示「无法验证开发者」，请<strong>右键点击应用 → 选择「打开」</strong>。</li>
-              <li>或在「系统设置 → 隐私与安全性」底部点击<strong>「仍要打开」</strong>。</li>
+
+          <div class="guide-pane hidden" id="pane-macos" role="tabpanel">
+            <ol class="step-list">
+              <li><span class="step-num">1</span><div>双击 <code>.zip</code> 解压得到 <code>ExpeditionGuild.app</code>，建议拖入「应用程序」文件夹。</div></li>
+              <li><span class="step-num">2</span><div>若提示「无法验证开发者」，请<strong>右键点击应用 → 选择「打开」</strong>。</div></li>
+              <li><span class="step-num">3</span><div>或在「系统设置 → 隐私与安全性」底部点击<strong>「仍要打开」</strong>。</div></li>
             </ol>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">
       <p>
-        游戏内支持自动检查更新：打开「旅途设置」即可随时核对最新版本。
-        <span class="sep">·</span>
+        游戏内置自动检查更新：打开「设置」即可随时核对最新版本 · 解压新版不会丢失已有存档
+      </p>
+      <p class="footer-links">
         <a href="https://github.com/LeongSaifei/Duelist-Idle-Expedition" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        <span class="sep">·</span>
+        <a href="https://github.com/LeongSaifei/Duelist-Idle-Expedition/releases" target="_blank" rel="noopener noreferrer">版本归档</a>
+        <span class="sep">·</span>
+        <a href="https://github.com/LeongSaifei/Duelist-Idle-Expedition/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
       </p>
     </footer>
   </div>
