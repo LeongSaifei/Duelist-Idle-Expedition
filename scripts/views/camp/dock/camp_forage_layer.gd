@@ -307,6 +307,8 @@ func show_action_feedback(feedback: Dictionary, anchor_override := Vector2.ZERO)
 			if not find_name.is_empty():
 				text = GameText.camp_ui("camp_forage.float.wood_find") % [find_name, wood]
 				col = Color(String(feedback.get("find_color", "f7d47c")))
+			if feedback.has("game_left"):
+				text += GameText.camp_ui("camp_forage.chop_left") % [feedback.game_left, feedback.real_left]
 			_push_float(pos - Vector2(0.0, 14.0), text, col)
 			_spawn_motes(pos, wood_target_pos, Color("d4a46a"), mini(4, 1 + int(bool(feedback.get("combo", false)))))
 		"fish":

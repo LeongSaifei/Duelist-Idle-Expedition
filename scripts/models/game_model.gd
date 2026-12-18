@@ -241,8 +241,8 @@ func hero_locked(id: String) -> bool:
 	return member_by_id(id).is_empty() and not hero_unlocked(id)
 
 func tick(delta: float) -> void:
-	if delta <= 0.0:
-		return
+	if delta <= 0.0: return
+	ForgeOperations.advance_smelt(self, delta)
 	CampProduction.advance_online(state, _production_clock, calendar, ledger, message, changed, delta)
 
 
@@ -459,7 +459,9 @@ func select_region(index: int) -> bool:
 	return true
 
 func apply_offline(now: int) -> Dictionary:
-	return CampProduction.apply_offline(state, _production_clock, ledger, now)
+	var report := CampProduction.apply_offline(state, _production_clock, ledger, now)
+	ForgeOperations.advance_smelt(self, report.seconds)
+	return report
 
 func bind_services(app_services: AppServices) -> void:
 	if app_services == null or action_registry == app_services.actions:
@@ -480,14 +482,12 @@ static func _register_default_actions(registry: ActionRegistry) -> void:
 
 
 func availability(action: String, id := "") -> Dictionary:
-	if action_registry == null:
-		return ActionRegistry.UNSUPPORTED_ACTION.duplicate()
+	if action_registry == null: return ActionRegistry.UNSUPPORTED_ACTION.duplicate()
 	return action_registry.availability(self, action, id, ActionRegistry.UNSUPPORTED_ACTION)
 
 
 func execute(action: String, id := "") -> Dictionary:
-	if action_registry == null:
-		return ActionRegistry.UNSUPPORTED_ACTION.duplicate()
+	if action_registry == null: return ActionRegistry.UNSUPPORTED_ACTION.duplicate()
 	return action_registry.execute(self, action, id, ActionRegistry.UNSUPPORTED_ACTION)
 
 

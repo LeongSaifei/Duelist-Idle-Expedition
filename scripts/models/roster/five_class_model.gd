@@ -2,6 +2,7 @@ extends "res://scripts/models/game_model.gd"
 ## 管理职业养成存档、远征奖励与小队经验。
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
+const StockForExchange = preload("res://scripts/models/camp/camp_resources.gd")
 const Operations = preload("res://scripts/models/actions/five_class_actions.gd")
 var use_camp_clock := false
 
@@ -99,7 +100,7 @@ func _settlement(region: int, stage: int, first: bool, clock: Dictionary, team: 
 	var total := int(clock.wins[0]) + int(clock.wins[1])
 	if not first: clock.wins[team] = wins + 1
 	return {
-		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0, "metals": 0,
+		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0, "metals": 1 if first and stage == Data.DUEL_STAGE else 0,
 		"xp": Rules.first_clear_xp(region, stage) if first else _repeat_xp(wins + 1) - _repeat_xp(wins),
 		"materials": Rules.stage_materials(region, stage, first, total, clock.drops),
 	}
@@ -110,7 +111,7 @@ func five_victory(region: int, stage: int, team: int, mutual: bool) -> Dictionar
 	_advance_day(clock, _utc_day())
 	var payout := _settlement(region, stage, first, clock, team)
 	# Use the shared settlement once so news, supplies, loot and achievement progress still apply.
-	var credited := grant_expedition_reward(int(payout.gold), int(payout.wood), 0, region, stage, mutual, payout.materials)
+	var credited := grant_expedition_reward(int(payout.gold), int(payout.wood), int(payout.metals), region, stage, mutual, payout.materials)
 	payout.merge(credited, true)
 	if not first and Rules.band(region) == Rules.band(state.unlocked):
 		state.five_class.repeats=(int(state.five_class.repeats)+1)%6
@@ -129,6 +130,7 @@ func five_reward_text(payout: Dictionary) -> String:
 	var bundle: Dictionary = payout.materials.duplicate()
 	bundle.gold = int(payout.gold)
 	bundle.wood = int(payout.wood)
+	bundle.metals = int(payout.get("metals", 0))
 	return CopyFormat.meta(GameText.five_class("reward.xp") % int(payout.xp), CopyFormat.resource_bundle(bundle))
 
 func grant_team_xp(team: int, amount: int) -> void:
@@ -184,8 +186,28 @@ func tick(delta: float) -> void:
 	var expired: bool = f.get("festival_until",0)>0 and progression_time()>=f.festival_until
 	if expired:
 		f.festival_until=0
-	if expired or (use_camp_clock and day != f.clock.day) or int(totals.gold) + int(totals.wood) + int(totals.gathered) + int(totals.xp) > 0:
+	if not totals.exchanged.is_empty() or expired or (use_camp_clock and day != f.clock.day) or int(totals.gold) + int(totals.wood) + int(totals.gathered) + int(totals.xp) + int(totals.metals) > 0:
 		notify_changed()
+
+func _advance_exchange(seconds: float) -> Dictionary:
+	var f: Dictionary = state.five_class
+	var queue: Array = f.get("exchange_queue", [])
+	var output := {}
+	if queue.is_empty(): return output
+	var work := float(f.get("exchange_progress", 0)) + seconds / Rules.exchange_seconds(state.camp)
+	while work >= 1.0 - 1e-9 and not queue.is_empty():
+		var pair: Array = queue[0]
+		var key := String(pair[1])
+		var amount := int(Rules.book.materials.exchange[pair[0]][key][1])
+		if int(state.materials.get(key, 0)) + amount > Rules.BALANCE_CAP:
+			work = 1.0
+			break
+		StockForExchange.add_material(state, key, amount)
+		output[key] = int(output.get(key, 0)) + amount
+		queue.pop_front()
+		work -= 1.0
+	f.exchange_progress = 0.0 if queue.is_empty() else maxf(0.0, work)
+	return output
 
 func _effective_seconds(seconds: float, until: float) -> float:
 	var clock: Dictionary = state.five_class.clock
@@ -212,7 +234,8 @@ func _credit_production(seconds: float) -> Dictionary:
 	var f: Dictionary = state.five_class
 	var band := Rules.band(state.unlocked)
 	var totals := {"gold":0,"wood":0}
-	var rates := [int(Rules.book.income.gold[band]), _wood_hourly_income(band, int(state.camp))]
+	var perks := CampNpcs.production_perks(state)
+	var rates := [roundi(int(Rules.book.income.gold[band]) * (1.0 + perks.resident / 100.0)), roundi(_wood_hourly_income(band, int(state.camp)) * (1.0 + perks.pet / 100.0))]
 	totals.xp = 0
 	if not state.cleared.is_empty():
 		for team in 2:
@@ -232,15 +255,18 @@ func _credit_production(seconds: float) -> Dictionary:
 		totals[key] = mini(produced * batch, Rules.BALANCE_CAP - int(state[key]))
 		f.fraction[i] = maxf(0.0, balance - produced)
 	var focus: String = f.gather
-	var balance := float(f.gather_fraction[focus]) + seconds * int(Rules.book.materials.gather[band]) * int(Rules.book.materials.yield_factor[focus]) / 3600.0
+	var balance: float = float(f.gather_fraction[focus]) + seconds * int(Rules.book.materials.gather[band]) * int(Rules.book.materials.yield_factor[focus]) * (1.0 + perks.artisan / 100.0) / 3600.0
 	# Keep sub-unit progress per material; switching targets never transfers or discards it.
 	var gathered := floori(balance + 1e-10)
 	f.gather_fraction[focus] = maxf(0.0, balance - gathered)
-	if int(totals.gold) + int(totals.wood) + gathered > 0:
-		var receipt := Rewards.grant(self, {"gold": totals.gold, "wood": totals.wood, "materials": {focus: gathered}}, "camp")
+	totals.metals = CampProduction._advance_metal_clock(state, seconds * (1.0 + perks.elder / 100.0))
+	if int(totals.gold) + int(totals.wood) + gathered + int(totals.metals) > 0:
+		var receipt := Rewards.grant(self, {"gold": totals.gold, "wood": totals.wood, "metals": totals.metals, "materials": {focus: gathered}}, "camp")
 		totals.gold = receipt.gold
 		totals.wood = receipt.wood
 		gathered = int(receipt.materials.get(focus, 0))
+	ForgeOperations.advance_smelt(self, seconds)
+	totals.exchanged = _advance_exchange(seconds)
 	totals.gathered = gathered
 	return totals
 
@@ -258,7 +284,9 @@ func apply_offline(now: int) -> Dictionary:
 	var lines: Array = []
 	if result.gathered > 0:
 		lines.append(CopyFormat.resource_item(state.five_class.gather, result.gathered, true))
-	result.merge({"seconds":seconds,"materials":lines,"metals":0})
+	for key: String in result.exchanged:
+		lines.append(CopyFormat.resource_item(key, result.exchanged[key], true))
+	result.merge({"seconds":seconds,"materials":lines})
 	for team in 2:
 		state.five_class.assignments[team] = -1
 	state.last_seen = maxi(int(state.last_seen),now)
@@ -272,9 +300,10 @@ func _wood_hourly_income(band: int, fire: int) -> int:
 func class_hourly_income(fire := -1) -> Dictionary:
 	var bracket := Rules.band(state.unlocked)
 	var camp := int(state.camp) if fire < 1 else fire
-	var rates := {"gold": int(Rules.book.income.gold[bracket]), "wood": _wood_hourly_income(bracket, camp)}
+	var perks := CampNpcs.production_perks(state)
+	var rates := {"gold": roundi(int(Rules.book.income.gold[bracket]) * (1.0 + perks.resident / 100.0)), "wood": roundi(_wood_hourly_income(bracket, camp) * (1.0 + perks.pet / 100.0))}
 	for raw: String in Rules.RAW:
-		rates[raw] = int(Rules.book.materials.gather[bracket]) * int(Rules.book.materials.yield_factor[raw]) if raw == state.five_class.gather else 0
+		rates[raw] = float(Rules.book.materials.gather[bracket]) * int(Rules.book.materials.yield_factor[raw]) * (1.0 + perks.artisan / 100.0) if raw == state.five_class.gather else 0
 	return rates
 
 func class_catalog() -> Dictionary:
@@ -297,9 +326,10 @@ func class_snapshot() -> Dictionary:
 	var salvage := {}
 	for uid: String in state.five_class.inventory: salvage[uid] = Rules.salvage(state.five_class.inventory[uid])
 	return {"core_enabled":preload("res://scripts/models/expedition/core_switch.gd").enabled(), "payments":payments, "salvage":salvage,
-		"gold":state.gold,"wood":state.wood,"materials":state.materials.duplicate(),"unlocked":state.unlocked,"band":Rules.band(state.unlocked),"roster":rows,
+		"gold":state.gold,"wood":state.wood,"metals":state.metals,"materials":state.materials.duplicate(),"unlocked":state.unlocked,"band":Rules.band(state.unlocked),"roster":rows,
 		"party":state.party.duplicate(),"party_b":state.party_b.duplicate(),"cleared":state.cleared.duplicate(),
-		"rates":class_hourly_income(),"party_cap":party_cap(),
+		"production_perks":CampNpcs.production_perks(state),"rates":class_hourly_income(),"party_cap":party_cap(),
+		"exchange_seconds":Rules.exchange_seconds(state.camp),
 		"five_class":state.five_class.duplicate(true),"candidates":Rules.candidates(state)}
 
 func class_roster_ids() -> Array:

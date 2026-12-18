@@ -9,6 +9,11 @@ const RAW := ["iron", "hide", "dust"]
 const SLOTS := ["weapon","armor","trinket"]
 static var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/five_class.json"))
 
+const QUEUE_LIMIT := 99
+
+static func exchange_seconds(fire: int) -> int:
+	return 12 - clampi(fire, 1, 10)
+
 static func job(id: String) -> String:
 	for key in book.roles:
 		if id in book.roles[key].ids: return key

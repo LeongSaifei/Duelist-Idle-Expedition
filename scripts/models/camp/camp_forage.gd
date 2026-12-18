@@ -120,6 +120,7 @@ static func ensure_state(state: Dictionary, day := 1) -> Dictionary:
 	var day_n := maxi(1, day)
 	if int(block.get("day", 1)) != day_n:
 		block["day"] = day_n
+		block["game_chops"] = 0
 		block["fish_today"] = 0
 		block["leaf_today"] = 0
 	return block
@@ -297,10 +298,33 @@ static func _record_feedback(block: Dictionary, feedback: Dictionary) -> void:
 	block["_last_feedback"] = feedback
 
 
+const GAME_CHOPS := 12
+const REAL_CHOPS := 120
+
+static func chop_date() -> int:
+	return floori((Time.get_unix_time_from_system() + 28800.0) / 86400.0)
+
+static func chop_offer(state: Dictionary, day: int) -> Dictionary:
+	var block: Dictionary = state.get("camp_forage", {})
+	var code := &""
+	if int(block.get("chop_date", 0)) >= chop_date() and int(block.get("real_chops", 0)) >= REAL_CHOPS:
+		code = &"camp.chop_real"
+	elif int(block.get("day", 1)) == day and int(block.get("game_chops", 0)) >= GAME_CHOPS:
+		code = &"camp.chop_game"
+	return {"ok":code == &"", "code":code, "args":[], "cost":0, "gold_cost":0}
+
 static func execute_chop(model: RefCounted, raw_id: String) -> Dictionary:
 	var state: Dictionary = model.state
 	var day: int = model.journey_day()
 	var block := ensure_state(state, day)
+	var offer := chop_offer(state, day)
+	if not offer.ok: return offer
+	var today := chop_date()
+	if today > int(block.get("chop_date", 0)):
+		block.chop_date = today
+		block.real_chops = 0
+	block.real_chops = int(block.get("real_chops", 0)) + 1
+	block.game_chops = int(block.get("game_chops", 0)) + 1
 	var p := _parse_chop_payload(raw_id)
 	var combo_every := maxi(2, int(limits().get("combo_every", DEFAULT_COMBO_EVERY)))
 	block["total_chops"] = int(block.get("total_chops", 0)) + 1
@@ -326,6 +350,8 @@ static func execute_chop(model: RefCounted, raw_id: String) -> Dictionary:
 			woods[wid] = int(woods.get(wid, 0)) + 1
 	var feedback := {
 		"kind": "chop",
+		"game_left": GAME_CHOPS - int(block.game_chops),
+		"real_left": REAL_CHOPS - int(block.real_chops),
 		"tree": String(p.tree),
 		"wood": wood_gain,
 		"combo": is_combo,

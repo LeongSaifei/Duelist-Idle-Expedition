@@ -137,8 +137,9 @@ func _run() -> void:
 		_test_expedition_auto_continue()
 		_test_expedition_two_teams()
 		_test_expedition_deployment()
-		ExpeditionDropsTests.new().run(check)
 		ExpeditionSuppliesTests.new().run(check)
+	if _want_suite(selected, "expedition") or selected.has("drops"):
+		ExpeditionDropsTests.new().run(check)
 	if _want_suite(selected, "copy"):
 		_test_glossary_and_copy()
 		TypographyTests.new().run(self, check)
@@ -2870,6 +2871,90 @@ func _test_progression_saves() -> void:
 	_test_progression_wood()
 	_test_class_expedition_damage()
 	_test_class_camp_progression()
+	_test_talent_payment()
+	_test_exchange_queue()
+	_test_spoil_gifts()
+
+func _test_spoil_gifts() -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	const Shop = preload("res://scripts/models/workshop/bag_shop.gd")
+	const Neighbors = preload("res://scripts/models/neighbors/camp_npcs.gd")
+	var m := ClassModel.new()
+	var id := "spoil_mire_gill"
+	var who := "blacksmith_genzo"
+	var key := id + "@" + who
+	Shop.add_item(m.state, id, 1)
+	check(not m.execute("bag_use", key).ok, "spoil QA: reserve last copy")
+	Shop.add_item(m.state, id, 2)
+	m.execute("bag_toggle_lock", id)
+	check(not m.execute("bag_use", key).ok, "spoil QA: locked stack")
+	m.execute("bag_toggle_lock", id)
+	var menu := Neighbors.owned_bag_gifts(m.snapshot(), who)
+	check(menu.any(func(g): return g.id == id), "spoil QA: gift menu")
+	var sent := m.execute("bag_use", key)
+	check(sent.ok and Shop.item_qty(m.state, id) == 2 and Neighbors.entry_row(m.state,who).bond == 12, "spoil QA: favorite pays double")
+	check(not m.execute("bag_use", key).ok and Shop.item_qty(m.state,id) == 2, "spoil QA: once per day")
+	check(not Neighbors.owned_bag_gifts(m.snapshot(), who).any(func(g): return g.id == id), "spoil QA: exhausted gift hidden")
+	Shop.add_item(m.state, "trace_mire_mudprint", 3)
+	check(not m.execute("bag_use", "trace_mire_mudprint@" + who).ok, "spoil QA: switching item cannot bypass limit")
+	check(m.execute("bag_use", "trace_mire_mudprint@innkeeper_osuzu").ok and Neighbors.entry_row(m.state,"innkeeper_osuzu").bond == 2, "spoil QA: separate recipients and standard gain")
+	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(m.export_state())))
+	check(not saved.is_empty(), "spoil QA: valid save")
+	if saved.is_empty(): return
+	m.restore_state(saved)
+	check(not m.execute("bag_use",key).ok, "spoil QA: daily limit persists")
+	m.state.game_seconds += 1200
+	check(m.execute("bag_use",key).ok and Neighbors.production_perks(m.state).artisan == 1, "spoil QA: daily renewal and passive")
+	m.state.camp = 10
+	for npc in Neighbors.NPCS: m.state.npc_bonds.entries[npc.id] = {"bond":300,"met":true}
+	check(Neighbors.production_perks(m.state) == {"resident":15,"artisan":15,"elder":15,"pet":10}, "spoil QA: group caps")
+	var rates := m.class_hourly_income()
+	m.tick(3600)
+	check(m.state.gold == floori(rates.gold / 20.0) * 20 and m.state.wood == floori(rates.wood / 4.0) * 4 and m.state.materials.dust == floori(rates.dust) and is_equal_approx(m.state.metal_clock,4140.0), "spoil QA: four actual production bonuses")
+
+func _test_exchange_queue() -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	var m := ClassModel.new()
+	m.state.materials.iron = 24
+	for i in 2: m.execute("five_exchange", "iron@dust")
+	check(m.state.materials.iron == 0 and m.state.materials.dust == 0 and not m.execute("five_exchange", "iron@dust").ok, "queue: pay before delivery")
+	m.execute("five_gather", "hide")
+	m.tick(5)
+	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(m.export_state())))
+	check(not saved.is_empty(), "queue: valid save")
+	if saved.is_empty(): return
+	m.restore_state(saved)
+	m.tick(6)
+	check(m.state.materials.dust == 1, "queue: first delivery after reload")
+	m.state.camp = 10
+	m.apply_offline(int(m.state.last_seen) + 2)
+	check(m.state.materials.dust == 2 and m.state.five_class.exchange_queue.is_empty(), "queue: faster offline delivery")
+
+
+func _test_talent_payment() -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	var model := ClassModel.new()
+	var member := model.member_by_id("rogue")
+	var dev: Dictionary = model.state.five_class.members.rogue
+	model.state.metals = 0
+	model.five_victory(0, Data.DUEL_STAGE, 0, false)
+	model.five_victory(0, Data.DUEL_STAGE, 0, false)
+	check(model.class_snapshot().metals == 1, "talent: duel first clear only")
+	var tiers: Array = ClassModel.Rules.book.talent_levels
+	member.level = int(tiers[0]) - 1
+	check(not model.execute("five_path","rogue@0@1").ok and model.state.metals == 1, "talent: level lock")
+	member.level = int(tiers[0])
+	check(model.availability("five_path","rogue@0@1").ok and model.state.metals == 1, "talent: quote is free")
+	check(model.execute("five_path","rogue@0@1").ok and model.state.metals == 0, "talent: first payment")
+	check(not model.execute("five_path","rogue@0@1").ok and model.execute("five_path","rogue@0@2").ok and model.state.metals == 0, "talent: free switch")
+	member.level = int(tiers[1])
+	check(not model.execute("five_path","rogue@1@2").ok and dev.paths[1] == 0, "talent: insufficient balance")
+	model.state.metal_clock = Data.METAL_PERIOD - 2
+	model.tick(1.0)
+	var report := model.apply_offline(int(model.state.last_seen) + 1)
+	check(report.metals == 1 and model.execute("five_path","rogue@1@2").ok and model.state.metals == 0, "talent: offline production and second payment")
+	model.tick(Data.METAL_PERIOD * 24.0)
+	check(model.state.metals == Data.METAL_CAP, "talent: production respects storage limit")
 
 
 func _test_class_camp_progression() -> void:
@@ -2941,6 +3026,12 @@ func _test_class_camp_progression() -> void:
 	var spare := "rogue@armor@" + String(offered.uid)
 	var hide := int(model.state.materials.hide)
 	check(model.execute("five_salvage", spare).ok and int(model.state.materials.hide) == hide + 9, "salvage rounds down after applying slot factor")
+	model.state.metals = 3
+	check(model.execute("five_path","rogue@0@2").ok and model.execute("five_path","rogue@1@2").ok, "talent: activate both tiers")
+	var paid_model := ClassModel.new()
+	var paid := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
+	if not paid.is_empty(): paid_model.restore_state(paid)
+	check(paid_model.state.five_class.members.rogue.paths == [2,2] and paid_model.state.metals == 1, "talent: save retains both choices and balance")
 	var previous := ClassModel.new().export_state()
 	previous.roster[0].level = 30
 	previous.five_class.members.rogue = ClassModel.Rules.development(30)

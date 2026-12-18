@@ -52,7 +52,9 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 		"camp_decree":
 			if not CampHub.is_valid_decree(raw_id):
 				code = &"action.state_changed"
-		"forage_chop", "forage_fish", "forage_leaf", "forage_wish", "forage_sell_fish", "forage_sell_fish_all", "forage_toggle_lock_fish", "forage_release_fish", "forage_open_coffer":
+		"forage_chop":
+			return CampForage.chop_offer(state, model.journey_day())
+		"forage_fish", "forage_leaf", "forage_wish", "forage_sell_fish", "forage_sell_fish_all", "forage_toggle_lock_fish", "forage_release_fish", "forage_open_coffer":
 			return {"ok": true, "code": &"", "args": [], "cost": 0, "gold_cost": 0}
 		"forage_gift_fish":
 			return CampForage.gift_fish_availability(state, model.journey_day(), raw_id)

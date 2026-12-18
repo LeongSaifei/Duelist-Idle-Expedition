@@ -266,6 +266,7 @@ static func entry_row(state: Dictionary, id: String) -> Dictionary:
 			"gifts": int(raw.get("gifts", 0)),
 			"stories": int(raw.get("stories", 0)),
 			"greet_day": int(raw.get("greet_day", 0)),
+			"spoil_day": int(raw.get("spoil_day", 0)),
 			"gift_day": int(raw.get("gift_day", 0)),
 			"moment_day": int(raw.get("moment_day", 0)),
 			"moment_tag": String(raw.get("moment_tag", "")),
@@ -294,6 +295,7 @@ static func entry_row(state: Dictionary, id: String) -> Dictionary:
 		"gifts": 0,
 		"stories": 0,
 		"greet_day": 0,
+		"spoil_day": 0,
 		"gift_day": 0,
 		"moment_day": 0,
 		"moment_tag": "",
@@ -744,7 +746,19 @@ static func close_friend_count(state: Dictionary, factions := {}) -> int:
 	return count
 
 
-## 4-Faction Differentiated Passive Warmth (Lv.3+ 知交 by group: 居民/工匠/长者/宠物).
+## 每级提供 1% 生产加成，独立于原有三级知交奖励。
+static func production_perks(state: Dictionary) -> Dictionary:
+	var totals := {"resident":0, "artisan":0, "elder":0, "pet":0}
+	var entries: Dictionary = state.get("npc_bonds", {}).get("entries", {})
+	if entries.is_empty(): return totals
+	for npc: Dictionary in NPCS:
+		if not entries.has(npc.id) or int(npc.unlock_camp) > int(state.camp): continue
+		var group := String(npc.group)
+		var level := bond_level_for(int(entries[npc.id].get("bond", 0)))
+		totals[group] = mini(10 if group == "pet" else 15, int(totals[group]) + level)
+	return totals
+
+## 三级知交的阵营奖励。
 static func faction_blessings(state: Dictionary) -> Dictionary:
 	var counts := {"resident": 0, "artisan": 0, "elder": 0, "pet": 0}
 	for entry in NPCS:
@@ -1222,6 +1236,7 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 			"current_activity": String(cur_sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity"))),
 			"schedule_summary": schedule_summary_for(id),
 			"greeted_today": greeted_today,
+			"spoil_today": int(row.get("spoil_day", 0)) == day_n,
 			"gifted_today": gifted_today,
 			"moment_done_today": moment_done_today,
 			"played_today": played_today,
@@ -1302,6 +1317,7 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 	var t_total := Trinkets.total_count()
 	return {
 		"day": day_n,
+		"production_perks": production_perks(state) if state.has("five_class") else {},
 		"items": items,
 		"by_id": by_id,
 		"wish_ids": wishes,

@@ -63,6 +63,7 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> 
 		snapshot.merge(cache.record("clock", {"game_seconds": float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))}))
 	if "metal_clock" in domains:
 		var remaining := 0.0 if int(state.metals) >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
+		if state.has("five_class"): remaining /= 1.0 + float(CampNpcs.production_perks(state).elder) / 100.0
 		snapshot.merge(cache.record("metal_clock", {"metal_remaining": remaining}))
 	if "roster" in domains:
 		snapshot.merge(cache.read("roster", _inputs(state, ROSTER, [actions, locks, model.talent_free_ready(), model.climate_blessing, state.get("cleared", []), state.get("five_class", {}).get("shop", [])]),

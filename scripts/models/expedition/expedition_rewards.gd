@@ -26,13 +26,18 @@ static func grant_stage(state: Dictionary, ledger: EconomyLedger, day: int, regi
 	return GameText.battle_ui("expedition_rewards.grant_stage_3") % [gold, wood]
 
 
-## Credits the battle result and returns the receipt, message and delivery data.
+## Repeated discoveries retain one in eight rolls, deterministic across reloads.
+static func keep_duplicate(state: Dictionary, region: int, stage: int, item_id: String) -> bool:
+	var token := "%d/%d/%d/%d/%s" % [state.seed, state.wins, region, stage, item_id]
+	return token.sha256_text().substr(0, 2).hex_to_int() < 32
+
 static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: int, stage: int,
 		base: Dictionary, mutual: bool, calendar_ctx: Dictionary = {}) -> Dictionary:
 	var gold := int(base.gold)
 	var wood := int(base.wood)
 	var metals := int(base.metals)
-	var first_duel: bool = stage == Data.DUEL_STAGE and not (state.get("cleared", []) as Array).has(Data.stage_id(region, stage))
+	var repeat_clear := (state.get("cleared", []) as Array).has(Data.stage_id(region, stage))
+	var first_duel: bool = stage == Data.DUEL_STAGE and not repeat_clear
 	RegionProgression.record_clear(state, region, stage)
 	CampNpcs.record_news(state, "duel" if first_duel else "expedition", day)
 	RegionProgression.unlock_next_region(state, region, stage)
@@ -60,6 +65,11 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 	drop_bonuses["curio_drop"] = float(drop_bonuses.get("curio_drop", 0.0)) + float(spouse.get("curio_drop", 0.0))
 	var curio_id := BagShop.roll_expedition_curio(state, region, stage, edict_used, -1, drop_bonuses, calendar_ctx)
 	var curio_known := (inv.discovered as Array).has(curio_id)
+	# Only thin previously discovered curios on repeat wins. Preserve first discoveries.
+	if repeat_clear and curio_known and not curio_id.is_empty():
+		if not keep_duplicate(state, region, stage, curio_id):
+			curio_id = ""
+			curio_known = false
 	# 所有随机规则共用结算前的胜场序号；入账后再推进，自动连战才会换种子。
 	var drops := ExpeditionDrops.roll(state, Expedition.stage_index(region, stage), first_duel)
 	var reward_items: Dictionary = (drops.items as Dictionary).duplicate()

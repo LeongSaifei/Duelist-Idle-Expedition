@@ -945,6 +945,7 @@ static func snapshot_bag(model: RefCounted, forge_snap: Dictionary = {}) -> Dict
 		var effect := ItemEffects.spec(use_kind)
 		var use_target := String(effect.get("target", ""))
 		var desc_txt := item_description(entry, camp)
+		if entry.category == "spoils": desc_txt += "\n" + GameText.npc_interactions("spoil.hint")
 		var item_season := int(entry.get("season", -1))
 		var is_disp := curio_disp.has(iid)
 		var is_locked := locked_list.has(iid)

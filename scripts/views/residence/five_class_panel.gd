@@ -477,6 +477,9 @@ func _skill_actions(parent: Control, id: String, profile: Dictionary) -> void:
 
 
 func _talents(parent: Control, id: String, profile: Dictionary, editable: bool) -> void:
+	if editable:
+		_text(parent, GameText.five_class("talent.cost") % [CopyFormat.resource_item("metals", int(state.metals)), CopyFormat.resource_item("metals", 1)])
+		_text(parent, GameText.five_class("talent.source"))
 	for i in catalog.talent_levels.size():
 		var row := _row(parent)
 		_text(row, GameText.five_class("panel.member.12") % int(catalog.talent_levels[i]))
@@ -697,17 +700,40 @@ func _market(parent: Control) -> void:
 		if index > 0: _open_member(String(ids[index - 1])))
 
 
+var exchange_label: Label
+var exchange_caption := ""
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(exchange_label) or not exchange_label.is_visible_in_tree(): return
+	var f: Dictionary = model.state.get("five_class", {})
+	var queue: Array = f.get("exchange_queue", [])
+	if queue.is_empty(): return
+	var pair: Array = queue[0]
+	var rate: Array = catalog.materials.exchange[pair[0]][pair[1]]
+	var remaining := ceili((1.0 - float(f.get("exchange_progress", 0))) * int(state.get("exchange_seconds", 1)))
+	var trade := GameText.five_class("material.trade") % [CopyFormat.resource_item(pair[0], int(rate[0])), CopyFormat.resource_item(pair[1], int(rate[1]))]
+	var caption := GameText.five_class("material.queue") % [trade, remaining, queue.size()] if remaining > 0 else GameText.five_class("material.blocked")
+	if caption != exchange_caption:
+		exchange_caption = caption
+		UI.set_copy(exchange_label, caption)
+
 func _camp() -> void:
 	var f:Dictionary=state.five_class
 	_operations(content, ["build","stock","training","supplies"], {"build":"nav.build","stock":"nav.stock","training":"nav.training","supplies":"nav.supplies"}, camp_area, _camp_area)
 	if camp_area == "stock":
 		_text(content, GameText.five_class("panel.camp.1") % [state.rates.gold, state.rates.wood])
-		_text(content,GameText.five_class("material.gather_rate") % [Glossary.resource_name(f.gather),int(catalog.materials.gather[state.band]) * int(catalog.materials.yield_factor[f.gather])])
+		_text(content,GameText.five_class("material.gather_rate") % [Glossary.resource_name(f.gather),roundi(state.rates[f.gather])])
+		var perks: Dictionary = state.production_perks
+		_text(content, GameText.five_class("material.perks") % [perks.resident, perks.pet, perks.artisan, perks.elder])
 		_text(content,GameText.five_class("material.source"))
 		var targets := _row()
 		for key: String in catalog.materials.slots.values():
-			_act(targets,GameText.five_class("material.gather") % [Glossary.resource_name(key),int(catalog.materials.gather[state.band])*int(catalog.materials.yield_factor[key])],"five_gather",key)
-		_text(content,GameText.five_class("material.exchange_hint"))
+			_act(targets,GameText.five_class("material.gather") % [Glossary.resource_name(key),roundi(int(catalog.materials.gather[state.band])*int(catalog.materials.yield_factor[key]) * (1.0 + perks.artisan / 100.0))],"five_gather",key)
+		_text(content,GameText.five_class("material.exchange_hint") % int(state.get("exchange_seconds", 1)))
+		if not f.get("exchange_queue", []).is_empty():
+			exchange_caption = ""
+			exchange_label = _text(content, "")
+			_process(0.0)
 		var exchange := _row()
 		for key: String in catalog.materials.slots.values():
 			if key != f.gather:

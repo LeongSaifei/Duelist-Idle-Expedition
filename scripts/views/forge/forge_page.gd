@@ -1062,6 +1062,13 @@ func _present_smelt_table() -> void:
 	if _smelt_custom_quantity == 0:
 		reason = GameText.interface("trade.quantity_invalid")
 
+	var job: Dictionary = _forge.get("smelt_job", {})
+	var duration := int(_forge.get("batch_seconds", 12))
+	if not job.is_empty():
+		can_smelt = false
+		reason = GameText.forge_ui("smelt.running") % [CopyFormat.resource_item(job.target, int(job.unit)), int(job.left), duration]
+	elif can_smelt:
+		reason = GameText.forge_ui("smelt.duration") % [duration, duration * batches]
 	smelt_table.present_state({
 		"from_mat": _smelt_from,
 		"to_mat": _to_mat_safe(),

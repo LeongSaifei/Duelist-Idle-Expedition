@@ -12,8 +12,8 @@
       "trace": {
         "item_id": "trace_mire_mudprint",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_mire_mist_lantern",
@@ -32,8 +32,8 @@
       "trace": {
         "item_id": "trace_bone_whistle_chip",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_bone_silent_call",
@@ -52,8 +52,8 @@
       "trace": {
         "item_id": "trace_void_star_grit",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_void_prism_ink",
@@ -72,8 +72,8 @@
       "trace": {
         "item_id": "trace_colossus_ridge",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_colossus_echo_core",
@@ -92,8 +92,8 @@
       "trace": {
         "item_id": "trace_divider_fingerprint",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_divider_sprout",
@@ -112,8 +112,8 @@
       "trace": {
         "item_id": "trace_bomber_saltpeter_cloth",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_bomber_unlit_tinder",
@@ -132,8 +132,8 @@
       "trace": {
         "item_id": "trace_shaman_remedy_froth",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_shaman_hundred_knot",
@@ -152,8 +152,8 @@
       "trace": {
         "item_id": "trace_steam_rivets",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_steam_heart_valve",
@@ -172,8 +172,8 @@
       "trace": {
         "item_id": "trace_sawdust_pouch",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_saw_eccentric_axle",
@@ -192,8 +192,8 @@
       "trace": {
         "item_id": "trace_sniper_calibration",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_sniper_silent_sight",
@@ -212,8 +212,8 @@
       "trace": {
         "item_id": "trace_tesla_copper_whisker",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_tesla_charge_bottle",
@@ -232,8 +232,8 @@
       "trace": {
         "item_id": "trace_king_broken_cogcrown",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_king_stop_edict",
@@ -252,8 +252,8 @@
       "trace": {
         "item_id": "trace_captain_rope_knot",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_captain_tide_compass",
@@ -272,8 +272,8 @@
       "trace": {
         "item_id": "trace_hunter_barb",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_hunter_tide_bone",
@@ -292,8 +292,8 @@
       "trace": {
         "item_id": "trace_siren_foam_pearl",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_siren_echo_fork",
@@ -312,8 +312,8 @@
       "trace": {
         "item_id": "trace_crab_soft_shell",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_crab_tide_pearl",
@@ -332,8 +332,8 @@
       "trace": {
         "item_id": "trace_mire_bubble",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_mire_hidden_nail",
@@ -352,8 +352,8 @@
       "trace": {
         "item_id": "trace_kraken_wrist_knot",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_kraken_glow_ink",
@@ -372,8 +372,8 @@
       "trace": {
         "item_id": "trace_tide_foam_conch",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_tide_calling_bell",
@@ -392,8 +392,8 @@
       "trace": {
         "item_id": "trace_barnacle_moss_coat",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_barnacle_heart_shell",
@@ -412,8 +412,8 @@
       "trace": {
         "item_id": "trace_rift_blade_sheath",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_rift_compound_eye",
@@ -432,8 +432,8 @@
       "trace": {
         "item_id": "trace_trickster_ticket",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_trickster_face_film",
@@ -452,8 +452,8 @@
       "trace": {
         "item_id": "trace_weaver_net_clasp",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_weaver_star_bottle",
@@ -472,8 +472,8 @@
       "trace": {
         "item_id": "trace_behemoth_lash",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_behemoth_focus_lens",
@@ -492,8 +492,8 @@
       "trace": {
         "item_id": "trace_reaper_whetcloth",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_reaper_spin_blade",
@@ -512,8 +512,8 @@
       "trace": {
         "item_id": "trace_caller_blade_cloth",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_caller_blade_bell",
@@ -532,8 +532,8 @@
       "trace": {
         "item_id": "trace_wraith_cold_ash",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_wraith_guide_lantern",
@@ -552,8 +552,8 @@
       "trace": {
         "item_id": "trace_gravedigger_coffin_nail",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_gravedigger_nameless_soil",
@@ -572,8 +572,8 @@
       "trace": {
         "item_id": "trace_larva_acid_grit",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_larva_unburst_sac",
@@ -592,8 +592,8 @@
       "trace": {
         "item_id": "trace_angler_fin_bone",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_angler_snow_oil",
@@ -612,8 +612,8 @@
       "trace": {
         "item_id": "trace_lich_frozen_hex",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_lich_cold_heart",
@@ -632,8 +632,8 @@
       "trace": {
         "item_id": "trace_abomination_suture",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_abomination_rivet_heart",
@@ -652,8 +652,8 @@
       "trace": {
         "item_id": "trace_hellhound_ash_claw",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_hellhound_ember_saliva",
@@ -672,8 +672,8 @@
       "trace": {
         "item_id": "trace_imp_charcoal_horn",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_imp_fire_bottle",
@@ -692,8 +692,8 @@
       "trace": {
         "item_id": "trace_dancer_ankle_bell",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_dancer_fire_ribbon",
@@ -712,8 +712,8 @@
       "trace": {
         "item_id": "trace_automaton_heat_pad",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_automaton_constant_core",
@@ -732,8 +732,8 @@
       "trace": {
         "item_id": "trace_prowler_claw_gear",
         "chance_bp": 1200,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_prowler_wind_spring",
@@ -752,8 +752,8 @@
       "trace": {
         "item_id": "trace_abyss_barbed_membrane",
         "chance_bp": 1100,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_abyss_original_fluid",
@@ -772,8 +772,8 @@
       "trace": {
         "item_id": "trace_drone_wing_powder",
         "chance_bp": 1000,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_drone_mirror_heart",
@@ -792,8 +792,8 @@
       "trace": {
         "item_id": "trace_brimstone_scorch_stone",
         "chance_bp": 1400,
-        "qty_min": 10,
-        "qty_max": 20
+        "qty_min": 1,
+        "qty_max": 3
       },
       "relic": {
         "item_id": "relic_brimstone_sealed_flame",
@@ -808,14 +808,14 @@
       "souvenir": {
         "item_id": "souvenir_fungal_hat",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_mushroom_basket",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -831,14 +831,14 @@
       "souvenir": {
         "item_id": "souvenir_basilisk_scale",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_staring_wager",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -854,14 +854,14 @@
       "souvenir": {
         "item_id": "souvenir_rift_fist_slab",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_headless_notes",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -877,14 +877,14 @@
       "souvenir": {
         "item_id": "souvenir_hydra_tooth_crown",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_hydra_menu",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -900,14 +900,14 @@
       "souvenir": {
         "item_id": "souvenir_bog_spoon",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_free_tea_menu",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -923,14 +923,14 @@
       "souvenir": {
         "item_id": "souvenir_devourer_bento",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_returned_spell",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -946,14 +946,14 @@
       "souvenir": {
         "item_id": "souvenir_banshee_tuning_fork",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_no_exit_playlist",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -969,14 +969,14 @@
       "souvenir": {
         "item_id": "souvenir_dread_visage",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_helmet_heat_log",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -992,14 +992,14 @@
       "souvenir": {
         "item_id": "souvenir_magma_core",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_eruption_forecast",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },
@@ -1015,14 +1015,14 @@
       "souvenir": {
         "item_id": "souvenir_pit_meteor_knocker",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 1200,
+        "repeat_chance_bp": 600,
         "qty_min": 1,
         "qty_max": 1
       },
       "rumor": {
         "item_id": "rumor_valley_map_edict",
         "first_clear_chance_bp": 10000,
-        "repeat_chance_bp": 800,
+        "repeat_chance_bp": 400,
         "qty_min": 1,
         "qty_max": 1
       },

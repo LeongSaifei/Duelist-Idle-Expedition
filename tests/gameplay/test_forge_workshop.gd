@@ -44,6 +44,10 @@ func _test_unlocks_and_smelt(check: Callable) -> void:
 	var wood_before := int(model.state.wood)
 	var gold_before := int(model.state.gold)
 	var res := model.execute("forge_smelt", "wood@dust@2")
+	check.call(model.material_amount("dust") == dust_before and not model.execute("forge_smelt","wood@dust@1").ok, "forge bulk: busy and no instant payout")
+	model.tick(12)
+	check.call(model.material_amount("dust") == dust_before + 1, "forge bulk: sequential output")
+	model.tick(12)
 	check.call(res.ok, "forge: smelter converts wood into unrecruited specialty material")
 	check.call(int(model.state.wood) == wood_before - 8 and model.material_amount("dust") == dust_before + 2,
 		"forge: Lv.0 wood->specialty ratio is 4:1")
@@ -53,6 +57,7 @@ func _test_unlocks_and_smelt(check: Callable) -> void:
 	var iron_before := model.material_amount("iron")
 	var hide_before := model.material_amount("hide")
 	var res2 := model.execute("forge_smelt", "iron@hide@2")
+	model.tick(24)
 	check.call(res2.ok and model.material_amount("iron") == iron_before - 4 and model.material_amount("hide") == hide_before + 2,
 		"forge: Lv.0 specialty->specialty ratio is 2:1")
 
@@ -75,6 +80,9 @@ func _test_bulk_smelt(check: Callable) -> void:
 	model.state.gold = int(quote.gold)
 	model.state.materials["iron"] = 0
 	var result := model.execute("forge_smelt", "wood@iron@%d" % count)
+	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
+	check.call(saved.get("forge", {}).has("smelt_job"), "forge bulk: persists active batch")
+	preload("res://scripts/models/workshop/forge_operations.gd").advance_smelt(model, count * 12.0)
 	check.call(result.ok and int(model.state.wood) == 0 and int(model.state.gold) == 0
 		and model.material_amount("iron") == int(quote.output),
 		"forge bulk: the 1m batch spends and credits the full quote")
@@ -89,8 +97,9 @@ func _test_bulk_smelt(check: Callable) -> void:
 	check.call(not model.execute("forge_smelt", "wood@iron@2").ok and int(model.state.wood) == 12
 		and int(model.state.gold) == 100,
 		"forge bulk: an oversized output is rejected before spending")
-	check.call(model.execute("forge_smelt", "wood@iron@1").ok
-		and model.material_amount("iron") == CampResources.MAX_SAVED_BALANCE,
+	var last := model.execute("forge_smelt", "wood@iron@1")
+	model.tick(12)
+	check.call(last.ok and model.material_amount("iron") == CampResources.MAX_SAVED_BALANCE,
 		"forge bulk: exact remaining capacity can be filled")
 
 

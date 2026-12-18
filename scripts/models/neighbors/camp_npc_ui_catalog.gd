@@ -497,7 +497,7 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 				"detail": GameText.npc_interactions("gift.offer.detail", {"gift": gname}),
 			}
 		"bag_gift":
-			return {"caption": "送礼小物", "detail": "赠送行囊礼盒或转赠闲趣小物，不占每日送礼次数"}
+			return {"caption": "送礼小物", "detail": GameText.npc_interactions("spoil.menu")}
 		"favor":
 			var fspec := favor_spec_of(id)
 			var fname := String(info.get("favor_label", fspec.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.favor.fname"))))
@@ -626,6 +626,21 @@ static func active_festival_id(env := {}, snap := {}) -> String:
 	return occ if Festivals.is_known_festival(occ) else ""
 
 
+static func spoil_value(id: String, group: String) -> Dictionary:
+	var kind := id.get_slice("_", 0)
+	var preferred := "resident"
+	var points := 6
+	match kind:
+		"trace":
+			preferred = "pet"
+			points = 2
+		"spoil": preferred = "artisan"
+		"relic", "rumor", "treasure":
+			preferred = "elder"
+			points = 16 if kind == "treasure" else 10
+		"souvenir": points = 10
+	return {"favorite": group == preferred, "gain": points * (2 if group == preferred else 1)}
+
 static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Array[Dictionary]:
 	var fest_hits: Array[Dictionary] = []
 	var favs: Array[Dictionary] = []
@@ -664,6 +679,18 @@ static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Arra
 		if skind != "item":
 			continue
 		var uk := String(s_raw.get("use_kind", ""))
+		if s_raw.get("category") == "spoils":
+			var info: Dictionary = npcs_data.get("by_id", {}).get(npc_id, {})
+			if qty <= 1 or s_raw.get("locked", false) or s_raw.get("displayed", false): continue
+			if info.get("spoil_today", false) or info.get("bond_max", false) or not info.get("unlocked", false): continue
+			var value := spoil_value(s_raw.id, info.get("group", ""))
+			var label := GameText.npc_interactions("spoil.favorite") % mini(value.gain, 300 - int(info.get("bond", 0))) if value.favorite else GameText.npc_interactions("spoil.normal")
+			var spoil: Dictionary = s_raw.duplicate()
+			spoil.menu_label = CopyFormat.meta("%s ×%d" % [spoil.name, qty], label)
+			spoil.gift_tag = label
+			if value.favorite: favs.append(spoil)
+			else: others.append(spoil)
+			continue
 		if uk != "gift_npc" and uk != "trinket":
 			continue
 		if (bool(s_raw.get("locked", false)) or bool(s_raw.get("displayed", false))) and qty <= 1:

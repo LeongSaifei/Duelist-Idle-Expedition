@@ -1,4 +1,6 @@
 {
+  "camp.chop_real": "今日已砍 120 次，北京时间零点恢复。",
+  "camp.chop_game": "本游戏日已砍 12 次，下一游戏日恢复。",
   "action.unsupported": "暂不支持此操作",
   "action.state_changed": "操作条件已变化，请重试",
   "archive.achievement_unavailable": "暂无可领的[[term:PAGE_NAMES/achievements]]奖励",
@@ -46,6 +48,7 @@
   "forge.doctrine_missing": "找不到这项[[term:FORGE_STATIONS/doctrines]]",
   "forge.inscription_capacity": "[[term:FORGE_STATIONS/inscriptions]]已存满（%d/%d）",
   "forge.inscription_missing": "找不到这枚[[term:FORGE_STATIONS/inscriptions]]",
+  "forge.busy": "熔炉正在转料，请等待本批完成。",
   "forge.smelt_output_full": "产出会超过资材库存上限，请减少转料次数。",
   "forge.invalid_smelting_pair": "选两种不同的资材。[[term:RESOURCES/metals]]不能用于[[term:VERBS/smelt]]。",
   "forge.member_unowned": "请先[[term:VERBS/recruit]]这位成员",
