@@ -24,6 +24,8 @@ signal climate_reset_requested
 signal defaults_reset_requested
 signal fps_chosen(fps: int)
 signal daylight_mode_chosen(mode: String)
+signal update_check_requested
+signal update_download_requested(url: String)
 
 const DAYLIGHT_MODES := ["cycle", "realtime", "day", "night"]
 static var SECTIONS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["settings_page.sections"])
@@ -100,6 +102,10 @@ var restore_hint: Label
 var economy_button: Button
 var economy_repair_button: Button
 var economy_summary: Label
+var _update_status_lbl: Label
+var _update_action_btn: Button
+var _update_download_url := ""
+var _update_available := false
 
 
 func _ready() -> void:
@@ -281,8 +287,9 @@ func _setup_ledger_chrome() -> void:
 				rule.draw_rect(Rect2(4.0, 0.0, w - 8.0, 1.0), Color(0.35, 0.25, 0.16, 0.20))
 				rule.draw_rect(Rect2(w * 0.5 - 12.0, 0.0, 24.0, 1.5), Color(0.62, 0.26, 0.20, 0.45)))
 	var ver_lbl: Label = nav_body.get_node("Version")
-	UI.set_copy(ver_lbl, GameText.settings_ui("settings_page.setup_ledger_chrome.version_text") + str(ProjectSettings.get_setting("application/config/version", "0.1")))
+	UI.set_copy(ver_lbl, GameText.settings_ui("settings_page.setup_ledger_chrome.version_text") + str(ProjectSettings.get_setting("application/config/version", "0.1.0")))
 	UI.set_ink(ver_lbl, UI.MUTED)
+	_mount_update_controls(ver_lbl)
 	for i in SECTIONS.size():
 		var button: Button = nav_list.get_child(i)
 		nav_buttons.append(button)
@@ -996,6 +1003,93 @@ func _on_open_log_dir_pressed() -> void:
 	if svc != null and svc.logger != null:
 		svc.logger.info(&"diagnostics", "open_log_dir", {"path": "user://logs"})
 	_play_sound("seal")
+
+
+func _mount_update_controls(ver_lbl: Label) -> void:
+	if nav_body == null or nav_body.has_node("UpdateBox"):
+		return
+	var box := VBoxContainer.new()
+	box.name = "UpdateBox"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_update_status_lbl = Label.new()
+	_update_status_lbl.name = "UpdateStatus"
+	_update_status_lbl.theme_type_variation = &"CaptionLabel"
+	_update_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_update_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_update_status_lbl.visible = false
+	UI.set_ink(_update_status_lbl, UI.MUTED)
+	box.add_child(_update_status_lbl)
+
+	_update_action_btn = Button.new()
+	_update_action_btn.name = "UpdateActionButton"
+	_update_action_btn.theme_type_variation = &"CaptionButton"
+	_update_action_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_update_action_btn.custom_minimum_size = Vector2(0, 24)
+	_update_action_btn.focus_mode = Control.FOCUS_ALL
+	_update_action_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	UI.set_copy(_update_action_btn, GameText.settings_ui("settings_page.update.check_button"))
+	Chrome.style_quiet_seal_link(self, _update_action_btn)
+	_update_action_btn.set_meta("ui_custom_audio", true)
+	_update_action_btn.pressed.connect(_on_update_action_pressed)
+	box.add_child(_update_action_btn)
+
+	nav_body.add_child(box)
+	if is_instance_valid(ver_lbl):
+		nav_body.move_child(box, ver_lbl.get_index() + 1)
+
+
+func _on_update_action_pressed() -> void:
+	_play_sound("seal")
+	if _update_available and not _update_download_url.is_empty():
+		update_download_requested.emit(_update_download_url)
+	else:
+		update_check_requested.emit()
+
+
+func present_update_state(info: Dictionary) -> void:
+	if not is_instance_valid(_update_action_btn) or not is_instance_valid(_update_status_lbl):
+		return
+	var state := String(info.get("state", "idle"))
+	var manual := bool(info.get("manual", false))
+	match state:
+		"checking":
+			_update_available = false
+			_update_download_url = ""
+			_update_action_btn.disabled = true
+			UI.set_copy(_update_status_lbl, GameText.settings_ui("settings_page.update.checking"))
+			UI.set_ink(_update_status_lbl, UI.MUTED)
+			_update_status_lbl.visible = manual
+		"available":
+			_update_available = true
+			_update_download_url = String(info.get("download_url", ""))
+			_update_action_btn.disabled = false
+			var tag := String(info.get("tag", ""))
+			UI.set_copy(_update_status_lbl, GameText.settings_ui("settings_page.update.available") % tag)
+			UI.set_ink(_update_status_lbl, UI.SEAL)
+			_update_status_lbl.visible = true
+			UI.set_copy(_update_action_btn, GameText.settings_ui("settings_page.update.download_button"))
+		"up_to_date":
+			_update_available = false
+			_update_download_url = ""
+			_update_action_btn.disabled = false
+			UI.set_copy(_update_status_lbl, GameText.settings_ui("settings_page.update.up_to_date"))
+			UI.set_ink(_update_status_lbl, UI.MUTED)
+			_update_status_lbl.visible = manual
+			UI.set_copy(_update_action_btn, GameText.settings_ui("settings_page.update.check_button"))
+		"error":
+			_update_available = false
+			_update_download_url = ""
+			_update_action_btn.disabled = false
+			UI.set_copy(_update_status_lbl, GameText.settings_ui("settings_page.update.failed"))
+			UI.set_ink(_update_status_lbl, UI.MUTED)
+			_update_status_lbl.visible = manual
+			UI.set_copy(_update_action_btn, GameText.settings_ui("settings_page.update.check_button"))
+		_:
+			_update_available = false
+			_update_download_url = ""
+			_update_action_btn.disabled = false
+			_update_status_lbl.visible = false
+			UI.set_copy(_update_action_btn, GameText.settings_ui("settings_page.update.check_button"))
 
 
 func handle_shortcut(event: InputEventKey, _viewport: Viewport) -> bool:

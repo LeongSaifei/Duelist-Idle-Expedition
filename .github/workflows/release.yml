@@ -1,0 +1,235 @@
+name: Publish game release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0). Leave empty to use project.godot version.'
+        required: false
+        default: ''
+      prerelease:
+        description: 'Mark as pre-release'
+        type: boolean
+        default: false
+      release_notes:
+        description: 'Optional release notes summary (shown on download page and in-game)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Resolve release metadata
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      notes: ${{ steps.meta.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: meta
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            RAW_TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ inputs.tag }}" ]]; then
+            RAW_TAG="${{ inputs.tag }}"
+          else
+            RAW_TAG="$(python3 tools/build_release_manifest.py read-version --with-v)"
+          fi
+          TAG="$(python3 -c "import sys; from tools.build_release_manifest import normalize_version; print(normalize_version(sys.argv[1])[0])" "$RAW_TAG")"
+          VER="$(python3 -c "import sys; from tools.build_release_manifest import normalize_version; print(normalize_version(sys.argv[1])[1])" "$RAW_TAG")"
+          PRERELEASE="${{ inputs.prerelease }}"
+          if [[ -z "$PRERELEASE" ]]; then
+            if [[ "$TAG" == *-* ]]; then
+              PRERELEASE="true"
+            else
+              PRERELEASE="false"
+            fi
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<EOF_NOTES"
+            printf '%s\n' "${{ inputs.release_notes }}"
+            echo "EOF_NOTES"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build & smoke-test / ${{ matrix.platform }}
+    needs: resolve
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: Windows, runner: windows-latest, key: windows }
+          - { platform: macOS, runner: macos-latest, key: macos }
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sync version metadata to ${{ needs.resolve.outputs.tag }}
+        shell: bash
+        run: python3 tools/build_release_manifest.py sync-version "${{ needs.resolve.outputs.tag }}"
+      - name: Prepare Godot for Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $enginePath = & .\tools\Install-Godot.ps1
+          "GODOT_BIN=$enginePath" >> $env:GITHUB_ENV
+      - name: Prepare Godot for macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
+          echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/godot.zip" | shasum -a 256 -c
+          ditto -x -k "$RUNNER_TEMP/godot.zip" "$RUNNER_TEMP"
+          echo "GODOT_BIN=$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Download pinned export templates
+        shell: bash
+        run: curl --fail --location --retry 3 --output "$RUNNER_TEMP/export_templates.tpz" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+      - name: Smoke-test exported package
+        shell: bash
+        run: python3 tools/check_release_package.py --templates "$RUNNER_TEMP/export_templates.tpz" --output-dir .local/artifacts/qa/package
+      - name: Export distributable archive
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          python3 - <<'PY'
+          import os, shutil, subprocess, sys
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+
+          mac = sys.platform == "darwin"
+          tag = os.environ["RELEASE_TAG"]
+          templates_tpz = Path(os.environ["RUNNER_TEMP"]) / "export_templates.tpz"
+          extract_dir = Path(".local/release/templates").resolve()
+          extract_dir.mkdir(parents=True, exist_ok=True)
+          tpl_name = "macos.zip" if mac else "windows_release_x86_64.exe"
+          with ZipFile(templates_tpz) as zf:
+              tpl_path = Path(zf.extract(f"templates/{tpl_name}", extract_dir)).resolve()
+
+          presets_file = Path("export_presets.cfg")
+          original_presets = presets_file.read_text(encoding="utf-8")
+          idx = 1 if mac else 0
+          before, key, after = original_presets.partition(f"[preset.{idx}.options]")
+          options, sep, rest = after.partition("\n[preset.")
+          setting = f'custom_template/release="{tpl_path.as_posix()}"'
+          if 'custom_template/release=""' in options:
+              options = options.replace('custom_template/release=""', setting, 1)
+          else:
+              options = "\n" + setting + options
+          if mac:
+              options = f'\ncustom_template/debug="{tpl_path.as_posix()}"' + options
+          presets_file.write_text(before + key + options + sep + rest, encoding="utf-8")
+
+          out_dir = Path(".local/release/dist").resolve()
+          out_dir.mkdir(parents=True, exist_ok=True)
+          godot = os.environ["GODOT_BIN"]
+          try:
+              subprocess.run([godot, "--headless", "--path", ".", "--import"], check=True)
+              if mac:
+                  archive = out_dir / f"ExpeditionGuild-{tag}-macos-universal.zip"
+                  subprocess.run([godot, "--headless", "--path", ".", "--export-release", "macOS", str(archive)], check=True)
+              else:
+                  exe_dir = Path(".local/release/win_raw").resolve()
+                  exe_dir.mkdir(parents=True, exist_ok=True)
+                  exe_path = exe_dir / "ExpeditionGuild.exe"
+                  subprocess.run([godot, "--headless", "--path", ".", "--export-release", "Windows Desktop", str(exe_path)], check=True)
+                  archive = out_dir / f"ExpeditionGuild-{tag}-windows-x86_64.zip"
+                  with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=6) as out_zip:
+                      out_zip.write(exe_path, arcname="ExpeditionGuild.exe")
+          finally:
+              presets_file.write_text(original_presets, encoding="utf-8")
+          print(f"Built distributable: {archive} ({archive.stat().st_size} bytes)")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.key }}
+          path: .local/release/dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-windows
+          path: .local/release/dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-macos
+          path: .local/release/dist
+      - name: Generate latest.json and SHA256SUMS.txt
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          RELEASE_NOTES: ${{ needs.resolve.outputs.notes }}
+          REPO_NAME: ${{ github.repository }}
+          OWNER_LOWER: ${{ github.repository_owner }}
+        run: |
+          OWNER_LC="$(printf '%s' "$OWNER_LOWER" | tr '[:upper:]' '[:lower:]')"
+          REPO_ONLY="${REPO_NAME#*/}"
+          PAGE_URL="https://${OWNER_LC}.github.io/${REPO_ONLY}/"
+          WIN_ZIP=".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-windows-x86_64.zip"
+          MAC_ZIP=".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-macos-universal.zip"
+          python3 tools/build_release_manifest.py manifest \
+            --tag "$RELEASE_TAG" \
+            --repo "$REPO_NAME" \
+            --download-page-url "$PAGE_URL" \
+            --windows "$WIN_ZIP" \
+            --macos "$MAC_ZIP" \
+            --notes "$RELEASE_NOTES" \
+            --output-dir .local/release/dist
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          RELEASE_NOTES: ${{ needs.resolve.outputs.notes }}
+          IS_PRERELEASE: ${{ needs.resolve.outputs.prerelease }}
+        run: |
+          ASSETS=(
+            ".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-windows-x86_64.zip"
+            ".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-macos-universal.zip"
+            ".local/release/dist/latest.json"
+            ".local/release/dist/SHA256SUMS.txt"
+          )
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            FLAGS=(--title "远征旅团 ${RELEASE_TAG}" --generate-notes)
+            if [[ -n "$RELEASE_NOTES" ]]; then
+              FLAGS=(--title "远征旅团 ${RELEASE_TAG}" --notes "$RELEASE_NOTES")
+            fi
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              FLAGS+=(--prerelease)
+            fi
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" "${FLAGS[@]}"
+          fi

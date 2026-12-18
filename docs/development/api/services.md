@@ -6,7 +6,7 @@
 本页由 `tools/api_doc_extractor.py` 从 `scripts/services/*.gd` 自动抽取生成，严禁手工编辑生成区块。运行 `python3 tools/sync_docs_generated.py` 同步最新签名。
 
 <!-- GENERATED:BEGIN:api_services -->
-> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **17** 份模块、**8** 个信号、**168** 个公开方法）；严禁手工修改生成区。
+> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **18** 份模块、**10** 个信号、**177** 个公开方法）；严禁手工修改生成区。
 
 跨系统基础设施均通过 `AppServices.of(self)` 获取，严禁 Autoload。持久化细分校验器（`scripts/services/save_validation/`，13 份）与版本迁移链（`scripts/services/save_migrations/`，4 份）由 `SaveStore` / `SaveSchema` 统一调度。
 
@@ -284,6 +284,23 @@
 | `func read_runs() -> Array` | A replay cursor is disposable. A mismatched backup or imported save must never pick it up. |
 | `func write_runs(state: Dictionary, records: Array) -> Error` | — |
 | `static func validate(raw: Variant) -> Dictionary` | — |
+
+### `UpdateChecker` (`scripts/services/update_checker.gd`)
+
+- **基类**: `Node` · **职责**: Non-blocking GitHub release update checker. Queries the static latest.json manifest hosted on GitHub Pages (with fallback to GitHub Releases) and compares semver against application/config/version.
+- **信号**: `status_changed(info: Dictionary)`, `update_available(info: Dictionary)`
+
+| 公开方法签名 | 说明 |
+| --- | --- |
+| `static func current_version() -> String` | — |
+| `static func platform_key(os_name: String = "") -> String` | — |
+| `static func parse_version(raw: String) -> Dictionary` | — |
+| `static func compare_versions(a: String, b: String) -> int` | — |
+| `static func is_newer_version(remote: String, local: String) -> bool` | — |
+| `static func parse_manifest(body_text: String, local_version: String, os_name: String = "") -> Dictionary` | — |
+| `func latest_info() -> Dictionary` | — |
+| `func check_for_updates(manual: bool = false) -> void` | — |
+| `func open_download_page(url: String = "") -> void` | — |
 
 ### `WorkerService` (`scripts/services/worker_service.gd`)
 
