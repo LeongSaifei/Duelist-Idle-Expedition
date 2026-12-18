@@ -371,7 +371,14 @@ func cancel_close_check() -> void:
 		_close_timer.stop()
 
 
+func _exit_tree() -> void:
+	cancel_close_check()
+
+
 func schedule_close_check() -> void:
+	# A hover exit can arrive while the dock is being detached.
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
 	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
 		return
 	if not is_any_open():

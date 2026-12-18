@@ -537,9 +537,28 @@ func run() -> void:
  check(bag_key_lbl.text == "I" and mute_key_lbl.text == "M" and pause_key_lbl.text == "Space","Controls folio lists 9/0/B/M/Space and reflects live InputActions rebinds")
  InputActions.apply_overrides(prev_bind)
  check(model.export_state()==before,"view redesign and validation never alter player progression or economy")
+ _check_battle_settlement_projection(game)
  game.free();await process_frame
  print("RESULT: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)
+
+func _check_battle_settlement_projection(game: Control) -> void:
+ var model := Model.new()
+ game.bind_snapshot_source(model.project_domains)
+ game.refresh_model_projection()
+ check(not game.refresh_battle_settlement(), "outside battle settlement uses ordinary page refresh")
+ game._navigate("expedition")
+ game.expedition.battle_running = true
+ var previous: Dictionary = game._domain_rev.duplicate()
+ model.state.gold += 600
+ model.state.roster[0].level += 1
+ check(game.refresh_battle_settlement() and game.presentation.gold == model.state.gold, "settlement updates the visible balance immediately")
+ check(game._settlement_pending and game._domain_rev == previous, "hidden domains keep their previous revision cursor")
+ game.expedition.battle_running = false
+ game.tick_display(0.0)
+ check(not game._settlement_pending and game.presentation.members == model.snapshot().members, "returning to the map consumes pending roster updates")
+ game.bind_snapshot_source(Callable())
+
 
 class RaceSession extends "res://scripts/controllers/online_session.gd":
  var sent: Array = []
@@ -552,6 +571,8 @@ class RaceSession extends "res://scripts/controllers/online_session.gd":
   _publish()
 
 func check_race_flow(game: Control, account: Control) -> void:
+ var original_teams: Array=game.presentation.teams.duplicate(true)
+ var original_party: Array=game.presentation.party.duplicate()
  var session:=RaceSession.new()
  game.add_child(session)
  game.online_requested.connect(session.command)
@@ -577,6 +598,8 @@ func check_race_flow(game: Control, account: Control) -> void:
   lobby.find_child("Stage"+number,true,false).pressed.emit()
   var preview: Dictionary=lobby._board.snapshot
   maps[preview.map.id]=true
+  var board_area: Rect2=lobby._board._board_rect()
+  check(board_area.has_area() and Rect2(Vector2.ZERO,lobby._board.size).grow(1.0).encloses(board_area),"race preview fits its viewport on map "+number)
   check(preview.placements.is_empty() and preview.units.size()>0 and game.active_page=="pvp","map previews enemies without local party")
  check(maps.size()==6,"six distinct race previews")
  lobby.find_child("Stage17",true,false).pressed.emit()
@@ -615,6 +638,7 @@ func check_race_flow(game: Control, account: Control) -> void:
  room.heroes=["rogue","knight","mage","ranger","cleric"]
  session.receive(room)
  await frame()
+ check(not lobby._board.reserve_bench_space and game.expedition.battle_layer.battle_view.reserve_bench_space,"race layout does not change expedition bench spacing")
  check(lobby._board.snapshot.placements.size()==5 and lobby._buttons.size()==15,"same five and all fifteen equipment pieces are available")
  lobby._buttons.weapon0.pressed.emit()
  check(not lobby._detail.text.contains("%A"),"weapon details spell out the scaling stat")
@@ -679,4 +703,5 @@ func check_race_flow(game: Control, account: Control) -> void:
  session.receive({})
  game.refs.home.pressed.emit()
  check(not game.management_window.visible,"single back from lobby closes the window")
+ check(original_teams.size()==2 and game.presentation.teams==original_teams and game.presentation.party==original_party,"ban, gear swaps and replay preserve both expedition parties")
  session.free()

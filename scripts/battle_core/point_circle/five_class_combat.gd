@@ -279,8 +279,7 @@ func tick_skills() -> void:
 		a.skill_at=now+int(CATALOG.data.heroes[p.id].cd)*HZ
 		cast_tech(u,v,friends)
 		if p.weapon==0 and p.job=="knight": shield(u,u,0.03*u.max_hp,3,"weapon")
-		if p.weapon==1 and p.job=="rogue" and not v.is_empty():
-			for e in neighbors(v,1): strike(u,e,42)
+
 
 func tick_ults() -> void:
 	for id in profiles:
@@ -687,7 +686,10 @@ func mitigate(entry: Dictionary,v: Dictionary) -> float:
 			mult*=0.7
 		if get_tag(v,"stance")!=null:
 			mult*=0.65
-			strike(v,u,float(get_tag(v,"stance")),"extra")
+			# Keep the counter's damage category. Only this extra is a skill hit.
+			if u.hp>0:
+				strike(v,u,float(get_tag(v,"stance")),"extra")
+				hits.back().stance_counter=true
 			clear_tag(v,"stance")
 			a.pending_block=false
 			a.bonus=true
@@ -720,12 +722,15 @@ func mitigate(entry: Dictionary,v: Dictionary) -> float:
 	entry.actual=minf(actual,v.hp)
 	return actual
 
-func after_damage(entry: Dictionary,v: Dictionary,_damage: float) -> void:
+func after_damage(entry: Dictionary,v: Dictionary,damage: float) -> void:
 	var u:Dictionary=units[entry.source_id]
 	var p:Dictionary=profiles.get(u.id,{})
 	var dealt:=float(entry.get("actual",0))
 	var basic:bool=entry.kind in ["arrow","melee","fireball"]
 	if not p.is_empty() and u.hp>0:
+		# Rogue skills have one primary hit. Splash and weapon extras never chain.
+		if damage>0 and p.job=="rogue" and p.weapon==1 and (entry.kind=="tech" or entry.get("stance_counter",false)):
+			for enemy in neighbors(v,1): strike(u,enemy,42)
 		if p.id=="ranger4" and passive(u) and entry.get("shield_check",false) and shield_total(v)<=0 and cooldown(u,"shatter"+String(v.id),5): tag(v,"breach",3,10)
 		if p.id=="rogue3" and entry.kind=="tech": heal(u,u,0.25*dealt)
 		if p.id=="cleric5" and (basic or entry.kind in ["tech","ult"]):

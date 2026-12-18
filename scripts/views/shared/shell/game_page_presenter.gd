@@ -7,6 +7,42 @@ const GameText = preload("res://scripts/contracts/game_text.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
+## The battle layer has its own result and team signals. Keep the dock live
+## without rebuilding the hidden roster, inventory and codex on the result frame.
+static func refresh_battle_settlement(view: Control) -> bool:
+	if not view.management_window.visible or view.active_page != "expedition" or not view.expedition.battle_running:
+		return false
+	if view._domain_rev.is_empty() or not view._project_domains.is_valid():
+		return false
+	var projection: Dictionary = view._project_domains.call(["common", "achievements"])
+	if projection.revisions.get("source") != view._domain_rev.get("source"):
+		return false
+	# Keep the old revision cursor until all shell domains have been consumed.
+	view.presentation.merge(projection.snapshot, true)
+	view._settlement_pending = true
+	refresh_status(view)
+	view._animate_resource_changes()
+	return true
+
+
+static func update_progress(view: Control, progress: Dictionary) -> void:
+	if progress.has("smelt_progress") and view.active_page == "forge" and view.pages.has("forge"):
+		var table: Control = view.pages.forge.smelt_table
+		if table != null and table.is_visible_in_tree():
+			table.update_smelt_progress(progress.smelt_left, progress.smelt_progress)
+	view.camp_progress = progress.duplicate(true)
+	view._sync_dock_progress()
+	if view.window_mode.compact:
+		view._update_floating()
+	if view.refs.has("camp_progress") and view.management_window.visible and view.active_page == "camp":
+		view.pages.camp.update_progress(view.camp_progress)
+
+
+static func refresh_shell(view: Control) -> void:
+	var projection := shell_projection(view)
+	view.render_model_snapshot(projection.snapshot, projection.revisions)
+
+
 static func shell_projection(view: Control) -> Dictionary:
 	var source: Callable = view._project_domains
 	var since: Dictionary = view._domain_rev

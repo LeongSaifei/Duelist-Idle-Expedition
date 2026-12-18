@@ -390,7 +390,7 @@ func run() -> void:
  page.open_drawer("");await process_frame
  check(not page.result_toast.visible and not page.result_label.visible,"returning to Courtyard clears the shared hall notice")
  # 11) Seamless cross-room links & living courtyard micro-craft: cost-chip -> focused storehouse bay, Mithril full azure dot + ice-blue rate, Courtyard building navigation, stone lantern & tsukubai hitboxes, Tea House hover whisper + dossier mouse-wheel flip
- model.state.camp=3;model.state.unlocked=0;model.state.gold=500;model.state.metals=3
+ model.state.camp=3;model.state.unlocked=0;model.state.gold=500;model.state.metals=Data.METAL_CAP
  game.render(model.snapshot());page.open_drawer("");await settle()
  check(page.find_child("CourtyardMithrilDot",true,false)==null,"courtyard plaque stays clear at maximum stock or available expansion")
  check(page._hotspot_buttons.values().all(func(hotspot: Button) -> bool: return hotspot.tooltip_text.is_empty()),"Courtyard building plaques provide the names without a second label on hover")
@@ -402,6 +402,10 @@ func run() -> void:
  check(page.active_drawer=="store" and page.storehouse_stage.focused_id=="iron","clicking a Main Hall cost chip jumps directly to Storehouse and highlights that exact shelf")
  var metal_rate: Label=page.materials.get_node("metal/Body/Rate")
  check(metal_rate.text=="已凝满" and metal_rate.get_theme_color("font_color").is_equal_approx(Color("9fd8f5")),"capped Mithril bay tints 已凝满 in calm celestial ice-blue")
+ var full_rate := metal_rate.text
+ model.state.metals = Data.METAL_CAP - 1
+ game.render(model.snapshot());await settle()
+ check(page.materials.get_node("metal/Body/Rate").text != full_rate, "Mithril below capacity shows the production timer")
  game.render(tea_model.snapshot());page.open_drawer("visitors");await settle()
  var tea_c0:=String(page.teahouse_stage.candidates[0].id)
  var c0_center: Vector2=page.teahouse_stage.candidate_hit_rect(tea_c0).get_center()

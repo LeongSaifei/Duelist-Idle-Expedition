@@ -64,6 +64,7 @@ var _result_text := ""
 var _seed := 1
 var _encounter_id := 0
 var _settled_encounter := -1
+var publishing_settlement := false
 var _logger: GameLogger
 const DeploymentCore = preload("res://scripts/models/expedition/core_switch.gd")
 var _deploying := false
@@ -1202,7 +1203,9 @@ func _settle(snap: Dictionary) -> void:
 	model.set_expedition_party_locked(team, _repeat_clock > 0.0)
 	_last_snap = _decorate_snapshot(snap)
 	model.notify_changed()
+	publishing_settlement = true
 	model.end_change_batch()
+	publishing_settlement = false
 	battle_changed.emit(_last_snap)
 	_emit_map()
 	_emit_preparation()

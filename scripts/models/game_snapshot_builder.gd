@@ -92,7 +92,11 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS, sin
 			func() -> Dictionary: return {"shop": BagShop.snapshot_shop(model, forge.forge)}))
 	if "neighbors" in domains:
 		snapshot.merge(cache.read("neighbors", _inputs(state, ["npc_bonds", "inventory"], [camp, day]),
-			func() -> Dictionary: return {"camp_npcs": CampNpcs.snapshot(state, camp, day)}))
+			func() -> Dictionary:
+				# The index points at the same 36 rows. Copy each row only once.
+				var neighbors := CampNpcs.snapshot(state, camp, day)
+				neighbors.erase("by_id")
+				return {"camp_npcs": neighbors}))
 	if "hub" in domains:
 		snapshot.merge(cache.read("hub", _inputs(state, HUB, [day, actions, locks, model.camp_calendar_context,
 			model._last_expedition_spoils_seq, model._last_expedition_spoils]), func() -> Dictionary:
@@ -111,7 +115,13 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS, sin
 			"path": model.ledger.log_path(),
 			"pollution": not EconomyLedger.detect_pollution(state).is_empty(),
 		}}))
-	return cache.detach(snapshot, domains, since)
+	var detached := cache.detach(snapshot, domains, since)
+	if detached.has("camp_npcs"):
+		var index := {}
+		for row: Dictionary in detached.camp_npcs.items:
+			index[row.id] = row
+		detached.camp_npcs.by_id = index
+	return detached
 
 
 ## Dock reminders only need the number of owned, unseen catalog items.
