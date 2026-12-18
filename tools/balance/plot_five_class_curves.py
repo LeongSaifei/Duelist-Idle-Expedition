@@ -81,7 +81,7 @@ def verify():
     assert len(STATS) == len(set(NAMES.values())) == 25
     assert len(XP) == 99 and XP_SUM[-1] == 231561
     assert sum(map(sum, BLD.values())) == 287760
-    assert sum(BREAKS) == 39000 and sum(BOOK["breakthrough"]["dust"]) == 170
+    assert sum(BREAKS) == 39000 and sum(BOOK["breakthrough"]["metals"]) == 4
     assert SKILL["战技累计金币"][-1] == 47700 and SKILL["大招累计金币"][-1] == 71700
     assert sum(BOOK["enhance"]["gold"]) + sum(BOOK["gear_recipe"]["gold"]) == 27900
     assert sum(BOOK["enhance"]["material"]) + sum(BOOK["gear_recipe"]["material"]) == 472
@@ -152,7 +152,6 @@ def draw_costs():
     fig,axs=plt.subplots(1,2,figsize=(10,3.8),layout="constrained")
     for name,key,color in [("战技","tech",COLORS[1]),("大招","ult",COLORS[0])]:
         axs[0].step(LEVELS,[sum(BOOK["skill"][key]["dust"][:caps(name,l)]) for l in LEVELS],where="post",label=name,color=color)
-    axs[0].step(LEVELS,[sum(v for node,v in zip([21,41,61,81],BOOK["breakthrough"]["dust"]) if l>=node) for l in LEVELS],where="post",label="突破",color=COLORS[3])
     axs[0].set(xlabel="角色等级",ylabel="累计星尘",title="每人按可用最高阶培养");axs[0].legend()
     for i,(raw,name) in enumerate([("iron","铁锭"),("hide","兽皮"),("dust","星尘")]):
         rates=[n*BOOK["materials"]["yield_factor"][raw] for n in BOOK["materials"]["gather"]]
@@ -218,7 +217,7 @@ def write_browser():
     for key,row in STATS.items():
         data[key] = {**{k:row[k] for k in ("reach","interval","duty")},**KITS[key], "levels":[panel(key,l,False) for l in LEVELS],
                      "caps":[[caps(s,l) for s in ["战技","大招"]] for l in LEVELS]}
-    payload = {"breakGold":BREAKS, "breakDust":BOOK["breakthrough"]["dust"],
+    payload = {"breakGold":BREAKS, "breakMetal":BOOK["breakthrough"]["metals"],
                "techDust":list(accumulate(BOOK["skill"]["tech"]["dust"])), "ultDust":list(accumulate(BOOK["skill"]["ult"]["dust"])), "heroes":data, "xp":XP_SUM, "step":XP, "stars":STARS,
                "techCost":SKILL["战技累计金币"], "ultCost":SKILL["大招累计金币"]}
     characters = json.loads((ROOT / "data/characters.json").read_text(encoding="utf-8"))
@@ -243,7 +242,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 <p id="stats"></p><p id="budget" class="note"></p><div id="kit"></div></section>
 <section><h2>该角色逐级变化</h2><label>曲线 <select id="metric"><option>生命</option><option>攻击</option><option>护甲</option><option>普攻面板秒伤</option><option>战技首项</option><option>大招首项</option></select></label>
 <svg id="curve" viewBox="0 0 640 208" role="img" aria-label="该角色一至三十级曲线"></svg><p class="note">技能按该等级可购买的最高阶；数值只计算技能中第一项箭头倍率，额外段、目标数和触发条件见角色说明。普攻面板秒伤按单次 100% 攻击计算，实际普攻见上。</p>
-<details><summary>展开 1～100 级数值表</summary><div class="scroll"><table><thead><tr><th>等级</th><th>生命</th><th>攻击</th><th>甲</th><th>累计经验</th><th>战技阶</th><th>大招阶</th><th>技能累计金</th><th>突破累计金</th><th>突破与技能累计星尘</th></tr></thead><tbody id="levels"></tbody></table></div></details></section>
+<details><summary>展开 1～100 级数值表</summary><div class="scroll"><table><thead><tr><th>等级</th><th>生命</th><th>攻击</th><th>甲</th><th>累计经验</th><th>战技阶</th><th>大招阶</th><th>技能累计金</th><th>突破累计金</th><th>突破累计秘银</th><th>技能累计星尘</th></tr></thead><tbody id="levels"></tbody></table></div></details></section>
 <section><h2>固定角色等级，查看技能 I～V 阶</h2><label>技能与倍率 <select id="rankEffect"></select></label><svg id="rankCurve" viewBox="0 0 640 190" role="img" aria-label="所选技能倍率随阶数变化"></svg><p class="note">实心表示当前等级能学到的阶数，空心为预览。每一项按一次命中、一名目标计算，扣甲、额外段数和触发条件见技能说明。</p></section>CHARTS
 <script type="application/json" id="values">PAYLOAD</script><script>
 const d=JSON.parse(document.getElementById("values").textContent);
@@ -258,7 +257,7 @@ function cost(r){return (d.techCost[r[3]-1]||0)+(d.ultCost[r[4]-1]||0);}
 function breaks(n,b=d.breakGold){return b.reduce((sum,v,i)=>sum+(n>20*(i+1)?v:0),0);}
 function dust(r){return (d.techDust[r[3]-1]||0)+(d.ultDust[r[4]-1]||0);}
 el("stats").textContent="生命 "+row[0]+"　攻击 "+row[1]+"　护甲 "+row[2]+"　间隔 "+h.interval.toFixed(2)+" 秒　射程 "+h.reach+" 格";
-el("budget").textContent="累计经验 "+d.xp[i]+"　"+(l<100?"下一级 "+d.step[i]+" 经验":"满级")+"　至此突破 "+breaks(l)+" 金、"+breaks(l,d.breakDust)+" 尘　两项技能升至当前上限 "+cost(row)+" 金、"+dust(row)+" 尘";
+el("budget").textContent="累计经验 "+d.xp[i]+"　"+(l<100?"下一级 "+d.step[i]+" 经验":"满级")+"　至此突破 "+breaks(l)+" 金、"+breaks(l,d.breakMetal)+" 秘银　两项技能升至当前上限 "+cost(row)+" 金、"+dust(row)+" 尘";
 function part(x,y,unit,rank,r){const rate=+x+(+y-x)*(rank-1)/4;return unit==="A"?rate*r[1]/100:unit==="H"?rate*r[0]/100:rate;}
 function amount(n){return String(Math.round(n*100)/100);}
 function drawRanks(h,row){
@@ -291,7 +290,7 @@ const lines=points.map((v,j)=>x(j).toFixed(1)+","+y(v).toFixed(1)).join(" ");
 el("curve").innerHTML='<path d="M46 25V168H612" fill="none" stroke="#9aa9a8"/><polyline points="'+lines+'" fill="none" stroke="#236b61" stroke-width="3"/><circle r="4.5" cx="'+x(i)+'" cy="'+y(points[i])+'" fill="#a0492e"/><text x="48" y="19">Lv'+l+'　'+amount(points[i])+' '+unit+'</text>'+[1,20,40,60,80,100].map(n=>'<text x="'+x(n-1)+'" y="193" font-size="12" text-anchor="middle">'+n+'</text>').join("")+[0,.5,1].map(t=>'<text x="40" y="'+(y(t*top)+4)+'" text-anchor="end" font-size="11">'+Math.round(t*top)+'</text>').join("");
 el("kit").replaceChildren();for(const [title,text,rank] of [["普攻",h.basic,1],["战技",h.tech,row[3]],["大招",h.ult,row[4]],["被动",h.passive,l>=12?1:0]]){
 const p=document.createElement("p");p.className="copy";const b=document.createElement("strong");b.textContent=title+(rank&&(title==="战技"||title==="大招")?" "+rank+" 阶":"")+"　";p.append(b);p.append(document.createTextNode(!rank?"未解锁 · "+text:text.replace(/([\d.]+)→([\d.]+)%([AH]?)/g,(_,x,y,u)=>amount(part(x,y,u,rank,row))+(u?" 点":"%"))));el("kit").append(p);}
-el("levels").innerHTML=rows.map((r,j)=>"<tr>"+[j+1,r[0],r[1],r[2],d.xp[j],r[3],r[4],cost(r),breaks(j+1),dust(r)+breaks(j+1,d.breakDust)].map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("");
+el("levels").innerHTML=rows.map((r,j)=>"<tr>"+[j+1,r[0],r[1],r[2],d.xp[j],r[3],r[4],cost(r),breaks(j+1),breaks(j+1,d.breakMetal),dust(r)].map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("");
 }
 for(const id of ["hero","lv","star","weapon","armor","metric","rankEffect"])el(id).addEventListener("input",paint);paint();
 </script></main></html>"""

@@ -25,6 +25,19 @@ static func refresh_battle_settlement(view: Control) -> bool:
 	return true
 
 
+static func update_progress(view: Control, progress: Dictionary) -> void:
+	if progress.has("smelt_progress") and view.active_page == "forge" and view.pages.has("forge"):
+		var table: Control = view.pages.forge.smelt_table
+		if table != null and table.is_visible_in_tree():
+			table.update_smelt_progress(progress.smelt_left, progress.smelt_progress)
+	view.camp_progress = progress.duplicate(true)
+	view._sync_dock_progress()
+	if view.window_mode.compact:
+		view._update_floating()
+	if view.refs.has("camp_progress") and view.management_window.visible and view.active_page == "camp":
+		view.pages.camp.update_progress(view.camp_progress)
+
+
 static func refresh_shell(view: Control) -> void:
 	var projection := shell_projection(view)
 	view.render_model_snapshot(projection.snapshot, projection.revisions)

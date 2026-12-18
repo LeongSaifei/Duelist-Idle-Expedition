@@ -97,15 +97,21 @@ static func _spacing_font(size: int, level_space := false) -> FontFile:
 class CopyLayout extends RefCounted:
 	var paragraph := TextParagraph.new()
 	var images: Dictionary[int, Texture2D] = {}
+	var names: Dictionary[int, String] = {}
+	var icon_bounds: Dictionary[int, Rect2] = {}
 
 	func rebuild(runs: Array[Array]) -> void:
 		paragraph.clear()
 		images.clear()
+		names.clear()
+		icon_bounds.clear()
 		for run in runs:
 			if run[0] is Texture2D:
 				var object_id := images.size()
 				paragraph.add_object(object_id, run[2], INLINE_ALIGNMENT_CENTER)
 				images[object_id] = run[0]
+				if run[1] is String and Glossary.RESOURCES.values().has(run[1]):
+					names[object_id] = run[1]
 			else:
 				paragraph.add_string(run[0], run[1], run[2])
 
@@ -126,6 +132,8 @@ class CopyLayout extends RefCounted:
 				if paragraph.width > 0 and rect.end.x > paragraph.width:
 					continue
 				rect.position += origin
+				if names.has(object_id):
+					icon_bounds[object_id] = rect
 				canvas.draw_texture_rect(images[object_id], rect, false)
 
 
@@ -307,8 +315,11 @@ static func add_copy_runs(label: RichTextLabel, value: String, surface: StringNa
 	var size := label.get_theme_font_size("normal_font_size")
 	for run in copy_runs(value, font, size, surface, joins_next):
 		if run[0] is Texture2D:
+			var hint := String(run[1]) if Glossary.RESOURCES.values().has(run[1]) else ""
+			if not hint.is_empty() and label.mouse_filter == Control.MOUSE_FILTER_IGNORE and label.name != &"InlineResourceTooltip":
+				label.mouse_filter = Control.MOUSE_FILTER_PASS
 			label.add_image(run[0], size, size, Color.WHITE, INLINE_ALIGNMENT_CENTER,
-				Rect2(), null, false, "", RichTextLabel.IMAGE_UNIT_PIXEL, RichTextLabel.IMAGE_UNIT_PIXEL, run[1])
+				Rect2(), null, false, hint, RichTextLabel.IMAGE_UNIT_PIXEL, RichTextLabel.IMAGE_UNIT_PIXEL, run[1])
 		elif run[1] == font:
 			label.add_text(run[0])
 		else:

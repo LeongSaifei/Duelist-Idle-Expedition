@@ -2916,6 +2916,12 @@ func _test_exchange_queue() -> void:
 	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
 	var m := ClassModel.new()
 	m.state.materials.iron = 24
+	m.state.materials.hide = 20
+	m.execute("five_exchange", "iron@dust")
+	m.tick(1)
+	check(not m.execute("five_exchange", "hide@dust").ok and not m.execute("five_exchange", "iron@hide").ok, "append: camp rejects mixed queue")
+	check(m.execute("five_exchange", "iron@dust").ok and m.state.five_class.exchange_progress > 0, "append: camp preserves progress")
+	check(m.execute("five_cancel_exchange","").ok and m.state.materials.iron == 24 and m.state.five_class.exchange_progress == 0, "append: camp interruption")
 	for i in 2: m.execute("five_exchange", "iron@dust")
 	check(m.state.materials.iron == 0 and m.state.materials.dust == 0 and not m.execute("five_exchange", "iron@dust").ok, "queue: pay before delivery")
 	m.execute("five_gather", "hide")
@@ -2939,7 +2945,11 @@ func _test_talent_payment() -> void:
 	model.state.metals = 0
 	model.five_victory(0, Data.DUEL_STAGE, 0, false)
 	model.five_victory(0, Data.DUEL_STAGE, 0, false)
-	check(model.class_snapshot().metals == 1, "talent: duel first clear only")
+	check(model.class_snapshot().metals == 2, "talent: duel first clear gives two, repeat gives none")
+	model.state.metals = Data.METAL_CAP - 1
+	var capped := model.five_victory(1, Data.DUEL_STAGE, 0, false)
+	check(model.state.metals == 5 and capped.metals == 1 and capped.metals_overflow == 1, "talent: first clear respects the five-metal cap")
+	model.state.metals = 1
 	var tiers: Array = ClassModel.Rules.book.talent_levels
 	member.level = int(tiers[0]) - 1
 	check(not model.execute("five_path","rogue@0@1").ok and model.state.metals == 1, "talent: level lock")
@@ -2990,8 +3000,17 @@ func _test_class_camp_progression() -> void:
 			check(buildings.forge == 3 and model.availability("five_enhance","rogue@weapon").code == "five.level", "level gate")
 			development.copies = 2
 			check(not model.execute("five_direct","rogue").ok, "second star requires level 25")
+			model.state.metals = 0
+			var dust_before := int(model.state.materials.dust)
+			var gold_before := int(model.state.gold)
+			check(not model.execute("five_break","rogue").ok and model.state.gold == gold_before and model.state.materials.dust == dust_before, "breakthrough: insufficient mithril preserves balances")
+			model.state.metals = 4
 			for next_level: int in [40,60,80,100]:
-				check(model.execute("five_break","rogue").ok and member.level == next_level, "release earned XP")
+				var metal_before := int(model.state.metals)
+				var price_before := int(model.state.gold)
+				var offer := model.availability("five_break","rogue")
+				check(offer.ok and offer.materials.get("metals") == 1 and not offer.materials.has("dust") and model.state.metals == metal_before, "breakthrough: quote requires one mithril and gold")
+				check(model.execute("five_break","rogue").ok and member.level == next_level and model.state.metals == metal_before - 1 and model.state.gold == price_before - int(offer.cost) and model.state.materials.dust == dust_before, "breakthrough: pay one mithril and release earned XP")
 				if next_level == 40:
 					check(model.execute("five_direct","rogue").ok, "second star")
 					development.copies = 8

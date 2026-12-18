@@ -133,6 +133,19 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(forge.smelt_table.has_smelt_job() and forge.smelt_table._job_left == 3
 		and forge.smelt_table._job_target == "iron" and cancel_plate != null and cancel_plate.visible,
 		"forge smelt pipe: running job shows furnace pipe progress, remaining batches and cancel plate")
+	ctrl.tick(0.25)
+	check.call(is_equal_approx(forge.smelt_table._job_progress, 0.25 / 12.0), "smelt pipe follows fractional ticks without waiting for a snapshot")
+	forge.smelt_table.batch_selected.emit(0)
+	forge.smelt_table.pair_selected.emit("wood", "hide")
+	check.call(forge.smelt_table.get_primary_control().disabled, "append UI: target mismatch blocked")
+	forge.smelt_table.pair_selected.emit("hide", "iron")
+	check.call(forge.smelt_table.get_primary_control().disabled, "append UI: source mismatch blocked")
+	forge.smelt_table.pair_selected.emit("wood", "iron")
+	check.call(not forge.smelt_table.get_primary_control().disabled, "append UI: same pair unlocked")
+	forge.smelt_table.smelt_triggered.emit()
+	await tree.process_frame
+	await tree.process_frame
+	check.call(model.snapshot().forge.smelt_job.left == 4 and forge.smelt_table._job_left == 4, "append UI: remaining count refreshed")
 	cancel_plate.pressed.emit()
 	await tree.process_frame
 	await tree.process_frame

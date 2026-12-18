@@ -47,9 +47,7 @@ class SmeltTable extends ForgeCloseupBase:
 	var _job_running := false
 	var _job_target := ""
 	var _job_left := 0
-	var _job_unit := 1
 	var _job_progress := 0.0
-	var _job_anim := 0.0
 	var _batch_seconds := 12
 	var _cancel_btn: Button
 
@@ -336,27 +334,20 @@ class SmeltTable extends ForgeCloseupBase:
 	func has_smelt_job() -> bool:
 		return _job_running
 
+	func update_smelt_progress(left: int, progress: float) -> void:
+		if not _job_running: return
+		_job_left = left
+		_job_progress = progress
+		if _fx_layer != null:
+			_fx_layer.queue_redraw()
+
 	func _sync_job(job: Dictionary) -> void:
-		var was_running := _job_running
 		_job_running = not job.is_empty()
-		if _job_running:
-			var next_target := String(job.get("target", ""))
-			var next_left := int(job.get("left", 0))
-			var next_progress := clampf(float(job.get("progress", 0.0)), 0.0, 1.0)
-			if not was_running or next_target != _job_target or next_left > _job_left or next_progress + 0.04 < _job_anim:
-				_job_anim = next_progress
-			else:
-				_job_anim = maxf(_job_anim, next_progress)
-			_job_target = next_target
-			_job_left = next_left
-			_job_unit = maxi(1, int(job.get("unit", 1)))
-			_job_progress = next_progress
-		else:
-			_job_target = ""
-			_job_left = 0
-			_job_unit = 1
-			_job_progress = 0.0
-			_job_anim = 0.0
+		_job_target = String(job.get("target", ""))
+		var left := int(job.get("left", 0)) * int(job.get("unit", 1)) - int(job.get("delivered", 0))
+		var progress := float(job.get("progress", 0.0))
+		_job_progress = maxf(_job_progress, progress) if left == _job_left else progress
+		_job_left = left
 		if _cancel_btn != null:
 			_cancel_btn.visible = _job_running
 			_cancel_btn.queue_redraw()
@@ -464,9 +455,6 @@ class SmeltTable extends ForgeCloseupBase:
 			sound_requested.emit("locked_thud")
 
 	func _tick_table(dt: float) -> void:
-		if _job_running and motion_enabled:
-			var per_batch := float(maxi(1, _batch_seconds) * maxi(1, _job_unit))
-			_job_anim = minf(1.0, _job_anim + dt / per_batch)
 		var target_pull := 1.0 if _bellows_holding else (0.18 if _bellows_btn.is_hovered() and _can_smelt else 0.0)
 		var next_pull := lerpf(_bellows_pull, target_pull, minf(1.0, dt * (8.5 if _bellows_holding else 16.0)))
 		if absf(next_pull - _bellows_pull) > 0.002:
@@ -547,7 +535,7 @@ class SmeltTable extends ForgeCloseupBase:
 		_bellows_btn.draw_rect(Rect2(hx + 3.0, rod_y - 12.0, 3.0, 36.0), grip_col.lightened(0.28))
 		var fh := Typography.HEADING
 		if fh != null:
-			var label := Glossary.verb("smelt")
+			var label := GameText.forge_ui("smelt.add") if _job_running and _can_smelt else Glossary.verb("smelt")
 			var lsz := Typography.text_size(fh, label, 15)
 			var col := Color("fff0cc") if (_can_smelt and (_bellows_btn.is_hovered() or _bellows_holding)) else (Color("e8d2a8", 0.88) if _can_smelt else Color("9e8970", 0.56))
 			Typography.draw_text(_bellows_btn, fh, Vector2(roundf(138.0 - lsz.x * 0.5), 62.0), label, 15, col)
@@ -573,8 +561,8 @@ class SmeltTable extends ForgeCloseupBase:
 			Typography.draw_text(btn, fc, Vector2(roundf((w - tsz.x) * 0.5), roundf(h * 0.5 + 3.5)), t, 11, col)
 
 	func _draw_pipe_progress(canvas: Control) -> void:
-		var prog := clampf(_job_anim if motion_enabled else _job_progress, 0.0, 1.0)
-		var fill_w := roundf(PIPE_CORE.size.x * prog)
+		var prog := clampf(_job_progress, 0.0, 1.0)
+		var fill_w := PIPE_CORE.size.x * prog
 		if fill_w > 0.5:
 			var head := Vector2(PIPE_CORE.position.x + fill_w, PIPE_CORE.position.y + PIPE_CORE.size.y * 0.5)
 			ShopCraftChrome.draw_soft_glow(canvas, head, 22.0, Color(1.0, 0.66, 0.26, 0.42))
@@ -583,13 +571,24 @@ class SmeltTable extends ForgeCloseupBase:
 			canvas.draw_rect(Rect2(PIPE_CORE.position.x, PIPE_CORE.position.y + 9.0, fill_w, 2.0), Color("b93c1a", 0.90))
 			if motion_enabled and fill_w > 8.0:
 				for i in 3:
-					var sx := fmod(_clock * 52.0 + float(i) * 31.0, fill_w)
+					var sx := fmod(_clock * 52.0 + float(i) * 31.0, PIPE_CORE.size.x)
+					if sx + 4.0 > fill_w: continue
 					var sy := PIPE_CORE.position.y + 2.0 + float((i * 3) % 5)
 					canvas.draw_rect(Rect2(PIPE_CORE.position.x + roundf(sx), sy, 4.0, 2.0), Color("fff7d8", 0.60))
-			canvas.draw_rect(Rect2(PIPE_CORE.position.x + fill_w - 2.0, PIPE_CORE.position.y, 2.0, PIPE_CORE.size.y), Color("fff3c2"))
+			# Split the moving highlight between adjacent pixels to avoid hard jumps.
+			var edge := floorf(fill_w)
+			var fraction := fill_w - edge
+			for offset in range(-2, 1):
+				if edge + offset < 0 or edge + offset >= PIPE_CORE.size.x: continue
+				var alpha := (1.0 - fraction) if offset == -2 else (fraction if offset == 0 else 1.0)
+				canvas.draw_rect(Rect2(PIPE_CORE.position.x + edge + offset, PIPE_CORE.position.y, 1.0, PIPE_CORE.size.y), Color("fff3c2", alpha))
 		var fc := Typography.CAPTION
 		if fc != null:
+			var seconds := ceili((_job_left - prog) * _batch_seconds)
 			var label := GameText.forge_ui("smelt.pipe_left") % _job_left
+			var detail := GameText.forge_ui("smelt.progress") % [floori(prog * 100), seconds]
+			var width := Typography.text_size(fc, detail, 11).x
+			Typography.draw_text(canvas, fc, Vector2(roundf(PIPE_CENTER_X - width * 0.5), 312.0), detail, 11, Color("ffe4b0"))
 			var lsz := Typography.text_size(fc, label, 12)
 			var icon_tex: Texture2D = UIIcons.item_at(_job_target, 18)
 			var icon_w := 18.0 if icon_tex != null else 0.0
@@ -618,8 +617,8 @@ class SmeltTable extends ForgeCloseupBase:
 			Typography.draw_text(_cancel_btn, fc, Vector2(roundf((w - tsz.x) * 0.5), roundf(h * 0.5 + 2.0)), label, 12, Color("ffe3d0") if hov else Color("eab79c"))
 
 	func _draw_table_fx(canvas: Control) -> void:
-		if _pour_t > 0.01:
-			var flow_w := lerpf(0.0, 128.0, minf(1.0, (1.0 - _pour_t) * 3.5))
+		if _pour_t > 0.01 and not _job_running:
+			var flow_w := lerpf(0.0, PIPE_CORE.size.x, minf(1.0, (1.0 - _pour_t) * 3.5))
 			var alpha := minf(1.0, _pour_t * 2.2)
 			canvas.draw_rect(Rect2(656.0, 326.0, flow_w, 10.0), Color(1.0, 0.52, 0.14, 0.85 * alpha))
 			canvas.draw_rect(Rect2(656.0, 328.0, flow_w, 4.0), Color(1.0, 0.94, 0.68, 0.95 * alpha))

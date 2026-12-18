@@ -9,6 +9,7 @@ const BattleCoreSwitch = preload("res://scripts/models/expedition/core_switch.gd
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const Preferences = preload("res://scripts/services/preferences_store.gd")
 const CacheRegistry = preload("res://scripts/services/cache_registry.gd")
+const UpdateChecker = preload("res://scripts/services/update_checker.gd")
 const GameView = preload("res://scripts/views/shared/shell/game_view.gd")
 const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
@@ -16,6 +17,7 @@ const ExpeditionProvider = preload("res://scripts/models/expedition/expedition_p
 const Data = preload("res://scripts/models/game_data.gd")
 @onready var view: GameView = $GameView
 var services: AppServices
+var update_checker: UpdateChecker
 var controller: GameController
 var expedition_controller: ExpeditionController
 ## 每队一个 provider：它们各自跑到哪一关、打到第几波都是独立的，只有"同一关不能两队
@@ -119,6 +121,7 @@ func _ready() -> void:
 	desktop_menu.name = "MacOSMenu"
 	desktop_menu.action_requested.connect(view.handle_desktop_action)
 	add_child(desktop_menu)
+	_setup_update_checker(not smoke and not release_smoke and DisplayServer.get_name() != "headless")
 	get_tree().auto_accept_quit = false
 	if release_smoke:
 		_run_release_smoke.call_deferred()
@@ -128,6 +131,33 @@ func _ready() -> void:
 		GameModalController.show_welcome(view)
 	elif normal_session:
 		controller.restore_login()
+
+func _setup_update_checker(auto_check: bool) -> void:
+	update_checker = UpdateChecker.new()
+	update_checker.name = "UpdateChecker"
+	add_child(update_checker)
+	var settings_page: Variant = view.pages.get("settings") if is_instance_valid(view) and "pages" in view else null
+	if settings_page is Node and is_instance_valid(settings_page):
+		if settings_page.has_signal("update_check_requested"):
+			settings_page.update_check_requested.connect(update_checker.check_for_updates.bind(true))
+		if settings_page.has_signal("update_download_requested"):
+			settings_page.update_download_requested.connect(update_checker.open_download_page)
+		if settings_page.has_method("present_update_state"):
+			update_checker.status_changed.connect(settings_page.present_update_state)
+	update_checker.update_available.connect(func(info: Dictionary) -> void:
+		if services != null and services.notifications != null:
+			var tag := String(info.get("tag", ""))
+			services.notifications.notify(
+				GameText.settings_ui("settings_page.update.toast_available") % tag,
+				NotificationService.LEVEL_INFO,
+				"update_available:%s" % tag,
+				60000
+			))
+	if auto_check:
+		get_tree().create_timer(3.0).timeout.connect(func() -> void:
+			if is_instance_valid(update_checker):
+				update_checker.check_for_updates(false))
+
 
 ## 建 `Data.EXPEDITION_TEAMS` 个 provider 并让它们互相认识。
 ## 每队一个实例（而不是一个实例跑多条 lane）是刻意的：队伍编号只在"取哪份编队"和

@@ -129,6 +129,7 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 	for entry in resources:
 		var key := String(entry.key)
 		if base_keys.has(key):
+			UI.ResourceHint.identify(_dock_refs[key + "_icon"], key)
 			for control: Control in [_dock_refs[key], _dock_refs[key + "_icon"]]:
 				control.mouse_entered.connect(_show_material_name.bind(key))
 				control.mouse_exited.connect(_clear_material_name)

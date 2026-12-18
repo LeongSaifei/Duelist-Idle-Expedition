@@ -1048,14 +1048,20 @@ func _smelt_unit_ratio() -> Dictionary:
 func _present_smelt_table() -> void:
 	smelt_table.visible = true
 	var ratio := _smelt_unit_ratio()
+	var job: Dictionary = _forge.get("smelt_job", {})
+	var matches: bool = job.get("from", "") == _smelt_from and job.get("target", "") == _smelt_to
+	if matches:
+		var unit_in := maxi(1, roundi(float(job.cost_in) / int(job.paid)))
+		ratio = {"input":unit_in, "output":int(job.unit), "unit_in":unit_in, "unit_out":int(job.unit)}
 	var mats: Dictionary = _forge.get("materials", {})
 	var have_from := int(mats.get(_smelt_from, 0))
 	var have_to := int(mats.get(_smelt_to, 0))
+	var occupied := have_to + (int(job.left) * int(job.unit) - int(job.get("delivered", 0)) if matches else 0)
 	var have_gold := int(_snapshot.get("gold", 0))
 	var discount := float(_forge.get("genzo", {}).get("discount", 0.0))
 	var options := GameCatalogView.FORGE_SMELT_BATCH_OPTIONS
 	var max_selected := _smelt_batch_index == options.size()
-	var batches := GameCatalogView.forge_max_smelt_batches(ratio, discount, have_from, have_gold, have_to) if max_selected else int(options[_smelt_batch_index])
+	var batches := GameCatalogView.forge_max_smelt_batches(ratio, discount, have_from, have_gold, occupied) if max_selected else int(options[_smelt_batch_index])
 	if _smelt_custom_quantity >= 0:
 		batches = _smelt_custom_quantity
 	var quote := GameCatalogView.forge_smelt_batch_quote(ratio, batches, discount)
@@ -1063,21 +1069,18 @@ func _present_smelt_table() -> void:
 	var out_amt := int(quote.output)
 	var gold_need := int(quote.gold)
 	var required := GameCatalogView.forge_smelt_batch_quote(ratio, 1, discount) if batches == 0 else quote
-	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= GameCatalogView.forge_smelt_output_room(have_to)
-	var output_full := int(required.output) > GameCatalogView.forge_smelt_output_room(have_to)
+	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= GameCatalogView.forge_smelt_output_room(occupied)
+	var output_full := int(required.output) > GameCatalogView.forge_smelt_output_room(occupied)
 	var reason := CopyCatalog.action_reason(&"forge.smelt_output_full") if output_full else ""
 	if _smelt_custom_quantity == 0:
 		reason = GameText.interface("trade.quantity_invalid")
 
-	var job: Dictionary = _forge.get("smelt_job", {})
 	var base_seconds := maxi(1, int(_forge.get("batch_seconds", 12)))
-	var per_batch := base_seconds * maxi(1, int(ratio.get("unit_out", 1)))
-	if not job.is_empty():
+	if not job.is_empty() and not matches:
 		can_smelt = false
-		var job_seconds := base_seconds * maxi(1, int(job.get("unit", 1)))
-		reason = GameText.forge_ui("smelt.running") % [CopyFormat.resource_item(job.target, int(job.unit)), int(job.left), job_seconds]
+		reason = GameText.forge_ui("smelt.mismatch") % [Glossary.resource_name(job.from), Glossary.resource_name(job.target)] if job.has("from") else CopyCatalog.action_reason(&"forge.busy")
 	elif can_smelt:
-		reason = GameText.forge_ui("smelt.duration") % [per_batch, per_batch * batches]
+		reason = GameText.forge_ui("smelt.duration") % [base_seconds, base_seconds * out_amt]
 	smelt_table.present_state({
 		"from_mat": _smelt_from,
 		"to_mat": _to_mat_safe(),

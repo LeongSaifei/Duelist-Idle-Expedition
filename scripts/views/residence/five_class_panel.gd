@@ -700,6 +700,7 @@ func _market(parent: Control) -> void:
 		if index > 0: _open_member(String(ids[index - 1])))
 
 
+var exchange_bar: ProgressBar
 var exchange_label: Label
 var exchange_caption := ""
 
@@ -707,12 +708,19 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(exchange_label) or not exchange_label.is_visible_in_tree(): return
 	var f: Dictionary = model.state.get("five_class", {})
 	var queue: Array = f.get("exchange_queue", [])
-	if queue.is_empty(): return
+	if queue.is_empty():
+		exchange_bar.hide()
+		exchange_label.hide()
+		return
+	var progress := float(f.get("exchange_progress", 0))
+	exchange_bar.value = progress * 100.0
 	var pair: Array = queue[0]
 	var rate: Array = catalog.materials.exchange[pair[0]][pair[1]]
 	var remaining := ceili((1.0 - float(f.get("exchange_progress", 0))) * int(state.get("exchange_seconds", 1)))
 	var trade := GameText.five_class("material.trade") % [CopyFormat.resource_item(pair[0], int(rate[0])), CopyFormat.resource_item(pair[1], int(rate[1]))]
 	var caption := GameText.five_class("material.queue") % [trade, remaining, queue.size()] if remaining > 0 else GameText.five_class("material.blocked")
+	if remaining > 0:
+		caption += "    " + GameText.five_class("material.time") % [floori(progress * 100.0), ceili((queue.size() - progress) * int(state.exchange_seconds))]
 	if caption != exchange_caption:
 		exchange_caption = caption
 		UI.set_copy(exchange_label, caption)
@@ -733,12 +741,24 @@ func _camp() -> void:
 		if not f.get("exchange_queue", []).is_empty():
 			exchange_caption = ""
 			exchange_label = _text(content, "")
+			var line := HBoxContainer.new()
+			content.add_child(line)
+			exchange_bar = ProgressBar.new()
+			exchange_bar.show_percentage = false
+			exchange_bar.step = 0.1
+			exchange_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			exchange_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			exchange_bar.custom_minimum_size.y = 12
+			line.add_child(exchange_bar)
+			_act(line, GameText.five_class("material.cancel"), "five_cancel_exchange", "")
 			_process(0.0)
 		var exchange := _row()
 		for key: String in catalog.materials.slots.values():
 			if key != f.gather:
 				var trade: Array = catalog.materials.exchange[key][f.gather]
 				var title := GameText.five_class("material.trade") % [CopyFormat.resource_item(key,int(trade[0])),CopyFormat.resource_item(f.gather,int(trade[1]))]
+				if not f.get("exchange_queue", []).is_empty() and f.exchange_queue[0] == [key, f.gather]:
+					title = GameText.five_class("material.append") % title
 				_act(exchange,title,"five_exchange",key+"@"+str(f.gather))
 		return
 	if camp_area == "build":

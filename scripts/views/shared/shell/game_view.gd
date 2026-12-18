@@ -201,12 +201,7 @@ func render_model_snapshot(snapshot: Dictionary, domain_rev: Dictionary) -> void
 	_refresh()
 
 func update_progress(progress: Dictionary) -> void:
-	camp_progress = progress.duplicate(true)
-	_sync_dock_progress()
-	if window_mode.compact:
-		_update_floating()
-	if refs.has("camp_progress") and management_window.visible and active_page == "camp":
-		pages.camp.update_progress(camp_progress)
+	PagePresenter.update_progress(self, progress)
 
 func _sync_dock_progress() -> void:
 	if camp_dock == null:

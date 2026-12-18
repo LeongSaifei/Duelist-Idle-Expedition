@@ -36,6 +36,9 @@ var _welcome := false
 var _poll := 0.0
 var _battle: RefCounted
 var _watch := -1
+var _live_watch := false
+var _watched_match := ""
+var _room_lobby := false
 var _sample := 0.0
 var _message := ""
 var _linked := false
@@ -79,6 +82,9 @@ func _clear_user() -> void:
 	_remember = false
 	_fresh_account = false
 	_away = false
+	_live_watch = false
+	_watched_match = ""
+	_room_lobby = false
 	_stop()
 	_username = ""
 	_token = ""
@@ -150,8 +156,16 @@ func _login_saved(saved: bool, session: int) -> void:
 	elif _account_open:
 		_publish()
 
+func _match_key(room: Dictionary) -> String:
+	if room.is_empty() or not room.has("plans"):
+		return ""
+	return "%s:%d:%d" % [room.get("code", ""), int(room.get("round", 1)), int(room.get("seed", 0))]
+
+func _should_poll() -> bool:
+	return not _room.is_empty() and _room.get("phase", "") not in ["closed", "error"]
+
 func _sync_clock() -> void:
-	set_process(_visible and not _welcome and (_battle != null or _room.get("phase", "done") not in FINAL))
+	set_process(_visible and not _welcome and (_battle != null or _should_poll()))
 
 func signed_in() -> bool:
 	return not _token.is_empty() and _revision >= 0 and _pending.is_empty()
@@ -170,12 +184,15 @@ func _process(delta: float) -> void:
 		_battle.tick(minf(delta, 0.20))
 		_sample += delta
 		if _battle.finished() or not _battle.active():
+			if _live_watch:
+				_watched_match = _match_key(_room)
+				_live_watch = false
 			_stop()
 			_publish()
 		elif _sample >= 1.0 / 30.0:
 			_sample = 0.0
 			frame_updated.emit(_battle.snapshot())
-	if _room.get("phase", "done") not in FINAL:
+	if _should_poll():
 		_poll -= delta
 		if _poll <= 0.0 and _pending.is_empty():
 			_send("status", {})
@@ -226,7 +243,11 @@ func command(action: String, args: Dictionary) -> void:
 				_message = ""
 			if _catalog.is_empty():
 				_catalog = Race.catalog()
-			_publish()
+			if _battle == null and _room.get("phase", "") in ["running", "done"] and _room.has("plans") \
+					and _watched_match != _match_key(_room):
+				_play(int(_room.seat), true)
+			else:
+				_publish()
 			if not _token.is_empty() and _pending.is_empty():
 				_send("info", {})
 			return
@@ -235,8 +256,21 @@ func command(action: String, args: Dictionary) -> void:
 			_sync_clock()
 			return
 		"stop":
+			if _live_watch:
+				return
 			_stop()
 			_publish()
+			return
+		"room_lobby":
+			if _room.get("phase", "") == "done" and not _live_watch:
+				_stop()
+				_room_lobby = true
+				_publish()
+			return
+		"show_results":
+			if _room.get("phase", "") == "done" and not _live_watch:
+				_room_lobby = false
+				_publish()
 			return
 		"confirm_leave":
 			var client: RefCounted = host.get_ref() if host != null else null
@@ -246,7 +280,7 @@ func command(action: String, args: Dictionary) -> void:
 					_leave_if_current.bind(_room.code, _room.phase), true)
 			return
 		"replay":
-			_play(int(args.seat))
+			_play(int(args.seat), false)
 			return
 		"move", "swap":
 			_edit(action, args)
@@ -279,7 +313,12 @@ func command(action: String, args: Dictionary) -> void:
 		"ban":
 			body.hero = args.hero
 		"leave":
+			_live_watch = false
+			_room_lobby = false
 			_stop()
+		"rematch":
+			body.mode = str(args.get("mode", "ban"))
+			body.stage = int(args.get("stage", _room.get("stage", 0)))
 		"lock":
 			if _plan.is_empty() or Race.formation(_room, _plan).is_empty():
 				return
@@ -434,7 +473,7 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 				reason = "network"
 			elif reason != "email":
 				reason = "invalid_user"
-		elif reason not in ["conflict", "save", "missing", "priest", "turn", "locked", "already", "version", "busy", "empty", "invalid"]:
+		elif reason not in ["conflict", "save", "missing", "priest", "turn", "locked", "already", "version", "busy", "empty", "invalid", "closed"]:
 			reason = "network"
 		if reason == "conflict":
 			_revision = -1
@@ -513,15 +552,20 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 
 func _accept_room(next: Dictionary) -> void:
 	var same: bool = next.get("code", "") == _room.get("code", "")
-	if not same:
+	var same_round: bool = same and int(next.get("round", 1)) == int(_room.get("round", 1))
+	if not same_round:
 		_plan = {}
+		_room_lobby = false
+		_live_watch = false
 		_stop()
-	var prior := str(_room.get("phase", ""))
+	if next.get("phase", "") != "done":
+		_room_lobby = false
 	_room = next
 	if _room.get("phase", "") == "plan" and _plan.is_empty():
 		_plan = _room.mine.duplicate(true) if _room.has("mine") else Race.default_plan(_room)
-	if prior == "plan" and _room.get("phase", "") in ["running", "done"] and _visible:
-		_play(int(_room.seat))
+	if _visible and _battle == null and _room.get("phase", "") in ["running", "done"] and _room.has("plans") \
+			and _watched_match != _match_key(_room):
+		_play(int(_room.seat), true)
 
 func _edit(action: String, args: Dictionary) -> void:
 	if _room.get("phase") != "plan" or _room.has("mine") or _pending == "lock":
@@ -547,7 +591,7 @@ func _edit(action: String, args: Dictionary) -> void:
 	_plan = next
 	_feedback("")
 
-func _play(seat: int) -> void:
+func _play(seat: int, live := false) -> void:
 	if seat not in [0, 1] or not _room.has("plans"):
 		return
 	_stop()
@@ -562,6 +606,7 @@ func _play(seat: int) -> void:
 		_feedback("invalid")
 		return
 	_watch = seat
+	_live_watch = live
 	_publish()
 	frame_updated.emit(_battle.snapshot())
 
@@ -570,6 +615,7 @@ func _stop() -> void:
 		_battle.close()
 		_battle = null
 	_watch = -1
+	_live_watch = false
 
 func _feedback(key: String) -> void:
 	_message = key
@@ -590,7 +636,8 @@ func _publish() -> void:
 		presented.emit(data)
 		return
 	data.merge({"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch,
-		"pending": _pending if _pending in ["create", "join", "ban", "lock", "leave"] else ""})
+		"live_watch": _live_watch, "room_lobby": _room_lobby,
+		"pending": _pending if _pending in ["create", "join", "ban", "lock", "leave", "rematch"] else ""})
 	if _room.get("phase") == "plan" and not _plan.is_empty():
 		data.preview = Race.preview(_room, _plan)
 	presented.emit(data.duplicate(true))

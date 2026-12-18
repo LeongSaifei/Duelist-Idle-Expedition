@@ -14,6 +14,7 @@ const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 func run(_tree: SceneTree, check: Callable) -> void:
 	_test_unlocks_and_smelt(check)
 	_test_bulk_smelt(check)
+	_test_append(check)
 	_test_smelt_timing_and_cancel(check)
 	_test_temper_payment(check)
 	_test_inscriptions_and_combat_mapping(check)
@@ -45,7 +46,7 @@ func _test_unlocks_and_smelt(check: Callable) -> void:
 	var wood_before := int(model.state.wood)
 	var gold_before := int(model.state.gold)
 	var res := model.execute("forge_smelt", "wood@dust@2")
-	check.call(model.material_amount("dust") == dust_before and not model.execute("forge_smelt","wood@dust@1").ok, "forge bulk: busy and no instant payout")
+	check.call(model.material_amount("dust") == dust_before and not model.execute("forge_smelt","wood@iron@1").ok, "forge bulk: busy and no instant payout")
 	model.tick(12)
 	check.call(model.material_amount("dust") == dust_before + 1, "forge bulk: sequential output")
 	model.tick(12)
@@ -62,6 +63,22 @@ func _test_unlocks_and_smelt(check: Callable) -> void:
 	check.call(res2.ok and model.material_amount("iron") == iron_before - 4 and model.material_amount("hide") == hide_before + 2,
 		"forge: Lv.0 specialty->specialty ratio is 2:1")
 
+
+func _test_append(check: Callable) -> void:
+	var m := Model.new()
+	m.state.gold = 100
+	m.state.wood = 100
+	m.state.materials.iron = 0
+	m.execute("forge_smelt", "wood@iron@2")
+	m.tick(18)
+	check.call(not m.execute("forge_smelt","hide@iron@1").ok and not m.execute("forge_smelt","wood@hide@1").ok, "append: reject other recipes")
+	check.call(m.execute("forge_smelt","wood@iron@2").ok and m.state.forge.smelt_job.left == 3 and m.state.forge.smelt_job.progress == 0.5, "append: preserve progress")
+	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(m.export_state())))
+	check.call(saved.get("forge",{}).get("smelt_job",{}).get("left",0) == 3, "append: save")
+	check.call(not m.execute("forge_smelt","wood@iron@99").ok and m.state.gold == 60 and m.state.wood == 84, "append: reject short payment")
+	m.tick(6)
+	m.execute("forge_cancel_smelt","")
+	check.call(m.state.gold == 80 and m.state.wood == 92 and m.material_amount("iron") == 2, "append: refund only unprocessed items")
 
 func _test_bulk_smelt(check: Callable) -> void:
 	var model := Model.new()
@@ -109,6 +126,46 @@ func _test_bulk_smelt(check: Callable) -> void:
 
 func _test_smelt_timing_and_cancel(check: Callable) -> void:
 	# 每个目标物品占用一份基准时长：Lv.0 铁→木一份产 2 木，应占用两倍时间。
+	var capped := preload("res://scripts/models/roster/five_class_model.gd").new()
+	capped.state.forge.doctrines.smelting = 5
+	capped.state.wood = 500
+	capped.state.gold = 5000
+	capped.state.five_class.clock.day = floori(capped.progression_time() / 86400.0)
+	capped.state.five_class.clock.seconds = 36000
+	capped.execute("forge_smelt", "wood@dust@2")
+	capped.tick(1.0)
+	check.call(capped.progress().smelt_progress == 0.5, "full forge speed even after daily income cap")
+	capped.tick(1.0)
+	check.call(capped.progress().smelt_left == 3, "one output after two seconds online")
+	capped.state.last_seen = int(capped.progression_time())
+	capped.apply_offline(capped.state.last_seen + 4)
+	check.call(capped.progress().smelt_left == 1, "two more outputs after four seconds offline")
+	var multi := Model.new()
+	for level in range(ForgeWorkshop.MAX_DOCTRINE_LEVEL + 1):
+		multi.state.forge.doctrines.smelting = level
+		check.call(ForgeWorkshop.batch_seconds(multi.state) == 12 - 2 * level, "smelt duration level %d" % level)
+	multi.state.forge.doctrines.smelting = 4
+	multi.state.wood = 500
+	multi.state.gold = 5000
+	multi.state.materials.iron = 0
+	var ops = preload("res://scripts/models/workshop/forge_operations.gd")
+	check.call(multi.execute("forge_smelt", "wood@iron@100").ok and multi.progress().smelt_left == 200, "5:2 starts 200 cycles")
+	ops.advance_smelt(multi, 6.0)
+	check.call(multi.material_amount("iron") == 1 and multi.progress().smelt_left == 199 and multi.progress().smelt_progress == 0.5, "5:2 credits each item")
+	var restored := SaveStore.validate(JSON.parse_string(JSON.stringify(multi.export_state())))
+	check.call(restored.get("forge", {}).get("smelt_job", {}).get("delivered", 0) == 1, "5:2 saves partial delivery")
+	multi.state.wood = 5
+	check.call(multi.execute("forge_smelt","wood@iron@1").ok and multi.progress().smelt_left == 201, "5:2 appends two cycles")
+	multi.execute("forge_cancel_smelt", "")
+	check.call(multi.state.wood == 502 and multi.material_amount("iron") == 1, "5:2 refund rounds down after odd output")
+	multi.state.wood = 500
+	multi.state.materials.iron = 0
+	multi.execute("forge_smelt", "wood@iron@100")
+	var sequential := true
+	for i in 200:
+		ops.advance_smelt(multi, 4.0)
+		sequential = sequential and multi.material_amount("iron") == i + 1 and multi.progress().get("smelt_left", 0) == 199 - i
+	check.call(sequential and not multi.state.forge.has("smelt_job") and multi.state.wood == 0, "5:2 all 200 deliveries over 800 seconds")
 	var timed := Model.new()
 	timed.state.gold = 200
 	timed.state.wood = 0
@@ -117,8 +174,8 @@ func _test_smelt_timing_and_cancel(check: Callable) -> void:
 	check.call(int(quote.unit_in) == 1 and int(quote.unit_out) == 2, "forge timing: Lv.0 iron->wood yields 2 wood per batch")
 	var started := timed.execute("forge_smelt", "iron@wood@1")
 	timed.tick(12)
-	check.call(started and int(timed.state.wood) == 0 and timed.material_amount("iron") == 2,
-		"forge timing: a 2-output batch waits twice as long")
+	check.call(started and int(timed.state.wood) == 1 and timed.material_amount("iron") == 2,
+		"forge timing: first output arrives after one interval")
 	timed.tick(12)
 	check.call(int(timed.state.wood) == 2 and timed.snapshot().forge.smelt_job.is_empty(),
 		"forge timing: the 2-output batch delivers after two base batches")

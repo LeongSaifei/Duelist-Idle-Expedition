@@ -4,6 +4,7 @@ const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const IconSurface = preload("res://scripts/views/shared/icons/icon_surface.gd")
 const Icons = preload("res://scripts/views/shared/icons/ui_icons.gd")
+const ResourceHint = preload("res://scripts/views/shared/widgets/resource_tooltip.gd")
 const Resources = preload("res://scripts/views/shared/widgets/ui_resources.gd")
 const SamuraiStyleBox = preload("res://scripts/views/shared/rendering/samurai_style_box.gd")
 const DEFAULT_FONT = Typography.BODY
@@ -95,7 +96,12 @@ static func resource_icon(resource_key: String, surface: StringName = &"light") 
 	return Icons.resource(resource_key, surface)
 
 static func icon_rect(id: String, extent := 16, surface: StringName = &"light", ignore_mouse := true) -> TextureRect:
-	return Icons.make_rect(id, extent, surface, ignore_mouse)
+	var rect := Icons.make_rect(id, extent, surface, ignore_mouse)
+	var key := id.trim_prefix("resources/")
+	if not Glossary.is_known_resource(key):
+		key = str(Icons.RESOURCE_ALIASES.find_key(key))
+	ResourceHint.identify(rect, key)
+	return rect
 
 static func texture_rect(tex: Texture2D, extent := 16, ignore_mouse := true) -> TextureRect:
 	return Icons.make_texture_rect(tex, extent, ignore_mouse)

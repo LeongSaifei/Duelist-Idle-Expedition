@@ -56,7 +56,7 @@ var focused_id := ""
 var stocks := {}
 var incomes := {}
 var _shortage_bays := {}
-var metal_cap := 3
+var metal_cap := 5
 var metal_remaining := 0.0
 var _shelf_bounce := {}
 var _popups: Array[Dictionary] = []
@@ -201,7 +201,7 @@ func present(snapshot: Dictionary) -> void:
 			continue
 		stocks[id] = int(row.get("amount", 0))
 		incomes[id] = int(row.get("income", 0))
-	metal_cap = maxi(1, int(snapshot.get("metal_cap", 3)))
+	metal_cap = maxi(1, int(snapshot.get("metal_cap", 5)))
 	metal_remaining = float(snapshot.get("metal_remaining", 0.0))
 	_shortage_bays.clear()
 	var camp_action: Dictionary = camp.get("action", {}) if camp.get("action") is Dictionary else {}
@@ -474,7 +474,7 @@ func _stock_tier(id: String, amount: int) -> int:
 	if amount <= 0:
 		return 0
 	if id == "metal":
-		return clampi(amount, 1, 3)
+		return clampi(amount, 1, metal_cap)
 	if amount >= 500:
 		return 4
 	if amount >= 120:

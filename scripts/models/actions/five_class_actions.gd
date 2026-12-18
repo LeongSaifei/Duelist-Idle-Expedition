@@ -4,7 +4,7 @@ const Bag = preload("res://scripts/models/workshop/bag_shop.gd")
 const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
 const Stock = preload("res://scripts/models/camp/camp_resources.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ACTIONS: Array[String] = ["five_gather","five_exchange","five_first","five_buy","five_direct","five_refresh","five_tech","five_ult","five_break","five_refund","five_path","five_guard","five_build","five_train","five_untrain","five_oil","five_apply","five_decor","five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock","five_style"]
+const ACTIONS: Array[String] = ["five_gather","five_exchange","five_cancel_exchange","five_first","five_buy","five_direct","five_refresh","five_tech","five_ult","five_break","five_refund","five_path","five_guard","five_build","five_train","five_untrain","five_oil","five_apply","five_decor","five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock","five_style"]
 const GEAR := ["five_craft","five_gift","five_upgrade","five_enhance","five_wear","five_remove","five_salvage","five_lock","five_style"]
 
 static func offer(model: RefCounted,action: String,id: String) -> Dictionary:
@@ -57,7 +57,24 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 		"five_gather":
 			if id not in Rules.RAW: return fail(GameText.five_class("material.invalid"))
 			if f.gather == id: return fail(GameText.five_class("material.selected"),"selected")
+		"five_cancel_exchange":
+			var queue: Array = f.get("exchange_queue", [])
+			if queue.is_empty(): return fail(GameText.five_class("material.invalid"))
+			var refund := {}
+			for pair: Array in queue:
+				refund[pair[0]] = int(refund.get(pair[0], 0)) + int(Rules.book.materials.exchange[pair[0]][pair[1]][0])
+			for key: String in refund:
+				if Stock.material_amount(s, key) + int(refund[key]) > Rules.BALANCE_CAP:
+					return fail(GameText.five_class("material.blocked"))
+			if apply:
+				for key: String in refund: Stock.add_material(s, key, refund[key])
+				queue.clear()
+				f.exchange_progress = 0.0
+				model.notify_changed()
+			return price(s, 0, 0, false, {})
 		"five_exchange":
+			for pair in f.get("exchange_queue", []):
+				if pair != [id, arg]: return fail(GameText.five_class("material.busy"), "busy")
 			if id not in Rules.RAW or arg not in Rules.RAW or arg == id: return fail(GameText.five_class("material.invalid"))
 			if f.get("exchange_queue", []).size() >= Rules.QUEUE_LIMIT:
 				return fail(GameText.five_class("material.full"), "full")
@@ -123,7 +140,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 					var lock := fire_required(s, int(Rules.book.camp_progression.breakthrough_fire[index]))
 					if not lock.is_empty(): return lock
 					gold = int(Rules.book.breakthrough.gold[index])
-					materials.dust = int(Rules.book.breakthrough.dust[index])
+					materials.metals = int(Rules.book.breakthrough.metals[index])
 				"five_tech","five_ult":
 
 					var skill:=action.trim_prefix("five_")

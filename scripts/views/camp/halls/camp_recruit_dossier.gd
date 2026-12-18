@@ -369,6 +369,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	UI.set_copy(_recruit_price_amount, CopyFormat.amount_exact(gold_cost))
 	UI.set_ink(_recruit_price_amount, Color("ff8a77") if shortage > 0 else IVORY)
 	ResourceTooltip.set_shortages(_recruit_price, {"gold": shortage})
+	_recruit_price.get_child(0).mouse_filter = Control.MOUSE_FILTER_IGNORE if shortage > 0 else Control.MOUSE_FILTER_PASS
 
 	if _full_redirect:
 		_style_wood_redirect_button(_recruit_btn)

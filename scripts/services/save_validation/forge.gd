@@ -25,6 +25,9 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 			var work: Variant = j.get("progress")
 			if not (work is float or work is int) or not is_finite(work) or work < 0 or work > 1: return false
 			var job_data := {"target":j.target,"unit":int(j.unit),"left":int(j.left),"progress":float(work)}
+			if j.has("delivered"):
+				if not Format.whole(j.delivered, 0, int(j.unit) - 1): return false
+				job_data["delivered"] = int(j.delivered)
 			var has_cost: bool = j.has("from") or j.has("cost_in") or j.has("cost_gold") or j.has("paid")
 			if has_cost:
 				if not j.get("from") is String or not ForgeWorkshop.is_smelt_material(String(j.get("from", ""))) or String(j.get("from", "")) == String(j.target): return false

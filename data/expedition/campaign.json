@@ -258,7 +258,7 @@
   "rewards": {
     "stage_step": 0.25,
     "duel_multiplier": 3,
-    "duel_metals": 1,
+    "duel_metals": 2,
     "repeat_rate": 0.55
   },
   "region_enemy_visuals": [

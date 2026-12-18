@@ -5,6 +5,13 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const MARKUP := &"resource_tooltip_markup"
 
 
+static func identify(owner: Control, key: String) -> void:
+	if Glossary.is_known_resource(key):
+		owner.tooltip_text = Glossary.resource_name(key)
+		if owner.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+			owner.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
 ## Only positive gaps in known resources can create a popup.
 static func set_shortages(owner: Control, shortages: Dictionary) -> void:
 	var lines := PackedStringArray()
@@ -49,8 +56,15 @@ static func _popup(owner: Control, body: String) -> Control:
 		line.add_theme_constant_override("line_separation", owner.get_theme_constant("line_spacing", &"TooltipLabel"))
 	apply_font.call()
 	line.ready.connect(apply_font)
-	line.set_description(body)
+	line.set_description(_named_icons(body))
 	return line
+
+
+static func _named_icons(body: String) -> String:
+	for key: String in Glossary.RESOURCE_ORDER:
+		var icon := CopyFormat.resource_icon(key)
+		body = body.replace(icon, icon + " " + Glossary.resource_name(key))
+	return body
 
 
 func _make_custom_tooltip(for_text: String) -> Control:
