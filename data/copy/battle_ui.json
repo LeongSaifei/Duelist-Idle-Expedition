@@ -579,6 +579,7 @@
   "race.confirm_download": "备份本机进度后，载入账号“%s”的云端版本 %d 并开启自动同步？",
   "race.saved": "云存档已更新。",
   "race.loaded": "云存档已载入，本机原进度已备份。",
+  "race.new_account_ready": "新账号已就绪，已开启全新[[term:GUILD_NAME]]（原进度已备份）。",
   "race.signed_out": "已退出账号。",
   "race.network": "连接中断，请检查网络后刷新。",
   "race.busy_wait": "正在提交…",

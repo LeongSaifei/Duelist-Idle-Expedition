@@ -52,6 +52,8 @@ var _exit_attempt := 0
 var _generation := 0
 var _sent_generation := 0
 var _fresh_account := false
+var _switched_auth := ""
+var _logout_after_upload := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -81,6 +83,8 @@ func _clear_user() -> void:
 	_cached_name = ""
 	_remember = false
 	_fresh_account = false
+	_switched_auth = ""
+	_logout_after_upload = false
 	_away = false
 	_live_watch = false
 	_watched_match = ""
@@ -224,17 +228,13 @@ func command(action: String, args: Dictionary) -> void:
 				_confirm("download", str(args.user), int(args.revision))
 			return
 		"logout":
-			if _pending in ["register", "login", "download", "logout"]:
+			if _pending in ["register", "login", "download", "logout"] or _logout_after_upload:
 				return
-			_forget_login()
-			_http.cancel_request()
-			_pending = ""
-			_silent = false
-			var authenticated := not _token.is_empty()
-			if authenticated:
-				_send("logout", {})
-			_clear_user()
-			_feedback("busy_wait" if _pending == "logout" else "signed_out")
+			if _linked and _dirty and _pending.is_empty() and not _token.is_empty() and _cloud_allowed():
+				_logout_after_upload = true
+				_upload(true, false)
+				return
+			_perform_logout()
 			return
 		"open":
 			_account_open = false
@@ -336,6 +336,19 @@ func command(action: String, args: Dictionary) -> void:
 			return
 	_send(action, body)
 
+func _perform_logout() -> void:
+	_logout_after_upload = false
+	_forget_login()
+	_http.cancel_request()
+	_pending = ""
+	_silent = false
+	var authenticated := not _token.is_empty()
+	if authenticated:
+		_send("logout", {})
+	_clear_user()
+	_feedback("busy_wait" if _pending == "logout" else "signed_out")
+
+
 func _leave_if_current(code: String, phase: String) -> void:
 	if _room.get("code", "") == code and _room.get("phase", "") == phase:
 		command("leave", {})
@@ -401,6 +414,8 @@ func _upload(silent: bool, away: bool) -> void:
 		_feedback("save")
 		if _leaving:
 			_finish_exit(false)
+		elif _logout_after_upload:
+			_perform_logout()
 		return
 	_dirty = false
 	_silent = silent
@@ -434,6 +449,8 @@ func _send(action: String, body: Dictionary) -> void:
 		_feedback("network")
 		if _leaving:
 			_finish_exit(false)
+		elif _logout_after_upload:
+			_perform_logout()
 	elif action not in ["status", "info"] and not _silent:
 		_feedback("busy_wait")
 	elif action == "info" and not _cached_name.is_empty():
@@ -483,9 +500,12 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		_feedback(reason)
 		if _leaving:
 			_finish_exit(false)
+		elif _logout_after_upload:
+			_perform_logout()
 		return
 	if action in ["register", "login"]:
 		_fresh_account = action == "register"
+		_switched_auth = "" if _welcome else action
 		_token = data.access_token
 		_username = data.user.username
 		_save_login()
@@ -521,16 +541,34 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		_revision = int(data.revision)
 		_stamp = int(data.stamp)
 		_away = data.get("away", false)
+		var switch_mode := _switched_auth if action == "info" else ""
+		if action == "info":
+			_switched_auth = ""
 		if conflict:
 			detach_progress()
 		elif action in ["upload", "download"]:
 			_linked = not _away
 			_timer = 60.0
+		elif action == "info" and not _welcome and not switch_mode.is_empty() and _cloud_allowed():
+			if switch_mode == "login" and _revision > 0:
+				_fresh_account = false
+				_send("download", {"revision": _revision})
+				_publish()
+				return
+			elif _revision == 0:
+				var client: RefCounted = host.get_ref() if host != null else null
+				if client != null and client.has_method("reset_for_new_account") and client.reset_for_new_account(GameText.battle_ui("race.new_account_ready")):
+					_linked = true
+					_timer = 0.0
+					_dirty = true
 		elif action == "info" and _revision == 0 and (_welcome or _fresh_account) and _cloud_allowed():
 			_linked = true
 			_timer = 0.0
 			_dirty = true
 		_fresh_account = false
+	if _logout_after_upload and action == "upload":
+		_perform_logout()
+		return
 	if _leaving:
 		if _handoff or conflict:
 			_finish_exit(not conflict and _away)
