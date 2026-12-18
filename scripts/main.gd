@@ -1,5 +1,6 @@
 extends Control
 ## Composition root: choose implementations and connect the MVC objects.
+const RUNTIME_FPS := 20
 const MacOSMenu = preload("res://scripts/views/shared/shell/macos_menu.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
@@ -64,7 +65,8 @@ func _ready() -> void:
 		push_error("\n".join(catalog_errors))
 		get_tree().quit(1)
 		return
-	Engine.max_fps = 60
+	view.motion_feedback.set_runtime_limit(RUNTIME_FPS)
+	view.pages.settings.show_runtime_limit(RUNTIME_FPS)
 	var smoke := OS.get_cmdline_user_args().has("--smoke-test")
 	_smoke_mode = smoke
 	if not smoke and not release_smoke and DisplayServer.get_name() != "headless":

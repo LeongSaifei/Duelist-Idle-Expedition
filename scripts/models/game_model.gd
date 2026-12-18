@@ -586,8 +586,8 @@ func progress() -> Dictionary:
 func snapshot() -> Dictionary:
 	return GameSnapshotBuilder.build(self, _snapshot_cache)
 
-func project_domains(domains: Array) -> Dictionary:
-	var value := GameSnapshotBuilder.build(self, _snapshot_cache, domains)
+func project_domains(domains: Array, since: Dictionary = {}) -> Dictionary:
+	var value := GameSnapshotBuilder.build(self, _snapshot_cache, domains, since)
 	return {"snapshot": value, "revisions": snapshot_revisions()}
 
 func snapshot_revisions() -> Dictionary:

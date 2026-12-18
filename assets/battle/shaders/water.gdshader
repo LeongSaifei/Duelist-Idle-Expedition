@@ -9,7 +9,7 @@ uniform vec2 floating_leaf_positions[3];
 uniform bool biome_surface=false;
 #include "res://assets/battle/shaders/river_water.gdshaderinc"
 void vertex() {
-	board_position=(VERTEX-board_origin)/max(cell_size,0.01);
+	board_position=geometry_cell>0.0 ? VERTEX/geometry_cell : (VERTEX-board_origin)/max(cell_size,0.01);
 	primitive_tint=COLOR;
 }
 void fragment() {

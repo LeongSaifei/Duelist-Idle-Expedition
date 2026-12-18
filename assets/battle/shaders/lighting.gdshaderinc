@@ -2,6 +2,7 @@
 uniform vec2 board_origin = vec2(0.0);
 uniform vec2 map_size = vec2(10.0, 8.0);
 uniform float cell_size = 64.0;
+uniform float geometry_cell = 0.0;
 uniform float clock_seconds = 0.0;
 uniform float effect_strength = 0.85;
 uniform vec3 ambient_color = vec3(0.65, 0.73, 0.84);

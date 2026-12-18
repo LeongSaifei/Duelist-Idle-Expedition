@@ -143,7 +143,10 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	dialog_rect.position += (dialog_rect.size - compact_size) / 2
 	dialog_rect.size = compact_size
 	_update_window(dialog, dialog_rect, _usable(dialog_screen), dialog_plan.scale, reset, dialog_screen)
-	sync_showcase(dock_screen)
+	# Opening a seasonal slip calls sync_showcase before showing the native window.
+	# Avoid touching the hidden window on every desktop poll.
+	if showcase != null and (reset or showcase.visible):
+		sync_showcase(dock_screen)
 
 
 func sync_showcase(dock_screen := -1) -> void:
@@ -152,10 +155,14 @@ func sync_showcase(dock_screen := -1) -> void:
 	var resolved_dock := dock_screen if dock_screen >= 0 else _screen(dock)
 	var showcase_screen := management_screen if management.visible else resolved_dock
 	var showcase_plan := _plan(showcase_screen, showcase_screen == resolved_dock and dock_anchored and not compact and not concealed)
-	_update_window(showcase, showcase_plan.showcase, showcase_plan.management_bounds, showcase_plan.showcase_scale, true, showcase_screen, showcase_plan.showcase_canvas)
+	_update_window(showcase, showcase_plan.showcase, showcase_plan.management_bounds, showcase_plan.showcase_scale, false, showcase_screen, showcase_plan.showcase_canvas)
 
 func _update_window(window: Window, desired: Rect2i, bounds: Rect2i, scale: float, reset: bool, screen: int, canvas_size := Vector2i.ZERO) -> void:
 	var signature := [bounds, scale, screen, desired.size, canvas_size]
+	if window == showcase:
+		# Unlike the draggable windows, the showcase must stay centered.
+		signature.append(desired.position)
+		reset = reset or window.position != desired.position or window.size != desired.size or window.content_scale_size != canvas_size
 	if not reset and signatures.get(window, []) == signature:
 		# A delayed native resize can restore the tiny boot size after layout.
 		# Only correct the camp, allowing for one pixel of monitor rounding.
@@ -175,7 +182,7 @@ func _update_window(window: Window, desired: Rect2i, bounds: Rect2i, scale: floa
 	window.min_size = Vector2i.ZERO
 	window.max_size = Vector2i.ZERO
 	window.size = desired.size
-	var origin := desired.position if first or reset or (window == dock and dock_anchored and not compact and not concealed) else window.position
+	var origin := desired.position if first or reset or window == showcase or (window == dock and dock_anchored and not compact and not concealed) else window.position
 	window.position = Layout.clamp_position(origin, window.size, bounds)
 	applying = false
 	_sync_canvas(window)

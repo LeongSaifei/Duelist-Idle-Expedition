@@ -144,13 +144,12 @@ var npc_overlays: CampNpcOverlays
 var _project_domains := Callable()
 var _visual_catalog: Array = []
 
-
 func bind_snapshot_source(source: Callable) -> void:
 	_project_domains = source
 
 
 func refresh_model_projection() -> void:
-	var projection: Dictionary = _project_domains.call(SHELL_DOMAINS)
+	var projection: Dictionary = PagePresenter.shell_projection(self)
 	render_model_snapshot(projection.snapshot, projection.revisions)
 
 
@@ -216,6 +215,7 @@ func _ready() -> void:
 	ui_audio = preload("res://scripts/views/shared/audio/ui_audio.gd").new()
 	ui_audio.name = "UIAudio"
 	add_child(ui_audio)
+	expedition.battle_layer.battle_view.warm_sounds.connect(ui_audio.warm_battle_cues.bind(_services().workers))
 	music = CampMusic.new()
 	music.battle_mix_probe = ui_audio.battle_mix_busy
 	music.name = "CampMusic"
@@ -278,6 +278,7 @@ func _on_tooltip_node_added(node: Node) -> void:
 
 
 func _exit_tree() -> void:
+	character_library.poll_prewarm(true)
 	if _owns_services:
 		services.dispose()
 		AppServices.uninstall(self)
@@ -1297,10 +1298,10 @@ func _focus_dock() -> void:
 func _update_floating() -> void:
 	GameWindowShell.update_floating(self)
 
-func _refresh_floating_reminders() -> void:
+func _refresh_floating_reminders(snapshot: Dictionary = {}) -> void:
 	if not floating_status.visible or presentation.is_empty():
 		return
-	floating_status.present_reminders(PagePresenter.reminder_snapshot(self))
+	floating_status.present_reminders(snapshot if not snapshot.is_empty() else PagePresenter.reminder_snapshot(self))
 
 func _filter_roster(index: int) -> void:
 	roster_filter = clampi(index, 0, 2)
@@ -1745,6 +1746,7 @@ func reset_session() -> void:
 
 
 func tick_display(delta: float) -> void:
+	character_library.poll_prewarm()
 	window_mode.tick(delta)
 	if camp_dock != null:
 		camp_dock.advance_game_clock(delta)

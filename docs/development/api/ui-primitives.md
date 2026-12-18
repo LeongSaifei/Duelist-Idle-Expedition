@@ -6,7 +6,7 @@
 本页由 `tools/api_doc_extractor.py` 从 5 个稳定 UI 共享原语门面（`UI` / `UIIcons` / `UIMotion` / `TweenSlots` / `Typography`）自动抽取生成，严禁手工编辑生成区块。运行 `python3 tools/sync_docs_generated.py` 同步最新签名。
 
 <!-- GENERATED:BEGIN:api_ui_primitives -->
-> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **5** 份模块、**0** 个信号、**123** 个公开方法）；严禁手工修改生成区。
+> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **5** 份模块、**0** 个信号、**124** 个公开方法）；严禁手工修改生成区。
 
 界面开发统一复用以下 5 个稳定共享门面，禁止散落 `StyleBoxFlat.new()`、裸 `create_tween()`、直接 `preload` 字体或直接给 `.text` 赋值。
 
@@ -114,6 +114,7 @@
 | `static func restart_tween(owner: Node, slot: StringName = &"default") -> Tween` | — |
 | `func configure(root: Control, open_predicate: Callable) -> void` | — |
 | `static func display_refresh_rate() -> float` | — |
+| `func set_runtime_limit(limit: int) -> void` | The game can temporarily limit rendering without replacing player preferences. |
 | `func set_fps_cap(cap: int) -> void` | — |
 | `func set_background_silent(silent: bool) -> void` | — |
 | `func set_concealed(concealed: bool) -> void` | — |

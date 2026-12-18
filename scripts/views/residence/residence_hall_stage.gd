@@ -844,10 +844,10 @@ func play_reaction(visual_id: String, cycle := true) -> void:
 	var actions := choose_reaction_actions(visual_id)
 	if actions.is_empty():
 		return
-	var idx := 0
+	var idx := int(_reaction_cursor.get(visual_id, 0)) % actions.size() if cycle else 0
 	if cycle and actions.size() > 1:
-		idx = int(_reaction_cursor.get(visual_id, 0)) % actions.size()
 		_reaction_cursor[visual_id] = idx + 1
+	node.set_visual(library, visual_id, CharacterPreview.VisualMode.ALL_ACTIONS)
 	node.play_action(actions[idx])
 	var slot_i := _actor_nodes.find(node)
 	if slot_i >= 0:
@@ -950,7 +950,7 @@ func _sync_floor_actors() -> void:
 			var vid := String(entry.visual_id)
 			_actor_entries[vid] = entry
 			if node.visual_id != vid:
-				node.set_visual(library, vid)
+				node.set_visual(library, vid, CharacterPreview.VisualMode.IDLE)
 				node.play_action(String(library.default_action(vid)))
 			node.set_motion_enabled(motion_enabled)
 			var state := String(entry.get("state", ""))
@@ -1101,7 +1101,7 @@ func _layout_floor_actors() -> void:
 		var vid := String(entry.visual_id)
 		var slot: Dictionary = formation[draw_idx]
 		if node.visual_id != vid:
-			node.set_visual(library, vid)
+			node.set_visual(library, vid, CharacterPreview.VisualMode.IDLE)
 			node.play_action(String(library.default_action(vid)))
 		var state := String(entry.get("state", ""))
 		var is_back := bool(slot.is_back)

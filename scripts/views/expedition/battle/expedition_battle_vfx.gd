@@ -3,6 +3,7 @@ extends RefCounted
 
 
 const ProjectileArt = preload("res://scripts/battle_art/projectile_art.gd")
+const CharacterFoley = preload("res://scripts/views/shared/audio/character_foley.gd")
 const MeleeArt = preload("res://data/expedition/melee_art.json")
 const BoardLayout = preload("res://scripts/battle_art/board_art_layout.gd")
 const Specs = preload("res://scripts/views/expedition/battle/expedition_battle_specs.gd")
@@ -155,6 +156,45 @@ static func spawn_step(host: Control, id: String, foot: Vector2, direction: Vect
 static func melee_art(visual: String, action: StringName) -> Dictionary:
 	var record: Dictionary = MeleeArt.data.get(visual, {})
 	return record.get("actions", {}).get(String(action), record)
+
+
+static func melee_sound(src_visual: String, melee_effect: String) -> String:
+	match melee_effect:
+		"ember": return "ember_impact"
+		"venom": return CharacterFoley.cue(src_visual, "impact_acid")
+		"spectral": return CharacterFoley.cue(src_visual, "impact_ghost")
+		"splash": return CharacterFoley.cue(src_visual, "impact_water")
+		"steam": return CharacterFoley.cue(src_visual, "impact_steam")
+		"gust": return CharacterFoley.cue(src_visual, "impact_air")
+		"punch": return CharacterFoley.cue(src_visual, "impact_drum")
+		"bash": return CharacterFoley.cue(src_visual, "impact_stone")
+		"pinch": return CharacterFoley.cue(src_visual, "impact_shell")
+		"rake", "pounce": return CharacterFoley.cue(src_visual, "impact_bone")
+	return ""
+
+
+# Resolve only audio metadata. Loading projectile artwork here would stall wave entry.
+static func wave_sounds(units: Array, landings: Dictionary) -> Array:
+	var cues := {}
+	var seen := {}
+	for unit: Dictionary in units:
+		var visual := String(unit.get("visual", ""))
+		if visual.is_empty() or seen.has(visual):
+			continue
+		seen[visual] = true
+		var shot: Dictionary = ProjectileArt.Catalog.data.get(visual, {})
+		var attacks: Dictionary = ProjectileArt.BasicAttacks.data.get(visual, {})
+		for action in attacks:
+			cues[CharacterFoley.cue(visual, action)] = true
+			var recipe := melee_art(visual, action)
+			cues[melee_sound(visual, recipe.get("effect", ""))] = true
+			if not shot.is_empty():
+				var variant: Dictionary = shot.get("actions", {}).get(action, shot)
+				cues[ProjectileArt.impact_sound(visual, variant.style)] = true
+		for cue in landings.get(visual, {}).values():
+			cues[cue] = true
+	cues.erase("")
+	return cues.keys()
 
 
 static func melee_material(effect: String) -> String:

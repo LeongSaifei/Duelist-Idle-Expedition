@@ -31,6 +31,7 @@ var _art_clock := 0.0
 var _effects: Node2D
 var _motion_enabled:=true
 signal wave_arrived
+signal warm_sounds(cues: Array)
 signal sfx_requested(kind: String, volume_db: float, side: int)
 var _arrival_marks: Array[Vector2] = []
 var _arrival_remaining := 0.0
@@ -740,6 +741,8 @@ func set_snapshot(value: Dictionary) -> void:
 	var wave := int(value.get("wave", 0))
 	var same_wave := wave_key == _wave_key and wave == _last_wave
 	if not same_wave:
+		if DisplayServer.get_name() != "headless" and warm_sounds.has_connections():
+			warm_sounds.emit(VfxCanvas.wave_sounds(value.get("units", []), SPECIAL_LANDINGS))
 		UnitCanvas.reset_wave(self)
 		var surface := ArtConfig.settings(map_data)
 		_step_surface = "snow" if surface.ground_cover == "frost" else ("wet" if ArtConfig.is_marsh_island(surface) else "dust")
@@ -1055,17 +1058,7 @@ func _play_impact(hit: Dictionary, units: Dictionary, damage: Dictionary, art: D
 	var ordinary := ("armor_hit" if armored else "blade_hit") if melee else "arrow_hit"
 	if melee and not melee_effect.is_empty():
 		var src_visual := String(hit.get("source_visual", source.get("visual", "")))
-		match melee_effect:
-			"ember": ordinary = "ember_impact"
-			"venom": ordinary = CharacterFoley.cue(src_visual, "impact_acid")
-			"spectral": ordinary = CharacterFoley.cue(src_visual, "impact_ghost")
-			"splash": ordinary = CharacterFoley.cue(src_visual, "impact_water")
-			"steam": ordinary = CharacterFoley.cue(src_visual, "impact_steam")
-			"gust": ordinary = CharacterFoley.cue(src_visual, "impact_air")
-			"punch": ordinary = CharacterFoley.cue(src_visual, "impact_drum")
-			"bash": ordinary = CharacterFoley.cue(src_visual, "impact_stone")
-			"pinch": ordinary = CharacterFoley.cue(src_visual, "impact_shell")
-			"rake", "pounce": ordinary = CharacterFoley.cue(src_visual, "impact_bone")
+		ordinary = VfxCanvas.melee_sound(src_visual, melee_effect)
 		if ordinary.is_empty():
 			ordinary = "armor_hit" if armored else "blade_hit"
 	var cue := _landing_cue(hit, art.get("sound", ordinary))

@@ -21,6 +21,16 @@ func record(domain: String, projection: Dictionary) -> Dictionary:
 	return _slices[domain]
 
 
+## Only the local merge buffer is edited. Each domain owns disjoint top-level keys.
+func detach(snapshot: Dictionary, domains: Array, since: Dictionary) -> Dictionary:
+	if since.get("source") == get_instance_id():
+		for domain in domains:
+			if _slices.has(domain) and since.get(domain, -1) == revision(domain):
+				for key in _slices[domain]:
+					snapshot.erase(key)
+	return snapshot.duplicate(true)
+
+
 func revision(domain: String) -> int:
 	return int(_domain_rev.get(domain, 0))
 

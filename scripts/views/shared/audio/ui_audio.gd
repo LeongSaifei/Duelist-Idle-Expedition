@@ -4,6 +4,11 @@ extends Node
 
 const CharacterFoley := preload("res://scripts/views/shared/audio/character_foley.gd")
 var _actor_samples := {}
+var _warming := {}
+var _warm_queue: Array[String] = []
+var _warm_busy := false
+const ACTOR_CACHE_LIMIT := 64
+const WARM_BATCH := 3
 const Foley := preload("res://scripts/views/shared/audio/procedural_foley.gd")
 const ForgeFoley := preload("res://scripts/views/shared/audio/forge_foley.gd")
 const UiAudioSynth := preload("res://scripts/views/shared/audio/ui_audio_synth.gd")
@@ -352,14 +357,22 @@ func active_voice_count() -> int:
 		count += _sfx_poly.active_voice_count()
 	return count
 
+static func _has_variants(source: String) -> bool:
+	return source in ["wood", "paper", "water", "blade_hit", "arrow_hit"] or Foley.CONTACTS.has(source)
+
+
+static func _make_variant(source: String, index: int) -> AudioStreamWAV:
+	return Foley.contacts(source, index) if Foley.CONTACTS.has(source) else Foley.material(source, index)
+
+
 func _stream_for(kind: String) -> AudioStreamWAV:
 	var source := "paper" if kind == "page_flip" else kind
-	if source in ["wood", "paper", "water", "blade_hit", "arrow_hit"] or Foley.CONTACTS.has(source):
+	if _has_variants(source):
 		var index := int(_variant_index.get(kind, 0))
 		_variant_index[kind] = (index + 1) % 3
 		var key := "%s/%d" % [source, index]
 		if not _streams.has(key):
-			_streams[key] = Foley.contacts(source, index) if Foley.CONTACTS.has(source) else Foley.material(source, index)
+			_streams[key] = _make_variant(source, index)
 		return _streams[key]
 	if not _streams.has(kind):
 		_streams[kind] = _build_cue(kind)
@@ -461,9 +474,73 @@ func set_enabled(value: bool) -> void:
 	enabled = value
 
 
+func _cache_actor(kind: String, sample: AudioStreamWAV) -> void:
+	if _actor_samples.size() >= ACTOR_CACHE_LIMIT:
+		_actor_samples.erase(_actor_samples.keys()[0])
+	_actor_samples[kind] = sample
+
+
+# The worker only receives immutable cache keys. Playback owns the cache,
+# variant counters and sound admission, including any cold misses during baking.
+static func _bake_batch(keys: Array) -> Dictionary:
+	var baked := {}
+	for key: String in keys:
+		if key.begins_with("actor:"):
+			baked[key] = CharacterFoley.render(key.get_slice(":", 1), key.get_slice(":", 2))
+		elif "/" in key:
+			baked[key] = _make_variant(key.get_slice("/", 0), int(key.get_slice("/", 1)))
+		else:
+			baked[key] = _build_cue(key)
+	return baked
+
+
+func _accept_batch(baked: Dictionary, workers: WorkerService) -> void:
+	_warm_busy = false
+	for key: String in baked:
+		_warming.erase(key)
+		if baked[key] == null:
+			continue
+		if key.begins_with("actor:"):
+			if not _actor_samples.has(key):
+				_cache_actor(key, baked[key])
+		elif not _streams.has(key):
+			_streams[key] = baked[key]
+	_pump_warm_queue(workers)
+
+
+func _pump_warm_queue(workers: WorkerService) -> void:
+	if _warm_busy or _warm_queue.is_empty():
+		return
+	var batch := _warm_queue.slice(0, WARM_BATCH)
+	_warm_queue = _warm_queue.slice(batch.size())
+	_warm_busy = true
+	if workers.submit(_bake_batch.bind(batch), _accept_batch.bind(workers), "battle_audio_prewarm") < 0:
+		_warm_busy = false
+		_warming.clear()
+		_warm_queue.clear()
+
+
+func warm_battle_cues(cues: Array, workers: WorkerService) -> void:
+	if _is_headless or workers == null:
+		return
+	for kind: String in cues:
+		var variants := _has_variants(kind)
+		for i in (3 if variants else 1):
+			var key := "%s/%d" % [kind, i] if variants else kind
+			if _warming.has(key) or _streams.has(key) or _actor_samples.has(key):
+				continue
+			_warming[key] = true
+			_warm_queue.append(key)
+	_pump_warm_queue(workers)
+
+
 func warm_common_cues_async(workers: WorkerService) -> int:
 	if _is_headless or workers == null:
 		return -1
+	warm_battle_cues(LIGHT_IMPACTS + HEAVY_IMPACTS + [
+		"boss_windup", "danger_glint", "ally_down", "unit_down", "boss_down", "ground_puff",
+		"step_soil", "step_stone", "step_water", "step_snow", "fireball_boom",
+	], workers)
 	var targets: Array[String] = []
 	for kind in ["wood", "seal", "chime", "page_flip", "ema_hover", "hall_hover", "drawer_open", "drawer_close"]:
 		if not _streams.has(kind):
@@ -692,9 +769,7 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 	var sample: AudioStream
 	if actor_voice:
 		if not _actor_samples.has(kind):
-			if _actor_samples.size() >= 64:
-				_actor_samples.erase(_actor_samples.keys()[0])
-			_actor_samples[kind] = CharacterFoley.render(kind.get_slice(":", 1), kind.get_slice(":", 2))
+			_cache_actor(kind, CharacterFoley.render(kind.get_slice(":", 1), kind.get_slice(":", 2)))
 		sample = _actor_samples[kind]
 	else:
 		sample = _stream_for(kind)

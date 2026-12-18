@@ -80,7 +80,9 @@ static func refresh_roster(view: Control) -> void:
 			view.roster_filter == 1 or view._member_team(member_id) < 0)))
 		if button.visible:
 			if button.preview.visual_id.is_empty():
-				refs.roster_browser.index_view.prepare_card(view.character_library, visual_id)
+				# The opaque hall covers the legacy index. Keep its card identity
+				# and thumbnail without loading a full animation set per entry.
+				refs.roster_browser.index_view.prepare_card(view.character_library, visual_id, false, true)
 			count += 1
 
 	var buckets := [[], [], []]
