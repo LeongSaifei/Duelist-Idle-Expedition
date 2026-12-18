@@ -131,6 +131,7 @@ def _static_gates() -> list[Gate]:
     py = sys.executable
     return [
         Gate("qa_contract_tests", _unittest("tools", "test_run_qa.py")),
+        Gate("release_manifest_tests", _unittest("tools", "test_build_release_manifest.py")),
         Gate("move_gdscript_tests", _unittest("tools", "test_move_gdscript.py")),
         Gate("asset_layout", [py, "tools/check_asset_layout.py"]),
         Gate("character_names", [py, "tools/check_characters.py"]),
@@ -164,6 +165,7 @@ def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> li
         ("mixed_copy_layout", "ui/shared/test_mixed_copy_layout", f"MIXED_COPY_LAYOUT: {CHECKS}$"),
         ("test_font_coverage", "ui/shared/test_font_coverage", rf"FONT_COVERAGE: {CHECKS} \(.+\)$"),
         ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
+        ("test_update_checker", "architecture/test_update_checker", r"UPDATE_CHECKER_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_perf_budget", "architecture/test_perf_budget", r"PERF_BUDGET_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_expedition_dual_roster", "gameplay/test_expedition_dual_roster", f"RESULT: {CHECKS}$"),
         ("test_v2_campaign", "gameplay/test_v2_campaign", f"RESULT: {CHECKS}$"),

@@ -71,5 +71,12 @@
   "settings_page.diagnostic_export.button": "导出诊断包",
   "settings_page.diagnostic_export.ok": "已导出诊断包至 %s",
   "settings_page.diagnostic_export.fail": "诊断包导出失败（错误码 %d）。",
-  "settings_page.open_log_dir.button": "日志目录"
+  "settings_page.open_log_dir.button": "日志目录",
+  "settings_page.update.check_button": "检查更新",
+  "settings_page.update.checking": "正在检查更新…",
+  "settings_page.update.up_to_date": "已是最新版本",
+  "settings_page.update.available": "发现新版本 %s",
+  "settings_page.update.download_button": "前往下载",
+  "settings_page.update.failed": "检查失败，请稍后重试",
+  "settings_page.update.toast_available": "发现新版本 %s，可在[[term:PAGE_NAMES/settings]]中前往下载。"
 }

@@ -81,6 +81,9 @@ static func valid_wood_ids() -> Dictionary:
 static func default_state() -> Dictionary:
 	return {
 		"day": 1,
+		"game_chops": 0,
+		"real_chops": 0,
+		"chop_date": 0,
 		"fish_today": 0,
 		"leaf_today": 0,
 		"fresh_fish": 0,

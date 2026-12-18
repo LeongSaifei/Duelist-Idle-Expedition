@@ -1,0 +1,339 @@
+:root {
+  --washi-bg: #f4ede0;
+  --washi-card: #fbf7ee;
+  --washi-tint: #efe5d3;
+  --ink: #2b211a;
+  --ink-muted: #6c5b4d;
+  --vermilion: #9c3e2e;
+  --vermilion-hover: #833224;
+  --brass: #b88a3c;
+  --rule: rgba(68, 48, 32, 0.14);
+  --shadow: 0 12px 30px rgba(43, 33, 26, 0.08);
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 250, 240, 0.9), transparent 46%),
+    radial-gradient(circle at 86% 82%, rgba(184, 138, 60, 0.12), transparent 44%),
+    var(--washi-bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.paper-shell {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 40px 20px 56px;
+}
+
+.hero {
+  text-align: center;
+  padding: 28px 20px 32px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 28px;
+}
+
+.seal-tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 4px;
+  background: rgba(156, 62, 46, 0.1);
+  color: var(--vermilion);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: clamp(28px, 4.6vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.hero .en-sub {
+  display: inline-block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.56em;
+  font-weight: 400;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  margin-left: 8px;
+}
+
+.tagline {
+  margin: 10px 0 18px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.version-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--washi-card);
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(43, 33, 26, 0.06);
+  font-size: 14px;
+}
+
+.badge {
+  font-weight: 600;
+  color: var(--vermilion);
+}
+
+.meta-text {
+  color: var(--ink-muted);
+}
+
+.text-link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(43, 33, 26, 0.35);
+}
+
+.text-link:hover {
+  color: var(--vermilion);
+  border-bottom-color: var(--vermilion);
+}
+
+section {
+  background: var(--washi-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 26px;
+  margin-bottom: 22px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  position: relative;
+  padding-left: 12px;
+}
+
+.section-head h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--vermilion);
+}
+
+.detected-os,
+.muted {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.notice-banner {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  background: rgba(184, 138, 60, 0.14);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.notice-banner a {
+  color: var(--vermilion);
+  font-weight: 600;
+}
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.platform-card {
+  background: var(--washi-tint);
+  border-radius: 8px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.platform-card.recommended {
+  background: linear-gradient(180deg, rgba(156, 62, 46, 0.06), rgba(239, 229, 211, 0.72));
+  box-shadow: inset 3px 0 0 var(--vermilion), 0 6px 18px rgba(43, 33, 26, 0.07);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.platform-card h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.card-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.rec-pill {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--vermilion);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.card-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  word-break: break-all;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--vermilion);
+  color: #fffaf4;
+}
+
+.btn-primary:hover {
+  background: var(--vermilion-hover);
+}
+
+.btn-primary.disabled {
+  background: rgba(108, 91, 77, 0.35);
+  color: #fffaf4;
+}
+
+.btn-quiet {
+  background: rgba(43, 33, 26, 0.08);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.btn-quiet:hover {
+  background: rgba(43, 33, 26, 0.14);
+}
+
+.notes-body {
+  font-size: 14.5px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.guide-card {
+  background: var(--washi-tint);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.guide-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.guide-card ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.guide-card li + li {
+  margin-top: 6px;
+}
+
+.guide-card code {
+  background: rgba(43, 33, 26, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+.site-footer {
+  text-align: center;
+  margin-top: 26px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.site-footer a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(43, 33, 26, 0.35);
+}
+
+.site-footer .sep {
+  margin: 0 8px;
+}
+
+.hidden {
+  display: none !important;
+}
