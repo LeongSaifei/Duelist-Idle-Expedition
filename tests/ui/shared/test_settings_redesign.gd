@@ -151,6 +151,9 @@ func check_welcome(game: Control) -> void:
  game.online_requested.disconnect(record)
 
 func run() -> void:
+ var preview:=preload("res://scenes/ui/pages/settings_page.tscn").instantiate()
+ check(preview.account==null,"unmounted settings previews create no detached account form")
+ preview.free()
  var game:=Game.instantiate();root.add_child(game)
  var model:=Model.new();model.state.camp=8
  var before:=model.export_state()

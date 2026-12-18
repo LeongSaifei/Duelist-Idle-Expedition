@@ -40,8 +40,8 @@ var selected_section := 0
 var compact := false
 var advanced_open := false
 var nav_buttons: Array[Button] = []
-var account := AccountForm.new()
 
+@onready var account := AccountForm.new()
 @onready var nav_panel: PanelContainer = $Navigation
 @onready var nav_body: BoxContainer = nav_panel.get_node("Body")
 @onready var nav_list: BoxContainer = nav_body.get_node("Categories")
