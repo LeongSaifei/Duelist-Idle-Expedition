@@ -4,7 +4,7 @@ render_mode unshaded;
 
 uniform bool ferry_pigments=false;
 void vertex() {
-	board_position=(VERTEX-board_origin)/max(cell_size,0.01);
+	board_position=geometry_cell>0.0 ? VERTEX/geometry_cell : (VERTEX-board_origin)/max(cell_size,0.01);
 	primitive_tint=COLOR;
 }
 void fragment() {

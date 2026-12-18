@@ -15,7 +15,8 @@ static func catalog() -> Dictionary:
 		for id: String in ids:
 			var h: Dictionary = Five.book.heroes[id]
 			heroes[id] = {"name": Five.Data.visual_name(h.character_id, id), "visual": h.character_id,
-				"job": job, "role": h.role, "duty": h.duty, "weapons": Five.book.roles[job].weapons.duplicate()}
+				"job": job, "role": h.role, "duty": h.duty, "intro": h.intro,
+				"weapons": Five.book.roles[job].weapons.duplicate()}
 	var maps := {}
 	for n: float in RULES.data.stages:
 		maps[str(int(n))] = Expedition.map_of(int(n) - 1).name

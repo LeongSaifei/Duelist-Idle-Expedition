@@ -50,30 +50,42 @@ vec3 expedition_biome(vec2 p) {
 	return vec3(1.0-highland,highland*(1.0-ruins),ruins);
 }
 
-float expedition_region_weight(vec2 p, int target) {
-	vec3 blend=expedition_biome_pair(p);
+float expedition_blend_weight(vec3 blend, int target) {
 	float w=0.0;
 	if(int(blend.x)==target) w+=1.0-blend.z;
 	if(int(blend.y)==target) w+=blend.z;
 	return w;
 }
 
-float expedition_region_night(vec2 p) {
+float expedition_region_weight(vec2 p, int target) {
+	return expedition_blend_weight(expedition_biome_pair(p),target);
+}
+
+float expedition_blend_night(vec3 blend) {
 	if(has_biome_lighting<0.5)return 0.0;
-	vec3 blend=expedition_biome_pair(p);
 	return mix(biome_night[int(blend.x)],biome_night[int(blend.y)],blend.z);
 }
 
-vec3 expedition_region_ambient(vec2 p) {
+float expedition_region_night(vec2 p) {
+	return expedition_blend_night(expedition_biome_pair(p));
+}
+
+vec3 expedition_blend_ambient(vec3 blend) {
 	if(has_biome_lighting<0.5)return ambient_color;
-	vec3 blend=expedition_biome_pair(p);
 	return mix(biome_ambient[int(blend.x)],biome_ambient[int(blend.y)],blend.z);
 }
 
-vec3 expedition_region_sun(vec2 p) {
+vec3 expedition_region_ambient(vec2 p) {
+	return expedition_blend_ambient(expedition_biome_pair(p));
+}
+
+vec3 expedition_blend_sun(vec3 blend) {
 	if(has_biome_lighting<0.5)return sun_color;
-	vec3 blend=expedition_biome_pair(p);
 	return mix(biome_sun[int(blend.x)],biome_sun[int(blend.y)],blend.z);
+}
+
+vec3 expedition_region_sun(vec2 p) {
+	return expedition_blend_sun(expedition_biome_pair(p));
 }
 
 float expedition_region_sun_energy(vec2 p) {

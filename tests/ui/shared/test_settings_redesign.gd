@@ -107,12 +107,17 @@ func check_camp_time(game: Control, prefs: Array) -> void:
 func check_welcome(game: Control) -> void:
  var intents: Array[String]=[]
  var mounted: bool=game.pages.has("pvp")
- var record:=func(k: String,_args: Dictionary):intents.append(k)
+ var remember: Array[bool]=[]
+ var record:=func(k: String,args: Dictionary):
+  intents.append(k)
+  if k in ["login","register"]:
+   remember.append(args.remember)
  game.online_requested.connect(record)
  GameModalController.show_welcome(game)
  await frame()
  var form=game.modal.find_child("WelcomeAccount",true,false)
  check(game.modal.visible and form!=null and form._password.secret,"first launch shows a masked account form")
+ check(form._remember.is_visible_in_tree() and form._remember.button_pressed,"automatic login defaults on and can be turned off")
  check(form.size.y<=game.refs.modal_scroll.size.y and form.size.x<=game.refs.modal_scroll.size.x,"the welcome form fits inside the dialog")
  check(game.pages.has("pvp")==mounted and (not mounted or game.pages.pvp.race==null),"the welcome form does not create the race lobby")
  form.identifier.text="legacy_name"
@@ -121,10 +126,12 @@ func check_welcome(game: Control) -> void:
  check(intents==["welcome"] and not form._notice.text.is_empty(),"registration needs an email")
  form._login.pressed.emit()
  check(intents.back()=="login" and form._password.text.is_empty(),"old usernames can still log in")
+ form._remember.button_pressed=false
  form.identifier.text="player+game@example.org"
  form._password.text="test-password"
  form._register.pressed.emit()
  check(intents.back()=="register" and form._password.text.is_empty(),"email registration clears the password")
+ check(remember==[true,false],"login and registration honor the remember option")
  game.online_updated.emit({"user":"P-12345678","revision":1,"stamp":1234,"message":""})
  check(form._resume.visible and game.modal.visible and intents.back()=="register","cloud download requires an explicit choice")
  game._close_modal()
@@ -176,27 +183,18 @@ func run() -> void:
  var account=settings.account
  check(game.active_page=="settings" and account.is_visible_in_tree() and account._password.secret,"account belongs to settings")
  check(not game.pages.has("pvp") or game.pages.pvp.race==null,"opening settings does not construct the race panel")
+ game.online_updated.emit({"user":"","revision":-1,"stamp":0,"message":"auto_login","cloud":true,"restoring":true})
+ check(account._logout.visible and not account._logout.disabled and not account._login.visible and not account._upload.visible,"pending auto-login can be cancelled without exposing sync controls")
+ game.online_updated.emit({"user":"","cached_user":"P-12345678","revision":-1,"stamp":0,"message":"network","cloud":true})
+ check(account._logout.visible and account._refresh.visible and not account._download.visible,"offline login can be retried or forgotten")
  game.online_updated.emit({"user":"P-12345678","revision":2,"stamp":1234,"message":"","cloud":true,"linked":true,"away":false})
  check(account._download.is_visible_in_tree() and account._upload.visible and account._logout.visible and not account.identifier.visible,"cloud and logout controls are available here after login")
  game.online_updated.emit({"user":"","revision":-1,"stamp":0,"message":"signed_out","cloud":true,"linked":false,"away":false})
- check(account._login.visible and not account._upload.visible and not account._download.visible,"logout restores the login form")
+ check(account._login.visible and account._remember.visible and not account._upload.visible and not account._download.visible,"logout restores the login form")
  account._password.text="test-password"
  settings.select_section(0,true)
  check(account._password.text.is_empty(),"leaving the account page clears the password")
- game.nav.pvp.pressed.emit()
- game.pages.pvp.find_child("OnlineRace",true,false).pressed.emit()
- var lobby=game.pages.pvp.race
- lobby.present({"catalog":{"jobs":{},"maps":{}},"user":"","room":{},"watch":-1,"message":""})
- check(lobby.is_visible_in_tree() and lobby._back.text==GameText.battle_ui("race.back"),"dojo entry retains its own destination")
- check(lobby.find_child("Login",true,false)==null,"the race lobby contains no login form")
- lobby.find_child("GoToSettings",true,false).pressed.emit()
- check(game.active_page=="settings" and account.is_visible_in_tree(),"race login opens the account section in settings")
- game.refs.home.pressed.emit()
- check(game.active_page=="pvp" and lobby.is_visible_in_tree(),"return from account settings reopens the race lobby")
- lobby.present({"catalog":{"jobs":{},"maps":{}},"user":"P-12345678","room":{},"watch":-1,"message":""})
- check(lobby.find_child("Create",true,false)!=null and lobby.find_child("Upload",true,false)==null and lobby.find_child("Logout",true,false)==null,"signed-in lobby contains room controls only")
- game._handle_back_action(true,true)
- check(game.active_page=="pvp" and not lobby.visible,"back from the race lobby reveals the dojo")
+ await check_race_flow(game,account)
  game._navigate("settings")
  settings.select_section(0,true)
  game.management_window.size=Vector2i(1920,1080);await frame()
@@ -291,6 +289,18 @@ func run() -> void:
  game.refs.ui_scale.select(2);game.refs.ui_scale.item_selected.emit(2);await frame()
  check(is_equal_approx(game.window_mode.ui_scale,.7) and game.refs.ui_scale.selected==2 and is_equal_approx(game.get_preferences().dock_scale,.7),"camp-size selection applies the supported size and matches saved preferences")
  var dock: Window=game.window_mode.dock
+ var showcase: Window=game.window_mode.showcase
+ var showcase_was_visible:=showcase.visible
+ showcase.hide()
+ game.window_mode.signatures.erase(showcase)
+ game.window_mode.tick(0.6)
+ check(not showcase.visible and not game.window_mode.signatures.has(showcase),"hidden showcase skips periodic native layout")
+ game.window_mode.sync_showcase()
+ var showcase_rect:=Rect2i(showcase.position,showcase.size)
+ showcase.position+=Vector2i(12,8)
+ game.window_mode.sync_showcase()
+ check(Rect2i(showcase.position,showcase.size)==showcase_rect,"opening showcase recenters a displaced native window")
+ showcase.visible=showcase_was_visible
  var intended_dock:=Rect2i(dock.position,dock.size)
  dock.size=Vector2i(202,64)
  game.window_mode.tick(0.6)
@@ -530,3 +540,117 @@ func run() -> void:
  game.free();await process_frame
  print("RESULT: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)
+
+class RaceSession extends "res://scripts/controllers/online_session.gd":
+ var sent: Array = []
+ func _send(action: String, body: Dictionary) -> void:
+  sent.append([action,body.duplicate(true)])
+  _poll=60.0
+
+ func receive(room: Dictionary) -> void:
+  _accept_room(room.duplicate(true))
+  _publish()
+
+func check_race_flow(game: Control, account: Control) -> void:
+ var session:=RaceSession.new()
+ game.add_child(session)
+ game.online_requested.connect(session.command)
+ session.presented.connect(game.online_updated.emit)
+ session.frame_updated.connect(game.race_frame.emit)
+ game.nav.pvp.pressed.emit()
+ await frame()
+ var lobby=game.pages.pvp.race
+ check(lobby!=null and lobby.is_visible_in_tree() and lobby._phase=="login","dojo opens the lobby directly")
+ if lobby==null or lobby._phase!="login":
+  session.free()
+  return
+ check(lobby.find_child("Login",true,false)==null and lobby.find_child("NavigateButton",true,false)==null,"no login form or expedition party jump in race")
+ lobby.find_child("GoToSettings",true,false).pressed.emit()
+ check(game.active_page=="settings" and account.is_visible_in_tree(),"race login opens settings account")
+ session._username="P-12345678"
+ game.refs.home.pressed.emit()
+ await frame()
+ check(game.active_page=="pvp" and lobby.is_visible_in_tree() and lobby._phase=="lobby","return from account opens race lobby")
+ check(lobby.find_child("Create",true,false)!=null and lobby.find_child("Upload",true,false)==null and lobby.find_child("Logout",true,false)==null,"signed-in lobby contains only room controls")
+ var maps: Dictionary={}
+ for number in lobby._cat.maps:
+  lobby.find_child("Stage"+number,true,false).pressed.emit()
+  var preview: Dictionary=lobby._board.snapshot
+  maps[preview.map.id]=true
+  check(preview.placements.is_empty() and preview.units.size()>0 and game.active_page=="pvp","map previews enemies without local party")
+ check(maps.size()==6,"six distinct race previews")
+ lobby.find_child("Stage17",true,false).pressed.emit()
+ lobby.find_child("Create",true,false).pressed.emit()
+ check(session.sent.back()==["create",{"code":"","stage":17}],"host sends the selected map")
+ lobby._invite.text="ab23cd"
+ lobby.find_child("Join",true,false).pressed.emit()
+ check(session.sent.back()==["join",{"code":"AB23CD"}],"join goes directly to the other player's room")
+ var room:={"code":"AB23CD","seat":0,"stage":17,"phase":"wait","names":["host"],"heroes":[],"bans":[],"locked":[false,false]}
+ session.receive(room)
+ await frame()
+ check(lobby.find_child("CopyCode",true,false)!=null and lobby._board.snapshot.map.id in maps,"waiting room shows the same battlefield and invitation")
+ game.refs.home.pressed.emit()
+ await frame()
+ check(not game.management_window.visible and not session._visible and session._room.code=="AB23CD","one back folds room without leaving or opening expedition")
+ game.nav.pvp.pressed.emit()
+ await frame()
+ check(session._visible and lobby._phase=="wait","reopen returns to the same room")
+ room.names.append("guest")
+ room.phase="ban"
+ session.receive(room)
+ await frame()
+ check(lobby._buttons.size()==25 and lobby._commit.disabled,"ban grid has all 25 candidates before either ban")
+ var sent_count:=session.sent.size()
+ session._leave_if_current("AB23CD","wait")
+ check(session.sent.size()==sent_count,"stale room cancellation cannot end a newly joined match")
+ lobby._buttons["s10"].pressed.emit()
+ lobby._commit.pressed.emit()
+ check(session.sent.back()==["ban",{"code":"AB23CD","hero":"s10"}],"selected ban sent")
+ room.bans=["s10"]
+ session.receive(room)
+ check(lobby._buttons["s10"].disabled and lobby._commit==null,"first ban disabled during opponent turn")
+ room.bans.append("s11")
+ room.phase="plan"
+ room.seed=31
+ room.heroes=["rogue","knight","mage","ranger","cleric"]
+ session.receive(room)
+ await frame()
+ check(lobby._board.snapshot.placements.size()==5 and lobby._buttons.size()==15,"same five and all fifteen equipment pieces are available")
+ lobby._buttons.weapon0.pressed.emit()
+ check(not lobby._detail.text.contains("%A"),"weapon details spell out the scaling stat")
+ lobby._buttons.weapon1.pressed.emit()
+ check(session._plan.gear.weapon==[0,1,2,3,4] and lobby._source==-1,"equivalent equipment is not silently moved")
+ lobby._buttons.weapon0.pressed.emit()
+ lobby._buttons.weapon3.pressed.emit()
+ check(session._plan.gear.weapon==[3,1,2,0,4],"weapons trade places without adding pieces")
+ var first: Array=session._plan.cells[0].duplicate()
+ var second: Array=session._plan.cells[1].duplicate()
+ lobby._board.deployment_drop_requested.emit("rogue",Vector2i(second[0],second[1]))
+ check(session._plan.cells[1]==first and session._plan.cells[0]==second,"dragging onto a teammate exchanges positions")
+ var plan: Dictionary=session._plan.duplicate(true)
+ game.refs.home.pressed.emit()
+ game.nav.pvp.pressed.emit()
+ await frame()
+ check(lobby._phase=="plan" and session._plan==plan,"unsent arrangement survives folding and reopening")
+ lobby._commit.pressed.emit()
+ check(session.sent.back()==["lock",{"code":"AB23CD","plan":plan}],"lock sends the exact arrangement")
+ room.mine=plan
+ room.locked[0]=true
+ session.receive(room)
+ check(lobby._buttons.armor1.disabled and lobby._commit==null,"locking prevents further edits")
+ room.phase="done"
+ room.locked[1]=true
+ room.plans=[plan,plan]
+ room.winner=0
+ room.scores=[{"ticks":120,"clear":true,"splits":[120]},{"ticks":240,"clear":true,"splits":[240]}]
+ session.receive(room)
+ check(lobby._phase=="watch","both locks open race playback on the same page")
+ game.refs.home.pressed.emit()
+ await frame()
+ check(lobby._phase=="done" and game.active_page=="pvp" and lobby.find_child("Replay1",true,false)!=null,"back from playback returns to both times")
+ lobby.find_child("Return",true,false).pressed.emit()
+ check(session.sent.back()[0]=="leave","completed room returns to lobby explicitly")
+ session.receive({})
+ game.refs.home.pressed.emit()
+ check(not game.management_window.visible,"single back from lobby closes the window")
+ session.free()

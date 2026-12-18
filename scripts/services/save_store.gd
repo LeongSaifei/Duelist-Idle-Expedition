@@ -18,10 +18,48 @@ var _expected_primary: Variant
 var _known_backup: Variant
 var _logger: GameLogger
 
-func _init(save_path := DEFAULT_PATH, logger: GameLogger = null) -> void:
+# A background writer owns its copy of the file fingerprints until joined.
+var _background := false
+var _write_result: Error = FAILED
+var _future_role := ""
+var _future_version := 0
+
+
+func _init(save_path := DEFAULT_PATH, logger: GameLogger = null, source: RefCounted = null) -> void:
 	path = save_path.simplify_path()
-	_expected_primary = _read_bytes(path)
 	_logger = logger
+	if source == null:
+		_expected_primary = _read_bytes(path)
+	else:
+		_background = true
+		_copy_write_state(source)
+
+
+func _copy_write_state(source: RefCounted) -> void:
+	_expected_primary = source._expected_primary
+	_last_written = source._last_written
+	_known_backup = source._known_backup
+	writable = source.writable
+	last_write_phase = source.last_write_phase
+	warning = source.warning
+
+
+func autosave_writer() -> RefCounted:
+	return get_script().new(path, null, self)
+
+
+func write_autosave(snapshot: Dictionary, records: Array = []) -> void:
+	_write_result = write_runs(snapshot, records) if not records.is_empty() else write(snapshot)
+
+
+## Called on the main thread only after the worker has finished.
+func accept_autosave(writer: RefCounted) -> Error:
+	_copy_write_state(writer)
+	if not writer._future_role.is_empty():
+		_protect_future({"version": writer._future_version}, writer._future_role)
+	elif last_write_phase == "external_change":
+		warning = GameText.settings_ui("save_store.external_change")
+	return writer._write_result
 
 func replace_with_backup(previous: Dictionary, initial: Dictionary, progression := false) -> Error:
 	var checked := _begin_write(initial)
@@ -242,6 +280,10 @@ static func _is_future(raw: Variant) -> bool:
 
 func _protect_future(raw: Dictionary, role: String) -> void:
 	writable = false
+	if _background:
+		_future_role = role
+		_future_version = int(raw.version)
+		return
 	warning = GameText.settings_ui("save_store.read.warning_2")
 	var notice := "Primary save version protected" if role == "primary" else "Backup save version protected"
 	_log(GameLogger.Level.WARN, notice, {"version": int(raw.version), "supported_version": CURRENT_VERSION})
@@ -331,7 +373,8 @@ func _begin_write(state: Dictionary) -> Error:
 	if primary != _expected_primary:
 		last_write_phase = "external_change"
 		writable = false
-		warning = GameText.settings_ui("save_store.external_change")
+		if not _background:
+			warning = GameText.settings_ui("save_store.external_change")
 		_release_write_lock()
 		return ERR_BUSY
 	return OK

@@ -12,7 +12,6 @@ var origin := "roster"
 var from_market := false
 var opener: Control
 var page_heading := Label.new()
-var back_button := Button.new()
 var catalog: Dictionary
 var state: Dictionary
 var slot := "weapon"
@@ -41,21 +40,22 @@ func setup(controller: RefCounted, view: Control) -> void:
 	catalog=model.class_catalog()
 	host = view
 	layer = 6
+	# CanvasLayer is relative to the native window, including its transparent tab gutter.
+	var page: Control = host.refs.management_surface
 	entry.theme = THEME
 	add_child(entry)
 	UI.set_copy(entry,GameText.five_class("nav.character"))
 	entry.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	entry.offset_left = -152
-	entry.offset_right = -40
-	entry.offset_top = 24
-	entry.offset_bottom = 58
+	entry.offset_left = page.offset_right - 136
+	entry.offset_right = page.offset_right - 24
+	entry.offset_top = page.offset_top + 12
+	entry.offset_bottom = entry.offset_top + 34
 	entry.pressed.connect(_open_selected)
 	add_child(sheet)
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sheet.offset_left=16
-	sheet.offset_top=16
-	sheet.offset_right=-16
-	sheet.offset_bottom=-16
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		sheet.set_offset(side, page.get_offset(side))
+	sheet.focus_mode = Control.FOCUS_CLICK
 	sheet.theme = THEME
 	UI.set_panel_style(sheet, UI.make_box(UI.PAPER_BASE, Color.TRANSPARENT, 4))
 	var margin := MarginContainer.new()
@@ -71,9 +71,6 @@ func setup(controller: RefCounted, view: Control) -> void:
 	page_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(purse)
 	UI.Typography.apply(purse, &"caption", 14)
-	header.add_child(back_button)
-	back_button.name = "ReturnToSource"
-	back_button.pressed.connect(_back)
 	stack.add_child(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -170,12 +167,15 @@ func open() -> void:
 	sheet.show()
 	host.character_sheet_open = true
 	_render()
-	back_button.grab_focus()
+	sheet.grab_focus()
 
 
 func close() -> void:
+	var was_open := sheet.visible
 	sheet.hide()
 	host.character_sheet_open = false
+	if was_open:
+		GameWindowShell.sync_return(host)
 	entry.visible = routes_enabled and host.active_page == "roster"
 	from_market = false
 	confirm_action = ""
@@ -311,7 +311,7 @@ func _render() -> void:
 	if origin == "camp" and not String(host.pages.camp.active_drawer).is_empty():
 		return_name = Glossary.camp_hall_name(host.pages.camp.active_drawer)
 	if from_market: return_name = GameText.five_class("sheet.market")
-	UI.set_copy(back_button, GameText.five_class("nav.return") % return_name)
+	GameWindowShell.set_return_caption(host, GameText.five_class("nav.return") % return_name)
 	match tab:
 		0: _character(selected, true)
 		1:

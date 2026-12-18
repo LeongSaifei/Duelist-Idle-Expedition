@@ -24,6 +24,7 @@ signal chrome_dirty
 
 var host: Control
 var materials_ribbon: SkyHoverRibbon
+var material_name: Label
 var system_ribbon: SkyHoverRibbon
 var expedition_ribbon: SkyHoverRibbon
 var companion_ribbon: SkyHoverRibbon
@@ -115,9 +116,22 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 	if is_instance_valid(materials_ribbon):
 		return
 	materials_ribbon = _create_ribbon("MaterialsRibbon")
+	# Keep a fixed name column so the hovered item and its click target never move.
+	material_name = Label.new()
+	material_name.name = "ResourceName"
+	material_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	material_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	material_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	material_name.custom_minimum_size.x = 36
+	Ribbon.style_caption(material_name, UI.SKY_INK_HOVER)
+	materials_ribbon.row.add_child(material_name)
+	materials_ribbon.hidden.connect(_clear_material_name)
 	for entry in resources:
 		var key := String(entry.key)
 		if base_keys.has(key):
+			for control: Control in [_dock_refs[key], _dock_refs[key + "_icon"]]:
+				control.mouse_entered.connect(_show_material_name.bind(key))
+				control.mouse_exited.connect(_clear_material_name)
 			continue
 		var content := HBoxContainer.new()
 		var ico := UI.icon_rect(String(entry.icon), 16, &"dark_color", true)
@@ -132,8 +146,18 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 			close_all()
 			storehouse_focus_requested.emit(key), cancel_close_check, schedule_close_check, content)
 		button.name = key.capitalize() + "Item"
+		button.mouse_entered.connect(_show_material_name.bind(key))
+		button.mouse_exited.connect(_clear_material_name)
 		materials_ribbon.add_action(button)
 		materials_rows[key] = {"button": button, "icon": ico, "amount": amount}
+
+
+func _show_material_name(key: String) -> void:
+	UI.set_copy(material_name, UI.Resources.display_name(key))
+
+
+func _clear_material_name() -> void:
+	UI.set_copy(material_name, "")
 
 
 func _build_expedition_ribbon() -> void:
@@ -448,12 +472,14 @@ func update_material_row(key: String, compact_text: String, amount: int) -> void
 	var row: Dictionary = materials_rows[key]
 	var amt_l: Label = row.amount
 	var ico: TextureRect = row.icon
-	UI.set_copy(amt_l, compact_text)
+	if amt_l.text != compact_text:
+		UI.set_copy(amt_l, compact_text)
 	row.button.accessibility_name = "%s，%s" % [Glossary.resource_name(key), compact_text]
 	var ink_alpha := 1.0 if amount > 0 else 0.78
 	var icon_alpha := 1.0 if amount > 0 else 0.74
 	var ink_c := Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, ink_alpha)
-	UI.set_ink(amt_l, ink_c)
+	if not amt_l.has_theme_color_override(&"font_color") or amt_l.get_theme_color(&"font_color") != ink_c:
+		UI.set_ink(amt_l, ink_c)
 	ico.modulate = Color(1.0, 1.0, 1.0, icon_alpha)
 
 

@@ -588,9 +588,32 @@ static func _unit_center(host: Control, unit: Dictionary, cell: Vector2) -> Vect
 	return host._grounded_position(raw, raw) * cell
 
 
+static var _shadow_disk: ImageTexture
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_shadow_disk = null
+
+
+static func _contact_disk() -> ImageTexture:
+	if _shadow_disk == null:
+		var image := Image.create_empty(128, 128, false, Image.FORMAT_RGBA8)
+		for y in 128:
+			var dy := y + 0.5 - 64.0
+			var radius := roundi(sqrt(4096.0 - dy * dy))
+			image.fill_rect(Rect2i(64 - radius, y, radius * 2, 1), Color.WHITE)
+		_shadow_disk = ImageTexture.create_from_image(image)
+	return _shadow_disk
+
+
 static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 	var origin: Vector2 = host._board_rect().position
 	var world_xform: Transform2D = host.world_draw_transform()
+	var disk := _contact_disk()
 	for unit in host.snapshot.get("units",[]):
 		if not unit is Dictionary:continue
 		var id =_unit_key(host, unit)
@@ -622,11 +645,14 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 				host.draw_texture_rect(frame,frame_rect,false,Color(.085,.10,.13,minf(.31,host._actor_key.length()*.87)*opacity))
 		# The soft outer shadow responds to nearby light, while the contact stays planted.
 		var shade_shift: Vector2 = host._combat_light.shadow_shift((foot - origin) / cell) * cell
+		host.draw_set_transform_matrix(world_xform)
+		var center := foot + Vector2(radius * .10, cell.y * .022)
+		var axes := Vector2(radius, maxf(1., radius * .29))
 		for i in 3:
-			var spread :=1.-float(i)*.26
-			var local := Transform2D(0.0, Vector2(radius*spread, maxf(1., radius*.29)*spread), 0.0, foot + Vector2(radius*.10, cell.y*.022) + (shade_shift if i == 0 else Vector2.ZERO))
-			host.draw_set_transform_matrix(world_xform * local)
-			host.draw_circle(Vector2.ZERO,1.,Color(.09,.105,.12,(.065+i*.090)*opacity*contact))
+			var half_size := axes * (1. - float(i) * .26)
+			var at := center + (shade_shift if i == 0 else Vector2.ZERO)
+			host.draw_texture_rect(disk, Rect2(at - half_size, half_size * 2.0), false,
+				Color(.09, .105, .12, (.065 + i * .090) * opacity * contact))
 
 	host.draw_set_transform_matrix(world_xform)
 

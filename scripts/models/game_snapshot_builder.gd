@@ -18,7 +18,7 @@ const Cache = preload("res://scripts/models/game_snapshot_cache.gd")
 # resources. Compare the actual inputs so ticks, locks and restores also work.
 const STOCK := ["gold", "wood", "metals", "materials"]
 const PARTY := ["roster", "slots", "party", "party_b"]
-const ROSTER := PARTY + STOCK + ["camp", "seed", "talents", "lobby_rolled", "forge", "npc_bonds", "camp_hub"]
+const ROSTER := PARTY + ["camp", "camp_hub", "seed", "talents", "lobby_rolled", "forge", "npc_bonds"]
 const FORGE := PARTY + STOCK + ["camp", "forge", "npc_bonds"]
 const INVENTORY := STOCK + ["camp", "inventory", "npc_bonds", "camp_forage"]
 const SHOP := INVENTORY + ["shop", "forge", "seed", "wins"]
@@ -33,7 +33,7 @@ const DOMAINS := ["common", "calendar", "clock", "metal_clock", "roster", "mater
 	"forge", "bag", "shop", "neighbors", "hub", "achievements", "codex", "economy"]
 
 
-static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> Dictionary:
+static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS, since: Dictionary = {}) -> Dictionary:
 	var state: Dictionary = model.state
 	var camp := int(state.camp)
 	var day: int = model.journey_day()
@@ -66,13 +66,24 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> 
 		if state.has("five_class"): remaining /= 1.0 + float(CampNpcs.production_perks(state).elder) / 100.0
 		snapshot.merge(cache.record("metal_clock", {"metal_remaining": remaining}))
 	if "roster" in domains:
-		snapshot.merge(cache.read("roster", _inputs(state, ROSTER, [actions, locks, model.talent_free_ready(), model.climate_blessing, state.get("cleared", []), state.get("five_class", {}).get("shop", [])]),
-			_build_roster.bind(model, cache)))
+		var class_state: Dictionary = state.get("five_class", {})
+		var deps := _inputs(state, ROSTER, [actions, locks, day, model.talent_free_ready(),
+			model.climate_blessing, state.get("cleared", []), class_state.get("shop", []),
+			class_state.get("members", {}).keys(), GameText.active_locale()])
+		if model.has_method("has_fixed_roster_offers") and model.has_fixed_roster_offers():
+			var base := cache.read("class_roster", deps, _build_roster.bind(model, cache))
+			snapshot.merge(cache.read("roster", [cache.revision("class_roster"), state.wood, state.materials],
+				_with_material_counts.bind(model, base)))
+		else:
+			snapshot.merge(cache.read("roster", _inputs(state, STOCK, deps), _build_roster.bind(model, cache)))
 	if "materials" in domains:
 		snapshot.merge(cache.read("materials", _inputs(state, ["roster", "camp", "materials", "wood","unlocked"], [state.get("five_class",{}).get("gather","")]),
 			func() -> Dictionary: return {"material_rows": _material_rows(model, camp)}))
 	if "forge" in domains:
 		snapshot.merge(forge)
+	if "bag_badge" in domains:
+		snapshot.merge(cache.read("bag_badge", [state.get("inventory")],
+			func() -> Dictionary: return {"bag_unseen_count": _bag_badge(state)}))
 	if "bag" in domains:
 		snapshot.merge(cache.read("bag", _inputs(state, INVENTORY, [day, cache.revision("forge")]),
 			func() -> Dictionary: return {"bag": BagShop.snapshot_bag(model, forge.forge)}))
@@ -100,7 +111,20 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> 
 			"path": model.ledger.log_path(),
 			"pollution": not EconomyLedger.detect_pollution(state).is_empty(),
 		}}))
-	return snapshot.duplicate(true)
+	return cache.detach(snapshot, domains, since)
+
+
+## Dock reminders only need the number of owned, unseen catalog items.
+static func _bag_badge(state: Dictionary) -> int:
+	var inventory := BagShop._read_inventory(state)
+	var unseen: Array = inventory.unseen
+	var count := 0
+	if not unseen.is_empty():
+		for entry: Dictionary in BagShop.ITEMS:
+			var id := String(entry.id)
+			if unseen.has(id) and int(inventory.items.get(id, 0)) > 0:
+				count += 1
+	return count
 
 
 static func _inputs(state: Dictionary, keys: Array, runtime: Array = []) -> Array:
@@ -108,6 +132,18 @@ static func _inputs(state: Dictionary, keys: Array, runtime: Array = []) -> Arra
 	for key in keys:
 		values.append(state.get(key))
 	return values
+
+
+## Material counts remain live even when legacy growth actions are disabled.
+## Only copy rows that need patching. The cached base must stay untouched.
+static func _with_material_counts(model: RefCounted, base: Dictionary) -> Dictionary:
+	var members: Dictionary = base.members.duplicate()
+	for id in members:
+		var row: Dictionary = members[id]
+		var amount: int = model.material_amount(row.material)
+		if row.material_have != amount:
+			members[id] = row.merged({"material_have": amount}, true)
+	return base.merged({"members": members}, true)
 
 
 static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
@@ -123,6 +159,10 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 
 	var market_rows := {}
 	var slot_ids: Array = model.class_roster_ids() if model.state.has("five_class") else Data.SLOTS
+	# Currency changes affect offers, but do not change equipment or combat modifiers.
+	var equipment := cache.read("roster_equipment", _inputs(state,
+		["roster", "slots", "forge", "npc_bonds", "camp_hub", "camp"], [slot_ids]),
+		_build_equipment.bind(model, slot_ids))
 	for slot_id in slot_ids:
 		var id := String(slot_id)
 		var hero: Dictionary = Data.slot_hero(state.get("slots", {}), id)
@@ -165,10 +205,9 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 		var spec_id := String(display.get("spec", ""))
 		var mat_id := Data.forge_material(display)
 		catalog.append(hero)
-		var visual_id := String(hero.get("visual_id", ""))
-		var combat_profile := ForgeWorkshop.combat_profile(state, id, archetype, -1, visual_id) if not member.is_empty() else {}
+		var combat_profile: Dictionary = equipment.get(id, {})
 		var member_mods: Dictionary = combat_profile.get("totals", {})
-		var inscription_snap: Dictionary = ForgeWorkshop.member_inscription_snapshot(state, id, archetype, visual_id) if not member.is_empty() else {}
+		var inscription_snap: Dictionary = combat_profile.get("inscription", {})
 		var stats := cache.read("stats/" + id, [archetype, display, member_mods], _build_stats.bind(archetype, display, member_mods))
 		members[id] = {
 			"hero": hero, "slot": id, "archetype": archetype,
@@ -213,6 +252,24 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 		"recruit_discount_title": String(model.climate_blessing.get("title", "")) if recruit_discount > Data.RECRUIT_DISCOUNT_LABEL_THRESHOLD else "",
 		"catalog": catalog, "members": members,
 	}
+
+
+static func _build_equipment(model: RefCounted, slots: Array) -> Dictionary:
+	var result := {}
+	var state: Dictionary = model.state
+	for slot in slots:
+		var id := String(slot)
+		if model.member_by_id(id).is_empty():
+			continue
+		var hero: Dictionary = Data.slot_hero(state.get("slots", {}), id)
+		if hero.is_empty():
+			continue
+		var archetype := String(hero.archetype)
+		var visual_id := String(hero.get("visual_id", ""))
+		var profile := ForgeWorkshop.combat_profile(state, id, archetype, -1, visual_id)
+		profile.inscription = ForgeWorkshop.member_inscription_snapshot(state, id, archetype, visual_id)
+		result[id] = profile
+	return result
 
 
 static func _build_stats(archetype: String, display: Dictionary, mods: Dictionary) -> Dictionary:
@@ -265,7 +322,6 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 		"recruit_base_cost": Data.recruit_cost(state.roster.size()),
 		"lobby_rolled": int(state.get("lobby_rolled", 0)),
 		"run_seed": int(state.get("seed", 0)),
-		"iron": model.material_amount("iron"),
 		"metal_cap": Data.METAL_CAP,
 		"party": model.party_of(0),
 		"teams": model.teams_snapshot(),
@@ -311,6 +367,9 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 			"next_level_cap": ClassRules.level_cap(next_camp, 4),
 			"upgrade": {"gold": 0, "wood": upgrade_cost, "iron": 0},
 			"action": model.availability("five_build", "fire")}, true)
+	# The dock stays visible on pages that do not request the full material_rows domain.
+	for material in Data.MATERIALS:
+		common[material.id] = model.material_amount(material.id)
 	return common
 
 

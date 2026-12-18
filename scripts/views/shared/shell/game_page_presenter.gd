@@ -7,6 +7,17 @@ const GameText = preload("res://scripts/contracts/game_text.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
+static func shell_projection(view: Control) -> Dictionary:
+	var source: Callable = view._project_domains
+	var since: Dictionary = view._domain_rev
+	if since.is_empty() or source.get_argument_count() < 2:
+		return source.call(view.SHELL_DOMAINS)
+	var result: Dictionary = source.call(view.SHELL_DOMAINS, since)
+	if result.revisions.get("source") == since.get("source"):
+		result.snapshot = view.presentation.merged(result.snapshot, true)
+	return result
+
+
 static func bind_dock_signals(view: Control) -> void:
 	if view.camp_dock.has_signal("storehouse_focus_requested"):
 		view.camp_dock.storehouse_focus_requested.connect(open_storehouse_focus_from_dock.bind(view))
@@ -91,6 +102,8 @@ static func reminder_snapshot(view: Control) -> Dictionary:
 		if not extra.is_empty():
 			var projection: Dictionary = view._project_domains.call(extra)
 			snapshot = view.presentation.merged(projection.snapshot, true)
+			if snapshot.has("bag_unseen_count"):
+				snapshot.bag = {"unseen_count": snapshot.bag_unseen_count}
 	return snapshot
 
 
@@ -143,7 +156,7 @@ static func refresh_status(view: Control) -> void:
 		if view.camp_dock.has_method("set_companion_state"):
 			view.camp_dock.set_companion_state(resolve_companion_state(snapshot))
 		sync_audio_ribbon_state(view)
-	view._refresh_floating_reminders()
+	view._refresh_floating_reminders(snapshot)
 	view._sync_camp_page_environment()
 	view.camp_dock.set_headquarters_level(int(view.presentation.camp.level))
 	var camp_lv := int(view.presentation.camp.level)

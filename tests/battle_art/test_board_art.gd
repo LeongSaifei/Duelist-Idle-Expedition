@@ -17,6 +17,18 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	var renderer := Renderer.new()
+	var sample: Dictionary = Examples.document(15, 10, "bends").map
+	renderer.plan(sample)
+	var revision := renderer.build_count
+	var motion: bool = renderer.cached_settings(sample).effects.motion
+	sample.visual.effects.motion = not motion
+	renderer.plan(sample)
+	check(renderer.cached_settings(sample).effects.motion != motion and renderer.build_count == revision,
+		"effect edits invalidate visual settings without rebuilding terrain")
+	sample.visual.seed = int(sample.visual.seed) + 1
+	renderer.plan(sample)
+	check(renderer.build_count == revision + 1, "in-place seed edit invalidates the terrain plan")
 	for dims in [Vector2i(1,1),Vector2i(6,24),Vector2i(24,6),Vector2i(15,10),Vector2i(32,32)]:
 		for view in [Vector2(960,720),Vector2(1920,1080)]:
 			var rect:=Layout.fitted(view,dims)

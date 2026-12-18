@@ -148,13 +148,12 @@ var npc_overlays: CampNpcOverlays
 var _project_domains := Callable()
 var _visual_catalog: Array = []
 
-
 func bind_snapshot_source(source: Callable) -> void:
 	_project_domains = source
 
 
 func refresh_model_projection() -> void:
-	var projection: Dictionary = _project_domains.call(SHELL_DOMAINS)
+	var projection: Dictionary = PagePresenter.shell_projection(self)
 	render_model_snapshot(projection.snapshot, projection.revisions)
 
 
@@ -220,6 +219,7 @@ func _ready() -> void:
 	ui_audio = preload("res://scripts/views/shared/audio/ui_audio.gd").new()
 	ui_audio.name = "UIAudio"
 	add_child(ui_audio)
+	expedition.battle_layer.battle_view.warm_sounds.connect(ui_audio.warm_battle_cues.bind(_services().workers))
 	music = CampMusic.new()
 	music.battle_mix_probe = ui_audio.battle_mix_busy
 	music.name = "CampMusic"
@@ -282,6 +282,7 @@ func _on_tooltip_node_added(node: Node) -> void:
 
 
 func _exit_tree() -> void:
+	character_library.poll_prewarm(true)
 	if _owns_services:
 		services.dispose()
 		AppServices.uninstall(self)
@@ -1314,10 +1315,10 @@ func _focus_dock() -> void:
 func _update_floating() -> void:
 	GameWindowShell.update_floating(self)
 
-func _refresh_floating_reminders() -> void:
+func _refresh_floating_reminders(snapshot: Dictionary = {}) -> void:
 	if not floating_status.visible or presentation.is_empty():
 		return
-	floating_status.present_reminders(PagePresenter.reminder_snapshot(self))
+	floating_status.present_reminders(snapshot if not snapshot.is_empty() else PagePresenter.reminder_snapshot(self))
 
 func _filter_roster(index: int) -> void:
 	roster_filter = clampi(index, 0, 2)
@@ -1325,14 +1326,6 @@ func _filter_roster(index: int) -> void:
 	refs.search.text = ""
 	_refresh_roster()
 	_keep_selection_visible()
-
-func _open_expedition_party() -> void:
-	if modal.visible:
-		return
-	_navigate("expedition", "map", true)
-	if is_instance_valid(expedition) and not expedition.battle_running and not expedition.team_button.disabled and not expedition.formation.visible:
-		expedition._toggle_formation()
-
 
 func _select_roster_team(team: int) -> void:
 	roster_team = clampi(team, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
@@ -1755,6 +1748,7 @@ func reset_session() -> void:
 
 
 func tick_display(delta: float) -> void:
+	character_library.poll_prewarm()
 	window_mode.tick(delta)
 	if camp_dock != null:
 		camp_dock.advance_game_clock(delta)
@@ -1833,6 +1827,8 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 			if not management_window.visible or viewport.gui_get_focus_owner() is LineEdit:
 				return
 			# Let the board and squad editors handle camera drag and unit removal first.
+			if active_page == "pvp" and pages.pvp.race != null and pages.pvp.race.owns_board_input(mb.position):
+				return
 			if active_page == "expedition":
 				if expedition.battle_running or expedition.training_panel != null or expedition.dual_roster.is_visible_in_tree():
 					return

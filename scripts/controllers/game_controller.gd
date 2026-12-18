@@ -22,6 +22,8 @@ var view: Control
 var offline_reward := {}
 const SAVE_DELAY := 1.5
 const SAVE_MAX_WAIT := 10.0
+var _save_task := -1
+var _save_writer: RefCounted
 var _save_dirty := false
 var _save_delay := 0.0
 var _save_deadline := 0.0
@@ -48,6 +50,7 @@ func _playable_state(saved: Dictionary) -> Dictionary:
 	return upgraded
 
 func load_progress() -> void:
+	_finish_autosave()
 	var restored: Dictionary = saves.read()
 	if not restored.is_empty():
 		model.restore_state(_playable_state(restored))
@@ -147,6 +150,11 @@ func attach_view(value: Control, load_preferences := true) -> void:
 		view.show_message(pollution_notice)
 		pollution_notice = ""
 
+func restore_login() -> void:
+	if FileAccess.file_exists(OnlineSession.LoginStore.PATH):
+		_online_command("auto_login", {})
+
+
 func _online_command(action: String, args: Dictionary) -> void:
 	if action == "finish_welcome":
 		if not awaiting_account or not is_instance_valid(online) or not online.signed_in():
@@ -163,6 +171,7 @@ func _online_command(action: String, args: Dictionary) -> void:
 	if not is_instance_valid(online):
 		online = OnlineSession.new()
 		online.host = weakref(self)
+		online.workers = services.workers if services != null else null
 		view.add_child(online)
 		online.presented.connect(view.online_updated.emit)
 		online.frame_updated.connect(view.race_frame.emit)
@@ -195,6 +204,7 @@ func _is_economy_test_active() -> bool:
 ## 经济测试开关。**不写存档**：它是一场测试的旁路，不该跟着进度留下来。
 ## 关掉进程再打开就是关闭状态，这样"测试时把资源刷满"不会污染正式存档的读数。
 func set_economy_test(enabled: bool) -> void:
+	_finish_autosave()
 	if "ledger" in model and model.ledger != null:
 		model.ledger.set_test_mode(model, enabled)
 	refresh()
@@ -239,6 +249,8 @@ func perform(action: String, id: String) -> Dictionary:
 	return result
 
 func tick(delta: float) -> void:
+	if _save_task >= 0 and not services.workers.is_running(_save_task):
+		_finish_autosave()
 	view.tick_display(delta)
 	model.tick(delta)
 	view.update_progress(model.progress())
@@ -253,8 +265,37 @@ func tick(delta: float) -> void:
 		return
 	_save_delay -= delta
 	_save_deadline -= delta
-	if _save_delay <= 0.000001 or _save_deadline <= 0.000001:
+	if _save_task < 0 and (_save_delay <= 0.000001 or _save_deadline <= 0.000001):
+		_start_autosave()
+
+
+func _start_autosave() -> void:
+	if services == null or services.workers == null or not saves.has_method("autosave_writer"):
 		save(false)
+		return
+	_save_writer = saves.autosave_writer()
+	var snapshot: Dictionary = model.export_state()
+	var records: Array = []
+	if not teams.is_empty() and saves.has_method("write_runs") and saves.path == OnlineSession.Store.DEFAULT_PATH:
+		records = Journey.capture(teams).duplicate(true)
+	_save_task = services.workers.submit(_save_writer.write_autosave.bind(snapshot, records), Callable(), "autosave")
+	if _save_task < 0:
+		_save_writer = null
+		save(false)
+		return
+	# Changes after this point belong to the next save, even if this one succeeds.
+	_clear_pending_save()
+
+
+func _finish_autosave() -> void:
+	if _save_task < 0:
+		return
+	services.workers.wait(_save_task)
+	_save_task = -1
+	var was_writable: bool = saves.writable
+	var result: Error = saves.accept_autosave(_save_writer)
+	_save_writer = null
+	_report_save(result, false, was_writable, true)
 
 
 func _queue_save(debounce := false) -> void:
@@ -275,11 +316,13 @@ func _clear_pending_save() -> void:
 
 
 func flush_pending_save() -> void:
+	_finish_autosave()
 	if not awaiting_account and _save_dirty and not _is_economy_test_active() and is_instance_valid(view):
 		save(false)
 
 
 func save(explicit: bool) -> bool:
+	_finish_autosave()
 	if _is_economy_test_active():
 		if explicit:
 			view.show_message(GameText.interface("game_controller.save"))
@@ -291,19 +334,25 @@ func save(explicit: bool) -> bool:
 		result = saves.write_runs(model.export_state(), Journey.capture(teams))
 	else:
 		result = saves.write(model.export_state())
+	return _report_save(result, explicit, was_writable, false)
+
+
+func _report_save(result: Error, explicit: bool, was_writable: bool, background: bool) -> bool:
 	if result == OK:
 		_checkpoint_clock = 0.0
 		if is_instance_valid(online):
 			online.local_saved()
-	if result == OK or not saves.writable:
+	if not saves.writable or (result == OK and not background):
 		_clear_pending_save()
-	else:
+	elif result != OK and not (background and _save_dirty):
 		_save_dirty = true
 		_save_delay = SAVE_MAX_WAIT
 		_save_deadline = SAVE_MAX_WAIT
 	if result != OK and services != null:
 		var phase := String(saves.get("last_write_phase")) if "last_write_phase" in saves else ""
 		services.logger.warn(&"save", "Save write failed", {"error": int(result), "manual": explicit, "phase": phase})
+	if not is_instance_valid(view):
+		return result == OK
 	var status := GameText.interface("game_controller.save.status") if result != OK else GameText.interface("game_controller.save_3") + Time.get_time_string_from_system()
 	if explicit or (was_writable and not saves.writable):
 		if result == OK:
@@ -368,6 +417,7 @@ func _switch_session(state: Dictionary, notice: String, records: Array = [], cat
 
 
 func new_game() -> void:
+	_finish_autosave()
 	var initial: Dictionary = model.initial_state()
 	if saves.replace_with_backup(_official_progress(), initial) != OK:
 		view.show_message(saves.warning)
@@ -376,6 +426,7 @@ func new_game() -> void:
 
 
 func restore_backup() -> void:
+	_finish_autosave()
 	var result: Dictionary = saves.restore_latest()
 	if not bool(result.ok):
 		_refresh_backup_info()
@@ -387,6 +438,7 @@ func restore_backup() -> void:
 
 ## 导出当前正式进度为独立 JSON 文件（测试模式下阻止导出，避免导出污染数据）。
 func export_save_to_path(dest_path: String) -> bool:
+	_finish_autosave()
 	if _is_economy_test_active():
 		view.show_message(GameText.interface("game_controller.export_save_to_path"))
 		return false
@@ -403,6 +455,7 @@ func export_save_to_path(dest_path: String) -> bool:
 
 ## 从外部 JSON 文件导入存档：覆盖前自动将当前进度留存为重置备份，校验失败则完全不动当前进度。
 func import_save_from_path(src_path: String) -> bool:
+	_finish_autosave()
 	if not saves.has_method("import_from_file"):
 		view.show_message(GameText.interface("game_controller.import_save_from_path"))
 		return false
@@ -447,6 +500,7 @@ func request_quit() -> void:
 		view.show_modal(GameText.interface("game_controller.request_quit"), GameText.interface("game_controller.request_quit_2"), GameText.interface("game_controller.request_quit_3"), func(): exit_requested.emit(), true)
 
 func dispose() -> void:
+	_finish_autosave()
 	if is_instance_valid(online):
 		online.shutdown()
 		online.queue_free()

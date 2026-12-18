@@ -39,10 +39,10 @@ void fragment() {
 	vec4 art=vec4(mix(a.rgb*a.a,b.rgb*b.a,blend.z)/max(alpha,.001),alpha);
 	vec3 normal=normalize(mix(texture(normal_texture,first).rgb,texture(normal_texture,second).rgb,blend.z)*2.0-1.0);
 
-	float night=expedition_region_night(plane_position);
-	float rain_w=expedition_region_weight(plane_position,3);
-	vec3 reg_sun=expedition_region_sun(plane_position);
-	vec3 reg_amb=expedition_region_ambient(plane_position);
+	float night=expedition_blend_night(blend);
+	float rain_w=expedition_blend_weight(blend,3);
+	vec3 reg_sun=expedition_blend_sun(blend);
+	vec3 reg_amb=expedition_blend_ambient(blend);
 	vec3 horizon=mix(biome_horizon[int(blend.x)],biome_horizon[int(blend.y)],blend.z);
 
 	// Per-region lighting: crisp sunlit pigment by day, luminous moonlit indigo/ember grade by night.

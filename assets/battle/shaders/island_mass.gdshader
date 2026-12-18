@@ -6,7 +6,7 @@ uniform bool biome_surface=false;
 uniform bool quartz=false;
 #include "res://assets/battle/shaders/river_material.gdshaderinc"
 void vertex() {
-	board_position=(VERTEX-board_origin)/max(cell_size,.01);
+	board_position=geometry_cell>0.0 ? VERTEX/geometry_cell : (VERTEX-board_origin)/max(cell_size,0.01);
 	primitive_tint=COLOR;
 }
 void fragment() {

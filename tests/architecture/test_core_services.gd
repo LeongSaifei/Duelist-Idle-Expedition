@@ -50,6 +50,8 @@ func _run() -> void:
 	_test_input_actions_and_router()
 	_test_page_registry_and_event_bus()
 	_test_session_switch()
+	await _test_remembered_login()
+	_test_background_save()
 	_test_controller_environment_bus()
 	_test_presentation_cache_lifetime()
 	_test_action_registry_and_model_compat()
@@ -64,6 +66,7 @@ func _run() -> void:
 	_test_warm_runtime_paths()
 	_test_snapshot_projections()
 	_test_snapshot_revisions()
+	_test_resource_projections()
 	_test_notification_service_and_logger()
 	_test_logging_2_0()
 	_test_gameplay_diagnostic_bundle()
@@ -179,6 +182,16 @@ func _test_audio_service_and_buses() -> void:
 	svc.audio.clear_ambient_duck()
 	check(is_equal_approx(AudioServer.get_bus_volume_db(amb_idx), linear_to_db(0.5)), "AudioService clear_ambient_duck restores base dB")
 
+	const Board = preload("res://scripts/views/expedition/battle/expedition_battle.gd")
+	var unit := {"visual": "Humans/Knight/Bulwark"}
+	var cues := Board.VfxCanvas.wave_sounds([unit, unit, {"visual": ""}], Board.SPECIAL_LANDINGS)
+	var actor := "actor:Humans/Knight/Bulwark:attack1"
+	check(cues.has(actor) and cues == Board.VfxCanvas.wave_sounds([unit], Board.SPECIAL_LANDINGS), "wave warmup deduplicates visual actions")
+	var baked := UiAudio._bake_batch([actor, "arrow_hit/0"])
+	var first := ua._stream_for("arrow_hit")
+	ua._accept_batch(baked, svc.workers)
+	check(ua._streams["arrow_hit/0"] == first and first.data == baked["arrow_hit/0"].data, "late warmup preserves the live sample and exact variant PCM")
+	check(ua._actor_samples.has(actor) and ua._variant_index.arrow_hit == 1, "actor warmup leaves playback rotation untouched")
 	var mono := UiAudio._build_page_flip()
 	var left := UiAudio._side_sample(mono, -1)
 	var right := UiAudio._side_sample(mono, 1)
@@ -411,6 +424,169 @@ class SessionView extends Framework.StubView:
 	func reset_session() -> void:
 		page = "expedition"
 		resets += 1
+
+
+class LoginFixture extends "res://scripts/controllers/online_session.gd":
+	func _cloud_allowed() -> bool:
+		return true
+
+	func _send(action: String, _body: Dictionary) -> void:
+		_pending = action
+
+	func reply(code: int, body: Dictionary) -> void:
+		_completed(HTTPRequest.RESULT_SUCCESS, code, PackedStringArray(), JSON.stringify(body).to_utf8_buffer())
+
+
+class MemoryLogin extends "res://scripts/services/login_store.gd":
+	var value := {}
+
+	func _write(_id: int, username: String, token: String) -> bool:
+		value = {"user": username, "token": token}
+		return true
+
+	func read() -> Dictionary:
+		return value.duplicate()
+
+	func exists() -> bool:
+		return not value.is_empty()
+
+	func forget() -> String:
+		value.clear()
+		return ""
+
+
+func _test_remembered_login() -> void:
+	var session := LoginFixture.new()
+	var vault := MemoryLogin.new()
+	var workers := WorkerService.new()
+	session.workers = workers
+	session._store = vault
+	root.add_child(session)
+	var events := []
+	session.presented.connect(func(data: Dictionary): events.append(data))
+	session.command("account_open", {})
+	var sample := {"username": "player@example.org", "password": "sample-only", "remember": true}
+	session.command("login", sample)
+	session.reply(200, {"access_token": "sample-session", "user": {"username": "P-100"}})
+	session.reply(200, {"revision": 3, "stamp": 11, "room": {}})
+	workers.wait(session._write_task)
+	check(vault.value == {"user": "P-100", "token": "sample-session"}, "remember the public name and session only")
+	session.shutdown()
+	check(vault.exists() and not session.signed_in(), "closing the game drops the in-memory session only")
+	session.command("auto_login", {})
+	await _wait_for_login_read(session)
+	check(session._pending == "info" and not session.signed_in() and session._catalog.is_empty(), "validate the saved session without starting a race")
+	session.reply(503, {"detail": "busy"})
+	check(vault.exists() and not session.signed_in(), "temporary connection failure preserves the session for retry")
+	session.command("info", {})
+	session.reply(200, {"revision": 4, "stamp": 12, "away": true, "room": {}})
+	check(session.signed_in() and session._username == "P-100" and not session._linked and not session._dirty, "automatic login never overwrites a newer cloud save")
+	check("sample-session" not in str(events) and "sample-only" not in str(events), "account updates contain no credentials")
+	session.command("logout", {})
+	check(not vault.exists() and not session.signed_in(), "sign out forgets the account before the server replies")
+	session.reply(503, {})
+	vault.value = {"user": "P-100", "token": "expired"}
+	session.command("auto_login", {})
+	await _wait_for_login_read(session)
+	session.reply(401, {"detail": "auth"})
+	check(not vault.exists() and session._token.is_empty() and session._username.is_empty(), "expired sessions are removed")
+	sample.remember = false
+	session.command("register", sample)
+	session.reply(200, {"access_token": "session-only", "user": {"username": "P-101"}})
+	session.reply(200, {"revision": 0, "stamp": 13, "room": {}})
+	check(session.signed_in() and not vault.exists(), "remember opt-out leaves no saved session")
+	session.shutdown()
+	vault.value = {"user": "P-101", "token": "stale"}
+	session.command("auto_login", {})
+	session.command("logout", {})
+	workers.dispose()
+	await process_frame
+	check(not vault.exists() and session._pending.is_empty() and session._token.is_empty(), "a late read cannot undo logout")
+	session.free()
+
+
+func _wait_for_login_read(session: LoginFixture) -> void:
+	var timeout := Time.get_ticks_msec() + 3000
+	while session._reading and Time.get_ticks_msec() < timeout:
+		await process_frame
+
+
+func _test_background_save() -> void:
+	var path := "user://background-%d.json" % Time.get_ticks_usec()
+	var store := SaveStore.new(path)
+	var model := Model.new()
+	var svc := AppServices.new()
+	var view := SessionView.new()
+	var controller := Controller.new(model, store, Preferences.new(), svc)
+	controller.attach_view(view, false)
+	controller._queue_save()
+	controller.tick(Controller.SAVE_DELAY)
+	var submitted := int(model.state.gold)
+	check(controller._save_task >= 0, "autosave uses the managed worker")
+	model.state.gold += 7
+	controller._queue_save()
+	svc.workers.stats()
+	controller._finish_autosave()
+	check(controller._save_dirty and SaveStore.new(path).read().gold == submitted,
+		"the running save owns its snapshot and keeps subsequent changes dirty")
+	controller.flush_pending_save()
+	check(not controller._save_dirty and SaveStore.new(path).read().gold == model.state.gold
+		and SaveStore.new(path + ".bak").read().gold == submitted,
+		"focus flush publishes the newer balance and keeps the previous backup")
+	var writer := store.autosave_writer()
+	var task := svc.workers.submit(writer.write_autosave.bind(model.export_state(), [{"team": "A"}]), Callable(), "autosave")
+	svc.workers.wait(task)
+	check(store.accept_autosave(writer) == OK and store.read_runs() == [{"team": "A"}],
+		"background saves publish resume records matching the committed snapshot")
+	if FileAccess.file_exists(path + ".runs"):
+		DirAccess.remove_absolute(path + ".runs")
+	var before := FileAccess.get_file_as_bytes(path)
+	DirAccess.make_dir_absolute(path + ".tmp")
+	controller._queue_save()
+	controller._start_autosave()
+	controller._finish_autosave()
+	DirAccess.remove_absolute(path + ".tmp")
+	check(view.save_failed and controller._save_dirty and FileAccess.get_file_as_bytes(path) == before,
+		"failed background staging preserves the primary and schedules a retry")
+	model.state.gold += 3
+	controller.tick(Controller.SAVE_MAX_WAIT)
+	controller._finish_autosave()
+	check(not view.save_failed and SaveStore.new(path).read().gold == model.state.gold,
+		"the retry publishes current progress")
+	controller._queue_save()
+	controller._start_autosave()
+	model.state.gold += 2
+	check(controller.save(true) and SaveStore.new(path).read().gold == model.state.gold,
+		"manual save joins older work before publishing")
+	var saved_gold := int(model.state.gold)
+	controller._queue_save()
+	controller._start_autosave()
+	controller.new_game()
+	var backup := store.latest_reset_backup()
+	check(controller._save_task < 0 and not backup.is_empty() and SaveStore.new(path).read().gold == model.state.gold,
+		"reset joins the old autosave before replacing the session")
+	controller._queue_save()
+	controller._start_autosave()
+	controller.restore_backup()
+	check(controller._save_task < 0 and model.state.gold == saved_gold and SaveStore.new(path).read().gold == saved_gold,
+		"restore joins autosave without letting an old snapshot overwrite recovered progress")
+	if not backup.is_empty():
+		DirAccess.remove_absolute(backup)
+	var external := SaveStore.new(path)
+	var other := model.export_state()
+	other.gold += 100
+	check(external.write(other) == OK, "an independent writer advances the save")
+	controller._queue_save()
+	controller._start_autosave()
+	controller.dispose()
+	check(not store.writable and not store.warning.is_empty() and store.last_write_phase == "external_change"
+		and SaveStore.new(path).read().gold == other.gold and svc.workers.pending_count() == 0,
+		"shutdown joins the pending save without overwriting external edits")
+	view.free()
+	svc.dispose()
+	for file in [path, path + ".bak"]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
 
 
 func _test_session_switch() -> void:
@@ -716,6 +892,15 @@ func _test_snapshot_projections() -> void:
 	var shell := model.project_domains(["common", "clock"])
 	check(shell.snapshot.has("camp") and shell.snapshot.has("game_seconds")
 		and not shell.snapshot.has("codex") and not shell.revisions.has("codex"), "shell projection leaves unrelated domains unbuilt")
+	var domains := ["common", "clock"]
+	check(model.project_domains(domains, shell.revisions).snapshot.is_empty(), "unchanged shell sends no fields")
+	model.state.game_seconds += 1.0
+	var delta := model.project_domains(domains, shell.revisions)
+	check(delta.snapshot.keys() == ["game_seconds"] and shell.snapshot.merged(delta.snapshot, true) == model.project_domains(domains).snapshot,
+		"clock delta reconstructs the full projection")
+	var other := Model.new()
+	check(other.project_domains(domains, delta.revisions).snapshot == other.project_domains(domains).snapshot,
+		"a different model always supplies the full projection")
 	var bag := model.project_domains(["bag"])
 	check(bag.snapshot.has("bag") and not bag.snapshot.has("forge") and bag.revisions.has("forge"),
 		"bag builds its forge dependency without exporting it")
@@ -743,6 +928,48 @@ func _test_snapshot_projections() -> void:
 		var after := Model.Data.stats(upgraded, mods)
 		check(row.stats == before and row.gear_interval_growth == snappedf(before.interval - after.interval, 0.01),
 			"growth preview follows displayed stat rounding for %s" % row.slot)
+
+
+func _test_resource_projections() -> void:
+	const Classes = preload("res://scripts/models/roster/five_class_model.gd")
+	const Cache = preload("res://scripts/models/game_snapshot_cache.gd")
+	var model := Classes.new()
+	var domains := ["common", "roster", "achievements", "hub"]
+	var required := int(Classes.Rules.book.camp_progression.clear_stage[1])
+	if required > 0:
+		model.state.cleared.append(Model.Data.stage_id(floori(float(required - 1) / Model.Data.STAGES_PER_REGION),
+			(required - 1) % Model.Data.STAGES_PER_REGION + 1))
+	var cost := int(Classes.Rules.book.buildings.fire[2])
+	for amount in [cost - 1, cost, cost + 1, 0]:
+		model.state.wood = amount
+		model.state.gold = amount
+		var current: Dictionary = model.project_domains(domains).snapshot
+		var fresh := GameSnapshotBuilder.build(model, Cache.new(), domains)
+		check(current == fresh and current.camp.action.ok == (amount >= cost),
+			"resource boundary agrees with cold projection and camp upgrade at %d" % amount)
+	var badge := model.project_domains(["bag_badge"])
+	check(badge.snapshot.bag_unseen_count == 0 and not badge.revisions.has("forge"),
+		"dock badge skips the workshop and full inventory")
+	Model.BagShop.add_item(model.state, "makie_inro", 2)
+	model.state.inventory.unseen.append("unknown")
+	badge = model.project_domains(["bag_badge"])
+	check(badge.snapshot.bag_unseen_count == 1 and badge.snapshot.bag_unseen_count == model.project_domains(["bag"]).snapshot.bag.unseen_count,
+		"only owned unseen catalog entries count toward the dock badge")
+	Model.BagShop.mark_item_seen(model.state, "makie_inro")
+	check(model.project_domains(["bag_badge"]).snapshot.bag_unseen_count == 0, "reading the item clears its badge")
+	model.action_registry.register_action("upgrade", func(m, _action, _id): return {"balance": m.state.gold}, Callable())
+	model.project_domains(["roster"])
+	model.state.gold += 1
+	check(model.project_domains(["roster"]).snapshot.members.rogue.actions.upgrade.balance == model.state.gold,
+		"custom roster offers retain stock dependencies")
+	var legacy := Model.new()
+	var id := String(legacy.state.roster[0].id)
+	var price := int(legacy.availability("upgrade", id).cost)
+	for gold in [price - 1, price, 0]:
+		legacy.state.gold = gold
+		var offer: Dictionary = legacy.project_domains(["roster"]).snapshot.members[id].actions.upgrade
+		check(offer == legacy.availability("upgrade", id) and offer.ok == (gold >= price),
+			"legacy upgrade affordability tracks exact balance %d" % gold)
 
 
 func _test_snapshot_revisions() -> void:
@@ -773,6 +1000,16 @@ func _test_snapshot_revisions() -> void:
 	model.restore_state(saved)
 	check(model.snapshot().gold == saved.gold and model.snapshot_revisions().common > locked_revisions.common,
 		"restoring a save refreshes affected cached projections")
+	var member_id := String(model.state.roster[0].id)
+	var gear_rev := int(model.snapshot_revisions().roster_equipment)
+	var original: Dictionary = model.project_domains(["roster"]).snapshot.members[member_id].forge_mods
+	model.state.wood += 1
+	model.project_domains(["roster"])
+	check(model.snapshot_revisions().roster_equipment == gear_rev, "wood changes preserve the equipment projection")
+	model.state.camp_hub.decree = "martial"
+	var updated: Dictionary = model.project_domains(["roster"]).snapshot.members[member_id].forge_mods
+	check(updated != original and model.snapshot_revisions().roster_equipment > gear_rev,
+		"changing the camp decree invalidates equipment and roster modifiers")
 
 	# Issue #41: camp_forage, inventory, camp_hub & displayed_curios cache invalidation.
 	var c_model := Model.new()
@@ -1243,6 +1480,14 @@ func _test_save_write_protection() -> void:
 	var future := JSON.stringify({"version": SaveStore.CURRENT_VERSION + 1, "gold": 999}).to_utf8_buffer()
 	file.store_buffer(future)
 	file.close()
+	var guarded := SaveStore.new(path)
+	var workers := WorkerService.new()
+	var writer := guarded.autosave_writer()
+	var task := workers.submit(writer.write_autosave.bind(state.duplicate(true)))
+	workers.wait(task)
+	check(guarded.accept_autosave(writer) == ERR_UNAUTHORIZED and not guarded.writable and not guarded.warning.is_empty()
+		and FileAccess.get_file_as_bytes(path + ".bak") == future, "background save protects a future backup and reports read-only status")
+	workers.dispose()
 	var supported_primary := SaveStore.new(path)
 	check(supported_primary.read().gold == state.gold and not supported_primary.writable,
 		"supported primary is readable alongside a protected future backup")

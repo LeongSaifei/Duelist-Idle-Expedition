@@ -13,7 +13,32 @@ func check(value: bool, label: String) -> void:
 		failures += 1
 		push_error("FAIL: " + label)
 
+func _test_strip_mask() -> void:
+	var image := Image.create_empty(16, 8, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(0, 0, 8, 8), Color.WHITE)
+	var strip := ImageTexture.create_from_image(image)
+	var actor := AnimatedSprite2D.new()
+	actor.sprite_frames = SpriteFrames.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/battle/shaders/actor.gdshader")
+	mat.set_shader_parameter("source_density", 1.0)
+	actor.material = mat
+	for i in 2:
+		var frame := AtlasTexture.new()
+		frame.atlas = strip
+		frame.region = Rect2(i * 8, 0, 8, 8)
+		actor.sprite_frames.add_frame(&"default", frame)
+	var shape := preload("res://scripts/battle_art/impact_silhouette.gd").new()
+	var edge := shape.edge(actor, Vector2.ZERO, Vector2.RIGHT, 7.0)
+	actor.frame = 1
+	var empty := shape.edge(actor, Vector2.ZERO, Vector2.RIGHT, 7.0)
+	check(edge.x == -4.0 and empty.x == -7.0 and shape.masks.size() == 1,
+		"animation frames share one bitmap without sampling adjacent silhouettes")
+	actor.free()
+
+
 func run() -> void:
+	_test_strip_mask()
 	var battle := Battle.new()
 	root.add_child(battle)
 	battle.size = Vector2(1120,700)

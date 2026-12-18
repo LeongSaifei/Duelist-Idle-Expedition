@@ -95,14 +95,18 @@ func prepare_role(visual: String) -> void:
 
 const LAUNCH_DURATION := 0.22
 
+static func impact_sound(visual: String, style: String) -> String:
+	if style == "arrow":
+		return "arrow_hit"
+	if style in ["shell", "bomb", "meteor", "blast"]:
+		return "fireball_boom"
+	return Foley.cue(visual, "impact_" + str(STYLES[style][2]))
+
+
 func prepare_art(visual: String, config: Dictionary) -> Dictionary:
 	var style: String = config.style
 	var recipe: Array = STYLES[style]
-	var sound := Foley.cue(visual, "impact_" + str(recipe[2]))
-	if style == "arrow":
-		sound = "arrow_hit"
-	if style in ["shell", "bomb", "meteor", "blast"]:
-		sound = "fireball_boom"
+	var sound := impact_sound(visual, style)
 	var default_rotate := style in ["arrow", "bolt", "spear", "talon", "blade", "anchor", "fire_lash", "needle", "lightning", "tracer", "frost", "flame", "meteor"]
 	var default_spin := 14.0 if style == "shuriken" else (7.5 if style in ["bomb", "poison", "gear_orb"] else 0.0)
 	var default_launch_rotate := style in ["arrow", "bolt", "spear", "shell", "tracer", "needle", "fire_lash", "lightning", "flame", "meteor"]

@@ -22,7 +22,7 @@ vec3 cedar_tex(vec2 p,int variant) {
 
 uniform bool biome_surface=false;
 void vertex() {
-	board_position=(VERTEX-board_origin)/max(cell_size,0.01);
+	board_position=geometry_cell>0.0 ? VERTEX/geometry_cell : (VERTEX-board_origin)/max(cell_size,0.01);
 	primitive_tint=COLOR;
 }
 float stone_height(vec3 tex,vec2 pixel) {
@@ -42,17 +42,20 @@ void fragment() {
 	vec2 p=board_position, f=fract(p), c=floor(p);
 	float damp=max(max(board_wet(c+vec2(-1,0))*(1.0-smoothstep(0.0,0.5,f.x)),board_wet(c+vec2(1,0))*(1.0-smoothstep(0.0,0.5,1.0-f.x))),
 		max(board_wet(c+vec2(0,-1))*(1.0-smoothstep(0.0,0.5,f.y)),board_wet(c+vec2(0,1))*(1.0-smoothstep(0.0,0.5,1.0-f.y))));
-	vec3 color=base.rgb*mix(vec3(1),vec3(0.75,0.83,0.82),damp*effect_strength);
-	color=board_light(color,p,normal,1.0);
-	if(surface_blend_ready && surface_code(p)%4==2) {
-		vec3 stone=base.rgb*mix(vec3(.96,.97,.93),vec3(.46,.57,.72),night_mix);
-		stone*=1.0-board_shadow(p)*.17-damp*.06;
-		color=mix(color,stone,.82);
-	}
-	if(surface_blend_ready && e.x<.5 && e.y<.5) {
-		bool apron = p.x<0.0 || p.y<0.0 || p.x>=map_size.x || p.y>=map_size.y;
-		if(marsh_island && (apron || surface_code(p)%4==1)) {
-			color=marsh_surface(p,base.rgb,normal,cedar_tex(p,(surface_code(p)/4)%4));
+	vec3 color=base.rgb;
+	if(!biome_surface) {
+		color=base.rgb*mix(vec3(1),vec3(0.75,0.83,0.82),damp*effect_strength);
+		color=board_light(color,p,normal,1.0);
+		if(surface_blend_ready && surface_code(p)%4==2) {
+			vec3 stone=base.rgb*mix(vec3(.96,.97,.93),vec3(.46,.57,.72),night_mix);
+			stone*=1.0-board_shadow(p)*.17-damp*.06;
+			color=mix(color,stone,.82);
+		}
+		if(surface_blend_ready && e.x<.5 && e.y<.5) {
+			bool apron = p.x<0.0 || p.y<0.0 || p.x>=map_size.x || p.y>=map_size.y;
+			if(marsh_island && (apron || surface_code(p)%4==1)) {
+				color=marsh_surface(p,base.rgb,normal,cedar_tex(p,(surface_code(p)/4)%4));
+			}
 		}
 	}
 	float edge=min(min(p.x,map_size.x-p.x),min(p.y,map_size.y-p.y));

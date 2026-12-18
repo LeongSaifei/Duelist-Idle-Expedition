@@ -15,15 +15,16 @@ float fbm(vec2 p) {
 void fragment() {
 	float t=clock_seconds;
 	vec2 wp=vec2(camera_x+UV.x*extent.x,UV.y*extent.y);
-	float w_rain=expedition_region_weight(wp,3);
-	float w_fungal=expedition_region_weight(wp,4);
-	float w_crystal=expedition_region_weight(wp,5);
-	float w_frost=expedition_region_weight(wp,6);
-	float w_blizzard=expedition_region_weight(wp,7);
-	float w_basalt=expedition_region_weight(wp,8);
-	float w_ashen=expedition_region_weight(wp,9);
-	float w_ruins=expedition_region_weight(wp,2);
-	float w_autumn=expedition_region_weight(wp,1);
+	vec3 blend=expedition_biome_pair(wp);
+	float w_rain=expedition_blend_weight(blend,3);
+	float w_fungal=expedition_blend_weight(blend,4);
+	float w_crystal=expedition_blend_weight(blend,5);
+	float w_frost=expedition_blend_weight(blend,6);
+	float w_blizzard=expedition_blend_weight(blend,7);
+	float w_basalt=expedition_blend_weight(blend,8);
+	float w_ashen=expedition_blend_weight(blend,9);
+	float w_ruins=expedition_blend_weight(blend,2);
+	float w_autumn=expedition_blend_weight(blend,1);
 	float w_fire=clamp(w_basalt+w_ashen,0.0,1.0);
 
 	// Base valley mist (gentle in temperate zones)

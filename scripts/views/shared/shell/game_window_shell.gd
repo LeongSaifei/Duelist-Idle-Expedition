@@ -25,6 +25,8 @@ static func _field(view: Control) -> Dictionary:
 
 
 static func sync_return(view: Control) -> void:
+	if view.character_sheet_open:
+		return
 	var field := _field(view)
 	var caption := GameText.interface("game_view.mouse_back")
 	if not field.is_empty():
@@ -32,9 +34,14 @@ static func sync_return(view: Control) -> void:
 			caption = GameText.battle_ui("expedition.return_map")
 		else:
 			caption = GameText.interface("game_view.fold_battle" if field.get("settlement", {}).is_empty() else "game_view.fold_report")
+	set_return_caption(view, caption)
+
+
+static func set_return_caption(view: Control, caption: String) -> void:
 	if view.refs.home.text != caption:
 		UI.set_copy(view.refs.home, caption)
 		view.refs.home.accessibility_name = caption
+		view.call_deferred("_sync_window_shape")
 
 
 static func press_return(view: Control) -> void:
@@ -126,6 +133,8 @@ static func rect_window_polygon(window: Window, logical_rect: Rect2) -> PackedVe
 static func management_polygon(window: Window, page: Rect2, tab: Rect2) -> PackedVector2Array:
 	var body := rect_window_polygon(window, page)
 	var top := rect_window_polygon(window, tab)
+	if body.is_empty() or top.is_empty():
+		return body
 	return PackedVector2Array([
 		body[0], Vector2(top[0].x, body[0].y), top[0], top[1],
 		Vector2(top[1].x, body[0].y), body[1], body[2], body[3]])
@@ -143,7 +152,9 @@ static func sync_window_shape(view: Control) -> void:
 		var srect := Rect2(Vector2(spad.x, spad.y), Vector2(view.window_mode.Layout.SHOWCASE_SIZE))
 		view.seasonal_showcase_window.mouse_passthrough_polygon = rect_window_polygon(view.seasonal_showcase_window, srect)
 	if view.window_mode.is_hidden_to_tray():
-		view.get_window().mouse_passthrough_polygon = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		# Windows clips the actual window to this region, even during taskbar restore.
+		if OS.get_name() != "Windows":
+			view.get_window().mouse_passthrough_polygon = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 		return
 	if view.window_mode.concealed:
 		view.get_window().mouse_passthrough_polygon = PackedVector2Array()

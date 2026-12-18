@@ -85,11 +85,12 @@ func _ready() -> void:
 	if model is ClassModel and save_path != SaveStore.DEFAULT_PATH:
 		model.use_camp_clock = true
 	controller = GameController.new(model, storage, preferences, services)
+	var normal_session := false
 	if not smoke:
 		controller.load_progress()
-		controller.awaiting_account = not release_smoke and save_path == SaveStore.DEFAULT_PATH \
-			and storage.writable and storage.warning.is_empty() and not controller._is_economy_test_active() \
-			and not preferences.account_initialized()
+		normal_session = not release_smoke and save_path == SaveStore.DEFAULT_PATH \
+			and storage.writable and storage.warning.is_empty() and not controller._is_economy_test_active()
+		controller.awaiting_account = normal_session and not preferences.account_initialized()
 	# Restore the game clock before preferences restore weather and leaf piles.
 	view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.refresh_model_projection()
@@ -125,6 +126,8 @@ func _ready() -> void:
 		_run_smoke.call_deferred()
 	elif controller.awaiting_account:
 		GameModalController.show_welcome(view)
+	elif normal_session:
+		controller.restore_login()
 
 ## 建 `Data.EXPEDITION_TEAMS` 个 provider 并让它们互相认识。
 ## 每队一个实例（而不是一个实例跑多条 lane）是刻意的：队伍编号只在"取哪份编队"和

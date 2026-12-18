@@ -300,7 +300,7 @@ func _apply_low_power(active: bool) -> void:
 		OS.low_processor_usage_mode_sleep_usec = LOW_POWER_SLEEP_USEC
 
 func wake(duration := 0.4) -> void:
-	if _background_silent:
+	if _background_silent or _concealed:
 		return
 	_apply_low_power(false)
 	Engine.max_fps = _active_fps

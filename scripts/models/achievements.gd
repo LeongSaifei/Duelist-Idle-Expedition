@@ -67,18 +67,20 @@ static func build_snapshot(state: Dictionary, pending_ids: Array = [], claim_rea
 
 static func _evaluate_rows(state: Dictionary, pending_ids: Array, claim_reason_fn: Callable) -> Array:
 	var rows: Array = []
+	var names := {}
 	var unlocked_list: Array = state.get("achievements", [])
 	var ctx := {}
 	for entry in Data.ACHIEVEMENTS:
 		var id := String(entry.id)
 		var goal := int(entry.goal)
-		var progress := _entry_progress(state, entry, ctx)
-		var unlocked := progress >= goal or unlocked_list.has(id)
+		var recorded := unlocked_list.has(id)
+		var progress := goal if recorded else _entry_progress(state, entry, ctx)
+		var unlocked := recorded or progress >= goal
 		if unlocked:
 			progress = goal
 		var secret := bool(entry.get("hidden", false))
 		var pending := unlocked and pending_ids.has(id)
-		var claimed := unlocked and unlocked_list.has(id) and not pending
+		var claimed := recorded and not pending
 		var claim_reason := ""
 		if pending and claim_reason_fn.is_valid():
 			claim_reason = String(claim_reason_fn.call(id))
@@ -93,7 +95,7 @@ static func _evaluate_rows(state: Dictionary, pending_ids: Array, claim_reason_f
 			progress,
 			goal,
 			reward,
-			reward_label(reward),
+			_reward_label(reward, names),
 			pending,
 			claimed,
 			claim_reason
@@ -112,12 +114,18 @@ static func reward_text(id: String) -> String:
 
 
 static func reward_label(reward: Dictionary) -> String:
+	return _reward_label(reward, {})
+
+
+static func _reward_label(reward: Dictionary, names: Dictionary) -> String:
 	var parts: Array[String] = []
 	for key in ["gold", "wood", "metals"]:
 		var amount := int(reward.get(key, 0))
 		if amount <= 0:
 			continue
-		parts.append("%s ×%d" % [_resource_name(key), amount])
+		if not names.has(key):
+			names[key] = _resource_name(key)
+		parts.append("%s ×%d" % [names[key], amount])
 	return "、".join(parts)
 
 
