@@ -105,6 +105,14 @@
       64
     ]
   },
+  "achievements/camp_30": {
+    "owner": "achievements/camp_30.png",
+    "image": "achievements/camp_30.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
   "achievements/camp_5": {
     "owner": "achievements/camp_5.png",
     "image": "achievements/camp_5.png",
