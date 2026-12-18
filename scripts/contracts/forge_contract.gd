@@ -15,6 +15,7 @@ const VALID_STATIONS := [
 
 ## Model actions accepted by GameModel.availability() / GameModel.execute() for Forge Workshop.
 const ACTION_SMELT := "forge_smelt"
+const ACTION_CANCEL_SMELT := "forge_cancel_smelt"
 const ACTION_CRAFT_INSCRIPTION := "forge_craft_inscription"
 const ACTION_UPGRADE_INSCRIPTION := "forge_upgrade_inscription"
 const ACTION_EQUIP_INSCRIPTION := "forge_equip_inscription"
@@ -26,6 +27,7 @@ const ACTION_APPLY_OIL := "forge_apply_oil"
 const ACTION_BREW_AND_APPLY_OIL := "forge_brew_and_apply_oil"
 const VALID_ACTIONS := [
 	ACTION_SMELT,
+	ACTION_CANCEL_SMELT,
 	ACTION_CRAFT_INSCRIPTION,
 	ACTION_UPGRADE_INSCRIPTION,
 	ACTION_EQUIP_INSCRIPTION,

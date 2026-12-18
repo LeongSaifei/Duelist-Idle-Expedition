@@ -194,31 +194,20 @@ func _advance_exchange(seconds: float) -> Dictionary:
 	var queue: Array = f.get("exchange_queue", [])
 	var output := {}
 	if queue.is_empty(): return output
-	var base := float(Rules.exchange_seconds(state.camp))
-	var work := float(f.get("exchange_progress", 0)) * _exchange_duration(queue[0], base) + seconds
-	while not queue.is_empty():
+	var work := float(f.get("exchange_progress", 0)) + seconds / Rules.exchange_seconds(state.camp)
+	while work >= 1.0 - 1e-9 and not queue.is_empty():
 		var pair: Array = queue[0]
 		var key := String(pair[1])
-		var duration := _exchange_duration(pair, base)
-		if work < duration - 1e-9:
-			break
 		var amount := int(Rules.book.materials.exchange[pair[0]][key][1])
 		if int(state.materials.get(key, 0)) + amount > Rules.BALANCE_CAP:
-			work = duration
+			work = 1.0
 			break
 		StockForExchange.add_material(state, key, amount)
 		output[key] = int(output.get(key, 0)) + amount
 		queue.pop_front()
-		work = maxf(0.0, work - duration)
-	f.exchange_progress = 0.0
-	if not queue.is_empty():
-		var next_duration := _exchange_duration(queue[0], base)
-		f.exchange_progress = clampf(work / next_duration, 0.0, 1.0)
+		work -= 1.0
+	f.exchange_progress = 0.0 if queue.is_empty() else maxf(0.0, work)
 	return output
-
-func _exchange_duration(pair: Array, base: float) -> float:
-	var amount := int(Rules.book.materials.exchange[pair[0]][pair[1]][1])
-	return maxf(1.0, base) * float(maxi(1, amount))
 
 func _effective_seconds(seconds: float, until: float) -> float:
 	var clock: Dictionary = state.five_class.clock

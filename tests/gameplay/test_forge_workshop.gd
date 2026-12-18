@@ -14,6 +14,7 @@ const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 func run(_tree: SceneTree, check: Callable) -> void:
 	_test_unlocks_and_smelt(check)
 	_test_bulk_smelt(check)
+	_test_smelt_timing_and_cancel(check)
 	_test_temper_payment(check)
 	_test_inscriptions_and_combat_mapping(check)
 	_test_doctrines_and_genzo_discount(check)
@@ -82,6 +83,9 @@ func _test_bulk_smelt(check: Callable) -> void:
 	var result := model.execute("forge_smelt", "wood@iron@%d" % count)
 	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
 	check.call(saved.get("forge", {}).has("smelt_job"), "forge bulk: persists active batch")
+	check.call(String(saved.get("forge", {}).get("smelt_job", {}).get("from", "")) == "wood"
+		and int(saved.get("forge", {}).get("smelt_job", {}).get("paid", 0)) == count,
+		"forge bulk: persisted smelt job keeps its prepaid refund fields")
 	preload("res://scripts/models/workshop/forge_operations.gd").advance_smelt(model, count * 12.0)
 	check.call(result.ok and int(model.state.wood) == 0 and int(model.state.gold) == 0
 		and model.material_amount("iron") == int(quote.output),
@@ -101,6 +105,57 @@ func _test_bulk_smelt(check: Callable) -> void:
 	model.tick(12)
 	check.call(last.ok and model.material_amount("iron") == CampResources.MAX_SAVED_BALANCE,
 		"forge bulk: exact remaining capacity can be filled")
+
+
+func _test_smelt_timing_and_cancel(check: Callable) -> void:
+	# 每个目标物品占用一份基准时长：Lv.0 铁→木一份产 2 木，应占用两倍时间。
+	var timed := Model.new()
+	timed.state.gold = 200
+	timed.state.wood = 0
+	timed.state.materials["iron"] = 3
+	var quote := ForgeWorkshop.smelt_quote(timed.state, "iron", "wood", 1)
+	check.call(int(quote.unit_in) == 1 and int(quote.unit_out) == 2, "forge timing: Lv.0 iron->wood yields 2 wood per batch")
+	var started := timed.execute("forge_smelt", "iron@wood@1")
+	timed.tick(12)
+	check.call(started and int(timed.state.wood) == 0 and timed.material_amount("iron") == 2,
+		"forge timing: a 2-output batch waits twice as long")
+	timed.tick(12)
+	check.call(int(timed.state.wood) == 2 and timed.snapshot().forge.smelt_job.is_empty(),
+		"forge timing: the 2-output batch delivers after two base batches")
+
+	# 终止未完成的转料：已交付的不动，剩余未完成份数按份退回原料与金币。
+	var cancelling := Model.new()
+	cancelling.state.gold = 500
+	cancelling.state.wood = 40
+	cancelling.state.materials["iron"] = 0
+	var single := ForgeWorkshop.smelt_quote(cancelling.state, "wood", "iron", 1)
+	var bulk := cancelling.execute("forge_smelt", "wood@iron@3")
+	cancelling.tick(12)
+	check.call(bulk and cancelling.material_amount("iron") == 1 and int(cancelling.snapshot().forge.smelt_job.left) == 2,
+		"forge cancel: one batch completes before cancelling")
+	var wood_before := int(cancelling.state.wood)
+	var gold_before := int(cancelling.state.gold)
+	var cancelled := cancelling.execute("forge_cancel_smelt", "")
+	check.call(cancelled.ok and cancelling.material_amount("iron") == 1,
+		"forge cancel: unfinished batches are cancelable without touching delivered output")
+	check.call(int(cancelling.state.wood) == wood_before + int(single.input) * 2
+		and int(cancelling.state.gold) == gold_before + int(single.gold) * 2,
+		"forge cancel: refunds remaining input and gold")
+	check.call(cancelling.snapshot().forge.smelt_job.is_empty() and not cancelling.availability("forge_cancel_smelt", "").ok,
+		"forge cancel: job clears and a second cancel is rejected")
+
+	var partial := Model.new()
+	partial.state.gold = 100
+	partial.state.wood = 12
+	var full := ForgeWorkshop.smelt_quote(partial.state, "wood", "iron", 3)
+	partial.execute("forge_smelt", "wood@iron@3")
+	partial.tick(5)
+	var partial_wood := int(partial.state.wood)
+	var partial_gold := int(partial.state.gold)
+	check.call(partial.execute("forge_cancel_smelt", "").ok
+		and int(partial.state.wood) == partial_wood + int(full.input)
+		and int(partial.state.gold) == partial_gold + int(full.gold),
+		"forge cancel: a partially refined batch refunds its whole prepaid quote")
 
 
 func _test_temper_payment(check: Callable) -> void:

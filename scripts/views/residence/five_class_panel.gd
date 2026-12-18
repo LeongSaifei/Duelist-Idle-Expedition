@@ -700,67 +700,22 @@ func _market(parent: Control) -> void:
 		if index > 0: _open_member(String(ids[index - 1])))
 
 
-var exchange_card: PanelContainer
 var exchange_label: Label
-var exchange_time: Label
-var exchange_left: Label
-var exchange_bar: ProgressBar
 var exchange_caption := ""
-var exchange_time_caption := ""
-var exchange_left_caption := ""
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(exchange_label) or not exchange_label.is_visible_in_tree(): return
 	var f: Dictionary = model.state.get("five_class", {})
 	var queue: Array = f.get("exchange_queue", [])
-	if queue.is_empty():
-		if is_instance_valid(exchange_card): exchange_card.hide()
-		return
+	if queue.is_empty(): return
 	var pair: Array = queue[0]
 	var rate: Array = catalog.materials.exchange[pair[0]][pair[1]]
-	var progress := clampf(float(f.get("exchange_progress", 0)), 0.0, 1.0)
-	var duration := int(state.get("exchange_seconds", 1)) * maxi(1, int(rate[1]))
-	var remaining := ceili((1.0 - progress) * duration)
+	var remaining := ceili((1.0 - float(f.get("exchange_progress", 0))) * int(state.get("exchange_seconds", 1)))
 	var trade := GameText.five_class("material.trade") % [CopyFormat.resource_item(pair[0], int(rate[0])), CopyFormat.resource_item(pair[1], int(rate[1]))]
-	var caption := GameText.five_class("material.queue") % trade
+	var caption := GameText.five_class("material.queue") % [trade, remaining, queue.size()] if remaining > 0 else GameText.five_class("material.blocked")
 	if caption != exchange_caption:
 		exchange_caption = caption
 		UI.set_copy(exchange_label, caption)
-	var timing := GameText.five_class("material.blocked") if remaining <= 0 else GameText.five_class("material.queue_time") % remaining
-	if timing != exchange_time_caption:
-		exchange_time_caption = timing
-		UI.set_copy(exchange_time, timing)
-	var left := GameText.five_class("material.queue_left") % queue.size()
-	if left != exchange_left_caption:
-		exchange_left_caption = left
-		UI.set_copy(exchange_left, left)
-	exchange_bar.value = progress
-
-func _exchange_queue_card(parent: Control) -> void:
-	exchange_caption = ""
-	exchange_time_caption = ""
-	exchange_left_caption = ""
-	exchange_card = Dossier.paper(parent, UI.PAPER_RAISED, 14, 10)
-	exchange_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var stack := VBoxContainer.new()
-	exchange_card.add_child(stack)
-	UI.set_spacing(stack, 6)
-	var line := HBoxContainer.new()
-	stack.add_child(line)
-	UI.set_spacing(line, 10)
-	exchange_label = Dossier.label(line, "", &"section", 15, UI.INK)
-	exchange_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	exchange_time = Dossier.label(line, "", &"section", 15, UI.MUTED)
-	exchange_bar = ProgressBar.new()
-	stack.add_child(exchange_bar)
-	exchange_bar.custom_minimum_size = Vector2(0, 8)
-	exchange_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	exchange_bar.show_percentage = false
-	exchange_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	exchange_bar.max_value = 1.0
-	exchange_bar.step = 0.001
-	exchange_left = Dossier.label(stack, "", &"heading", 17, UI.SEAL)
-	_process(0.0)
 
 func _camp() -> void:
 	var f:Dictionary=state.five_class
@@ -776,7 +731,9 @@ func _camp() -> void:
 			_act(targets,GameText.five_class("material.gather") % [Glossary.resource_name(key),roundi(int(catalog.materials.gather[state.band])*int(catalog.materials.yield_factor[key]) * (1.0 + perks.artisan / 100.0))],"five_gather",key)
 		_text(content,GameText.five_class("material.exchange_hint") % int(state.get("exchange_seconds", 1)))
 		if not f.get("exchange_queue", []).is_empty():
-			_exchange_queue_card(content)
+			exchange_caption = ""
+			exchange_label = _text(content, "")
+			_process(0.0)
 		var exchange := _row()
 		for key: String in catalog.materials.slots.values():
 			if key != f.gather:

@@ -3,10 +3,12 @@ extends RefCounted
 ## Domain ActionRegistry handlers for Forge Workshop actions (smelting, inscriptions, doctrines, oils).
 
 const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+const ForgeOperations = preload("res://scripts/models/workshop/forge_operations.gd")
 
 const DOMAIN := &"forge"
 const ACTIONS: Array[String] = [
 	"forge_smelt",
+	"forge_cancel_smelt",
 	"forge_craft_inscription",
 	"forge_upgrade_inscription",
 	"forge_equip_inscription",
@@ -48,6 +50,9 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 				cost = int(quote.input)
 				gold_cost = int(quote.gold)
 				reason = model._missing_workshop_resources(gold_cost, {id: cost})
+		"forge_cancel_smelt":
+			if not state.forge.has("smelt_job"):
+				code = &"forge.no_smelt_job"
 		"forge_craft_inscription":
 			var block := ForgeWorkshop.ensure_state(state)
 			var c_info := ForgeWorkshop.inscription_cost(state, id, 1)
@@ -177,6 +182,8 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 		"forge_smelt":
 			var batches := int(parts[2]) if parts.size() > 2 and String(parts[2]).is_valid_int() else 1
 			result.ok = model.forge_smelt(id, option, batches)
+		"forge_cancel_smelt":
+			result.ok = ForgeOperations.cancel_smelt(model)
 		"forge_craft_inscription":
 			result.ok = model.forge_craft_inscription(id)
 		"forge_upgrade_inscription":

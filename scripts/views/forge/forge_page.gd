@@ -205,6 +205,7 @@ func _build_ui() -> void:
 		_smelt_custom_quantity = quantity
 		_rebuild_folio())
 	smelt_table.smelt_triggered.connect(_trigger_primary_action)
+	smelt_table.cancel_requested.connect(_cancel_smelt_job)
 	smelt_table.doctrine_jump_requested.connect(func(): open_station("doctrines"))
 	smelt_table.gui_input.connect(_on_folio_gui_input)
 	closeup_host.add_child(smelt_table)
@@ -1019,6 +1020,12 @@ func _trigger_primary_action() -> void:
 		_primary_callback.call()
 
 
+func _cancel_smelt_job() -> void:
+	if (_forge.get("smelt_job", {}) as Dictionary).is_empty():
+		return
+	_emit_forge("forge_cancel_smelt", "", "", "")
+
+
 func _emit_forge(action: String, payload: String, fx_station: String, snd: String, stamp_glyph := "") -> void:
 	if not snd.is_empty():
 		sound_requested.emit(snd)
@@ -1063,12 +1070,14 @@ func _present_smelt_table() -> void:
 		reason = GameText.interface("trade.quantity_invalid")
 
 	var job: Dictionary = _forge.get("smelt_job", {})
-	var duration := int(_forge.get("batch_seconds", 12))
+	var base_seconds := maxi(1, int(_forge.get("batch_seconds", 12)))
+	var per_batch := base_seconds * maxi(1, int(ratio.get("unit_out", 1)))
 	if not job.is_empty():
 		can_smelt = false
-		reason = GameText.forge_ui("smelt.running") % [CopyFormat.resource_item(job.target, int(job.unit)), int(job.left), duration]
+		var job_seconds := base_seconds * maxi(1, int(job.get("unit", 1)))
+		reason = GameText.forge_ui("smelt.running") % [CopyFormat.resource_item(job.target, int(job.unit)), int(job.left), job_seconds]
 	elif can_smelt:
-		reason = GameText.forge_ui("smelt.duration") % [duration, duration * batches]
+		reason = GameText.forge_ui("smelt.duration") % [per_batch, per_batch * batches]
 	smelt_table.present_state({
 		"from_mat": _smelt_from,
 		"to_mat": _to_mat_safe(),
@@ -1086,6 +1095,8 @@ func _present_smelt_table() -> void:
 		"unit_out": int(ratio.output),
 		"materials": mats,
 		"reason": reason,
+		"batch_seconds": base_seconds,
+		"job": job,
 	})
 	inscription_costs = smelt_table.get_cost_row()
 	ledge_cost = smelt_table.get_output_label()

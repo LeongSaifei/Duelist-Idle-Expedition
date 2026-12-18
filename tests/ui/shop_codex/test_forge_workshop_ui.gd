@@ -123,6 +123,22 @@ func run(tree: SceneTree, check: Callable) -> void:
 	model.state.wood = 400
 	model.notify_changed()
 
+	# 熔炉右侧红管：转料进度与剩余份数、终止铁牌
+	check.call(model.execute("forge_smelt", "wood@iron@3").ok, "forge smelt pipe: arms a 3-batch smelt job for the pipe check")
+	model.notify_changed()
+	await tree.process_frame
+	forge.open_station("smelt")
+	await tree.process_frame
+	var cancel_plate := forge.smelt_table.find_child("SmeltCancelButton", true, false) as Button
+	check.call(forge.smelt_table.has_smelt_job() and forge.smelt_table._job_left == 3
+		and forge.smelt_table._job_target == "iron" and cancel_plate != null and cancel_plate.visible,
+		"forge smelt pipe: running job shows furnace pipe progress, remaining batches and cancel plate")
+	cancel_plate.pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	check.call(model.snapshot().forge.smelt_job.is_empty() and not forge.smelt_table.has_smelt_job() and not cancel_plate.visible,
+		"forge smelt pipe: pressing the cancel plate terminates the unfinished smelt job")
+
 	# Q/E 步进切工位与 Esc 收回折帖
 	var before_station: String = ui.pages.forge.active_station
 	ui.pages.forge.step_station(1)

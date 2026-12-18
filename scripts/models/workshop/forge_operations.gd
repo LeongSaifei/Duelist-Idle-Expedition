@@ -15,7 +15,16 @@ static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches :
 	var mats := {from_mat: int(quote.input)}
 	if not model._spend_workshop_resources(int(quote.gold), mats, GameText.forge_ui("forge_operations.smelt") % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):
 		return false
-	state.forge.smelt_job = {"target":to_mat, "left":batches, "unit":int(quote.unit_out), "progress":0.0}
+	state.forge.smelt_job = {
+		"target": to_mat,
+		"left": batches,
+		"unit": int(quote.unit_out),
+		"progress": 0.0,
+		"from": from_mat,
+		"cost_in": int(quote.input),
+		"cost_gold": int(quote.gold),
+		"paid": batches,
+	}
 	var block := ForgeWorkshop.ensure_state(state)
 	block.stats["smelts"] = int(block.stats.get("smelts", 0)) + 1
 	model._check_achievements()
@@ -28,7 +37,8 @@ static func advance_smelt(model: RefCounted, seconds: float) -> void:
 	var state: Dictionary = model.state
 	var job: Dictionary = state.forge.get("smelt_job", {})
 	if job.is_empty() or seconds <= 0: return
-	var work := float(job.progress) + seconds / ForgeWorkshop.batch_seconds(state)
+	var per_batch := float(ForgeWorkshop.smelt_batch_duration(state, int(job.unit)))
+	var work := float(job.progress) + seconds / per_batch
 	var ready := mini(int(job.left), floori(work + 1e-9))
 	var room := ForgeWorkshop.smelt_output_room(model.material_amount(job.target))
 	var done := mini(ready, floori(float(room) / int(job.unit)))
@@ -41,6 +51,36 @@ static func advance_smelt(model: RefCounted, seconds: float) -> void:
 	Rewards.grant(model, {"materials": {key: amount}}, "workshop",
 		{"note": GameText.forge_ui("forge_operations.smelt.note") % amount, "record_daily": false, "check_achievements": false})
 	model.notify_changed()
+
+
+## 终止未完成的转料：剩余份数尚未交付，按份退回已扣的原料与金币。
+static func cancel_smelt(model: RefCounted) -> bool:
+	var state: Dictionary = model.state
+	var job: Dictionary = state.forge.get("smelt_job", {})
+	if job.is_empty():
+		return false
+	var left := maxi(0, int(job.get("left", 0)))
+	var paid := maxi(1, int(job.get("paid", 0)))
+	var from_mat := String(job.get("from", ""))
+	var refund_in := int(floor(float(job.get("cost_in", 0)) * float(left) / float(paid)))
+	var refund_gold := int(floor(float(job.get("cost_gold", 0)) * float(left) / float(paid)))
+	state.forge.erase("smelt_job")
+	var refunded: Array[String] = []
+	if refund_in > 0 and not from_mat.is_empty():
+		refunded.append("%s ×%d" % [Data.material_name(from_mat), refund_in])
+	if refund_gold > 0:
+		refunded.append("%s ×%d" % [GameText.interface("achievements.resource_name"), refund_gold])
+	if not refunded.is_empty():
+		var bundle := {"materials": {from_mat: refund_in}}
+		if refund_gold > 0:
+			bundle["gold"] = refund_gold
+		Rewards.grant(model, bundle, "workshop",
+			{"note": GameText.forge_ui("forge_operations.cancel_smelt.note"), "record_daily": false, "check_achievements": false})
+		model.notify_message(GameText.forge_ui("forge_operations.cancel_smelt") % "、".join(refunded))
+	else:
+		model.notify_message(GameText.forge_ui("forge_operations.cancel_smelt_2"))
+	model.notify_changed()
+	return true
 
 
 static func craft_inscription(model: RefCounted, kind: String) -> bool:

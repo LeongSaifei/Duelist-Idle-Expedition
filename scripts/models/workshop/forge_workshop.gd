@@ -227,6 +227,11 @@ static func smelt_ratio(kind: String, level := 0) -> Dictionary:
 static func batch_seconds(state: Dictionary) -> int:
 	return maxi(2, 12 - 2 * doctrine_level(state, "smelting"))
 
+
+## 每个目标物品占用一份基准时长：一份产出两个目标物品时占用两倍时间。
+static func smelt_batch_duration(state: Dictionary, unit_out: int) -> int:
+	return batch_seconds(state) * maxi(1, unit_out)
+
 static func smelt_quote(state: Dictionary, from_mat: String, to_mat: String, batches := 1) -> Dictionary:
 	if not is_smelt_material(from_mat) or not is_smelt_material(to_mat) or from_mat == to_mat:
 		return {"ok": false}

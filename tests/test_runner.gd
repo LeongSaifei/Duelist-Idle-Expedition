@@ -2929,14 +2929,6 @@ func _test_exchange_queue() -> void:
 	m.state.camp = 10
 	m.apply_offline(int(m.state.last_seen) + 2)
 	check(m.state.materials.dust == 2 and m.state.five_class.exchange_queue.is_empty(), "queue: faster offline delivery")
-	var wide := ClassModel.new()
-	wide.state.camp = 10
-	wide.state.materials.dust = 1
-	check(wide.execute("five_exchange", "dust@iron").ok and wide.state.materials.dust == 0, "queue: multi-output pays before delivery")
-	wide.tick(3)
-	check(wide.state.materials.iron == 0 and wide.state.five_class.exchange_progress > 0.4, "queue: three target items wait three times as long")
-	wide.tick(3)
-	check(wide.state.materials.iron == 3 and wide.state.five_class.exchange_queue.is_empty(), "queue: three target items deliver after three times")
 
 
 func _test_talent_payment() -> void:

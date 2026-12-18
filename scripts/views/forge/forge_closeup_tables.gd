@@ -25,6 +25,7 @@ class SmeltTable extends ForgeCloseupBase:
 	signal batch_selected(index: int)
 	signal custom_quantity_changed(quantity: int)
 	signal smelt_triggered
+	signal cancel_requested
 	signal doctrine_jump_requested
 
 	var _from_mat := "wood"
@@ -39,6 +40,18 @@ class SmeltTable extends ForgeCloseupBase:
 	var _ratio_in := 3
 	var _ratio_out := 1
 	var _materials := {}
+
+	# 熔炉右侧红管：正在进行的转料进度（管身熔液填充 + 剩余份数 + 终止铁牌）
+	const PIPE_CORE := Rect2(656.0, 326.0, 100.0, 12.0)
+	const PIPE_CENTER_X := 706.0
+	var _job_running := false
+	var _job_target := ""
+	var _job_left := 0
+	var _job_unit := 1
+	var _job_progress := 0.0
+	var _job_anim := 0.0
+	var _batch_seconds := 12
+	var _cancel_btn: Button
 
 	var _baskets := {}
 	var _molds := {}
@@ -178,6 +191,21 @@ class SmeltTable extends ForgeCloseupBase:
 		_doc_link.pressed.connect(func(): doctrine_jump_requested.emit())
 		add_child(_doc_link)
 
+		# 炉壁红管下方的终止铁牌：仅转料进行中显现
+		_cancel_btn = Button.new()
+		_cancel_btn.name = "SmeltCancelButton"
+		_cancel_btn.position = Vector2(660, 362)
+		_cancel_btn.size = Vector2(92, 30)
+		prep_hit_button(_cancel_btn)
+		_cancel_btn.visible = false
+		_cancel_btn.draw.connect(_draw_cancel_plate)
+		_cancel_btn.pressed.connect(func():
+			sound_requested.emit("wood")
+			cancel_requested.emit())
+		_cancel_btn.mouse_entered.connect(func(): _cancel_btn.queue_redraw())
+		_cancel_btn.mouse_exited.connect(func(): _cancel_btn.queue_redraw())
+		add_child(_cancel_btn)
+
 		# Interactive Wooden Box Bellows + Pullable Handle (x=408..750, y=428..540)
 		_bellows_btn = Button.new()
 		_bellows_btn.name = "BellowsHandle"
@@ -279,6 +307,8 @@ class SmeltTable extends ForgeCloseupBase:
 		_ratio_in = maxi(1, int(data.get("unit_in", 3)))
 		_ratio_out = maxi(1, int(data.get("unit_out", 1)))
 		_materials = data.materials
+		_batch_seconds = maxi(1, int(data.get("batch_seconds", 12)))
+		_sync_job(data.get("job", {}))
 
 		UI.set_copy(_doc_link, GameText.forge_ui("forge_page.fill_smelt_bench.doc_link_text") % _smelt_level)
 		for b in _batch_buttons:
@@ -302,6 +332,34 @@ class SmeltTable extends ForgeCloseupBase:
 		_sync_focus_slip_visibility()
 		if _fx_layer != null:
 			_fx_layer.queue_redraw()
+
+	func has_smelt_job() -> bool:
+		return _job_running
+
+	func _sync_job(job: Dictionary) -> void:
+		var was_running := _job_running
+		_job_running = not job.is_empty()
+		if _job_running:
+			var next_target := String(job.get("target", ""))
+			var next_left := int(job.get("left", 0))
+			var next_progress := clampf(float(job.get("progress", 0.0)), 0.0, 1.0)
+			if not was_running or next_target != _job_target or next_left > _job_left or next_progress + 0.04 < _job_anim:
+				_job_anim = next_progress
+			else:
+				_job_anim = maxf(_job_anim, next_progress)
+			_job_target = next_target
+			_job_left = next_left
+			_job_unit = maxi(1, int(job.get("unit", 1)))
+			_job_progress = next_progress
+		else:
+			_job_target = ""
+			_job_left = 0
+			_job_unit = 1
+			_job_progress = 0.0
+			_job_anim = 0.0
+		if _cancel_btn != null:
+			_cancel_btn.visible = _job_running
+			_cancel_btn.queue_redraw()
 
 	func fire_smelt_fx() -> void:
 		_pour_t = 1.0 if motion_enabled else 0.0
@@ -406,6 +464,9 @@ class SmeltTable extends ForgeCloseupBase:
 			sound_requested.emit("locked_thud")
 
 	func _tick_table(dt: float) -> void:
+		if _job_running and motion_enabled:
+			var per_batch := float(maxi(1, _batch_seconds) * maxi(1, _job_unit))
+			_job_anim = minf(1.0, _job_anim + dt / per_batch)
 		var target_pull := 1.0 if _bellows_holding else (0.18 if _bellows_btn.is_hovered() and _can_smelt else 0.0)
 		var next_pull := lerpf(_bellows_pull, target_pull, minf(1.0, dt * (8.5 if _bellows_holding else 16.0)))
 		if absf(next_pull - _bellows_pull) > 0.002:
@@ -511,6 +572,51 @@ class SmeltTable extends ForgeCloseupBase:
 			var col := Color("24160c") if active else (Color("fff3cf") if hov else Color("e8d2a6"))
 			Typography.draw_text(btn, fc, Vector2(roundf((w - tsz.x) * 0.5), roundf(h * 0.5 + 3.5)), t, 11, col)
 
+	func _draw_pipe_progress(canvas: Control) -> void:
+		var prog := clampf(_job_anim if motion_enabled else _job_progress, 0.0, 1.0)
+		var fill_w := roundf(PIPE_CORE.size.x * prog)
+		if fill_w > 0.5:
+			var head := Vector2(PIPE_CORE.position.x + fill_w, PIPE_CORE.position.y + PIPE_CORE.size.y * 0.5)
+			ShopCraftChrome.draw_soft_glow(canvas, head, 22.0, Color(1.0, 0.66, 0.26, 0.42))
+			canvas.draw_rect(Rect2(PIPE_CORE.position.x, PIPE_CORE.position.y + 1.0, fill_w, 10.0), Color("ff8a2e"))
+			canvas.draw_rect(Rect2(PIPE_CORE.position.x, PIPE_CORE.position.y + 1.0, fill_w, 3.0), Color("ffdb8c", 0.92))
+			canvas.draw_rect(Rect2(PIPE_CORE.position.x, PIPE_CORE.position.y + 9.0, fill_w, 2.0), Color("b93c1a", 0.90))
+			if motion_enabled and fill_w > 8.0:
+				for i in 3:
+					var sx := fmod(_clock * 52.0 + float(i) * 31.0, fill_w)
+					var sy := PIPE_CORE.position.y + 2.0 + float((i * 3) % 5)
+					canvas.draw_rect(Rect2(PIPE_CORE.position.x + roundf(sx), sy, 4.0, 2.0), Color("fff7d8", 0.60))
+			canvas.draw_rect(Rect2(PIPE_CORE.position.x + fill_w - 2.0, PIPE_CORE.position.y, 2.0, PIPE_CORE.size.y), Color("fff3c2"))
+		var fc := Typography.CAPTION
+		if fc != null:
+			var label := GameText.forge_ui("smelt.pipe_left") % _job_left
+			var lsz := Typography.text_size(fc, label, 12)
+			var icon_tex: Texture2D = UIIcons.item_at(_job_target, 18)
+			var icon_w := 18.0 if icon_tex != null else 0.0
+			var gap := 4.0 if icon_tex != null else 0.0
+			var cx := PIPE_CENTER_X - (icon_w + gap + lsz.x) * 0.5
+			if icon_tex != null:
+				canvas.draw_texture_rect(icon_tex, Rect2(roundf(cx), 278.0, 18.0, 18.0), false)
+			var tx := roundf(cx + icon_w + gap)
+			Typography.draw_text(canvas, fc, Vector2(tx + 1.0, 294.5), label, 12, Color(0.06, 0.03, 0.02, 0.82))
+			Typography.draw_text(canvas, fc, Vector2(tx, 293.0), label, 12, Color("ffe4b0"))
+
+	func _draw_cancel_plate() -> void:
+		var w := _cancel_btn.size.x
+		var h := _cancel_btn.size.y
+		var hov := _cancel_btn.is_hovered()
+		_cancel_btn.draw_rect(Rect2(1.0, 3.0, w - 2.0, h - 4.0), Color(0.03, 0.02, 0.01, 0.55))
+		_cancel_btn.draw_rect(Rect2(1.0, 1.0, w - 2.0, h - 5.0), Color("4a1d15f2") if hov else Color("23140ef0"))
+		_cancel_btn.draw_rect(Rect2(2.0, 2.0, w - 4.0, 2.0), Color("d0654a", 0.92 if hov else 0.55))
+		_cancel_btn.draw_rect(Rect2(2.0, h - 6.0, w - 4.0, 1.5), Color("1a0f0b", 0.85))
+		if hov:
+			ShopCraftChrome.draw_soft_glow(_cancel_btn, Vector2(w * 0.5, h * 0.42), 40.0, Color(1.0, 0.42, 0.28, 0.30))
+		var fc := Typography.CAPTION
+		if fc != null:
+			var label := GameText.forge_ui("smelt.cancel")
+			var tsz := Typography.text_size(fc, label, 12)
+			Typography.draw_text(_cancel_btn, fc, Vector2(roundf((w - tsz.x) * 0.5), roundf(h * 0.5 + 2.0)), label, 12, Color("ffe3d0") if hov else Color("eab79c"))
+
 	func _draw_table_fx(canvas: Control) -> void:
 		if _pour_t > 0.01:
 			var flow_w := lerpf(0.0, 128.0, minf(1.0, (1.0 - _pour_t) * 3.5))
@@ -536,6 +642,8 @@ class SmeltTable extends ForgeCloseupBase:
 			canvas.draw_rect(Rect2(px, 602.0, pw, 24.0), Color(0.08, 0.13, 0.17, 0.90))
 			canvas.draw_rect(Rect2(px + 2.0, 602.0, pw - 4.0, 1.5), Color("7eb6d4", 0.42))
 			Typography.draw_text(canvas, fc, Vector2(roundf(920.0 - rsz.x * 0.5), 618.0), rt, 11, Color("d4eaf5", 0.94))
+		if _job_running:
+			_draw_pipe_progress(canvas)
 		if _drag_active and not _dragging_mat.is_empty():
 			if Rect2(430, 170, 260, 250).has_point(_drag_pos):
 				ShopCraftChrome.draw_soft_glow(canvas, Vector2(560, 300), 110.0, Color(1.0, 0.65, 0.24, 0.34))

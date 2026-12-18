@@ -24,7 +24,17 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 			if not Format.whole(j.get("unit"), 1, 5) or not Format.whole(j.get("left"), 1, 1000000000000): return false
 			var work: Variant = j.get("progress")
 			if not (work is float or work is int) or not is_finite(work) or work < 0 or work > 1: return false
-			forge_data.smelt_job = {"target":j.target,"unit":int(j.unit),"left":int(j.left),"progress":float(work)}
+			var job_data := {"target":j.target,"unit":int(j.unit),"left":int(j.left),"progress":float(work)}
+			var has_cost: bool = j.has("from") or j.has("cost_in") or j.has("cost_gold") or j.has("paid")
+			if has_cost:
+				if not j.get("from") is String or not ForgeWorkshop.is_smelt_material(String(j.get("from", ""))) or String(j.get("from", "")) == String(j.target): return false
+				if not Format.whole(j.get("cost_in"), 0, 1000000000000) or not Format.whole(j.get("cost_gold"), 0, 1000000000000): return false
+				if not Format.whole(j.get("paid"), 1, 1000000000000) or int(j.paid) < int(j.left): return false
+				job_data["from"] = String(j.from)
+				job_data["cost_in"] = int(j.cost_in)
+				job_data["cost_gold"] = int(j.cost_gold)
+				job_data["paid"] = int(j.paid)
+			forge_data.smelt_job = job_data
 		result["forge"] = forge_data
 	else:
 		result["forge"] = ForgeWorkshop.default_state()
