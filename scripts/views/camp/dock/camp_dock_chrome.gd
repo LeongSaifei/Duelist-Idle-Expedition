@@ -578,8 +578,7 @@ static func style_chrome(host: Control) -> void:
 	if host.nav.has("bag"):
 		chrome_btns.append(host.nav.bag)
 	for button in chrome_btns:
-		var px := 14 if button == host.nav.expedition else 12
-		UI.apply_sky_ink(button, Color("f4ead6"), px, 0.38, 0.78)
+		UI.apply_sky_ink(button, Color("f4ead6"), 12, 0.38, 0.78)
 		button.add_theme_color_override("font_focus_color", Color("fff9ec"))
 		button.add_theme_color_override("font_hover_color", Color("fff9ec"))
 		button.add_theme_color_override("font_pressed_color", Color("ffe7b5"))
@@ -587,7 +586,7 @@ static func style_chrome(host: Control) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.expand_icon = true
-		button.add_theme_constant_override("h_separation", UI.Typography.inline_gap(px))
+		button.add_theme_constant_override("h_separation", UI.Typography.inline_gap(12))
 		button.add_theme_constant_override("icon_max_width", 14)
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		UI.set_icon_surface(button, &"dark")

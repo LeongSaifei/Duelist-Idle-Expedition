@@ -378,10 +378,7 @@ static func _draw_sky_chrome(host: Control) -> void:
 		var selected := button.button_pressed
 		var hovered := button.is_hovered() or (button.has_focus() and kb_focus)
 		var seg_rect := button.get_rect().grow_individual(-2, 0, -2, 0)
-		if i == exp_idx:
-			var ink := Color("963e29", 0.96) if selected or hovered else Color("6d3427", 0.88)
-			target.draw_style_box(host._make_sky_slip_box(ink, Color("ffdb96", 0.32), 5), seg_rect)
-		elif selected or hovered:
+		if selected or hovered:
 			var bg := Color(0.07, 0.065, 0.06, 0.40 if selected else 0.34)
 			target.draw_style_box(host._make_sky_slip_box(bg, Color(1.0, 0.96, 0.88, 0.22), 4), seg_rect)
 		if has_bag_tab and i == 0 and host._bag_unseen:
