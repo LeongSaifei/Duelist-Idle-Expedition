@@ -147,6 +147,11 @@ func attach_view(value: Control, load_preferences := true) -> void:
 		view.show_message(pollution_notice)
 		pollution_notice = ""
 
+func restore_login() -> void:
+	if FileAccess.file_exists(OnlineSession.LoginStore.PATH):
+		_online_command("auto_login", {})
+
+
 func _online_command(action: String, args: Dictionary) -> void:
 	if action == "finish_welcome":
 		if not awaiting_account or not is_instance_valid(online) or not online.signed_in():
@@ -163,6 +168,7 @@ func _online_command(action: String, args: Dictionary) -> void:
 	if not is_instance_valid(online):
 		online = OnlineSession.new()
 		online.host = weakref(self)
+		online.workers = services.workers if services != null else null
 		view.add_child(online)
 		online.presented.connect(view.online_updated.emit)
 		online.frame_updated.connect(view.race_frame.emit)

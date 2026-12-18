@@ -50,6 +50,7 @@ func _run() -> void:
 	_test_input_actions_and_router()
 	_test_page_registry_and_event_bus()
 	_test_session_switch()
+	await _test_remembered_login()
 	_test_controller_environment_bus()
 	_test_presentation_cache_lifetime()
 	_test_action_registry_and_model_compat()
@@ -411,6 +412,91 @@ class SessionView extends Framework.StubView:
 	func reset_session() -> void:
 		page = "expedition"
 		resets += 1
+
+
+class LoginFixture extends "res://scripts/controllers/online_session.gd":
+	func _cloud_allowed() -> bool:
+		return true
+
+	func _send(action: String, _body: Dictionary) -> void:
+		_pending = action
+
+	func reply(code: int, body: Dictionary) -> void:
+		_completed(HTTPRequest.RESULT_SUCCESS, code, PackedStringArray(), JSON.stringify(body).to_utf8_buffer())
+
+
+class MemoryLogin extends "res://scripts/services/login_store.gd":
+	var value := {}
+
+	func _write(_id: int, username: String, token: String) -> bool:
+		value = {"user": username, "token": token}
+		return true
+
+	func read() -> Dictionary:
+		return value.duplicate()
+
+	func exists() -> bool:
+		return not value.is_empty()
+
+	func forget() -> String:
+		value.clear()
+		return ""
+
+
+func _test_remembered_login() -> void:
+	var session := LoginFixture.new()
+	var vault := MemoryLogin.new()
+	var workers := WorkerService.new()
+	session.workers = workers
+	session._store = vault
+	root.add_child(session)
+	var events := []
+	session.presented.connect(func(data: Dictionary): events.append(data))
+	session.command("account_open", {})
+	var sample := {"username": "player@example.org", "password": "sample-only", "remember": true}
+	session.command("login", sample)
+	session.reply(200, {"access_token": "sample-session", "user": {"username": "P-100"}})
+	session.reply(200, {"revision": 3, "stamp": 11, "room": {}})
+	workers.wait(session._write_task)
+	check(vault.value == {"user": "P-100", "token": "sample-session"}, "remember the public name and session only")
+	session.shutdown()
+	check(vault.exists() and not session.signed_in(), "closing the game drops the in-memory session only")
+	session.command("auto_login", {})
+	await _wait_for_login_read(session)
+	check(session._pending == "info" and not session.signed_in() and session._catalog.is_empty(), "validate the saved session without starting a race")
+	session.reply(503, {"detail": "busy"})
+	check(vault.exists() and not session.signed_in(), "temporary connection failure preserves the session for retry")
+	session.command("info", {})
+	session.reply(200, {"revision": 4, "stamp": 12, "away": true, "room": {}})
+	check(session.signed_in() and session._username == "P-100" and not session._linked and not session._dirty, "automatic login never overwrites a newer cloud save")
+	check("sample-session" not in str(events) and "sample-only" not in str(events), "account updates contain no credentials")
+	session.command("logout", {})
+	check(not vault.exists() and not session.signed_in(), "sign out forgets the account before the server replies")
+	session.reply(503, {})
+	vault.value = {"user": "P-100", "token": "expired"}
+	session.command("auto_login", {})
+	await _wait_for_login_read(session)
+	session.reply(401, {"detail": "auth"})
+	check(not vault.exists() and session._token.is_empty() and session._username.is_empty(), "expired sessions are removed")
+	sample.remember = false
+	session.command("register", sample)
+	session.reply(200, {"access_token": "session-only", "user": {"username": "P-101"}})
+	session.reply(200, {"revision": 0, "stamp": 13, "room": {}})
+	check(session.signed_in() and not vault.exists(), "remember opt-out leaves no saved session")
+	session.shutdown()
+	vault.value = {"user": "P-101", "token": "stale"}
+	session.command("auto_login", {})
+	session.command("logout", {})
+	workers.dispose()
+	await process_frame
+	check(not vault.exists() and session._pending.is_empty() and session._token.is_empty(), "a late read cannot undo logout")
+	session.free()
+
+
+func _wait_for_login_read(session: LoginFixture) -> void:
+	var timeout := Time.get_ticks_msec() + 3000
+	while session._reading and Time.get_ticks_msec() < timeout:
+		await process_frame
 
 
 func _test_session_switch() -> void:

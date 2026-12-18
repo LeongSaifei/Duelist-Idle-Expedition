@@ -8,6 +8,7 @@ const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 var welcome := false
 var identifier: LineEdit
 var _password: LineEdit
+var _remember: CheckBox
 var _hint: Label
 var _notice: Label
 var _actions: HBoxContainer
@@ -25,7 +26,7 @@ var _revision := -1
 var confirmed := false
 
 func _ready() -> void:
-	UI.set_spacing(self, 10)
+	UI.set_spacing(self, 6 if welcome else 10)
 	if not welcome:
 		var title := _label(Color("432d21"))
 		UI.Typography.apply(title, &"heading", 21)
@@ -45,6 +46,12 @@ func _ready() -> void:
 	_password.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
 	identifier.text_submitted.connect(func(_value: String): _password.grab_focus())
 	_password.text_submitted.connect(func(_value: String): _submit("login"))
+	_remember = CheckBox.new()
+	_remember.name = "RememberLogin"
+	_remember.button_pressed = true
+	_remember.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	UI.set_copy(_remember, _t("remember"))
+	add_child(_remember)
 	_actions = HBoxContainer.new()
 	UI.set_spacing(_actions, 10)
 	add_child(_actions)
@@ -121,7 +128,7 @@ func _submit(key: String) -> void:
 	var secret := _password.text
 	_password.clear()
 	UI.set_copy(_notice, "")
-	action.emit(key, {"username": user, "password": secret})
+	action.emit(key, {"username": user, "password": secret, "remember": _remember.button_pressed})
 
 func _continue() -> void:
 	if _revision < 0:
@@ -133,37 +140,50 @@ func set_busy(busy: bool) -> void:
 	_login.disabled = busy
 	_register.disabled = busy
 	_resume.disabled = busy
+	_remember.disabled = busy
 	identifier.editable = not busy
 	_password.editable = not busy
 
 func _present_user(data: Dictionary) -> void:
 	_user = data.user
 	_revision = int(data.revision)
-	var logged := not _user.is_empty()
-	identifier.visible = not logged
-	_password.visible = not logged
-	_register.visible = not logged
-	_login.visible = not logged
-	if logged:
+	var entering: bool = _user.is_empty() and not data.get("restoring", false) and str(data.get("cached_user", "")).is_empty()
+	identifier.visible = entering
+	_password.visible = entering
+	_remember.visible = entering
+	_register.visible = entering
+	_login.visible = entering
+	if not entering:
 		identifier.clear()
 		_password.clear()
-	set_busy(data.message == "busy_wait")
-	UI.set_copy(_notice, _t(data.message) if not data.message.is_empty() else "")
+	set_busy(data.message == "busy_wait" or data.get("restoring", false))
+	UI.set_copy(_notice, _t(data.message) if not data.message.is_empty() and not data.get("restoring", false) else "")
 
 func present_account(data: Dictionary) -> void:
 	if welcome or not is_visible_in_tree() or data.has("catalog"):
 		return
 	_present_user(data)
 	var logged := not _user.is_empty()
-	UI.set_copy(_hint, _t("identity") % _user if logged else _t("session"))
+	var cached := str(data.get("cached_user", ""))
+	var restoring := bool(data.get("restoring", false))
+	if restoring:
+		UI.set_copy(_hint, _t("auto_login"))
+	elif not cached.is_empty():
+		UI.set_copy(_hint, _t("resume_login") % cached)
+	elif logged:
+		UI.set_copy(_hint, _t("remembered" if data.get("remembered", false) else "identity") % _user)
+	else:
+		UI.set_copy(_hint, _t("session"))
 	_detail.visible = logged
 	_sync_hint.visible = logged and data.cloud and _revision >= 0
-	_logout.visible = logged
-	_refresh.visible = logged and data.cloud
+	_logout.visible = logged or restoring or not cached.is_empty()
+	_refresh.visible = not restoring and (logged or not cached.is_empty()) and data.cloud
 	_upload.visible = _sync_hint.visible
 	_download.visible = _sync_hint.visible and _revision > 0
 	for control: Button in [_download, _upload, _refresh, _logout]:
 		control.disabled = _login.disabled
+	if restoring:
+		_logout.disabled = false
 	if not logged:
 		return
 	if not _sync_hint.visible:

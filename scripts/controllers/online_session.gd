@@ -3,6 +3,7 @@ extends Node
 const Race = preload("res://scripts/models/expedition/race.gd")
 const Store = preload("res://scripts/services/save_store.gd")
 const Journey = preload("res://scripts/models/expedition/journey.gd")
+const LoginStore = preload("res://scripts/services/login_store.gd")
 const BASE := "https://62.234.96.76/api/"
 const AUTH := ["register", "login", "logout"]
 const FINAL := ["done", "closed", "error"]
@@ -11,6 +12,14 @@ signal presented(data: Dictionary)
 signal frame_updated(snapshot: Dictionary)
 
 var host: WeakRef
+var workers: WorkerService
+var _store := LoginStore.new()
+var _reading := false
+var _cached_name := ""
+var _remember := false
+var _owns_login := false
+var _write_task := -1
+var _session_id := 0
 var _http := HTTPRequest.new()
 var _token := ""
 var _username := ""
@@ -56,11 +65,18 @@ func _exit_tree() -> void:
 func shutdown() -> void:
 	_http.cancel_request()
 	_pending = ""
+	if workers != null and _write_task >= 0:
+		workers.wait(_write_task)
+		_write_task = -1
 	_clear_user()
 	set_process(false)
 
 func _clear_user() -> void:
 	detach_progress()
+	_session_id += 1
+	_reading = false
+	_cached_name = ""
+	_remember = false
 	_fresh_account = false
 	_away = false
 	_stop()
@@ -71,6 +87,68 @@ func _clear_user() -> void:
 	_room = {}
 	_plan = {}
 	_queued = {}
+
+func _restore_login() -> void:
+	if workers == null or _reading or _welcome or not _cloud_allowed() or not _token.is_empty() \
+			or not _pending.is_empty() or not _store.exists():
+		return
+	_reading = true
+	_owns_login = true
+	if workers.submit(_store.read, _login_read.bind(_session_id), "restore game login") < 0:
+		_reading = false
+	_publish()
+
+func _login_read(result: Dictionary, session: int) -> void:
+	if session != _session_id or not _reading or not is_inside_tree():
+		result.clear()
+		return
+	_reading = false
+	if not _cloud_allowed() or result.is_empty():
+		result.clear()
+		_feedback("login_unavailable")
+		return
+	_cached_name = result.user
+	_token = result.token
+	result.clear()
+	# Only a successful server check may expose an active player or enable the race lobby.
+	_send("info", {})
+	_publish()
+
+func _forget_login() -> void:
+	_session_id += 1
+	_reading = false
+	if not _owns_login:
+		return
+	_owns_login = false
+	var handle := _store.forget()
+	if workers != null and not handle.is_empty():
+		workers.submit(LoginStore.erase_key.bind(handle), Callable(), "remove game login")
+
+func _save_login() -> void:
+	if not _cloud_allowed():
+		return
+	_owns_login = true
+	_forget_login()
+	if not _remember:
+		return
+	_owns_login = true
+	if workers != null:
+		_write_task = workers.submit(_store.write_task(_username, _token), _login_saved.bind(_session_id), "remember game login")
+	if _write_task < 0:
+		_login_saved(false, _session_id)
+
+func _login_saved(saved: bool, session: int) -> void:
+	if session != _session_id or not is_inside_tree():
+		return
+	_write_task = -1
+	if not saved:
+		var client: RefCounted = host.get_ref() if host != null else null
+		if client != null and is_instance_valid(client.view):
+			client.view.show_message(GameText.battle_ui("race.remember_failed"))
+		if _pending.is_empty():
+			_feedback("remember_failed")
+	elif _account_open:
+		_publish()
 
 func _sync_clock() -> void:
 	set_process(_visible and not _welcome and (_battle != null or _room.get("phase", "done") not in FINAL))
@@ -106,13 +184,17 @@ func command(action: String, args: Dictionary) -> void:
 	if _leaving:
 		return
 	match action:
+		"auto_login":
+			_restore_login()
+			return
 		"welcome":
 			_welcome = true
 			return
 		"account_open":
 			_account_open = true
 			_visible = false
-			_message = ""
+			if _message not in ["auth", "login_unavailable", "remember_failed"]:
+				_message = ""
 			_publish()
 			if not _token.is_empty() and _pending.is_empty():
 				_send("info", {})
@@ -124,10 +206,24 @@ func command(action: String, args: Dictionary) -> void:
 			if _welcome and _revision > 0:
 				_confirm("download", str(args.user), int(args.revision))
 			return
+		"logout":
+			if _pending in ["register", "login", "download", "logout"]:
+				return
+			_forget_login()
+			_http.cancel_request()
+			_pending = ""
+			_silent = false
+			var authenticated := not _token.is_empty()
+			if authenticated:
+				_send("logout", {})
+			_clear_user()
+			_feedback("busy_wait" if _pending == "logout" else "signed_out")
+			return
 		"open":
 			_account_open = false
 			_visible = true
-			_message = ""
+			if _message != "auth":
+				_message = ""
 			if _catalog.is_empty():
 				_catalog = Race.catalog()
 			_publish()
@@ -148,6 +244,8 @@ func command(action: String, args: Dictionary) -> void:
 		"move", "swap":
 			_edit(action, args)
 			return
+	if _reading or (not _cached_name.is_empty() and action != "info"):
+		return
 	if not _pending.is_empty():
 		if (_pending in ["status", "info"] or _silent) and _queued.is_empty():
 			_queued = {"action": action, "args": args.duplicate(true), "code": _room.get("code", "")}
@@ -158,13 +256,14 @@ func command(action: String, args: Dictionary) -> void:
 		"register", "login":
 			if not _token.is_empty():
 				return
+			_remember = bool(args.get("remember", false))
 			var identifier := String(args.username).strip_edges()
 			body = {"password": args.password}
 			if action == "register" or identifier.contains("@"):
 				body.email = identifier
 			else:
 				body.username = identifier
-		"logout", "info":
+		"info":
 			body = {}
 		"create":
 			body.stage = int(args.stage)
@@ -287,6 +386,8 @@ func _send(action: String, body: Dictionary) -> void:
 			_finish_exit(false)
 	elif action not in ["status", "info"] and not _silent:
 		_feedback("busy_wait")
+	elif action == "info" and not _cached_name.is_empty():
+		_feedback("")
 
 func _completed(result: int, code: int, _headers: PackedStringArray, bytes: PackedByteArray) -> void:
 	var action := _pending
@@ -310,6 +411,8 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		var reason := str(data.get("detail", "network"))
 		if code == 401:
 			reason = "credentials" if action in AUTH else "auth"
+			if action not in AUTH:
+				_forget_login()
 			_clear_user()
 		elif code == 429:
 			reason = "busy"
@@ -335,10 +438,17 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		_fresh_account = action == "register"
 		_token = data.access_token
 		_username = data.user.username
+		_save_login()
 		_message = ""
 		_send("info", {})
 		_publish()
 		return
+	if action == "info" and not _cached_name.is_empty():
+		if not data.has("revision") or not data.has("stamp"):
+			_feedback("network")
+			return
+		_username = _cached_name
+		_cached_name = ""
 	if action == "download":
 		if not _cloud_allowed() or int(data.get("source_revision", data.revision)) != _revision:
 			_feedback("conflict")
@@ -459,7 +569,12 @@ func _publish() -> void:
 		return
 	var data := {"user": _username, "revision": _revision, "stamp": _stamp, "message": _message,
 		"linked": _linked, "away": _away, "cloud": _cloud_allowed()}
+	data.restoring = _reading or (not _cached_name.is_empty() and _pending == "info")
+	if data.restoring:
+		data.message = "auto_login"
 	if _welcome or _account_open:
+		data.cached_user = _cached_name
+		data.remembered = _owns_login and not _username.is_empty() and _store.exists() and _write_task < 0
 		presented.emit(data)
 		return
 	data.merge({"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch})

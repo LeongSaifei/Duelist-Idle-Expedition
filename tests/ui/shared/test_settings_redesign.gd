@@ -107,12 +107,17 @@ func check_camp_time(game: Control, prefs: Array) -> void:
 func check_welcome(game: Control) -> void:
  var intents: Array[String]=[]
  var mounted: bool=game.pages.has("pvp")
- var record:=func(k: String,_args: Dictionary):intents.append(k)
+ var remember: Array[bool]=[]
+ var record:=func(k: String,args: Dictionary):
+  intents.append(k)
+  if k in ["login","register"]:
+   remember.append(args.remember)
  game.online_requested.connect(record)
  GameModalController.show_welcome(game)
  await frame()
  var form=game.modal.find_child("WelcomeAccount",true,false)
  check(game.modal.visible and form!=null and form._password.secret,"first launch shows a masked account form")
+ check(form._remember.is_visible_in_tree() and form._remember.button_pressed,"automatic login defaults on and can be turned off")
  check(form.size.y<=game.refs.modal_scroll.size.y and form.size.x<=game.refs.modal_scroll.size.x,"the welcome form fits inside the dialog")
  check(game.pages.has("pvp")==mounted and (not mounted or game.pages.pvp.race==null),"the welcome form does not create the race lobby")
  form.identifier.text="legacy_name"
@@ -121,10 +126,12 @@ func check_welcome(game: Control) -> void:
  check(intents==["welcome"] and not form._notice.text.is_empty(),"registration needs an email")
  form._login.pressed.emit()
  check(intents.back()=="login" and form._password.text.is_empty(),"old usernames can still log in")
+ form._remember.button_pressed=false
  form.identifier.text="player+game@example.org"
  form._password.text="test-password"
  form._register.pressed.emit()
  check(intents.back()=="register" and form._password.text.is_empty(),"email registration clears the password")
+ check(remember==[true,false],"login and registration honor the remember option")
  game.online_updated.emit({"user":"P-12345678","revision":1,"stamp":1234,"message":""})
  check(form._resume.visible and game.modal.visible and intents.back()=="register","cloud download requires an explicit choice")
  game._close_modal()
@@ -176,10 +183,14 @@ func run() -> void:
  var account=settings.account
  check(game.active_page=="settings" and account.is_visible_in_tree() and account._password.secret,"account belongs to settings")
  check(not game.pages.has("pvp") or game.pages.pvp.race==null,"opening settings does not construct the race panel")
+ game.online_updated.emit({"user":"","revision":-1,"stamp":0,"message":"auto_login","cloud":true,"restoring":true})
+ check(account._logout.visible and not account._logout.disabled and not account._login.visible and not account._upload.visible,"pending auto-login can be cancelled without exposing sync controls")
+ game.online_updated.emit({"user":"","cached_user":"P-12345678","revision":-1,"stamp":0,"message":"network","cloud":true})
+ check(account._logout.visible and account._refresh.visible and not account._download.visible,"offline login can be retried or forgotten")
  game.online_updated.emit({"user":"P-12345678","revision":2,"stamp":1234,"message":"","cloud":true,"linked":true,"away":false})
  check(account._download.is_visible_in_tree() and account._upload.visible and account._logout.visible and not account.identifier.visible,"cloud and logout controls are available here after login")
  game.online_updated.emit({"user":"","revision":-1,"stamp":0,"message":"signed_out","cloud":true,"linked":false,"away":false})
- check(account._login.visible and not account._upload.visible and not account._download.visible,"logout restores the login form")
+ check(account._login.visible and account._remember.visible and not account._upload.visible and not account._download.visible,"logout restores the login form")
  account._password.text="test-password"
  settings.select_section(0,true)
  check(account._password.text.is_empty(),"leaving the account page clears the password")
