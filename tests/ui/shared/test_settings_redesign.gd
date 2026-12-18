@@ -639,17 +639,43 @@ func check_race_flow(game: Control, account: Control) -> void:
  session.receive(room)
  check(lobby._buttons.armor1.disabled and lobby._commit==null,"locking prevents further edits")
  room.phase="done"
+ room.round=1
+ room.present=[true,true]
  room.locked[1]=true
  room.plans=[plan,plan]
  room.winner=0
  room.scores=[{"ticks":120,"clear":true,"splits":[120]},{"ticks":240,"clear":true,"splits":[240]}]
  session.receive(room)
- check(lobby._phase=="watch","both locks open race playback on the same page")
+ check(lobby._phase=="watch" and session._live_watch,"both locks open mandatory live race playback on the same page")
+ var stop_btn := lobby.find_child("StopReplay",true,false) as Button
+ check(stop_btn!=null and not stop_btn.visible,"live battle hides the skip-to-results button")
+ session.command("stop",{})
+ check(lobby._phase=="watch" and session._live_watch,"stop command cannot skip live battle to results")
  game.refs.home.pressed.emit()
  await frame()
- check(lobby._phase=="done" and game.active_page=="pvp" and lobby.find_child("Replay1",true,false)!=null,"back from playback returns to both times")
+ check(not game.management_window.visible and session._live_watch,"back during live battle folds window without skipping results")
+ game._navigate("pvp")
+ await frame()
+ check(lobby._phase=="watch" and session._live_watch,"reopening dojo resumes live battle until completion")
+ session._watched_match=session._match_key(room)
+ session._stop()
+ session._publish()
+ check(lobby._phase=="done" and game.active_page=="pvp" and lobby.find_child("Replay1",true,false)!=null,"finishing live battle reveals both times")
+ lobby.find_child("Replay1",true,false).pressed.emit()
+ check(lobby._phase=="watch" and not session._live_watch and lobby.find_child("StopReplay",true,false).visible,"post-match replay allows returning to results")
+ game.refs.home.pressed.emit()
+ await frame()
+ check(lobby._phase=="done" and game.active_page=="pvp","back from post-match replay returns to results")
+ var sent_before := session.sent.size()
  lobby.find_child("Return",true,false).pressed.emit()
- check(session.sent.back()[0]=="leave","completed room returns to lobby explicitly")
+ check(lobby._phase=="room_lobby" and session.sent.size()==sent_before,"returning to lobby after a match keeps the room alive")
+ lobby.find_child("Stage20",true,false).pressed.emit()
+ lobby.find_child("RematchPlan",true,false).pressed.emit()
+ check(session.sent.back()==["rematch",{"code":"AB23CD","mode":"plan","stage":20}],"rematch plan sends selected map without recreating room")
+ lobby.find_child("RematchBan",true,false).pressed.emit()
+ check(session.sent.back()==["rematch",{"code":"AB23CD","mode":"ban","stage":20}],"rematch ban starts a new ban round on selected map")
+ lobby.find_child("LeaveRoom",true,false).pressed.emit()
+ check(session.sent.back()[0]=="leave","leave room explicitly exits the room")
  session.receive({})
  game.refs.home.pressed.emit()
  check(not game.management_window.visible,"single back from lobby closes the window")

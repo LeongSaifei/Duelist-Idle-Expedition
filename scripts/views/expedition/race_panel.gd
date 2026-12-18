@@ -73,9 +73,14 @@ func owns_board_input(point: Vector2) -> bool:
 
 func handle_back() -> bool:
 	if _phase == "watch":
+		if bool(_data.get("live_watch", false)):
+			return false
 		_emit("stop")
 		return true
-	if _phase in ["done", "closed", "error"]:
+	if _phase == "done":
+		_emit("room_lobby")
+		return true
+	if _phase in ["closed", "error"]:
 		_emit("leave")
 		return true
 	# Closing an active room keeps its seat and unsubmitted arrangement.
@@ -166,8 +171,10 @@ func present(data: Dictionary) -> void:
 	_phase = str(_room.get("phase", "login" if data.user.is_empty() else "lobby"))
 	if data.get("restoring", false):
 		_phase = "restoring"
-	if int(data.watch) >= 0:
+	elif int(data.watch) >= 0:
 		_phase = "watch"
+	elif _phase == "done" and bool(data.get("room_lobby", false)):
+		_phase = "room_lobby"
 	var heading := _t("title")
 	if not _room.is_empty():
 		var parts := [_t("number") % _room.code, _cat.maps[str(int(_room.stage))]]
@@ -186,29 +193,49 @@ func present(data: Dictionary) -> void:
 		UI.set_ink(_steps[i], RED if i == current else (GREEN if i < current else MUTED))
 		UI.Typography.apply(_steps[i], &"heading" if i == current else &"body", 17 if i == current else 15)
 	_notice(_t(data.message) if not data.message.is_empty() and _phase != "restoring" else "")
-	_refresh.visible = data.message in ["network", "missing", "already", "busy", "invalid", "turn"]
-	var screen := str([_phase, data.user, _room.get("code", ""), _room.get("bans", []),
-		_room.has("mine"), data.watch])
+	_refresh.visible = data.message in ["network", "missing", "already", "busy", "invalid", "turn", "closed"]
+	var live_watch := bool(data.get("live_watch", false))
+	var screen := str([_phase, data.user, _room.get("code", ""), _room.get("round", 1),
+		_room.get("bans", []), _room.has("mine"), data.watch, live_watch, _room.get("present", [])])
 	if _screen != screen:
 		_screen = screen
 		_rebuild()
 	if _phase == "plan":
 		_update_plan()
-	elif _phase == "watch":
-		UI.set_copy(_stop_replay, _t("scoreboard" if _room.phase == "done" else "skip"))
-	UI.set_copy(_steps[3], _t(_phase if _phase in ["running", "watch", "done"] else "finish"))
+	elif _phase == "watch" and is_instance_valid(_stop_replay):
+		_stop_replay.visible = not live_watch
+		UI.set_copy(_stop_replay, _t("scoreboard"))
+	var step3 := "fighting" if _phase == "watch" and live_watch else (_phase if _phase in ["running", "watch", "done"] else "finish")
+	UI.set_copy(_steps[3], _t(step3))
 	var busy := not str(data.get("pending", "")).is_empty()
-	for key in ["Create", "Join", "CancelRoom", "Leave", "Return"]:
+	var opponent_here := _opponent_present()
+	for key in ["Create", "Join", "CancelRoom", "Leave", "Return", "LeaveRoom", "ViewLast"]:
 		var btn := _body.find_child(key, true, false) as Button
 		if btn != null:
 			btn.disabled = busy
-	if _phase == "lobby":
-		_invite.editable = not busy
+	for key in ["RematchPlan", "RematchBan"]:
+		var btn := _body.find_child(key, true, false) as Button
+		if btn != null:
+			btn.disabled = busy or not opponent_here
+	if _phase in ["lobby", "room_lobby"]:
+		if _invite != null:
+			_invite.editable = not busy
 		for btn: Button in _buttons.values():
 			btn.disabled = busy
-		_body.find_child("Random", true, false).disabled = busy
+		var rand_btn := _body.find_child("Random", true, false) as Button
+		if rand_btn != null:
+			rand_btn.disabled = busy
 	if is_instance_valid(_commit):
 		_commit.disabled = busy or (_phase == "ban" and _picked.is_empty())
+
+
+func _opponent_present() -> bool:
+	if _room.is_empty():
+		return false
+	var present: Array = _room.get("present", [])
+	if present.size() != 2:
+		return _room.get("names", []).size() == 2
+	return bool(present[1 - int(_room.seat)])
 
 
 func _rebuild() -> void:
@@ -223,11 +250,11 @@ func _rebuild() -> void:
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
-	lobby_visible.emit(_phase in ["login", "lobby", "wait"])
+	lobby_visible.emit(_phase in ["login", "lobby", "wait", "room_lobby"])
 	match _phase:
 		"restoring":
 			_label(_paper(_body), _t("auto_login"), 18, MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		"login", "lobby", "wait":
+		"login", "lobby", "wait", "room_lobby":
 			_lobby()
 		"ban":
 			_ban()
@@ -282,7 +309,21 @@ func _lobby() -> void:
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.custom_minimum_size.y = 42
 		_buttons[n] = button
-	_select_map(_stage if _buttons.has(_stage) else int(_buttons.keys()[0]))
+	var initial_stage := int(_room.stage) if _phase == "room_lobby" and _buttons.has(int(_room.stage)) else (_stage if _buttons.has(_stage) else int(_buttons.keys()[0]))
+	_select_map(initial_stage)
+	if _phase == "room_lobby":
+		var other := 1 - int(_room.seat)
+		var here := _opponent_present()
+		var opp_name := str(_room.names[other]) if _room.get("names", []).size() == 2 else ""
+		_label(right, (_t("opponent_present") % opp_name) if here else _t("opponent_left"), 16, GREEN if here else RED, true)
+		if here:
+			_label(right, _t("room_stay"), 14, MUTED, true)
+		_button(right, _t("rematch_plan"), _rematch.bind("plan"), true, "RematchPlan").custom_minimum_size.y = 44
+		_button(right, _t("rematch_ban"), _rematch.bind("ban"), false, "RematchBan").custom_minimum_size.y = 42
+		var bottom := _row(right)
+		_button(bottom, _t("view_last"), _emit.bind("show_results"), false, "ViewLast").size_flags_horizontal = SIZE_EXPAND_FILL
+		_button(bottom, _t("leave_room"), _emit.bind("leave"), false, "LeaveRoom").size_flags_horizontal = SIZE_EXPAND_FILL
+		return
 	if _phase == "login":
 		_label(right, _t("login_required"), 15, MUTED, true)
 		_button(right, _t("settings_login"), settings_requested.emit, true, "GoToSettings")
@@ -337,6 +378,10 @@ func _random_map() -> void:
 
 func _create() -> void:
 	_emit("create", {"stage": _stage})
+
+
+func _rematch(mode: String) -> void:
+	_emit("rematch", {"mode": mode, "stage": _stage})
 
 
 func _join() -> void:
@@ -552,7 +597,8 @@ func _watch() -> void:
 	var bar := _row(_body)
 	_watch_caption = _label(bar, _room.names[int(_data.watch)], 17, RED)
 	_watch_caption.size_flags_horizontal = SIZE_EXPAND_FILL
-	_stop_replay = _button(bar, _t("skip"), _emit.bind("stop"), true, "StopReplay")
+	_stop_replay = _button(bar, _t("scoreboard"), _emit.bind("stop"), true, "StopReplay")
+	_stop_replay.visible = not bool(_data.get("live_watch", false))
 	_new_board(_body)
 
 func present_frame(snapshot: Dictionary) -> void:
@@ -581,4 +627,8 @@ func _results() -> void:
 		var lead := (float(_room.scores[1-winner].ticks) - float(_room.scores[winner].ticks)) / 60.0
 		_label(_body, _t("lead") % lead, 18, GREEN).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label(_body, _t("timing"), 14, MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_button(_body, _t("return"), _emit.bind("leave"), true, "Return")
+	var footer := _row(_body)
+	var back_btn := _button(footer, _t("return"), _emit.bind("room_lobby"), true, "Return")
+	back_btn.size_flags_horizontal = SIZE_EXPAND_FILL
+	var leave_btn := _button(footer, _t("leave_room"), _emit.bind("leave"), false, "LeaveRoom")
+	leave_btn.size_flags_horizontal = SIZE_EXPAND_FILL
