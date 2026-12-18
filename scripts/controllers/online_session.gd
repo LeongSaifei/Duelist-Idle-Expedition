@@ -238,6 +238,13 @@ func command(action: String, args: Dictionary) -> void:
 			_stop()
 			_publish()
 			return
+		"confirm_leave":
+			var client: RefCounted = host.get_ref() if host != null else null
+			if client != null and _room.get("phase", "") in ["wait", "ban", "plan"]:
+				var title := GameText.battle_ui("race.cancel" if _room.phase == "wait" else "race.leave")
+				client.view.show_modal(title, GameText.battle_ui("race.leave_warning"), title,
+					_leave_if_current.bind(_room.code, _room.phase), true)
+			return
 		"replay":
 			_play(int(args.seat))
 			return
@@ -289,6 +296,10 @@ func command(action: String, args: Dictionary) -> void:
 		_:
 			return
 	_send(action, body)
+
+func _leave_if_current(code: String, phase: String) -> void:
+	if _room.get("code", "") == code and _room.get("phase", "") == phase:
+		command("leave", {})
 
 func _cloud_allowed() -> bool:
 	var owner_ref: RefCounted = host.get_ref() if host != null else null
@@ -578,7 +589,8 @@ func _publish() -> void:
 		data.remembered = _owns_login and not _username.is_empty() and _store.exists() and _write_task < 0
 		presented.emit(data)
 		return
-	data.merge({"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch})
+	data.merge({"room": _room, "plan": _plan, "catalog": _catalog, "watch": _watch,
+		"pending": _pending if _pending in ["create", "join", "ban", "lock", "leave"] else ""})
 	if _room.get("phase") == "plan" and not _plan.is_empty():
 		data.preview = Race.preview(_room, _plan)
 	presented.emit(data.duplicate(true))

@@ -180,7 +180,7 @@ def _render_ui_module_map() -> str:
     domain_labels = {
         "camp": "营地、本阵、历书、邻里与天气",
         "codex": "图鉴与功绩阁",
-        "expedition": "远征地图、双队整备、战场与演武沙盘",
+        "expedition": "远征地图、双队整备、战场与双人竞速",
         "forge": "锻造坊与近景工位",
         "residence": "居所大厅与角色名册",
         "shared": "界面组合根、设置、窗口、主题与音频",

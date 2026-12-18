@@ -1327,14 +1327,6 @@ func _filter_roster(index: int) -> void:
 	_refresh_roster()
 	_keep_selection_visible()
 
-func _open_expedition_party() -> void:
-	if modal.visible:
-		return
-	_navigate("expedition", "map", true)
-	if is_instance_valid(expedition) and not expedition.battle_running and not expedition.team_button.disabled and not expedition.formation.visible:
-		expedition._toggle_formation()
-
-
 func _select_roster_team(team: int) -> void:
 	roster_team = clampi(team, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
 	_refresh_roster()
@@ -1835,6 +1827,8 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 			if not management_window.visible or viewport.gui_get_focus_owner() is LineEdit:
 				return
 			# Let the board and squad editors handle camera drag and unit removal first.
+			if active_page == "pvp" and pages.pvp.race != null and pages.pvp.race.owns_board_input(mb.position):
+				return
 			if active_page == "expedition":
 				if expedition.battle_running or expedition.training_panel != null or expedition.dual_roster.is_visible_in_tree():
 					return

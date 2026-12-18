@@ -282,6 +282,11 @@ static func expedition_stage_name_at(index: int) -> String:
 	return _Expedition.stage_name_at(index)
 
 
+## Enemy-only board for the race lobby. No player party, deployment or battle is created.
+static func expedition_enemy_preview(index: int) -> Dictionary:
+	return _Expedition.preview_deployment_snapshot(index, [], [], {})
+
+
 static func codex_encounter_catalog() -> Dictionary:
 	return _Codex.encounter_catalog()
 

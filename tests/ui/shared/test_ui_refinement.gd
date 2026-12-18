@@ -279,21 +279,37 @@ func run() -> void:
  controller.unbind_provider()
  var pvp_model:=Model.new();game.render(pvp_model.snapshot());game._navigate("pvp")
  game.management_window.size=Vector2i(1120,700);await settle()
- var pvp_scroll: ScrollContainer=game.pages.pvp.get_node("ScrollContainer")
- var manage_party: Button=game.pages.pvp.find_child("NavigateButton",true,false)
- var has_party_names:=true
- var pvp_snapshot:=pvp_model.snapshot()
- for id in pvp_model.state.party:
-  has_party_names=has_party_names and game.refs.pvp_party.text.contains(str(pvp_snapshot.members[id].hero.name))
- check(has_party_names and pvp_scroll.get_global_rect().encloses(game.refs.pvp_party.get_global_rect()) and pvp_scroll.get_global_rect().encloses(manage_party.get_global_rect()),"minimum arena viewport shows the actual party and its management action without scrolling")
- check(game.pages.pvp._deck_row != null and game.pages.pvp._deck_row.get_child_count() >= pvp_model.state.party.size() + 1 and pvp_scroll.get_global_rect().encloses(game.pages.pvp._stage_panel.get_global_rect()), "pvp arena renders pixel warrior stage above party summary within minimum viewport")
+ var lobby=game.pages.pvp.race
+ var catalog=preload("res://scripts/models/expedition/race.gd").catalog()
+ var status:={"user":"test","room":{},"watch":-1,"message":"","catalog":catalog}
+ game.online_updated.emit(status)
+ await settle()
+ var bounds: Rect2=game.pages.pvp.get_global_rect()
+ var create_btn: Button=lobby.find_child("Create",true,false)
+ var join_btn: Button=lobby.find_child("Join",true,false)
+ check(bounds.encloses(create_btn.get_global_rect()) and bounds.encloses(join_btn.get_global_rect()),"minimum dojo viewport shows create and join directly")
+ check(lobby._board.snapshot.placements.is_empty() and not lobby._board.snapshot.units.is_empty() and bounds.encloses(lobby._board.get_global_rect()),"race board previews the enemy without the local party")
  pvp_model.state.party=[];game.render(pvp_model.snapshot());await settle()
- check(game.refs.pvp_party.text.contains("出战 0 /") and game.refs.pvp_party.text.contains("尚未安排") and game.refs.pvp_party.text.contains("远征"),"empty arena party explains how to assign members in expedition instead of leaving a blank roster")
- check(pvp_scroll.get_global_rect().encloses(manage_party.get_global_rect()),"empty-party guidance keeps the arena's management action visible in the minimum window")
+ check(create_btn.is_visible_in_tree() and not create_btn.disabled and lobby.find_child("NavigateButton",true,false)==null,"empty expedition party does not block competitive play")
  var pvp_state:=pvp_model.export_state()
- await activate(manage_party)
- check(game.active_page=="expedition" and game.expedition.is_visible_in_tree() and pvp_model.export_state()==pvp_state,"arena management reaches expedition without creating a match or changing progression")
- game.expedition.close_formation()
+ await activate(lobby.find_child("Stage21",true,false))
+ check(game.active_page=="pvp" and lobby._stage==21 and not game.expedition.is_visible_in_tree() and pvp_model.export_state()==pvp_state,"map choice stays in the race and leaves local progression alone")
+ var room:={"phase":"ban","code":"AB23CD","seat":0,"bans":[],"stage":21,"locked":[false,false]}
+ status.room=room
+ game.online_updated.emit(status);await settle()
+ check(bounds.encloses(lobby._commit.get_global_rect()) and lobby._buttons.size()==25,"ban and confirmation fit in the same viewport")
+ for button: Button in lobby._buttons.values():
+  check(bounds.encloses(button.get_global_rect()),"ban card fully visible")
+ room.phase="plan"
+ room.heroes=["rogue","knight","mage","ranger","cleric"]
+ const Race=preload("res://scripts/models/expedition/race.gd")
+ status.plan=Race.default_plan(room)
+ status.preview=Race.preview(room,status.plan)
+ game.online_updated.emit(status);await settle()
+ check(bounds.encloses(lobby._board.get_global_rect()) and bounds.encloses(lobby._commit.get_global_rect()),"battlefield and lock action fit together")
+ for button: Button in lobby._buttons.values():
+  check(bounds.encloses(button.get_global_rect()),"gear action fully visible")
+ status.room={};game.online_updated.emit(status)
  game._filter_roster(0);game.refs.search.text="keep-browsing-query";game.refs.search.text_changed.emit(game.refs.search.text)
  game._navigate("pvp");game._navigate("roster");await settle()
  check(game.roster_filter==0 and game.refs.search.text=="keep-browsing-query","ordinary navigation preserves the all-members toggle and search text")
@@ -350,7 +366,8 @@ func run() -> void:
  check(flipped_season != today_season and game.pages.almanac.season_index == today_season,"pressing E flips season and T returns to today in almanac")
  game._navigate("pvp"); game.management_window.gui_release_focus(); await settle()
  game._handle_input(mk_key.call(KEY_SPACE), game.management_window); await settle()
- check(game.active_page == "expedition","pressing Space in PvP routes smoothly to expedition formation")
+ check(game.active_page == "pvp" and not game.expedition.formation.visible,"space in the dojo cannot open PvE formation")
+ game._navigate("expedition");await settle()
  # Expedition layered Esc, F formation toggle, shelf right-click unseat, and Space departure safety.
  var erg_model := Model.new()
  var erg_provider := Provider.new(erg_model)

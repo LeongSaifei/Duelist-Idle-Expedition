@@ -1,74 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
-[ext_resource type="JSON" path="res://data/copy/scenes/pvp_page.json" id="copy_data"]
-
-[ext_resource type="Script" path="res://scripts/views/shared/widgets/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/expedition/pvp_page.gd" id="pvp_page_script"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
-
-[sub_resource type="AtlasTexture" id="icon_samurai_party"]
-script = ExtResource("registered_icon")
-size_px = 18
-icon_id = "camp/party"
-
-[node name="PvpPage" type="VBoxContainer" unique_id=1031022020]
+[node name="PvpPage" type="Control" unique_id=1031022020]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("shared_6")
 script = ExtResource("pvp_page_script")
 metadata/game_page = "pvp"
-
-[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=696807042]
-script = ExtResource("overlay_scroll")
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 3
-
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=15284707]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 0
-
-[node name="RailPanel" type="PanelContainer" parent="ScrollContainer/VBoxContainer" unique_id=508208377]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="RailRow" type="HBoxContainer" parent="ScrollContainer/VBoxContainer/RailPanel" unique_id=1625186230]
-layout_mode = 2
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="PvpParty" type="Label" parent="ScrollContainer/VBoxContainer/RailPanel/RailRow" unique_id=1041154175]
-theme_type_variation = "BodyLabel"
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.28627451, 0.23137255, 0.17647059, 1)
-autowrap_mode = 3
-metadata/game_ref = "pvp_party"
-text = "@copy"
-
-[node name="NavigateButton" type="Button" parent="ScrollContainer/VBoxContainer/RailPanel/RailRow" unique_id=1149788856]
-custom_minimum_size = Vector2(142, 38)
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 4
-mouse_default_cursor_shape = 2
-metadata/game_action = {
-"method": "_open_expedition_party"
-}
-icon = SubResource("icon_samurai_party")
-theme_override_constants/icon_max_width = 18
-expand_icon = true
-text = "@copy"
-
-[node name="SceneCopy" type="Node" parent="."]
-script = ExtResource("scene_copy")
-labels = ExtResource("copy_data")

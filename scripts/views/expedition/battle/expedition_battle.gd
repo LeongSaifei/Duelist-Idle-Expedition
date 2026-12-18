@@ -57,6 +57,7 @@ const MANUAL_CAMERA_HOLD := 4.0
 var view_zoom := HOME_ZOOM
 var view_pan := Vector2.ZERO
 var camera_enabled := true
+var reserve_bench_space := true
 var _panning := false
 var _pan_button := MOUSE_BUTTON_NONE
 var _left_drag_pending := false
@@ -324,12 +325,13 @@ func _frame_deployment() -> void:
 	if cell <= 0.01:
 		return
 	var avail_w := maxf(120.0, size.x - 108.0)
-	var avail_h := maxf(100.0, size.y - 208.0)
+	# Embedded race boards have no bench or overlaid order bar.
+	var avail_h := maxf(100.0, size.y - (208.0 if reserve_bench_space else 90.0))
 	var fit_w := avail_w / (float(_cols) * cell)
 	var fit_h := avail_h / (float(_rows) * cell)
-	view_zoom = clampf(minf(fit_w, fit_h) * 0.96, MIN_ZOOM, 1.85)
+	view_zoom = clampf(minf(fit_w, fit_h) * 0.96, MIN_ZOOM, 1.85 if reserve_bench_space else MAX_ZOOM)
 	_home_center = Vector2(float(_cols) * 0.5, float(_rows) * 0.5)
-	var target_screen_center := Vector2(size.x * 0.5, size.y * 0.448)
+	var target_screen_center := Vector2(size.x * 0.5, size.y * (0.448 if reserve_bench_space else 0.525))
 	view_pan = target_screen_center - (base.position + _home_center * cell - base.get_center()) * view_zoom - base.get_center()
 	_clamp_camera()
 
