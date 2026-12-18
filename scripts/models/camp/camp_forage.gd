@@ -81,6 +81,9 @@ static func valid_wood_ids() -> Dictionary:
 static func default_state() -> Dictionary:
 	return {
 		"day": 1,
+		"game_chops": 0,
+		"real_chops": 0,
+		"chop_date": 0,
 		"fish_today": 0,
 		"leaf_today": 0,
 		"fresh_fish": 0,
@@ -712,7 +715,8 @@ static func execute_star_wish(model: RefCounted) -> Dictionary:
 
 static func snapshot(state: Dictionary, day: int) -> Dictionary:
 	var raw: Variant = state.get("camp_forage", null)
-	var read_block: Dictionary = (raw as Dictionary).duplicate(true) if raw is Dictionary else default_state()
+	# Nested collections are copied individually below.
+	var read_block: Dictionary = raw if raw is Dictionary else default_state()
 	var day_n := maxi(1, day)
 	var same_day := int(read_block.get("day", 1)) == day_n
 	var fish_cap := int(limits().get("fish_bountiful", DEFAULT_FISH_LIMIT))
@@ -736,8 +740,8 @@ static func snapshot(state: Dictionary, day: int) -> Dictionary:
 		"leaf_remaining": maxi(0, leaf_cap - leaf_used),
 		"fresh_fish": fresh_cnt,
 		"fish_bag": bag.duplicate(true),
-		"locked_fish": locked.duplicate(),
-		"released_kings": kings.duplicate(),
+		"locked_fish": locked.duplicate(true),
+		"released_kings": kings.duplicate(true),
 		"fish_gifted_day": gifted_day.duplicate(true),
 		"king_prod_bonus": float(kings.size()) * 0.02,
 		"cat_fed_today": int(read_block.get("cat_fed_day", 0)) == day_n,

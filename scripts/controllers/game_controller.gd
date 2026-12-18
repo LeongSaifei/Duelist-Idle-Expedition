@@ -181,6 +181,11 @@ func _online_command(action: String, args: Dictionary) -> void:
 func _on_model_changed() -> void:
 	if _action_depth == 0:
 		_queue_save()
+		if is_instance_valid(view) and view.has_method("refresh_battle_settlement"):
+			for provider in teams:
+				if provider.publishing_settlement and view.refresh_battle_settlement():
+					view.update_progress(model.progress())
+					return
 	refresh()
 
 

@@ -52,6 +52,7 @@ func _run() -> void:
 	_test_session_switch()
 	await _test_remembered_login()
 	_test_background_save()
+	_test_cloud_autosave_order()
 	_test_controller_environment_bus()
 	_test_presentation_cache_lifetime()
 	_test_action_registry_and_model_compat()
@@ -509,6 +510,49 @@ func _wait_for_login_read(session: LoginFixture) -> void:
 	var timeout := Time.get_ticks_msec() + 3000
 	while session._reading and Time.get_ticks_msec() < timeout:
 		await process_frame
+
+
+func _test_cloud_autosave_order() -> void:
+	var path := "user://cloud-order-%d.json" % Time.get_ticks_usec()
+	var store := SaveStore.new(path)
+	var model := Model.new()
+	var svc := AppServices.new()
+	var view := SessionView.new()
+	var controller := Controller.new(model, store, Preferences.new(), svc)
+	controller.attach_view(view, false)
+	var session := LoginFixture.new()
+	root.add_child(session)
+	session.host = weakref(controller)
+	session._revision = 4
+	var incoming := model.export_state()
+	incoming.gold += 100
+	controller._queue_save()
+	controller._start_autosave()
+	check(controller._save_task >= 0, "cloud fixture overlaps a submitted local save")
+	model.state.gold += 7
+	var latest := int(model.state.gold)
+	controller._queue_save()
+	var reply := {"source_revision": 4, "revision": 5, "stamp": 11, "state": incoming, "runs": []}
+	session._pending = "download"
+	session.reply(200, reply)
+	var backup := store.latest_reset_backup()
+	check(controller._save_task < 0 and not controller._save_dirty and view.resets == 1
+		and model.state.gold == incoming.gold and SaveStore.new(path).read().get("gold") == incoming.gold,
+		"download joins the old writer before switching the session on disk and in memory")
+	check(not backup.is_empty() and SaveStore.new(backup).read().get("gold") == latest,
+		"cloud replacement preserves the latest unsaved local changes in the backup")
+	var primary := FileAccess.get_file_as_bytes(path)
+	session._pending = "download"
+	session.reply(200, reply)
+	check(view.resets == 1 and FileAccess.get_file_as_bytes(path) == primary and session._message == "conflict",
+		"a stale revision cannot apply the download twice")
+	session.free()
+	controller.dispose()
+	view.free()
+	svc.dispose()
+	for file in [path, path + ".bak", backup]:
+		if not file.is_empty() and FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
 
 
 func _test_background_save() -> void:
@@ -1039,6 +1083,15 @@ func _test_snapshot_revisions() -> void:
 	check(bool(s3.camp_npcs.get("has_red_knot", false)) and r3.neighbors > r2.neighbors,
 		"cache #41: acquiring red_string_knot invalidates neighbors snapshot cache")
 
+	var npc_id: String = s3.camp_npcs.items[0].id
+	var npc_row: Dictionary = s3.camp_npcs.items[0].duplicate(true)
+	check(s3.camp_npcs.by_id[npc_id] == npc_row, "neighbor index matches the detached rows")
+	s3.camp_npcs.by_id[npc_id].gift_cost.clear()
+	s3.camp_npcs.items.clear()
+	var fresh := c_model.project_domains(["neighbors"])
+	check(fresh.snapshot.camp_npcs.items[0] == npc_row and fresh.snapshot.camp_npcs.by_id[npc_id] == npc_row
+		and not c_model.project_domains(["neighbors"], fresh.revisions).snapshot.has("camp_npcs"),
+		"caller mutations never leak into cached neighbors or unchanged projections")
 	var cost_harvest := int(s3.recruit_cost)
 	var power_harvest := int(s3.members["knight"].power)
 	c_model.execute("camp_decree", "talent")
