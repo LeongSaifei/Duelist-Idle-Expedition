@@ -102,8 +102,34 @@ class Rooms(unittest.TestCase):
             thread.call_args.kwargs["target"](*thread.call_args.kwargs["args"])
         service.recover_rooms()
         self.assertEqual(self.do("b", "status")["winner"], -1)
+        # Keep the room alive for rematch: re-plan with same heroes on a new map, then re-ban.
+        same_heroes = self.do("a", "status")["heroes"]
+        replan = self.do("a", "rematch", mode="plan", stage=20)
+        self.assertEqual(replan["phase"], "plan")
+        self.assertEqual(replan["stage"], 20)
+        self.assertEqual(replan["round"], 2)
+        self.assertEqual(replan["heroes"], same_heroes)
+        self.assertEqual(replan["locked"], [False, False])
+        service.rooms[self.code]["phase"] = "done"
+        service.rooms[self.code]["winner"] = 0
+        service.rooms[self.code]["scores"] = [{"clear": True, "ticks": 90}, {"clear": True, "ticks": 100}]
+        reban = self.do("b", "rematch", mode="ban", stage=24)
+        self.assertEqual(reban["phase"], "ban")
+        self.assertEqual(reban["stage"], 24)
+        self.assertEqual(reban["round"], 3)
+        self.assertEqual(reban["bans"], [])
+        self.assertEqual(reban["heroes"], [])
+        service.rooms[self.code]["phase"] = "done"
+        service.rooms[self.code]["seed"] = 123
+        service.rooms[self.code]["winner"] = -1
+        service.rooms[self.code]["scores"] = [{"clear": True, "ticks": 99}] * 2
         self.do("a", "leave")
-        self.assertEqual(self.do("b", "status")["winner"], -1)
+        remaining = self.do("b", "status")
+        self.assertEqual(remaining["winner"], -1)
+        self.assertEqual(remaining["present"], [False, True])
+        with self.assertRaises(HTTPException) as exc:
+            self.do("b", "rematch", mode="ban", stage=17)
+        self.assertEqual(exc.exception.status_code, 409)
         self.do("b", "leave")
         service.recover_rooms()
         self.assertFalse(service.rooms)

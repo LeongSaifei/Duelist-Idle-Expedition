@@ -347,7 +347,9 @@ def adjudicate(room):
 
 def public(room, index):
     result = {k: room[k] for k in ("code", "names", "phase", "stage", "bans", "heroes")}
-    result.update(seat=index, locked=[bool(p) for p in room["plans"]])
+    result.update(seat=index, round=int(room.get("round", 1)),
+                  present=[bool(u) for u in room["uids"]],
+                  locked=[bool(p) for p in room["plans"]])
     if room["plans"][index]:
         result["mine"] = room["plans"][index]
     if room["phase"] in ("running", "done"):
@@ -379,7 +381,7 @@ def room_action(uid, username, action, data, tasks):
                 code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
                 if code not in rooms:
                     break
-            current = dict(code=code, uids=[], names=[], phase="wait", heroes=[],
+            current = dict(code=code, uids=[], names=[], phase="wait", heroes=[], round=1,
                 stage=stage or secrets.choice(RULES["stages"]), bans=[], plans=[None, None], expires=now + TTL)
         else:
             current = rooms.get(code)
@@ -421,6 +423,24 @@ def room_action(uid, username, action, data, tasks):
             require(race_slots.acquire(False), "busy", 503)
             current["phase"] = "running"
         current["plans"][seat] = plan
+    elif action == "rematch":
+        require(phase in ("done", "error"), "locked", 409)
+        require(len(current["uids"]) == 2 and all(current["uids"]), "closed", 409)
+        mode = data.get("mode", "ban")
+        require(mode in ("ban", "plan"))
+        stage = data.get("stage", current["stage"])
+        require(type(stage) is int and stage in [0] + RULES["stages"])
+        current["stage"] = stage or secrets.choice(RULES["stages"])
+        current["round"] = int(current.get("round", 1)) + 1
+        current["plans"] = [None, None]
+        current.pop("scores", None)
+        current.pop("winner", None)
+        if mode == "plan":
+            require(len(current.get("heroes", [])) == 5)
+            current.update(phase="plan", seed=secrets.randbelow(2147483646) + 1)
+        else:
+            current.update(phase="ban", bans=[], heroes=[])
+            current.pop("seed", None)
     else:
         require(action in ("create", "join"))
     current["expires"] = now + TTL
