@@ -9,6 +9,7 @@ static var _catalogs: Dictionary = {}
 const IDLE_PREVIEWS := preload("res://data/character_idle_previews.json")
 var entries: Dictionary = {}
 var _frames: Dictionary = {}
+var _idle_frames := {}
 var _pending_loads: Dictionary[String, String] = {}
 var _bounds: Dictionary = {}
 var _preview_extents: Dictionary = {}
@@ -62,7 +63,9 @@ func prewarm_async(ids: Array[String]) -> int:
 	return submitted
 
 
-func poll_prewarm() -> int:
+## Each successful threaded request must be collected once, even for a
+## character never shown. Only teardown may wait for in-flight requests.
+func poll_prewarm(wait_for_pending := false) -> int:
 	if _pending_loads.is_empty():
 		return 0
 	var completed := 0
@@ -70,12 +73,13 @@ func poll_prewarm() -> int:
 	for id: String in _pending_loads.keys():
 		var path: String = _pending_loads[id]
 		var status := ResourceLoader.load_threaded_get_status(path)
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS and not wait_for_pending:
 			continue
 		done_ids.append(id)
-		if status == ResourceLoader.THREAD_LOAD_LOADED:
+		if status != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			var res := ResourceLoader.load_threaded_get(path) as SpriteFrames
 			if res != null:
+				_idle_frames.erase(id)
 				_frames[id] = res
 				completed += 1
 	for id: String in done_ids:
@@ -104,12 +108,13 @@ func pending_prewarm_count() -> int:
 func frames(id: String) -> SpriteFrames:
 	if not entries.has(id):
 		return null
+	_idle_frames.erase(id)
 	if not _frames.has(id):
 		var path: String = str(entries[id].resource)
 		if _pending_loads.has(id):
 			_pending_loads.erase(id)
 			var status := ResourceLoader.load_threaded_get_status(path)
-			if status == ResourceLoader.THREAD_LOAD_LOADED or status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			if status != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 				var threaded := ResourceLoader.load_threaded_get(path) as SpriteFrames
 				if threaded != null:
 					_frames[id] = threaded
@@ -149,6 +154,8 @@ func preview_extent(category: String) -> Vector2:
 func idle_frames(id: String, first_only := false) -> SpriteFrames:
 	if _frames.has(id) or not IDLE_PREVIEWS.data.has(id) or not entries.has(id):
 		return frames(id)
+	if not first_only and _idle_frames.has(id):
+		return _idle_frames[id]
 	var row: Dictionary = IDLE_PREVIEWS.data[id]
 	var action := StringName(row.action)
 	var preview := SpriteFrames.new()
@@ -169,6 +176,8 @@ func idle_frames(id: String, first_only := false) -> SpriteFrames:
 		preview.add_frame(action, texture, frame.duration)
 		if first_only:
 			break
+	if not first_only:
+		_idle_frames[id] = preview
 	return preview
 
 static func _rect(values: Array) -> Rect2:

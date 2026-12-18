@@ -3,11 +3,11 @@ render_mode unshaded;
 #include "res://assets/battle/shaders/lighting.gdshaderinc"
 uniform float wind_strength = 0.55;
 void vertex() {
-	vec2 p=(VERTEX-board_origin)/max(cell_size,0.01);
+	vec2 p=geometry_cell>0.0 ? VERTEX/geometry_cell : (VERTEX-board_origin)/max(cell_size,0.01);
 	float tip=COLOR.a;
 	float gust=sin(clock_seconds*2.0+p.x*0.7)+0.32*sin(clock_seconds*2.6+p.y*1.7);
-	VERTEX.x+=gust*cell_size*0.032*tip*tip*wind_strength;
-	VERTEX.y+=sin(clock_seconds*1.1+p.x)*cell_size*0.009*tip*wind_strength;
+	VERTEX.x+=gust*(geometry_cell>0.0 ? geometry_cell : cell_size)*0.032*tip*tip*wind_strength;
+	VERTEX.y+=sin(clock_seconds*1.1+p.x)*(geometry_cell>0.0 ? geometry_cell : cell_size)*0.009*tip*wind_strength;
 	COLOR.a=1.0;
 	primitive_tint=COLOR;
 	board_position=p;

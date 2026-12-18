@@ -302,6 +302,18 @@ func run() -> void:
  game.refs.ui_scale.select(2);game.refs.ui_scale.item_selected.emit(2);await frame()
  check(is_equal_approx(game.window_mode.ui_scale,.7) and game.refs.ui_scale.selected==2 and is_equal_approx(game.get_preferences().dock_scale,.7),"camp-size selection applies the supported size and matches saved preferences")
  var dock: Window=game.window_mode.dock
+ var showcase: Window=game.window_mode.showcase
+ var showcase_was_visible:=showcase.visible
+ showcase.hide()
+ game.window_mode.signatures.erase(showcase)
+ game.window_mode.tick(0.6)
+ check(not showcase.visible and not game.window_mode.signatures.has(showcase),"hidden showcase skips periodic native layout")
+ game.window_mode.sync_showcase()
+ var showcase_rect:=Rect2i(showcase.position,showcase.size)
+ showcase.position+=Vector2i(12,8)
+ game.window_mode.sync_showcase()
+ check(Rect2i(showcase.position,showcase.size)==showcase_rect,"opening showcase recenters a displaced native window")
+ showcase.visible=showcase_was_visible
  var intended_dock:=Rect2i(dock.position,dock.size)
  dock.size=Vector2i(202,64)
  game.window_mode.tick(0.6)

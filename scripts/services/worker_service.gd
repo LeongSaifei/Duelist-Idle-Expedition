@@ -51,6 +51,11 @@ func cancel(task_id: int) -> void:
 		token["cancelled"] = true
 
 
+## Completed tasks may already have been collected by stats() or submit().
+func is_running(task_id: int) -> bool:
+	return _pending.has(task_id) and not WorkerThreadPool.is_task_completed(task_id)
+
+
 func wait(task_id: int) -> Variant:
 	if task_id < 0:
 		return null

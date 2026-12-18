@@ -20,8 +20,8 @@ void fragment() {
 	vec3 map_col=mix(texture(strata_atlas,first).rgb,texture(strata_atlas,second).rgb,blend.z);
 	vec3 normal=normalize(mix(texture(strata_normals,first).rgb,texture(strata_normals,second).rgb,blend.z)*2.0-1.0);
 
-	float night=expedition_region_night(plane_position);
-	float rain_w=expedition_region_weight(plane_position,3);
+	float night=expedition_blend_night(blend);
+	float rain_w=expedition_blend_weight(blend,3);
 	vec3 lit_col=expedition_lit(map_col,plane_position,normal,0.0);
 
 	// By day: luminous warm Echizen-washi scroll.

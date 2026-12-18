@@ -122,6 +122,7 @@ func _build_hall_shell() -> void:
 	if roster.index_view != null:
 		roster.index_view.reparent(hall_host, false)
 		hall_host.move_child(roster.index_view, 0)
+		roster.index_view.hide()
 		roster.index_view.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		roster.index_view.position = Vector2.ZERO
 		roster.index_view.size = Vector2(264.0, 420.0)

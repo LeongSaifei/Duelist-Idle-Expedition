@@ -12,6 +12,9 @@ static var _shared_textures: Dictionary = {}
 var _assets: Dictionary = {}
 var _textures: Dictionary = {}
 var _signature := ""
+var _plan_input := {}
+var _visual_input: Variant
+var _visual_settings := {}
 var _cached_field_groups: Array=[]
 var _plan: Dictionary = {}
 var build_count := 0
@@ -36,7 +39,7 @@ func _init() -> void:
 	_textures = _shared_textures
 
 func background_id(map_data: Dictionary) -> String:
-	var art:=Art.settings(map_data)
+	var art:=cached_settings(map_data)
 	if Art.is_marsh_island(art) and art.background=="reed_mist":return "ferry/backwater"
 	var field:=Art.field_theme(art)
 	if not field.is_empty() and art.background==Art.Library.recipe(field).background:return "field/"+field+"/vista"
@@ -51,8 +54,23 @@ func _scene_asset(id: String) -> String:
 		if _assets.has(ferry_id):return ferry_id
 	return id
 
+## Internal read-only view shared by the terrain passes and their effects.
+func cached_settings(map_data: Dictionary) -> Dictionary:
+	var visual: Variant = map_data.get("visual", {})
+	if _visual_settings.is_empty() or _visual_input != visual:
+		_visual_input = visual.duplicate(true) if visual is Dictionary or visual is Array else visual
+		_visual_settings = Art.settings(map_data)
+	return _visual_settings
+
+
 func plan(map_data: Dictionary) -> Dictionary:
-	var geometry:=map_data.duplicate(true)
+	# Editors mutate maps in place. Keep a detached input for comparison.
+	if not _plan.is_empty() and _plan_input == map_data:
+		return _plan
+	_plan_input = map_data.duplicate(true)
+	var geometry := _plan_input.duplicate()
+	if geometry.get("visual") is Dictionary:
+		geometry.visual = geometry.visual.duplicate()
 	if geometry.get("visual",{}) is Dictionary and geometry.has("visual"):geometry.visual.erase("effects")
 	var signature:=JSON.stringify(geometry)
 	if signature!=_signature or _plan.is_empty():
@@ -89,7 +107,7 @@ func draw(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,preparing: bool=fa
 	if width<=0 or height<=0:return
 	var cell:=rect.size.x/width
 	var origin:=rect.position
-	var _art:=Art.settings(map_data)
+	var _art:=cached_settings(map_data)
 	var commands:=plan(map_data)
 	if mode=="logic":
 		for y in height:
@@ -114,7 +132,7 @@ func draw_pass(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,pass_name: St
 	var width:=int(map_data.get("width",0));var height:=int(map_data.get("height",0))
 	if width<=0 or height<=0 or not rect.has_area():return
 	var cell:=rect.size.x/width;var origin:=rect.position
-	var art:=Art.settings(map_data);var commands:=plan(map_data)
+	var art:=cached_settings(map_data);var commands:=plan(map_data)
 	var field: String=commands.field_theme
 	if pass_name=="mass":
 		if art.perimeter and art.edge_style=="floating":
@@ -441,7 +459,7 @@ func _shadow(canvas: CanvasItem,at: Vector2,radius: Vector2) -> void:
 func _contact_shadows(canvas: CanvasItem,map_data: Dictionary,commands: Dictionary,origin: Vector2,cell: float) -> void:
 	for prop in commands.props+commands.fixtures:
 		_shadow(canvas,origin+prop.at*cell,Vector2(.32,.12)*cell*float(prop.scale))
-	if Art.settings(map_data).perimeter:
+	if cached_settings(map_data).perimeter:
 		for item in perimeter_items(map_data):
 			if str(item.id).begins_with("ferry/") or str(item.id).begins_with("field/"):continue # Projected from the same geometry as the gear.
 			var foot: Vector2=item.rect.position+Vector2(item.rect.size.x*.5,item.rect.size.y*.94)
@@ -488,7 +506,7 @@ func draw_marks(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,preparing: b
 	var width:=int(map_data.get("width",0));var height:=int(map_data.get("height",0))
 	if width<=0 or height<=0:return
 	var cell:=rect.size.x/width;var origin:=rect.position
-	var art:=Art.settings(map_data)
+	var art:=cached_settings(map_data)
 	var mark_fixed:=mode=="logic" or (Art.field_theme(art).is_empty() and not Art.is_marsh_island(art))
 	for y in height:
 		for x in width:
@@ -605,7 +623,7 @@ func _bridge(canvas: CanvasItem,id: String,target: Rect2,horizontal: bool,cell: 
 func perimeter_items(map_data: Dictionary) -> Array:
 	var width:=int(map_data.width);var height:=int(map_data.height)
 	var result:=[]
-	var settings:=Art.settings(map_data)
+	var settings:=cached_settings(map_data)
 	var scene: Dictionary=Art.Library.dressing_recipe(str(settings.dressing))
 	var _seed:=int(settings.seed)
 	# Compose a few named groups; manual segment overrides always take precedence.

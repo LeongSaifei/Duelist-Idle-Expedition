@@ -32,11 +32,11 @@ class EffectLayer:
 		elif pass_name in ["air","glow"]:
 			var cell: float=controller.board_rect.size.x/int(controller.map_data.width)
 			var area: Rect2=controller.board_rect.grow(cell*1.8)
-			var art: Dictionary=controller.Art.settings(controller.map_data)
+			var art: Dictionary=controller.renderer.cached_settings(controller.map_data)
 			if pass_name=="air" and art.perimeter and art.edge_style=="floating":area.size.y+=cell*3.6
 			draw_rect(area,Color.WHITE)
 		else:
-			controller.renderer.draw_pass(self,controller.map_data,controller.board_rect,pass_name,controller.clock if pass_name=="solid" else 0.0,pass_name=="foliage",pass_name in ["ground","mass"])
+			controller.renderer.draw_pass(self,controller.map_data,controller._geometry_rect,pass_name,controller.clock if pass_name=="solid" else 0.0,pass_name=="foliage",pass_name in ["ground","mass"])
 
 var host: Control
 var renderer: RefCounted
@@ -58,8 +58,10 @@ var _revision:=-1
 var _scene_lights: Dictionary={}
 var _moving_landmark:=false
 var _landmark_frame:=-1
+const TERRAIN_PASSES := ["mass", "ground", "water", "solid", "foliage"]
+var _geometry_rect: Rect2
 var _view_signature:=""
-var _settings_signature:=""
+var _settings_signature: Array = []
 var _shadow_signature:=""
 var _shadow_image: Image
 var _fx_settings: Dictionary={}
@@ -112,14 +114,13 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 		hide()
 		_sync_playback()
 		return false
-	var settings:=Art.settings(map_data)
-	_fx_settings=settings.effects.duplicate(true)
+	var settings: Dictionary = renderer.cached_settings(map_data)
 	enabled=bool(settings.effects.enabled) and mode!="logic"
 	visible=enabled
 	if not enabled:
 		_sync_playback()
 		if not _settings_signature.is_empty():
-			_settings_signature = ""
+			_settings_signature = []
 			actor_light_changed.emit(Vector3.ONE, 0.0, Vector3.ZERO, 1.0)
 		return false
 	var commands: Dictionary=renderer.plan(map_data)
@@ -195,7 +196,13 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 			mat.set_shader_parameter("lamp_color",Vector3(hue.r,hue.g,hue.b))
 			mat.set_shader_parameter("light_count",mini(32,_scene_lights.lights.size()))
 			mat.set_shader_parameter("terrain_mask",mask_texture)
-		for layer in layers.values():layer.queue_redraw()
+		# Retain terrain in local pixels until the map changes. Camera motion only transforms it.
+		_geometry_rect = Rect2(Vector2.ZERO, rect.size)
+		_view_signature = ""
+		for pass_name in TERRAIN_PASSES:
+			materials[pass_name].set_shader_parameter("geometry_cell", rect.size.x / int(map_data.width))
+			layers[pass_name].queue_redraw()
+		layers.glow.visible = not _scene_lights.lights.is_empty()
 	var view_signature:=str(rect)+str(host.size)+str(map_data.width)+":"+str(map_data.height)
 	if view_signature!=_view_signature:
 		_view_signature=view_signature
@@ -205,9 +212,15 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 			mat.set_shader_parameter("map_size",Vector2(map_data.width,map_data.height))
 		materials.backdrop.set_shader_parameter("view_size",host.size)
 		materials.air.set_shader_parameter("view_size",host.size)
-		for layer in layers.values():layer.queue_redraw()
+		for pass_name in TERRAIN_PASSES:
+			var layer: Node2D = layers[pass_name]
+			layer.position = rect.position
+			layer.scale = Vector2.ONE * (rect.size.x / _geometry_rect.size.x)
+		layers.air.queue_redraw()
+		layers.glow.queue_redraw()
+		layers.backdrop.queue_redraw()
 	life.sync(_scene_lights,rect,Vector2i(map_data.width,map_data.height))
-	var settings_signature:=JSON.stringify([settings.theme,settings.effects,settings.ground_cover,settings.weather,settings.seed])
+	var settings_signature := [settings.theme, settings.effects, settings.ground_cover, settings.weather, settings.seed]
 	var settings_changed := settings_signature != _settings_signature
 	if settings_changed:
 		_settings_signature=settings_signature

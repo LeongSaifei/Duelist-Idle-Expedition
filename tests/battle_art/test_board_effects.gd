@@ -75,7 +75,12 @@ func _run() -> void:
 	var ambient: Vector3=fx.materials.ground.get_shader_parameter("ambient_color")
 	check(ambient.z>ambient.x and ambient.x<.9,"night uses cool moonlight while preserving readable midtones")
 	var moved:=Rect2(rect.position+Vector2(42,-19),rect.size*1.2)
+	var local_cell: float = fx.materials.ground.get_shader_parameter("geometry_cell")
 	fx.sync(document.map,moved,"art")
+	for terrain in fx.TERRAIN_PASSES:
+		var layer: Node2D = fx.layers[terrain]
+		check(layer.position == moved.position and is_equal_approx(layer.scale.x * local_cell, moved.size.x / 10.0), "retained terrain follows camera: " + terrain)
+	check(fx.layers.glow.visible == (fx.materials.glow.get_shader_parameter("light_count") > 0), "only lit boards draw lamp glow")
 	check(fx.materials.water.get_shader_parameter("board_origin")==moved.position,"water and lights follow shared pan origin")
 	check(is_equal_approx(float(fx.materials.ground.get_shader_parameter("cell_size")),moved.size.x/10.0),"effect scale tracks square-cell zoom")
 	check(fx.rebuild_count==mask_count,"pan and zoom reuse the topology mask")

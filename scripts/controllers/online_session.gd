@@ -455,6 +455,7 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 			return
 		var progress := Store.validate(data.state)
 		var client: RefCounted = host.get_ref()
+		client._finish_autosave()
 		var records: Variant = data.get("runs", [])
 		if progress.is_empty() or not Journey.valid(progress, records) or not EconomyLedger.detect_pollution(progress).is_empty() \
 			or client.saves.replace_with_backup(client._official_progress(), progress) != OK:

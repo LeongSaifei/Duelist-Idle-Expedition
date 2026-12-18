@@ -4,10 +4,14 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Rules = preload("res://scripts/models/roster/five_class_rules.gd")
 const Operations = preload("res://scripts/models/actions/five_class_actions.gd")
 var use_camp_clock := false
+var _builtin_registry_id: int
+var _builtin_revision: int
 
 func _init(registry: ActionRegistry = null) -> void:
 	super(registry)
 	action_registry.register_actions(Operations.ACTIONS, Operations.offer, Operations.perform, &"roster")
+	_builtin_registry_id = action_registry.get_instance_id()
+	_builtin_revision = action_registry.registration_revision()
 	state = initial_state()
 	sync_profiles()
 
@@ -46,6 +50,14 @@ func camp_at_maximum() -> bool:
 
 func party_budget() -> int:
 	return 99 if state.has("five_class") else super()
+
+## The built-in legacy offers below are blocked. Their retained gold_cost
+## describes the price, not the balance. Custom handlers can add other fields.
+func has_fixed_roster_offers() -> bool:
+	return state.has("five_class") and action_registry != null \
+		and action_registry.get_instance_id() == _builtin_registry_id \
+		and action_registry.registration_revision() == _builtin_revision
+
 
 func availability(action: String, id := "") -> Dictionary:
 	if _allowed(action):

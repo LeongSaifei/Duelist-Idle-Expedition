@@ -5,6 +5,11 @@ const Card = preload("res://scripts/views/shared/characters/character_card.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var library := Library.new()
+	var ids: Array[String] = ["Humans/Assassin/Assassin"]
+	library.prewarm_async(ids)
+	library.poll_prewarm(true)
+	check.call(library.pending_prewarm_count() == 0 and library.frames(ids[0]) != null,
+		"teardown collects pending animation requests even before the first preview")
 	check.call(library.roles("Humans").size() == 17 and library.roles("Monsters").size() == 9, "preview catalog contains 17 humans and 9 enemies")
 	var grid := GridContainer.new()
 	tree.root.add_child(grid)
