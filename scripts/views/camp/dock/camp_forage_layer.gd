@@ -27,6 +27,7 @@ const TREE_MAP := {
 	"Ginkgo02": "ginkgo",
 	"Bamboo01": "bamboo",
 }
+const CHOP_FX_LIFE := 1.9
 
 var motion_enabled := true
 var daylight := Vector3.ZERO
@@ -54,6 +55,10 @@ var _elapsed := 0.0
 
 var _chop_combo := 0
 var _last_chop_ms := -1000
+var _chop_fx_tree := ""
+var _chop_fx_gain := ""
+var _chop_fx_color := Color("f2d99a")
+var _chop_fx_time := 0.0
 var _hovered_target := "" # "pond" or tree_name
 var _forage_snap: Dictionary = {}
 var _motes: Array[Dictionary] = []
@@ -73,7 +78,7 @@ func _ready() -> void:
 
 
 func _needs_process() -> bool:
-	return fish_state != FishState.IDLE or not _floats.is_empty() or not _motes.is_empty() or not _ripples.is_empty() or not _cat_fish_arcs.is_empty() or (motion_enabled and pond_rect.has_area())
+	return fish_state != FishState.IDLE or _chop_fx_time > 0.0 or not _floats.is_empty() or not _motes.is_empty() or not _ripples.is_empty() or not _cat_fish_arcs.is_empty() or (motion_enabled and pond_rect.has_area())
 
 
 func _sync_process() -> void:
@@ -301,16 +306,20 @@ func show_action_feedback(feedback: Dictionary, anchor_override := Vector2.ZERO)
 		"chop":
 			var wood := int(feedback.get("wood", 0))
 			var find_name := String(feedback.get("find_name", ""))
-			var pos := anchor_override if anchor_override != Vector2.ZERO else _last_tree_pos(String(feedback.get("tree", "cherry")))
-			var text := GameText.camp_ui("camp_forage.float.wood") % wood
+			var tree_kind := String(feedback.get("tree", "cherry"))
+			var pos := anchor_override if anchor_override != Vector2.ZERO else _last_tree_pos(tree_kind)
+			var gain := GameText.camp_ui("camp_forage.float.wood") % wood
 			var col := Color("f2d99a")
 			if not find_name.is_empty():
-				text = GameText.camp_ui("camp_forage.float.wood_find") % [find_name, wood]
+				gain = GameText.camp_ui("camp_forage.float.wood_find") % [find_name, wood]
 				col = Color(String(feedback.get("find_color", "f7d47c")))
-			if feedback.has("game_left"):
-				text += GameText.camp_ui("camp_forage.chop_left") % [feedback.game_left, feedback.real_left]
-			_push_float(pos - Vector2(0.0, 14.0), text, col)
+			# 砍树反馈并入树旁那一条常驻文字条（悬停提示 / 砍树反馈同一栏）
+			_chop_fx_tree = _tree_name_for_kind(tree_kind)
+			_chop_fx_gain = gain
+			_chop_fx_color = col
+			_chop_fx_time = CHOP_FX_LIFE
 			_spawn_motes(pos, wood_target_pos, Color("d4a46a"), mini(4, 1 + int(bool(feedback.get("combo", false)))))
+			_sync_process()
 		"fish":
 			var fname := String(feedback.get("fish_name", ""))
 			var rar := String(feedback.get("rarity", "common"))
@@ -379,10 +388,17 @@ func show_action_feedback(feedback: Dictionary, anchor_override := Vector2.ZERO)
 
 
 func _last_tree_pos(tree_kind: String) -> Vector2:
-	for tname: String in TREE_MAP:
-		if String(TREE_MAP[tname]) == tree_kind and tree_rects.has(tname):
-			return (tree_rects[tname] as Rect2).get_center()
+	var tree_name := _tree_name_for_kind(tree_kind)
+	if not tree_name.is_empty() and tree_rects.has(tree_name):
+		return (tree_rects[tree_name] as Rect2).get_center()
 	return Vector2(60.0, 96.0)
+
+
+func _tree_name_for_kind(tree_kind: String) -> String:
+	for tname: String in TREE_MAP:
+		if String(TREE_MAP[tname]) == tree_kind:
+			return tname
+	return ""
 
 
 func _start_cast() -> void:
@@ -532,6 +548,12 @@ func _process(delta: float) -> void:
 		if float(f.life) >= float(f.max_life):
 			_floats.remove_at(i)
 
+	if _chop_fx_time > 0.0:
+		dirty = true
+		_chop_fx_time = maxf(0.0, _chop_fx_time - dt)
+		if _chop_fx_time <= 0.0:
+			_chop_fx_tree = ""
+
 	for i in range(_cat_fish_arcs.size() - 1, -1, -1):
 		dirty = true
 		var a: Dictionary = _cat_fish_arcs[i]
@@ -578,6 +600,7 @@ func _draw() -> void:
 		var p: Vector2 = Vector2(a.from).lerp(Vector2(a.to), u)
 		p.y -= sin(PI * u) * 20.0
 		_draw_mini_fish(p, a.col, -1.0)
+	_draw_tree_caption()
 	_draw_hover_whisper()
 	_draw_floats()
 
@@ -676,34 +699,56 @@ func _draw_mini_fish(pos: Vector2, col: Color, dir: float) -> void:
 	draw_rect(Rect2(x + dir * 1.0, y - 0.5, 1.0, 1.0), Color("1f1713"))
 
 
-func _draw_hover_whisper() -> void:
-	if _hovered_target.is_empty():
+func _draw_tree_caption() -> void:
+	var tree_name := _hovered_target if tree_rects.has(_hovered_target) else ""
+	if tree_name.is_empty():
+		if _chop_fx_time <= 0.0 or not tree_rects.has(_chop_fx_tree):
+			return
+		tree_name = _chop_fx_tree
+	var cap := tree_caption(tree_name)
+	if cap.is_empty():
 		return
+	var accent: Color = cap.accent
+	var ink: Color = cap.ink
+	_draw_caption_bar(Vector2(cap.anchor), String(cap.text), accent, ink, float(cap.fade))
+
+
+## 摇林拾薪 树旁唯一文字条：悬停显示「摇林拾薪　林珍 x/y　游戏日余 a，今日余 b」，
+## 砍树时同一条切换为含本次所得的反馈（%s 为「+N 木材」或「林珍名 +N 木材」），淡出后回到悬停文案。
+func tree_caption(tree_name: String) -> Dictionary:
+	if not tree_rects.has(tree_name):
+		return {}
+	var tr: Rect2 = tree_rects[tree_name]
+	var wc := int(_forage_snap.get("wood_count", 0))
+	var wt := maxi(1, int(_forage_snap.get("wood_total", ForageContract.wood_finds().size())))
+	var gl := int(_forage_snap.get("game_left", 0))
+	var rl := int(_forage_snap.get("real_left", 0))
+	var text := GameText.camp_ui("camp_forage.tree.hint") % [wc, wt, gl, rl]
+	var accent := Color("8cc07c")
+	var ink: Color = UI.SKY_INK
+	var fade := 1.0
+	if _chop_fx_time > 0.0 and _chop_fx_tree == tree_name:
+		var u := 1.0 - clampf(_chop_fx_time / CHOP_FX_LIFE, 0.0, 1.0)
+		var fx_fade := minf(1.0, 0.40 + u * 12.0) * (1.0 - smoothstep(0.65, 1.0, u))
+		if fx_fade > 0.02:
+			text = GameText.camp_ui("camp_forage.tree.chop") % [_chop_fx_gain, wc, wt, gl, rl]
+			accent = _chop_fx_color
+			ink = _chop_fx_color
+			fade = 1.0 if _hovered_target == tree_name else fx_fade
+		elif _hovered_target != tree_name:
+			fade = 0.0
+	return {
+		"text": text,
+		"accent": accent,
+		"ink": ink,
+		"fade": fade,
+		"anchor": Vector2(tr.get_center().x, maxf(38.0, tr.position.y - 4.0)),
+	}
+
+
+func _draw_caption_bar(anchor: Vector2, text: String, accent: Color, ink: Color, fade: float) -> void:
 	var font := ThemeDB.fallback_font
-	if font == null:
-		return
-	var text := ""
-	var anchor := Vector2.ZERO
-	if _hovered_target == "pond" and pond_rect.has_area():
-		anchor = Vector2(pond_rect.get_center().x, pond_rect.position.y - 16.0)
-		if fish_state == FishState.BITING:
-			text = GameText.camp_ui("camp_forage.pond.hint_bite")
-		elif auto_casts_left > 0:
-			text = GameText.camp_ui("camp_forage.pond.hint_auto") % auto_casts_left
-		elif fish_state in [FishState.CASTING, FishState.WAITING]:
-			text = GameText.camp_ui("camp_forage.pond.hint_wait")
-		else:
-			var cc := int(_forage_snap.get("caught_count", 0))
-			var ft := maxi(1, int(_forage_snap.get("fish_total", ForageContract.fish_pool().size())))
-			var ff := int(_forage_snap.get("fresh_fish", 0))
-			text = GameText.camp_ui("camp_forage.pond.hint_idle") % [cc, ft, ff]
-	elif tree_rects.has(_hovered_target):
-		var tr: Rect2 = tree_rects[_hovered_target]
-		anchor = Vector2(tr.get_center().x, maxf(38.0, tr.position.y - 4.0))
-		var wc := int(_forage_snap.get("wood_count", 0))
-		var wt := maxi(1, int(_forage_snap.get("wood_total", ForageContract.wood_finds().size())))
-		text = GameText.camp_ui("camp_forage.tree.hint") % [wc, wt]
-	if text.is_empty():
+	if font == null or text.is_empty() or fade <= 0.02:
 		return
 	var font_sz := 10
 	var tw := ceilf(UI.Typography.text_width(font, text, font_sz))
@@ -711,10 +756,29 @@ func _draw_hover_whisper() -> void:
 	var bh := 15.0
 	var bx := clampf(roundf(anchor.x - bw * 0.5), 4.0, maxf(4.0, size.x - bw - 4.0))
 	var by := clampf(roundf(anchor.y - bh), 34.0, maxf(34.0, size.y - bh - 4.0))
-	draw_rect(Rect2(bx, by, bw, bh), Color(0.10, 0.085, 0.07, 0.80))
-	draw_rect(Rect2(bx, by + 2.0, 2.0, bh - 4.0), Color("8cc07c") if _hovered_target != "pond" else Color("8ecae6"))
+	draw_rect(Rect2(bx, by, bw, bh), Color(0.10, 0.085, 0.07, 0.80 * fade))
+	draw_rect(Rect2(bx, by + 2.0, 2.0, bh - 4.0), Color(accent.r, accent.g, accent.b, 0.95 * fade))
 	var ascent := font.get_ascent(font_sz)
-	UI.Typography.draw_text(self, font, Vector2(bx + 6.5, by + roundf((bh - font.get_height(font_sz)) * 0.5 + ascent)), text, font_sz, UI.SKY_INK)
+	UI.Typography.draw_text(self, font, Vector2(bx + 6.5, by + roundf((bh - font.get_height(font_sz)) * 0.5 + ascent)), text, font_sz, Color(ink.r, ink.g, ink.b, fade))
+
+
+func _draw_hover_whisper() -> void:
+	if _hovered_target != "pond" or not pond_rect.has_area():
+		return
+	var text := ""
+	var anchor := Vector2(pond_rect.get_center().x, pond_rect.position.y - 16.0)
+	if fish_state == FishState.BITING:
+		text = GameText.camp_ui("camp_forage.pond.hint_bite")
+	elif auto_casts_left > 0:
+		text = GameText.camp_ui("camp_forage.pond.hint_auto") % auto_casts_left
+	elif fish_state in [FishState.CASTING, FishState.WAITING]:
+		text = GameText.camp_ui("camp_forage.pond.hint_wait")
+	else:
+		var cc := int(_forage_snap.get("caught_count", 0))
+		var ft := maxi(1, int(_forage_snap.get("fish_total", ForageContract.fish_pool().size())))
+		var ff := int(_forage_snap.get("fresh_fish", 0))
+		text = GameText.camp_ui("camp_forage.pond.hint_idle") % [cc, ft, ff]
+	_draw_caption_bar(anchor, text, Color("8ecae6"), UI.SKY_INK, 1.0)
 
 
 func _draw_floats() -> void:

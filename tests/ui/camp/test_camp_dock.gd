@@ -963,6 +963,26 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 			dock.forage_layer.handle_click(tree_pt, false, dock)
 		check.call(forage_events.count("forage_chop") == 16,
 			"forage ui: every rapid click on CherryTree01 emits a chop without waiting")
+		# 砍树文字条整合：悬停与砍树反馈共用树旁同一条文字条，不再另起浮字条
+		var prev_snap: Dictionary = dock.forage_layer._forage_snap
+		dock.forage_layer.clear_hover()
+		dock.forage_layer._floats.clear()
+		dock.forage_layer._chop_fx_time = 0.0
+		dock.forage_layer.set_forage_snapshot({"wood_count": 2, "wood_total": 5, "game_left": 8, "real_left": 119})
+		dock.forage_layer.update_hover(tree_pt)
+		var hint_cap: Dictionary = dock.forage_layer.tree_caption("CherryTree01")
+		var hint_text := String(hint_cap.get("text", ""))
+		check.call(hint_text.contains("摇林拾薪") and hint_text.contains("林珍 2/5") and hint_text.contains("游戏日余 8") and hint_text.contains("今日余 119"),
+			"forage ui: tree hover caption merges 摇林拾薪, 林珍 and daily chop headroom into one bar (got '%s')" % hint_text)
+		dock.forage_layer.show_action_feedback({"kind": "chop", "tree": "cherry", "wood": 3, "game_left": 8, "real_left": 119})
+		var chop_cap: Dictionary = dock.forage_layer.tree_caption("CherryTree01")
+		var chop_text := String(chop_cap.get("text", ""))
+		check.call(dock.forage_layer._floats.is_empty() and chop_text.contains("摇林拾薪") and chop_text.contains("+3") and chop_text.contains("林珍 2/5") and chop_text.contains("游戏日余 8") and chop_text.contains("今日余 119"),
+			"forage ui: chop feedback reuses the same tree caption bar instead of pushing a second float (got '%s')" % chop_text)
+		dock.forage_layer.clear_hover()
+		dock.forage_layer._chop_fx_time = 0.0
+		dock.forage_layer._chop_fx_tree = ""
+		dock.forage_layer.set_forage_snapshot(prev_snap)
 
 	var amb_hits := [0]
 	var zen_hits := [0]

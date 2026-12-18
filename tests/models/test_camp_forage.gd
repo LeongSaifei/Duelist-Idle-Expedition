@@ -29,6 +29,8 @@ func run(_tree: SceneTree, check: Callable) -> void:
 	var r1: Dictionary = m.execute("forage_chop", "cherry@1@0")
 	var wood_after_1 := int(m.state.wood)
 	check.call(bool(r1.ok) and wood_after_1 > wood_before, "forage chop: single chop grants camp-scaled wood")
+	check.call(int(m.snapshot().camp_forage.get("game_left", -1)) == CampForage.GAME_CHOPS - 1 and int(m.snapshot().camp_forage.get("real_left", -1)) == CampForage.REAL_CHOPS - 1,
+		"forage snapshot: daily chop headroom tracks game-day and real-day quotas")
 	var r4: Dictionary = m.execute("forage_chop", "cherry@4@0")
 	var wood_after_4 := int(m.state.wood)
 	check.call(bool(r4.ok) and (wood_after_4 - wood_after_1) >= (wood_after_1 - wood_before) * 2,

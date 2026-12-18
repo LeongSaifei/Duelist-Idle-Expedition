@@ -719,6 +719,8 @@ static func snapshot(state: Dictionary, day: int) -> Dictionary:
 	var leaf_cap := int(limits().get("leaf_bountiful", DEFAULT_LEAF_LIMIT))
 	var fish_used := int(read_block.get("fish_today", 0)) if same_day else 0
 	var leaf_used := int(read_block.get("leaf_today", 0)) if same_day else 0
+	var game_chops := int(read_block.get("game_chops", 0)) if same_day else 0
+	var real_chops := int(read_block.get("real_chops", 0)) if int(read_block.get("chop_date", 0)) >= chop_date() else 0
 	var caught: Dictionary = read_block.get("caught_species", {}) if read_block.get("caught_species") is Dictionary else {}
 	var woods: Dictionary = read_block.get("collected_woods", {}) if read_block.get("collected_woods") is Dictionary else {}
 	var bag: Dictionary = read_block.get("fish_bag", {}) if read_block.get("fish_bag") is Dictionary else {}
@@ -748,6 +750,8 @@ static func snapshot(state: Dictionary, day: int) -> Dictionary:
 		"collected_woods": woods.duplicate(true),
 		"wood_count": woods.size(),
 		"wood_total": wood_finds().size(),
+		"game_left": maxi(0, GAME_CHOPS - game_chops),
+		"real_left": maxi(0, REAL_CHOPS - real_chops),
 		"feedback_seq": int(read_block.get("_feedback_seq", 0)),
 		"last_feedback": (read_block.get("_last_feedback", {}) as Dictionary).duplicate(true) if read_block.get("_last_feedback") is Dictionary else {},
 	}
