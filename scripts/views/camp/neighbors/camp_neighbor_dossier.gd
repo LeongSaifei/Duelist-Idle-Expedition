@@ -56,6 +56,7 @@ var _tea_max := CampNpcs.TEA_SPIRIT_MAX
 var _beads_rect := Rect2()
 var _beads_hovered := false
 var _hovered_artifact: ArtifactBtn = null
+var _revealed_artifacts: Array = []
 var _bond_hovered := false
 var _bond_perk_text := ""
 
@@ -472,6 +473,12 @@ func _all_tray_buttons() -> Array[ArtifactBtn]:
 	return [_birthday_btn, _festival_btn, _story_btn, _greet_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]
 
 
+func _reveal_artifact(btn: ArtifactBtn) -> void:
+	btn.show()
+	if not _revealed_artifacts.has(btn):
+		_revealed_artifacts.append(btn)
+
+
 func _layout_table_zones() -> void:
 	if size.x < 300.0:
 		return
@@ -568,9 +575,8 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	_bond_rank_sub.hide()
 	_seals_canvas.queue_redraw()
 
-	# Hide optional extra slots before curating (including birthday/story/festival/stroll/bag_gift/romance/marriage/spouse buttons!)
-	for b in [_birthday_btn, _story_btn, _festival_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]:
-		b.hide()
+	# Curate optional extra slots; slots not revealed this pass hide at the end so a hovered artifact keeps its hover state.
+	_revealed_artifacts.clear()
 	_festival_occ = ""
 	if _divorce_btn != null:
 		var sp_now := bool(info.get("is_spouse", false))
@@ -586,15 +592,15 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	if asleep:
 		_play_btn.hide()
 		_gift_btn.hide()
-		_greet_btn.show()
+		_reveal_artifact(_greet_btn)
 		_greet_btn.disabled = false
 		var wake_costs := CampNpcs.action_cost_items(npc_id, "wake", full_snapshot)
 		var wake_ui := CampNpcs.action_plain_ui(npc_id, "wake", full_snapshot, "veranda", env)
 		_greet_btn.configure_artifact("wake_bell", String(wake_ui.caption), "", SEAL_HI, String(wake_ui.detail), "normal", null, wake_costs)
 	else:
-		_play_btn.show()
-		_gift_btn.show()
-		_greet_btn.show()
+		_reveal_artifact(_play_btn)
+		_reveal_artifact(_gift_btn)
+		_reveal_artifact(_greet_btn)
 
 		# 1. Greet Artifact: Cinnabar Inkpad + Round Hanko Seal -> Celadon Teacup (free repeat poke!)
 		var greeted_today := bool(info.get("greeted_today", false))
@@ -638,14 +644,14 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 		if bool(info.get("is_birthday_today", false)):
 			var bdone := bool(info.get("birthday_done_today", false))
 			var bui := CampNpcs.action_plain_ui(npc_id, "birthday", full_snapshot, "veranda", env)
-			_birthday_btn.show()
+			_reveal_artifact(_birthday_btn)
 			_birthday_btn.disabled = bdone
 			_birthday_btn.configure_artifact("birthday_mochi", String(bui.caption), "", MUTED if bdone else Color("ffb4c4"), String(bui.detail), "disabled" if bdone else "normal", null, [], "", bui.get("reward_amounts", {}))
 
 		# 0b. 3-Act Personal Story Arc Artifact (0 Tea Spirit, opens Dual-Fold Washi Story Folio!)
 		if bool(info.get("story_available", false)):
 			var sui := CampNpcs.action_plain_ui(npc_id, "story", full_snapshot, "veranda", env)
-			_story_btn.show()
+			_reveal_artifact(_story_btn)
 			_story_btn.disabled = false
 			_story_btn.configure_artifact("story_scroll", String(sui.caption), "", GOLD_HI, String(sui.detail), "normal", null, [])
 
@@ -656,7 +662,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 			var f_done := bool(info.get("festival_done_today", false))
 			var fui_occ := CampNpcs.action_plain_ui(npc_id, "festival", full_snapshot, "veranda", env)
 			var fpal := "%s|%s" % [String(fspec_occ.get("accent", "d94e34")), String(fspec_occ.get("trim", "fae088"))]
-			_festival_btn.show()
+			_reveal_artifact(_festival_btn)
 			if f_done:
 				_festival_btn.disabled = true
 				_festival_btn.configure_artifact("festival_lantern", String(fui_occ.caption), "", MUTED, String(fui_occ.detail), "disabled", null, [])
@@ -667,7 +673,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 		# 3b. Bag Gift / Trinket / Festival Gift Shortcut directly on Tea Table!
 		var owned_gifts := _owned_bag_gifts()
 		if not owned_gifts.is_empty():
-			_bag_gift_btn.show()
+			_reveal_artifact(_bag_gift_btn)
 			_bag_gift_btn.disabled = false
 			var best_ico: Texture2D = UIIcons.item_at(String((owned_gifts[0] as Dictionary).get("icon_id", "uji_tea_box")), 18)
 			var bgui := CampNpcs.action_plain_ui(npc_id, "bag_gift", full_snapshot, "veranda", env)
@@ -693,27 +699,27 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 			extras = CampNpcs.curated_extra_verbs(npc_id, has_favor, has_moment, max_ex, _bond_level)
 
 		if can_claim_keepsake:
-			_keepsake_btn.show()
+			_reveal_artifact(_keepsake_btn)
 			_keepsake_btn.disabled = false
 			var kui := CampNpcs.action_plain_ui(npc_id, "keepsake", full_snapshot, "veranda", env)
 			_keepsake_btn.configure_artifact("keepsake_box", String(kui.caption), "", GOLD_HI, String(kui.detail), "normal", null, [], String(kui.get("reward", "")))
 
 		if can_marry_now:
-			_marry_btn.show()
+			_reveal_artifact(_marry_btn)
 			_marry_btn.disabled = false
 			var mry_ui := CampNpcs.action_plain_ui(npc_id, "marry", full_snapshot, "veranda", env)
 			_marry_btn.configure_artifact("red_knot", String(mry_ui.caption), "", SEAL_HI, String(mry_ui.detail), "normal", null, [])
 		elif is_spouse_now:
 			var sg_ready := bool(info.get("spouse_gift_ready", false))
 			var sg_ui := CampNpcs.action_plain_ui(npc_id, "spouse_gift", full_snapshot, "veranda", env)
-			_spouse_gift_btn.show()
+			_reveal_artifact(_spouse_gift_btn)
 			_spouse_gift_btn.disabled = not sg_ready
 			_spouse_gift_btn.configure_artifact("spouse_box", String(sg_ui.caption), "", GOLD_HI if sg_ready else MUTED, String(sg_ui.detail), "normal" if sg_ready else "disabled", null, [])
 		elif rom_unlocked:
 			var d_done := bool(info.get("date_done_today", false))
 			var d_costs := CampNpcs.action_cost_items(npc_id, "date", full_snapshot)
 			var dui := CampNpcs.action_plain_ui(npc_id, "date", full_snapshot, "veranda", env)
-			_date_btn.show()
+			_reveal_artifact(_date_btn)
 			if d_done:
 				_date_btn.disabled = true
 				_date_btn.configure_artifact("romance_fan", String(dui.caption), "", MUTED, String(dui.detail), "disabled", null, [])
@@ -726,14 +732,14 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 			var ccosts := CampNpcs.action_cost_items(npc_id, "charm", full_snapshot)
 			var cui := CampNpcs.action_plain_ui(npc_id, "charm", full_snapshot, "veranda", env)
 			var pal := "%s|%s" % [String(cspec.get("palette_main", "b53e2e")), String(cspec.get("palette_trim", "f4d47c"))]
-			_charm_btn.show()
+			_reveal_artifact(_charm_btn)
 			_charm_btn.disabled = not _costs_affordable(ccosts)
 			_charm_btn.configure_artifact("omamori_charm", String(cui.caption), "", GOLD_HI, String(cui.detail), pal, null, ccosts, String(cui.get("reward", "")))
 
 		for ev_name in extras:
 			match ev_name:
 				"stroll":
-					_stroll_btn.show()
+					_reveal_artifact(_stroll_btn)
 					var st_done := bool(info.get("stroll_done_today", false))
 					var st_costs := CampNpcs.action_cost_items(npc_id, "stroll", full_snapshot)
 					var st_ui := CampNpcs.action_plain_ui(npc_id, "stroll", full_snapshot, "veranda", env)
@@ -744,7 +750,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_stroll_btn.disabled = not _costs_affordable(st_costs)
 						_stroll_btn.configure_artifact("stroll_parasol", String(st_ui.caption), "", BAMBOO_HI, String(st_ui.detail), "normal", null, st_costs, "", st_ui.get("reward_amounts", {}))
 				"favor":
-					_favor_btn.show()
+					_reveal_artifact(_favor_btn)
 					var favor_done := bool(info.get("favor_done_today", false))
 					var fcosts := CampNpcs.action_cost_items(npc_id, "favor", full_snapshot)
 					var fui := CampNpcs.action_plain_ui(npc_id, "favor", full_snapshot, "veranda", env)
@@ -755,7 +761,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_favor_btn.disabled = not _costs_affordable(fcosts)
 						_favor_btn.configure_artifact("favor_scroll", String(fui.caption), "", INDIGO_HI, String(fui.detail), "normal", null, fcosts, "", fui.get("reward_amounts", {}))
 				"moment":
-					_moment_btn.show()
+					_reveal_artifact(_moment_btn)
 					var ema_v := String(moment.get("ema_variant", _moment_key))
 					var moment_done := bool(info.get("moment_done_today", false))
 					var mcosts := CampNpcs.action_cost_items(npc_id, "moment", full_snapshot)
@@ -767,7 +773,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_moment_btn.disabled = not _costs_affordable(mcosts)
 						_moment_btn.configure_artifact("ema_plaque", String(mui.caption), "", GOLD_HI, String(mui.detail), ema_v, null, mcosts, String(mui.get("reward", "")), mui.get("reward_amounts", {}), mui.get("reward_options", {}))
 				"toast":
-					_toast_btn.show()
+					_reveal_artifact(_toast_btn)
 					var tdone := bool(info.get("toasted_today", false))
 					var tcosts := CampNpcs.action_cost_items(npc_id, "toast", full_snapshot)
 					var tui := CampNpcs.action_plain_ui(npc_id, "toast", full_snapshot, "veranda", env)
@@ -778,7 +784,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_toast_btn.disabled = not _costs_affordable(tcosts)
 						_toast_btn.configure_artifact("sake_cup", String(tui.caption), "", SEAL_HI, String(tui.detail), "normal", null, tcosts, String(tui.get("reward", "")), tui.get("reward_amounts", {}), tui.get("reward_options", {}))
 				"lesson":
-					_lesson_btn.show()
+					_reveal_artifact(_lesson_btn)
 					var ldone := bool(info.get("lesson_done_today", false))
 					var lcosts := CampNpcs.action_cost_items(npc_id, "lesson", full_snapshot)
 					var lui := CampNpcs.action_plain_ui(npc_id, "lesson", full_snapshot, "veranda", env)
@@ -789,7 +795,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_lesson_btn.disabled = not _costs_affordable(lcosts)
 						_lesson_btn.configure_artifact("craft_lesson", String(lui.caption), "", INDIGO_HI, String(lui.detail), "normal", null, lcosts, String(lui.get("reward", "")), lui.get("reward_amounts", {}), lui.get("reward_options", {}))
 				"rumor":
-					_rumor_btn.show()
+					_reveal_artifact(_rumor_btn)
 					var rdone := bool(info.get("rumor_done_today", false)) or int(data.get("rumors_remaining", CampNpcs.RUMOR_DAILY_CAP)) <= 0
 					var rcosts := CampNpcs.action_cost_items(npc_id, "rumor", full_snapshot)
 					var rui := CampNpcs.action_plain_ui(npc_id, "rumor", full_snapshot, "veranda", env)
@@ -825,6 +831,11 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 		UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.idle"))
 		UI.set_ink(_divorce_btn, Color("9c6a5a"))
 
+	for b in _all_tray_buttons():
+		if b != null and not _revealed_artifacts.has(b):
+			b.hide()
+	if _hovered_artifact != null and not _hovered_artifact.visible:
+		_hovered_artifact = null
 	_layout_table_zones()
 	if is_instance_valid(_hover_overlay):
 		_hover_overlay.queue_redraw()

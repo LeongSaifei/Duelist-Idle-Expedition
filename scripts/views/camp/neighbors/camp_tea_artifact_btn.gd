@@ -37,6 +37,7 @@ var _hovered := false
 var _pressed_down := false
 var _elapsed := 0.0
 var _hover_t := 0.0
+var _hover_anim := 0.0
 var _pulse_t := 0.0
 
 
@@ -109,6 +110,7 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func _on_mouse_entered() -> void:
 	_hovered = true
+	_hover_anim = 1.0
 	hover_detail_changed.emit(self, true)
 	_sync_process()
 	queue_redraw()
@@ -117,13 +119,14 @@ func _on_mouse_entered() -> void:
 func _on_mouse_exited() -> void:
 	_hovered = false
 	_pressed_down = false
+	_hover_anim = 0.0
 	hover_detail_changed.emit(self, false)
 	_sync_process()
 	queue_redraw()
 
 
 func _sync_process() -> void:
-	var needs_live := artifact_kind in ["teacup_poke", "ema_plaque", "brazier_kettle", "omamori_charm", "keepsake_box"] or _hovered or _hover_t > 0.01 or _pulse_t > 0.01
+	var needs_live := artifact_kind in ["teacup_poke", "ema_plaque", "brazier_kettle", "omamori_charm", "keepsake_box"] or _hovered or _hover_t > 0.01 or _hover_anim > 0.01 or _pulse_t > 0.01
 	MotionGuard.sync(self, motion_enabled and needs_live and not Engine.is_editor_hint())
 
 
@@ -132,11 +135,20 @@ func _process(delta: float) -> void:
 	_elapsed += dt
 	var tgt := 1.0 if (_hovered and not disabled) else 0.0
 	_hover_t = move_toward(_hover_t, tgt, dt * 11.0)
+	if _hover_anim > 0.0:
+		_hover_anim = maxf(0.0, _hover_anim - dt * 2.0)
 	if _pulse_t > 0.0:
 		_pulse_t = maxf(0.0, _pulse_t - dt * 5.2)
-	if not _hovered and _hover_t <= 0.01 and _pulse_t <= 0.01 and not (artifact_kind in ["teacup_poke", "ema_plaque", "brazier_kettle", "omamori_charm", "keepsake_box"]):
+	if not _hovered and _hover_t <= 0.01 and _hover_anim <= 0.01 and _pulse_t <= 0.01 and not (artifact_kind in ["teacup_poke", "ema_plaque", "brazier_kettle", "omamori_charm", "keepsake_box"]):
 		set_process(false)
 	queue_redraw()
+
+
+## One-shot damped swing for the hover entrance: plays once on mouse_entered and rests until exit.
+func _hover_swing(cycles: float) -> float:
+	if _hover_anim <= 0.0:
+		return 0.0
+	return sin((1.0 - _hover_anim) * TAU * cycles) * _hover_anim
 
 
 func _resolve_variant() -> String:
@@ -178,22 +190,17 @@ func _draw() -> void:
 	if motion_enabled and not disabled:
 		match artifact_kind:
 			"omikuji_box":
-				if _hovered:
-					rot = sin(_elapsed * 22.0) * 0.09
-					dx = sin(_elapsed * 22.0) * 1.5
+				var shake := _hover_swing(3.0)
+				rot = shake * 0.09
+				dx = shake * 1.5
 			"ema_plaque", "omamori_charm":
-				var amp := 0.075 if _hovered else 0.022
-				var freq := 5.4 if _hovered else 2.1
-				rot = sin(_elapsed * freq) * amp
+				rot = sin(_elapsed * 2.1) * 0.022 + _hover_swing(2.0) * 0.06
 			"furoshiki_bundle":
-				if _hovered:
-					rot = sin(_elapsed * 7.5) * 0.045
+				rot = _hover_swing(1.5) * 0.05
 			"sake_cup":
-				if _hovered:
-					rot = sin(_elapsed * 5.0) * 0.055
+				rot = _hover_swing(2.0) * 0.06
 			"rumor_fan":
-				if _hovered:
-					rot = sin(_elapsed * 13.0) * 0.085
+				rot = _hover_swing(3.0) * 0.085
 			"craft_lesson":
 				if _hovered:
 					dy -= 1.0
