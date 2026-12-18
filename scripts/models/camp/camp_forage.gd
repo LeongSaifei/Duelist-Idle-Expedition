@@ -334,6 +334,8 @@ static func execute_chop(model: RefCounted, raw_id: String) -> Dictionary:
 	var is_combo := (int(p.combo) % combo_every) == 0
 	var camp_lv := maxi(1, int(state.get("camp", 1)))
 	var wood_gain := maxi(1, int(floor(float(Data.camp_wood(camp_lv)) * 0.25)))
+	if state.has("five_class"):
+		wood_gain = 1 + floori(camp_lv / 3.0)
 	if is_combo:
 		wood_gain *= 2
 	Rewards.credit(state, model.ledger, {"wood": wood_gain}, "forage", {

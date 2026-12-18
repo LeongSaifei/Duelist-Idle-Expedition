@@ -25,6 +25,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		if not f.get(field) is Array: return false
 	for field in ["uses","assignments","fraction"]:
 		if f[field].size() != 2: return false
+	if f.has("refresh_used") and not Format.whole(f.refresh_used, 1, 4): return false
 	if not f.get("direct" if old else "first_used") is bool or not Format.whole(f.get("refresh_at"),0,4102444800) or not Format.whole(f.get("oil"),0,1000000000): return false
 	for key in Rules.book.buildings:
 		var minimum := 0 if key in ["tent","training"] else 1

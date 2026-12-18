@@ -15,7 +15,7 @@ const DESIGNS := {
 	"spec_first": ["skill", 1, "ab5748"], "spec_all": ["book", 3, "91aaa5"],
 	"gear_5": ["weapon", 1, "91aaa5"], "gear_10": ["forge", 3, "ab5748"],
 	"camp_5": ["camp", 1, "ab5748"], "camp_10": ["home", 2, "c5aa76"],
-	"camp_20": ["camp", 3, "c5aa76"], "gold_10000": ["coin", 2, "c5aa76"],
+	"camp_30": ["camp", 3, "c5aa76"], "camp_20": ["camp", 3, "c5aa76"], "gold_10000": ["coin", 2, "c5aa76"],
 	"all_level_10": ["party", 2, "ab5748"],
 	"lone_wolf": ["member", 2, "c5aa76"], "bare_hands": ["weapon", 2, "ab5748"],
 	"even_keel": ["party", 2, "91aaa5"], "carry": ["upgrade", 3, "c5aa76"],

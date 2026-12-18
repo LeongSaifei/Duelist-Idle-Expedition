@@ -14,6 +14,11 @@ const QUEUE_LIMIT := 99
 static func exchange_seconds(fire: int) -> int:
 	return 12 - clampi(fire, 1, 10)
 
+static func forge_gold(f: Dictionary, gold: int) -> int:
+	var discounts: Array = book.camp_progression.get("forge_discount_pct", [0])
+	var level := clampi(int(f.buildings.get("forge", 0)), 0, discounts.size() - 1)
+	return maxi(1, roundi(float(gold) * (100.0 - float(discounts[level])) / 100.0))
+
 static func job(id: String) -> String:
 	for key in book.roles:
 		if id in book.roles[key].ids: return key

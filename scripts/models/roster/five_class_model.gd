@@ -112,7 +112,7 @@ func _settlement(region: int, stage: int, first: bool, clock: Dictionary, team: 
 	var total := int(clock.wins[0]) + int(clock.wins[1])
 	if not first: clock.wins[team] = wins + 1
 	return {
-		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0, "metals": Data.DUEL_METALS if first and stage == Data.DUEL_STAGE else 0,
+		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0 if first or total >= 72 else (2 + int(state.camp)) * (2 if total < 24 else 1), "metals": Data.DUEL_METALS if first and stage == Data.DUEL_STAGE else 0,
 		"xp": Rules.first_clear_xp(region, stage) if first else _repeat_xp(wins + 1) - _repeat_xp(wins),
 		"materials": Rules.stage_materials(region, stage, first, total, clock.drops),
 	}
@@ -151,7 +151,7 @@ func grant_team_xp(team: int, amount: int) -> void:
 	var training := int(f.buildings.training)
 	var leader := 1
 	for member: Dictionary in state.roster: leader = maxi(leader, int(member.level))
-	var target := Rules.total_xp(maxi(1, floori(leader * (0.95 if int(state.camp) == 10 else 0.9)))) if training > 0 else 0
+	var target := Rules.total_xp(maxi(1, floori(leader * (0.95 if int(state.camp) >= 10 else 0.9)))) if training > 0 else 0
 	for id: String in party_of(team):
 		_grant_xp(id, amount, target)
 	for id: String in f.training:
@@ -270,7 +270,7 @@ func _credit_production(seconds: float) -> Dictionary:
 		totals[key] = mini(produced * batch, Rules.BALANCE_CAP - int(state[key]))
 		f.fraction[i] = maxf(0.0, balance - produced)
 	var focus: String = f.gather
-	var balance: float = float(f.gather_fraction[focus]) + seconds * int(Rules.book.materials.gather[band]) * int(Rules.book.materials.yield_factor[focus]) * (1.0 + perks.artisan / 100.0) / 3600.0
+	var balance: float = float(f.gather_fraction[focus]) + seconds * int(Rules.book.materials.gather[band]) * int(Rules.book.materials.yield_factor[focus]) * _gather_factor(int(state.camp), perks.artisan) / 3600.0
 	# Keep sub-unit progress per material; switching targets never transfers or discards it.
 	var gathered := floori(balance + 1e-10)
 	f.gather_fraction[focus] = maxf(0.0, balance - gathered)
@@ -307,6 +307,9 @@ func apply_offline(now: int) -> Dictionary:
 	sync_profiles()
 	return result
 
+func _gather_factor(fire: int, artisan: float) -> float:
+	return (1.0 + artisan / 100.0) * (1.0 + float(Rules.book.camp_progression.gather_bonus_pct[fire - 1]) / 100.0)
+
 func _wood_hourly_income(band: int, fire: int) -> int:
 	var bonus := float(Rules.book.camp_progression.wood_bonus_pct[fire - 1])
 	return roundi(float(Rules.book.income.wood[band]) * (100 + bonus) / 100.0)
@@ -317,7 +320,7 @@ func class_hourly_income(fire := -1) -> Dictionary:
 	var perks := CampNpcs.production_perks(state)
 	var rates := {"gold": roundi(int(Rules.book.income.gold[bracket]) * (1.0 + perks.resident / 100.0)), "wood": roundi(_wood_hourly_income(bracket, camp) * (1.0 + perks.pet / 100.0))}
 	for raw: String in Rules.RAW:
-		rates[raw] = float(Rules.book.materials.gather[bracket]) * int(Rules.book.materials.yield_factor[raw]) * (1.0 + perks.artisan / 100.0) if raw == state.five_class.gather else 0
+		rates[raw] = float(Rules.book.materials.gather[bracket]) * int(Rules.book.materials.yield_factor[raw]) * _gather_factor(camp, perks.artisan) if raw == state.five_class.gather else 0
 	return rates
 
 func class_catalog() -> Dictionary:

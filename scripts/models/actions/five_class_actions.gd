@@ -95,10 +95,15 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 			if action=="five_buy" and id not in f.shop: return fail(GameText.five_class("action.resolve.5"),"sold")
 			if action=="five_direct" and f.buildings.tavern<2: return fail(GameText.five_class("action.resolve.6"),"tavern")
 			gold = int(Rules.book.market.first if action == "five_first" else Rules.book.market.recruit)
-			if count > 0: gold = int(Rules.book.market.direct if action == "five_direct" else Rules.book.market.repeat)
+			if count > 0:
+				gold = int(Rules.book.market.repeat)
+				if action == "five_direct":
+					var discount := int(Rules.book.camp_progression.direct_discount_pct[int(f.buildings.tavern)])
+					gold = roundi(int(Rules.book.market.direct) * (100 - discount) / 100.0)
 		"five_refresh":
 			if Rules.candidates(s).is_empty(): return fail(GameText.five_class("action.resolve.7"),"pool")
-			gold=0 if now>=int(f.refresh_at) else int(Rules.book.market.refresh)
+			var used := 0 if now >= int(f.refresh_at) else int(f.get("refresh_used", 1))
+			gold = 0 if used < int(Rules.book.camp_progression.free_refreshes[int(f.buildings.tavern)]) else int(Rules.book.market.refresh)
 		"five_build":
 			if not f.buildings.has(id): return fail(GameText.five_class("action.resolve.8"))
 			index=int(f.buildings[id])
@@ -190,7 +195,9 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 			if action=="five_first": f.first_used=true
 		"five_refresh":
 			Rules.roll_shop(s)
-			if gold==0: f.refresh_at=(floori(now/86400.0)+1)*86400
+			if gold == 0:
+				f.refresh_used = 1 if now >= int(f.refresh_at) else int(f.get("refresh_used", 1)) + 1
+				f.refresh_at = (floori(now/86400.0)+1)*86400
 		"five_build":
 			f.buildings[id]+=1
 			if id == "fire":
@@ -281,7 +288,7 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 			var gate := int(Rules.book.enhance.levels[e])
 			if level < gate: return fail(GameText.five_class("action.resolve.16") % gate, "level")
 			if e == 5 and f.buildings.forge < 5: return fail(GameText.five_class("gear.forge_v"), "forge")
-			gold=int(Rules.book.enhance.gold[e])
+			gold=Rules.forge_gold(f,int(Rules.book.enhance.gold[e]))
 			materials[raw] = int(Rules.book.enhance.material[e]) * factor
 		_:
 			if item.is_empty() or item.slot!=slot: return fail(GameText.five_class("action.gear_action.8"))
@@ -310,7 +317,7 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 					if uid != equipped or int(d.enhance[slot]) < 2+2*q:
 						return fail(GameText.five_class("gear.required") % (2+2*q), "enhance")
 					if level < recipe.levels[q+1]: return fail(GameText.five_class("action.resolve.16") % int(recipe.levels[q+1]), "level")
-					gold = int(recipe.gold[q+1])
+					gold = Rules.forge_gold(f,int(recipe.gold[q+1]))
 					materials[raw] = int(recipe.material[q+1]) * factor
 				_: return fail(GameText.five_class("action.resolve.25"))
 	var result:=price(s,gold,wood,apply,materials)
