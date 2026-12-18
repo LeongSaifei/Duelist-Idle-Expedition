@@ -107,6 +107,9 @@ func _plan(screen: int, reserve_dock := true) -> Dictionary:
 
 func tick(delta: float) -> void:
 	if is_hidden_to_tray():
+		# A taskbar restore can change the native mode without a new app-focus event.
+		if OS.get_name() == "Windows" and dock.mode == Window.MODE_WINDOWED:
+			restore_requested.emit()
 		return
 	poll_clock += delta
 	if poll_clock >= 0.5:
@@ -303,6 +306,8 @@ func is_hidden_to_tray() -> bool:
 
 
 func should_wake_on_app_focus() -> bool:
+	if OS.get_name() == "Windows":
+		return is_hidden_to_tray() and dock.mode == Window.MODE_WINDOWED
 	return is_hidden_to_tray() and (Time.get_ticks_msec() - _concealed_at_msec) > 300
 
 
@@ -339,7 +344,7 @@ func _apply_conceal(enabled: bool) -> void:
 				dock.unfocusable = false
 				dock.always_on_top = dock_pinned
 				dock.mode = Window.MODE_WINDOWED
-			else:
+			elif dock.mode != Window.MODE_WINDOWED:
 				# 先回普通模式再刷新几何：最小化状态下的 size 是(0,0)，
 				# 直接 refresh 会把营地的尺寸算成 0。
 				dock.mode = Window.MODE_WINDOWED
@@ -377,8 +382,13 @@ func _ensure_indicator() -> StatusIndicator:
 	indicator.add_child(menu)
 	# StatusIndicator.menu 是 **NodePath**（相对指示器自己），不是节点引用。
 	indicator.menu = NodePath(menu.name)
-	indicator.pressed.connect(func(): restore_requested.emit())
+	indicator.pressed.connect(_on_indicator_pressed)
 	return indicator
+
+
+func _on_indicator_pressed(button: int, _position: Vector2i) -> void:
+	if button == MOUSE_BUTTON_LEFT and is_hidden_to_tray():
+		restore_requested.emit()
 
 
 func _on_tray_menu(id: int) -> void:

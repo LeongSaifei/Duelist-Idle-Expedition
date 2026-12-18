@@ -48,6 +48,13 @@ func _run() -> void:
 		check(ui.window_mode.is_hidden_to_tray() and win.borderless and not ui.refs.restore_dock.visible and win.size.x <= 4 and win.size.y <= 4,
 			"macOS silent hide keeps borderless transparent tiny window with no native titlebar or eye pill (actual=%s)" % [win.size])
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")), "silent background hide mutes Master audio bus")
+	if DisplayServer.get_name() == "headless":
+		ui.window_mode._tray_hidden = true
+		ui.window_mode._on_indicator_pressed(MOUSE_BUTTON_RIGHT, Vector2i.ZERO)
+		check(ui.window_mode.concealed, "tray secondary click preserves the hidden state")
+		ui.window_mode._on_indicator_pressed(MOUSE_BUTTON_LEFT, Vector2i.ZERO)
+		check(not ui.window_mode.concealed and ui.refs.dock.visible, "one tray click restores the camp")
+		ui.handle_desktop_action("hide")
 	ui.window_mode._on_tray_menu(0)
 	await process_frame
 	check(not ui.window_mode.concealed and not ui.window_mode.compact, "status menu restores camp when hidden from full camp")

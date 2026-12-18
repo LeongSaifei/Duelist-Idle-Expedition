@@ -825,8 +825,33 @@ func run(tree: SceneTree, check: Callable) -> void:
 	hall._gui_input(wheel_up)
 	hall._gui_input(wheel_up)
 	check.call(hall.current_floor == 1, "ResidenceHallStage debounces rapid mouse-wheel ticks so one flick moves exactly one floor")
+	await check_management_sheet(tree, game, check)
 	game.queue_free()
 	await tree.process_frame
+
+func check_management_sheet(tree: SceneTree, game: Control, check: Callable) -> void:
+	var classes := preload("res://scripts/models/roster/five_class_model.gd").new()
+	var controller := preload("res://scripts/controllers/game_controller.gd").new(classes, null, null)
+	var panel := preload("res://scripts/views/residence/five_class_panel.gd").new()
+	game.management_window.add_child(panel)
+	panel.setup(controller, game)
+	game.render(classes.snapshot())
+	game._navigate("roster")
+	await tree.process_frame
+	var page: Rect2 = game.refs.management_surface.get_global_rect()
+	check.call(page.encloses(panel.entry.get_global_rect()), "growth: character entry clears the tab gutter")
+	for area: String in ["member", "market", "stock", "camp", "gear"]:
+		if area == "member":
+			panel._open_member("rogue")
+		else:
+			panel._open_facility(area)
+		await tree.process_frame
+		await tree.process_frame
+		check.call(panel.sheet.get_global_rect().is_equal_approx(page) and page.encloses(panel.page_heading.get_global_rect())
+			and page.encloses(panel.purse.get_global_rect()) and not page.intersects(game.refs.home.get_global_rect()),
+			"growth: full title, wallet and return tab fit the window mask for " + area)
+		game.refs.home.pressed.emit()
+		check.call(not panel.sheet.visible and game.management_window.visible, "growth: one tab click closes only " + area)
 
 func check_class_growth(check: Callable) -> void:
 	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
