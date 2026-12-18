@@ -209,16 +209,6 @@ func show_bgm_volume(percent: int) -> void:
 		mute_btn.icon = _music_muted_tex if vol <= 0 else _music_tex
 
 
-func show_runtime_limit(limit: int) -> void:
-	var choices: Control = display_content.get_node("Scale/FpsChoices")
-	choices.visible = limit >= 60
-	var title: Label = display_content.get_node("Scale/FpsLabel")
-	if not title.has_meta("original_caption"):
-		title.set_meta("original_caption", title.text)
-	var caption := String(title.get_meta("original_caption"))
-	UI.set_copy(title, caption if choices.visible else "%s  %d FPS" % [caption, limit])
-
-
 func show_fps(fps: int) -> void:
 	var is_30 := fps <= 30
 	var choices: Node = display_content.get_node("Scale/FpsChoices")

@@ -8,7 +8,6 @@ const ACTIVE_FPS := 60
 const IDLE_FPS := 30
 const LOW_POWER_SLEEP_USEC := 33333
 var _active_fps := ACTIVE_FPS
-var _runtime_limit := ACTIVE_FPS
 var _concealed := false
 var _low_power_active := false
 var enabled := true
@@ -268,12 +267,6 @@ static func display_refresh_rate() -> float:
 	return rate if rate > 1.0 else 60.0
 
 
-## The game can temporarily limit rendering without replacing player preferences.
-func set_runtime_limit(limit: int) -> void:
-	_runtime_limit = clampi(limit, 1, ACTIVE_FPS)
-	_settle_framerate()
-
-
 func set_fps_cap(cap: int) -> void:
 	var refresh := display_refresh_rate()
 	var aligned := clampi(cap, IDLE_FPS, ACTIVE_FPS)
@@ -310,16 +303,16 @@ func wake(duration := 0.4) -> void:
 	if _background_silent or _concealed:
 		return
 	_apply_low_power(false)
-	Engine.max_fps = mini(_runtime_limit, _active_fps)
+	Engine.max_fps = _active_fps
 	idle_timer.start(maxf(duration, idle_timer.time_left))
 
 func _settle_framerate() -> void:
 	if _background_silent or _concealed:
-		Engine.max_fps = mini(_runtime_limit, BACKGROUND_FPS)
+		Engine.max_fps = BACKGROUND_FPS
 		_apply_low_power(true)
 		return
 	var open := ui_open.is_valid() and bool(ui_open.call())
-	Engine.max_fps = mini(_runtime_limit, _active_fps if open else IDLE_FPS)
+	Engine.max_fps = _active_fps if open else IDLE_FPS
 	_apply_low_power(not enabled and not open)
 
 func _can_animate(control: CanvasItem) -> bool:
