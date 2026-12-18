@@ -8,7 +8,10 @@ const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 const Bindings = preload("res://scripts/views/shared/widgets/scene_bindings.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 const LOCKED_TINT := Color(0.60, 0.65, 0.72)
+const COST_SHORTAGE_INK := Color("9e2418")
 
 signal action_requested(action: String, id: String)
 
@@ -27,6 +30,23 @@ var talent_rows: BoxContainer
 var talent_attempt: Label
 var talent_talisman_btn: Button
 var talent_signature := ""
+var progression_block: VBoxContainer
+var progression_status: Label
+var progression_card: PanelContainer
+var progression_rows: VBoxContainer
+var breakthrough_row: HBoxContainer
+var breakthrough_cost: ResourceText
+var breakthrough_note: Label
+var breakthrough_btn: Button
+var spec_box: VBoxContainer
+var spec_hint: Label
+var spec_choices_box: VBoxContainer
+var spec_chosen_label: Label
+var awaken_row: HBoxContainer
+var awaken_cost: ResourceText
+var awaken_note: Label
+var awaken_btn: Button
+var progression_signature := ""
 
 signal visual_shortcut_requested(id: String)
 signal sound_requested(kind: String)
@@ -318,6 +338,7 @@ func bind_presentation(cards: Dictionary, visual_ids: Dictionary, library: RefCo
 	character_library = library
 	ui_audio = audio
 	_build_talent_block()
+	_build_progression_block()
 
 
 func snapshot_domains() -> Array[String]:
@@ -328,6 +349,7 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	refresh_roster(snapshot)
 	RosterPagePresenter.refresh_details(self)
 	_refresh_talent()
+	_refresh_progression()
 	RosterPagePresenter.refresh_equipment(self)
 	present_npcs(snapshot)
 
@@ -474,6 +496,259 @@ func _refresh_talent() -> void:
 		talent_rows.add_child(row)
 	talent_rows.queue_redraw()
 	UI.set_copy(talent_attempt, "")
+
+
+func _build_progression_block() -> void:
+	var host: Node = refs.roster_browser.journal_view.content
+	if host == null:
+		return
+	var block := VBoxContainer.new()
+	block.name = "ProgressionBlock"
+	UI.set_spacing(block, 4)
+
+	var heading := HBoxContainer.new()
+	UI.set_spacing(heading, 6)
+	var title := Label.new()
+	UI.set_copy(title, GameText.residence_ui("residence_page.progression.title"))
+	title.theme_type_variation = "SectionLabel"
+	UI.set_ink(title, UI.SEAL)
+	heading.add_child(title)
+	progression_status = Label.new()
+	progression_status.name = "ProgressionStatus"
+	progression_status.theme_type_variation = &"WashiCaptionMuted"
+	progression_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progression_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heading.add_child(progression_status)
+	block.add_child(heading)
+
+	progression_card = PanelContainer.new()
+	progression_card.name = "ProgressionCard"
+	progression_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.set_panel_style(progression_card, UI.make_box(Color("ece2cd"), Color.TRANSPARENT, 3, 0, 8, 6))
+	block.add_child(progression_card)
+
+	progression_rows = VBoxContainer.new()
+	progression_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.set_spacing(progression_rows, 6)
+	progression_card.add_child(progression_rows)
+
+	breakthrough_row = HBoxContainer.new()
+	breakthrough_row.name = "BreakthroughRow"
+	breakthrough_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.set_spacing(breakthrough_row, 8)
+	var br_meta := VBoxContainer.new()
+	br_meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	br_meta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UI.set_spacing(br_meta, 2)
+	breakthrough_cost = ResourceText.new()
+	breakthrough_cost.name = "BreakthroughCost"
+	breakthrough_cost.role = &"caption"
+	breakthrough_cost.autowrap_mode = TextServer.AUTOWRAP_OFF
+	breakthrough_cost.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	br_meta.add_child(breakthrough_cost)
+	breakthrough_note = Label.new()
+	breakthrough_note.name = "BreakthroughNote"
+	breakthrough_note.theme_type_variation = &"WashiCaptionMuted"
+	breakthrough_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	br_meta.add_child(breakthrough_note)
+	breakthrough_row.add_child(br_meta)
+	breakthrough_btn = Button.new()
+	breakthrough_btn.name = "BreakthroughButton"
+	breakthrough_btn.set_meta("ui_custom_audio", true)
+	breakthrough_btn.focus_mode = Control.FOCUS_NONE
+	breakthrough_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UI.set_copy(breakthrough_btn, Glossary.verb("breakthrough"))
+	UI.Typography.apply(breakthrough_btn, &"caption", 11)
+	breakthrough_btn.pressed.connect(func():
+		var tid := str(visual_members.get(selected_visual, ""))
+		if not tid.is_empty():
+			_emit_sound(Contract.SOUND_RECRUIT_SEAL)
+			action_requested.emit("breakthrough", tid))
+	breakthrough_row.add_child(breakthrough_btn)
+	progression_rows.add_child(breakthrough_row)
+
+	spec_box = VBoxContainer.new()
+	spec_box.name = "SpecSection"
+	spec_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.set_spacing(spec_box, 4)
+	spec_hint = Label.new()
+	spec_hint.name = "SpecHint"
+	spec_hint.theme_type_variation = &"WashiCaptionMuted"
+	spec_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UI.set_copy(spec_hint, GameText.residence_ui("residence_page.progression.spec_hint"))
+	spec_box.add_child(spec_hint)
+	spec_choices_box = VBoxContainer.new()
+	spec_choices_box.name = "SpecChoices"
+	spec_choices_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.set_spacing(spec_choices_box, 4)
+	spec_box.add_child(spec_choices_box)
+	spec_chosen_label = Label.new()
+	spec_chosen_label.name = "SpecChosenLabel"
+	spec_chosen_label.theme_type_variation = &"WashiCaptionMuted"
+	spec_chosen_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	spec_box.add_child(spec_chosen_label)
+	progression_rows.add_child(spec_box)
+
+	awaken_row = HBoxContainer.new()
+	awaken_row.name = "AwakenRow"
+	awaken_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UI.set_spacing(awaken_row, 8)
+	var aw_meta := VBoxContainer.new()
+	aw_meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	aw_meta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UI.set_spacing(aw_meta, 2)
+	awaken_cost = ResourceText.new()
+	awaken_cost.name = "AwakenCost"
+	awaken_cost.role = &"caption"
+	awaken_cost.autowrap_mode = TextServer.AUTOWRAP_OFF
+	awaken_cost.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	aw_meta.add_child(awaken_cost)
+	awaken_note = Label.new()
+	awaken_note.name = "AwakenNote"
+	awaken_note.theme_type_variation = &"WashiCaptionMuted"
+	awaken_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	aw_meta.add_child(awaken_note)
+	awaken_row.add_child(aw_meta)
+	awaken_btn = Button.new()
+	awaken_btn.name = "AwakenButton"
+	awaken_btn.set_meta("ui_custom_audio", true)
+	awaken_btn.focus_mode = Control.FOCUS_NONE
+	awaken_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UI.set_copy(awaken_btn, Glossary.verb("awaken"))
+	UI.Typography.apply(awaken_btn, &"caption", 11)
+	awaken_btn.pressed.connect(func():
+		var tid := str(visual_members.get(selected_visual, ""))
+		if not tid.is_empty():
+			_emit_sound(Contract.SOUND_RECRUIT_SEAL)
+			action_requested.emit("awaken", tid))
+	awaken_row.add_child(awaken_btn)
+	progression_rows.add_child(awaken_row)
+
+	block.hide()
+	host.add_child(block)
+	progression_block = block
+
+
+func _refresh_progression() -> void:
+	if progression_block == null or presentation.is_empty():
+		return
+	var member_id := str(visual_members.get(selected_visual, ""))
+	var data: Dictionary = presentation.members.get(member_id, {})
+	var hero: Dictionary = data.get("hero", {})
+	var owned := bool(data.get("owned", false))
+	var show_block := owned and not hero.has("design_role")
+	progression_block.visible = show_block
+	if not show_block:
+		progression_signature = ""
+		return
+	var broken := bool(data.get("broken", false))
+	var awakened := bool(data.get("awakened", false))
+	var spec_id := String(data.get("spec", ""))
+	var spec_name := String(data.get("spec_name", ""))
+	var spec_choices: Array = data.get("spec_choices", [])
+	var actions: Dictionary = data.get("actions", {})
+	var br_offer: Dictionary = actions.get("breakthrough", {})
+	var aw_offer: Dictionary = actions.get("awaken", {})
+	var metals_have := int(presentation.get("metals", 0))
+	var sig := JSON.stringify([member_id, broken, awakened, spec_id, metals_have, br_offer, aw_offer, spec_choices])
+	if sig == progression_signature:
+		return
+	progression_signature = sig
+
+	if awakened:
+		UI.set_copy(progression_status, CopyFormat.meta(spec_name, GameText.residence_ui("residence_page.progression.status_awakened")))
+		UI.set_ink(progression_status, UI.GREEN)
+	elif broken:
+		if spec_id.is_empty():
+			UI.set_copy(progression_status, GameText.residence_ui("residence_page.progression.status_pending_spec"))
+			UI.set_ink(progression_status, UI.SEAL)
+		else:
+			UI.set_copy(progression_status, spec_name)
+			UI.set_ink(progression_status, UI.GREEN)
+	else:
+		UI.set_copy(progression_status, "")
+
+	breakthrough_row.visible = not broken
+	if not broken:
+		var br_ok := bool(br_offer.get("ok", false))
+		var br_cost := int(br_offer.get("cost", 1))
+		breakthrough_cost.set_costs({"metals": br_cost}, {"metals": metals_have}, COST_SHORTAGE_INK)
+		var br_code := StringName(br_offer.get("code", &""))
+		var br_note_text := GameText.residence_ui("residence_page.progression.breakthrough_ready") if br_ok else ("" if br_code == &"resource.mithril_shortfall" else String(br_offer.get("reason", "")))
+		UI.set_copy(breakthrough_note, br_note_text)
+		breakthrough_note.visible = not br_note_text.is_empty()
+		breakthrough_btn.disabled = not br_ok
+		breakthrough_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if br_ok else Control.CURSOR_ARROW
+		if br_ok:
+			UI.style_seal_button(breakthrough_btn, 10.0, 3.0)
+		else:
+			UI.style_tablet_button(breakthrough_btn, 10.0, 3.0)
+
+	for child in spec_choices_box.get_children():
+		spec_choices_box.remove_child(child)
+		child.queue_free()
+	spec_box.visible = broken and (not spec_choices.is_empty() or not spec_name.is_empty())
+	if spec_box.visible:
+		if spec_id.is_empty() and not spec_choices.is_empty():
+			spec_hint.visible = true
+			spec_choices_box.visible = true
+			spec_chosen_label.visible = false
+			for raw_choice in spec_choices:
+				if not (raw_choice is Dictionary):
+					continue
+				var choice: Dictionary = raw_choice
+				var cid := String(choice.get("id", ""))
+				var cname := String(choice.get("name", cid))
+				var cdesc := String(choice.get("desc", ""))
+				var cready := bool(choice.get("ready", false))
+				var cbtn := Button.new()
+				cbtn.name = "SpecChoice_" + cid
+				cbtn.set_meta("ui_custom_audio", true)
+				cbtn.focus_mode = Control.FOCUS_NONE
+				cbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				cbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				cbtn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				cbtn.disabled = not cready
+				cbtn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if cready else Control.CURSOR_ARROW
+				UI.style_cedar_slip_button(cbtn, 10.0, 4.0)
+				UI.Typography.apply(cbtn, &"caption", 11)
+				UI.set_copy(cbtn, CopyFormat.meta(cname, cdesc))
+				var payload := "%s@%s" % [member_id, cid]
+				cbtn.pressed.connect(func():
+					_emit_sound(Contract.SOUND_RECRUIT_SEAL)
+					action_requested.emit("spec", payload))
+				spec_choices_box.add_child(cbtn)
+		else:
+			spec_hint.visible = false
+			spec_choices_box.visible = false
+			var chosen_desc := ""
+			for raw_choice in spec_choices:
+				if raw_choice is Dictionary and String((raw_choice as Dictionary).get("id", "")) == spec_id:
+					chosen_desc = String((raw_choice as Dictionary).get("desc", ""))
+					break
+			spec_chosen_label.visible = not spec_name.is_empty()
+			if spec_chosen_label.visible:
+				UI.set_copy(spec_chosen_label, GameText.residence_ui("residence_page.progression.spec_chosen") % [spec_name, chosen_desc] if not chosen_desc.is_empty() else spec_name)
+
+	awaken_row.visible = broken and not awakened
+	if awaken_row.visible:
+		var aw_ok := bool(aw_offer.get("ok", false))
+		var aw_cost := int(aw_offer.get("cost", 1))
+		awaken_cost.set_costs({"metals": aw_cost}, {"metals": metals_have}, COST_SHORTAGE_INK)
+		var aw_code := StringName(aw_offer.get("code", &""))
+		var aw_note_text := GameText.residence_ui("residence_page.progression.awaken_ready") if aw_ok else ("" if aw_code == &"resource.mithril_shortfall" else String(aw_offer.get("reason", "")))
+		UI.set_copy(awaken_note, aw_note_text)
+		awaken_note.visible = not aw_note_text.is_empty()
+		awaken_btn.disabled = not aw_ok
+		awaken_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if aw_ok else Control.CURSOR_ARROW
+		if aw_ok:
+			UI.style_seal_button(awaken_btn, 10.0, 3.0)
+		else:
+			UI.style_tablet_button(awaken_btn, 10.0, 3.0)
+
+	progression_card.visible = breakthrough_row.visible or spec_box.visible or awaken_row.visible
+	if refs.has("roster_browser") and refs.roster_browser.has_method("_sync_adaptive_drawer_box"):
+		refs.roster_browser.call_deferred("_sync_adaptive_drawer_box")
 
 
 ## 档位配色按组员的米色纸面重挑：原来的浅金/浅绿是给深色皮肤用的，

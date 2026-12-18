@@ -157,6 +157,7 @@ static func build_day_sheet(host: Control) -> void:
 
 	host.sheet_blessing_panel = PanelContainer.new()
 	host.sheet_blessing_panel.visible = false
+	host.sheet_blessing_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var bl_style := BlessingNoteStyleBox.new()
 	bl_style.content_margin_left = 9
 	bl_style.content_margin_right = 4
@@ -167,6 +168,7 @@ static func build_day_sheet(host: Control) -> void:
 
 	host.sheet_blessing_label = Label.new()
 	host.sheet_blessing_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.sheet_blessing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.sheet_blessing_label.theme_type_variation = "CaptionLabel"
 	host.sheet_blessing_label.add_theme_font_size_override("font_size", 11)
 	UI.set_ink(host.sheet_blessing_label, Color("8a551f"))
@@ -279,10 +281,9 @@ static func draw_day_cell_decor(host: Control, cell_index: int) -> void:
 
 	var bdays: Array = meta.get("birthdays", [])
 	if not bdays.is_empty():
-		var bx := 32.0 if int(Calendar.date_dict(day_num).day) >= 10 else 25.0
-		var by := 13.0 if is_today else 11.0
-		cell.draw_circle(Vector2(bx, by), 3.6, Color("e87a90", 0.90))
-		cell.draw_circle(Vector2(bx, by), 1.4, Color("fae294"))
+		var bpos := birthday_dot_position(cell.size, meta)
+		cell.draw_circle(bpos, 3.6, Color("e87a90", 0.90))
+		cell.draw_circle(bpos, 1.4, Color("fae294"))
 
 	# Distant >+7 cells show a whisper-soft 2x NEAREST suyari-gasumi cloud ribbon watermark (no per-cell temp clutter)
 	var icon_cx := cell.size.x - 28.0
@@ -328,6 +329,27 @@ static func draw_day_cell_decor(host: Control, cell_index: int) -> void:
 		cell.draw_line(Vector2(m, h - m), Vector2(m + arm, h - m), corner_col, 1.3)
 		cell.draw_line(Vector2(w - m - arm, h - m), Vector2(w - m, h - m), corner_col, 1.3)
 		cell.draw_line(Vector2(w - m, h - m), Vector2(w - m, h - m - arm), corner_col, 1.3)
+
+
+static func birthday_dot_position(cell_size: Vector2, meta: Dictionary) -> Vector2:
+	var day_num := int(meta.get("day_num", 0))
+	var is_today := bool(meta.get("is_today", false))
+	var is_today_festival := bool(meta.get("is_today_festival", false))
+	if not is_today_festival:
+		var bx := 32.0 if int(Calendar.date_dict(day_num).day) >= 10 else 25.0
+		var by := 13.0 if is_today else 11.0
+		return Vector2(bx, by)
+	var occ_name := String(meta.get("occasion_name", ""))
+	var f_disp: Font = Typography.DISPLAY
+	var title_w := Typography.text_width(f_disp, occ_name, 15) if f_disp != null else float(occ_name.length()) * 15.0
+	var em_x := floorf(12.0 + title_w + 4.0)
+	var fest_end_x := (em_x + 14.0) if (em_x + 14.0 < cell_size.x - 20.0) else (12.0 + title_w)
+	var is_key_moon := bool(meta.get("is_key_moon", false))
+	var has_prayer := bool(meta.get("prayer_active", false))
+	var right_limit := cell_size.x - (40.0 if (has_prayer and is_key_moon) else (26.0 if (has_prayer or is_key_moon) else 10.0))
+	if fest_end_x + 10.0 <= right_limit:
+		return Vector2(fest_end_x + 6.0, 18.0)
+	return Vector2(16.0, 32.0)
 
 
 static func refresh_day_sheet(host: Control) -> void:

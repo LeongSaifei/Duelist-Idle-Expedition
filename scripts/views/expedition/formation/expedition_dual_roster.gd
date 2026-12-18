@@ -41,6 +41,7 @@ var _drag_lift := 0.0
 var _drag_released := false
 var _open_tween: Tween
 var _feedback_tween: Tween
+var _feedback_timer: Timer
 
 var veil: ColorRect
 var scroll_panel: PanelContainer
@@ -464,6 +465,12 @@ func _build() -> void:
 	UI.set_ink(feedback_label, UI.SEAL)
 	head_row.add_child(feedback_label)
 
+	_feedback_timer = Timer.new()
+	_feedback_timer.one_shot = true
+	_feedback_timer.wait_time = 2.1
+	_feedback_timer.timeout.connect(_hide_feedback)
+	add_child(_feedback_timer)
+
 	swap_button = Button.new()
 	swap_button.name = "DualRosterSwapButton"
 	UI.set_copy(swap_button, GameText.battle_ui("expedition_dual_roster.build.swap_button_text"))
@@ -711,6 +718,13 @@ func _build() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
+	if not enabled and _feedback_tween != null:
+		_feedback_tween.kill()
+		_feedback_tween = null
+		if is_instance_valid(feedback_label) and feedback_label.visible:
+			feedback_label.modulate.a = 1.0
+			if _feedback_timer != null and is_inside_tree():
+				_feedback_timer.start()
 	if not enabled and is_instance_valid(_drag_card):
 		if _drag_hero_id.is_empty():
 			_clear_drag_card()
@@ -741,6 +755,7 @@ func close() -> void:
 	if not visible:
 		return
 	_cancel_drag_card()
+	_hide_feedback()
 	if _open_tween != null:
 		_open_tween.kill()
 		_open_tween = null
@@ -748,22 +763,35 @@ func close() -> void:
 	closed.emit()
 
 
-func show_feedback(text: String) -> void:
-	if feedback_label == null or text.is_empty():
-		return
-	UI.set_copy(feedback_label, text)
-	feedback_label.visible = true
-	feedback_label.modulate.a = 1.0
+func _hide_feedback() -> void:
+	if _feedback_timer != null:
+		_feedback_timer.stop()
 	if _feedback_tween != null:
 		_feedback_tween.kill()
 		_feedback_tween = null
+	if is_instance_valid(feedback_label):
+		feedback_label.visible = false
+		feedback_label.modulate.a = 1.0
+
+
+func show_feedback(text: String) -> void:
+	if feedback_label == null or text.is_empty():
+		return
+	if _feedback_timer != null:
+		_feedback_timer.stop()
+	if _feedback_tween != null:
+		_feedback_tween.kill()
+		_feedback_tween = null
+	UI.set_copy(feedback_label, text)
+	feedback_label.visible = true
+	feedback_label.modulate.a = 1.0
 	if _motion_enabled and is_inside_tree():
 		_feedback_tween = TweenSlots.restart_tween(self, &"feedback_tween")
 		_feedback_tween.tween_interval(1.8)
 		_feedback_tween.tween_property(feedback_label, "modulate:a", 0.0, 0.30)
-		_feedback_tween.tween_callback(func():
-			if is_instance_valid(feedback_label):
-				feedback_label.visible = false)
+		_feedback_tween.tween_callback(_hide_feedback)
+	elif _feedback_timer != null and is_inside_tree():
+		_feedback_timer.start()
 
 
 func present(projection: Dictionary, selected_team: int) -> void:

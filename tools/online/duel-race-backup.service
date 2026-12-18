@@ -1,0 +1,15 @@
+[Unit]
+Description=Checked daily snapshot of Duelist v2 cloud saves
+ConditionPathExists=/var/lib/duel-race/cloud.sqlite3
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/duel-race/game/tools/online/backup.py
+TimeoutStartSec=300
+UMask=0077
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/duel-race

@@ -12,6 +12,7 @@ const SaveStore = preload("res://scripts/services/save_store.gd")
 func run(check: Callable) -> void:
 	_test_purchase_quotes(check)
 	_test_trade_value_bounds(check)
+	_test_harvest_factor_parity(check)
 	_test_use_feedback(check)
 	_test_sale_settlement(check)
 	_test_material_sale(check)
@@ -652,3 +653,101 @@ func _test_trade_value_bounds(check: Callable) -> void:
 	state_before = model.export_state()
 	check.call(not model.execute("shop_buy_staple", "timber_bundle@3").ok and model.export_state() == state_before,
 		"insufficient funds rejects an exact order without settling any unit")
+
+	# #49: BagShopActions.availability() forwards camp_calendar_context before daily shelf init (night/rare weather parity)
+	var m_cli := Model.new()
+	m_cli.state.camp = 6
+	m_cli.state.gold = 50000
+	m_cli.state.game_seconds = 1050.0 # night phase
+	m_cli.calendar.weather_override = 29 # rare synoptic weather
+	m_cli.state.shop.day = -1
+	m_cli.state.shop.offers = []
+	var cli_quote := m_cli.availability("shop_buy_daily", "0@1")
+	var cli_daily: Array = m_cli.snapshot().shop.daily
+	var cli_gold0 := int(m_cli.state.gold)
+	var cli_exec := m_cli.execute("shop_buy_daily", "0@1")
+	check.call(bool(cli_quote.ok) and bool(cli_exec.ok) and not cli_daily.is_empty()
+		and int(cli_quote.gold_cost) == int(cli_daily[0].price)
+		and cli_gold0 - int(m_cli.state.gold) == int(cli_quote.gold_cost),
+		"bag_shop #49: shop_buy_daily availability matches snapshot price and settlement under night/climate context")
+
+
+func _test_harvest_factor_parity(check: Callable) -> void:
+	var CampProdScript = preload("res://scripts/models/camp/camp_production.gd")
+	var base := Model.new()
+	base.state.camp = 8
+	base.state.camp_hub["decree"] = "martial"
+	base.calendar.weather_override = 1 # cloudy (1.0x climate)
+	BagShop.add_item(base.state, "sandglass", 1)
+	BagShop.add_item(base.state, "osmanthus_sake", 1)
+	var bg0 := int(base.state.gold)
+	var bw0 := int(base.state.wood)
+	var bi0 := base.material_amount("iron")
+	check.call(bool(base.execute("bag_use", "sandglass").ok), "bag_shop #86: baseline sandglass executes")
+	var base_sg_gold := int(base.state.gold) - bg0
+	var base_sg_wood := int(base.state.wood) - bw0
+	var base_sg_iron := base.material_amount("iron") - bi0
+
+	var boosted := Model.new()
+	boosted.state.camp = 8
+	boosted.state.gold = 200000
+	boosted.state.camp_hub["decree"] = "harvest"
+	boosted.state.npc_bonds["spouse_id"] = "innkeeper_osuzu" # merchant spouse +12% camp_prod
+	boosted.state.npc_bonds["charm_day"] = boosted.journey_day()
+	boosted.state.npc_bonds["charm_npc_id"] = "innkeeper_osuzu" # resident charm +8% camp_prod
+	for npc_id: String in ["blacksmith_genzo", "drummer_raizo", "carpenter_tatsukichi"]:
+		boosted.state.npc_bonds.entries[npc_id] = {"met": true, "bond": 120} # craft bonds +9% mat_prod
+	boosted.state.camp_forage["released_kings"] = ["king_sakura_koi", "king_thunder_dragonfish"] # +4% camp_prod
+	boosted.calendar.weather_override = 29 # meteor_storm: gold/wood/material all 1.25x
+	var cal_ctx: Dictionary = boosted.camp_calendar_context
+	var climate: Dictionary = cal_ctx.get("blessing", {})
+	var factors: Dictionary = CampProdScript.production_factors(
+		boosted.state,
+		climate,
+		CampNpcs.faction_blessings(boosted.state),
+		CampNpcs.active_charm(boosted.state, boosted.journey_day()),
+		CampNpcs.Keepsakes.total_bonuses(boosted.state),
+		cal_ctx
+	)
+	var sg_periods := int(floor(float(BagShop.SANDGLASS_SECONDS) / Data.CAMP_PERIOD))
+	var sg_mat_ticks := int(floor(float(sg_periods) / float(Data.MATERIAL_EVERY_N_CAMP_TICKS)))
+	var expected_sg_gold := int(round(float(sg_periods * Data.camp_gold(8)) * float(factors.gold)))
+	var expected_sg_wood := int(round(float(sg_periods * Data.camp_wood(8)) * float(factors.wood)))
+	var iron_inc := int(Data.material_lines(boosted.state.roster, 8).get("iron", 0))
+	var expected_sg_iron := maxi(1, int(round(float(iron_inc * sg_mat_ticks) * float(factors.material))))
+
+	BagShop.add_item(boosted.state, "sandglass", 1)
+	var g0 := int(boosted.state.gold)
+	var w0 := int(boosted.state.wood)
+	var i0 := boosted.material_amount("iron")
+	check.call(bool(boosted.execute("bag_use", "sandglass").ok), "bag_shop #86: boosted sandglass executes")
+	var got_sg_gold := int(boosted.state.gold) - g0
+	var got_sg_wood := int(boosted.state.wood) - w0
+	var got_sg_iron := boosted.material_amount("iron") - i0
+	check.call(got_sg_gold == expected_sg_gold and got_sg_wood == expected_sg_wood and got_sg_iron == expected_sg_iron
+		and got_sg_gold > base_sg_gold and got_sg_wood > base_sg_wood and got_sg_iron > base_sg_iron,
+		"bag_shop #86: sandglass yield matches CampProduction.production_factors across spouse, decree, charm, kings, craft bonds & climate")
+
+	var brew_periods := int(floor(1200.0 / Data.CAMP_PERIOD))
+	var expected_brew_gold := int(round(float(brew_periods * Data.camp_gold(8)) * float(factors.gold)))
+	var expected_brew_wood := int(round(float(brew_periods * Data.camp_wood(8)) * float(factors.wood)))
+	BagShop.add_item(boosted.state, "osmanthus_sake", 1)
+	var bg1 := int(boosted.state.gold)
+	var bw1 := int(boosted.state.wood)
+	check.call(bool(boosted.execute("bag_use", "osmanthus_sake").ok), "bag_shop #86: boosted seasonal_brew executes")
+	check.call(int(boosted.state.gold) - bg1 == expected_brew_gold and int(boosted.state.wood) - bw1 == expected_brew_wood,
+		"bag_shop #86: seasonal_brew yield matches CampProduction.production_factors")
+
+	# Anti-arbitrage guard still holds under stacked production bonuses.
+	var start_gold := int(boosted.state.gold)
+	var start_stock := {}
+	for mat: String in BagShop.MATERIAL_SELL_BASE:
+		start_stock[mat] = boosted.material_amount(mat)
+	var bought_sg := boosted.execute("shop_buy_staple", "sandglass@1")
+	var used_sg := boosted.execute("bag_use", "sandglass")
+	for mat: String in start_stock:
+		var gained := boosted.material_amount(mat) - int(start_stock[mat])
+		if gained > 0:
+			boosted.execute("shop_sell_material", "%s@%d" % [mat, gained])
+	check.call(bool(bought_sg.ok) and bool(used_sg.ok) and int(boosted.state.gold) < start_gold,
+		"bag_shop #86: buying, using and liquidating sandglass under stacked bonuses never turns a gold profit")

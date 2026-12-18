@@ -166,6 +166,7 @@ static func keep_selection_visible(view: Control) -> void:
 		view.roster_cards[id].set_pressed_no_signal(id == view.selected_visual)
 	refresh_details(view)
 	view._refresh_talent()
+	view._refresh_progression()
 	refresh_equipment(view)
 
 

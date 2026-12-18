@@ -4,6 +4,59 @@ extends RefCounted
 ## Stateless collaborator operating on GameView (zero RefCounted back-references).
 
 const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+
+
+static func sync_expedition_entry(view: Control) -> void:
+	var team: int = view.expedition.viewing_team
+	var caption := TeamStatus.destination(team, view.expedition.team_snaps.get(team, {}))
+	view.camp_dock.set_expedition_destination(caption)
+	view.floating_status.set_expedition_destination(caption)
+	if view.active_page == "expedition":
+		sync_return(view)
+
+
+static func _field(view: Control) -> Dictionary:
+	if view.active_page != "expedition" or not view.expedition.battle_running:
+		return {}
+	return view.expedition.team_snaps.get(view.expedition.viewing_team, {})
+
+
+static func sync_return(view: Control) -> void:
+	var field := _field(view)
+	var caption := GameText.interface("game_view.mouse_back")
+	if not field.is_empty():
+		if field.get("phase", "") == "deploy":
+			caption = GameText.battle_ui("expedition.return_map")
+		else:
+			caption = GameText.interface("game_view.fold_battle" if field.get("settlement", {}).is_empty() else "game_view.fold_report")
+	if view.refs.home.text != caption:
+		UI.set_copy(view.refs.home, caption)
+		view.refs.home.accessibility_name = caption
+
+
+static func press_return(view: Control) -> void:
+	if view.modal.visible:
+		return
+	var field := _field(view)
+	if not field.is_empty() and field.get("phase", "") != "deploy":
+		view._return_to_camp()
+	else:
+		view._handle_back_action(true)
+
+
+## A page occurs at most once. A link back to an ancestor closes that loop.
+static func track_page(trail: Array[String], current: String, next: String, linked: bool) -> void:
+	if not linked:
+		trail.clear()
+	elif current != next:
+		var prior := trail.find(next)
+		if prior < 0:
+			trail.append(current)
+		else:
+			trail.resize(prior)
 
 
 static func set_compact(view: Control, enabled: bool) -> void:
@@ -69,13 +122,22 @@ static func rect_window_polygon(window: Window, logical_rect: Rect2) -> PackedVe
 	return PackedVector2Array([Vector2(p0.x, p0.y), Vector2(p1.x, p0.y), Vector2(p1.x, p1.y), Vector2(p0.x, p1.y)])
 
 
+## Only the attached tab receives clicks in the transparent gutter above the page.
+static func management_polygon(window: Window, page: Rect2, tab: Rect2) -> PackedVector2Array:
+	var body := rect_window_polygon(window, page)
+	var top := rect_window_polygon(window, tab)
+	return PackedVector2Array([
+		body[0], Vector2(top[0].x, body[0].y), top[0], top[1],
+		Vector2(top[1].x, body[0].y), body[1], body[2], body[3]])
+
+
 static func sync_window_shape(view: Control) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	if is_instance_valid(view.management_window) and view.management_window.visible:
 		var mpad: Vector4i = view.window_mode.Layout.MANAGEMENT_SHADOW
 		var mrect := Rect2(Vector2(mpad.x, mpad.y), Vector2(view.window_mode.Layout.MANAGEMENT_SIZE))
-		view.management_window.mouse_passthrough_polygon = rect_window_polygon(view.management_window, mrect)
+		view.management_window.mouse_passthrough_polygon = management_polygon(view.management_window, mrect, view.refs.home.get_global_rect())
 	if is_instance_valid(view.seasonal_showcase_window) and view.seasonal_showcase_window.visible:
 		var spad: Vector4i = view.window_mode.Layout.SHOWCASE_SHADOW
 		var srect := Rect2(Vector2(spad.x, spad.y), Vector2(view.window_mode.Layout.SHOWCASE_SIZE))
@@ -187,6 +249,7 @@ static func get_chrome_frame(cache: Dictionary, key: String, map_open: bool, shr
 
 
 static func apply_page_chrome(view: Control, key: String, in_battle := false) -> void:
+	sync_return(view)
 	var almanac_open := key == "almanac"
 	var camp_open := key == "camp"
 	var map_open := key == "expedition" and not in_battle
@@ -207,3 +270,61 @@ static func apply_page_chrome(view: Control, key: String, in_battle := false) ->
 		view.achievement_page.set_shrine_theme(shrine_open)
 	if view.refs.has("toast") and is_instance_valid(view.refs.toast):
 		view.refs.toast.hide()
+
+
+static func toggle_navigate(view: Control, key: String) -> void:
+	if view.modal.visible or view._services().pages.mount_page(key) == null:
+		return
+	var pages: Dictionary = view.pages
+	var refs: Dictionary = view.refs
+	var window: Window = view.management_window
+	var showing := window.visible and (DisplayServer.get_name() == "headless" or window.mode != Window.MODE_MINIMIZED)
+	if key == "shop" and showing and view.active_page == "camp" and pages.has("camp"):
+		var shop_open: bool = String(pages.camp.active_drawer) == "shop" or String(pages.camp.get("_pending_room")) == "shop"
+		if shop_open:
+			if pages.has("shop") and pages.shop.has_method("is_drawer_open") and pages.shop.is_drawer_open():
+				pages.shop.handle_escape()
+				return
+			view._return_to_camp()
+			return
+	if showing and view.active_page == key:
+		if key == "camp" and not pages.camp.active_drawer.is_empty():
+			pages.camp.open_drawer("")
+			view.management_window.title = Glossary.window_title("camp")
+			return
+		if key == "forge" and pages.forge.has_method("is_drawer_open") and pages.forge.is_drawer_open():
+			pages.forge.handle_escape()
+			return
+		if key == "shop" and pages.has("shop") and pages.shop.has_method("is_drawer_open") and pages.shop.is_drawer_open():
+			pages.shop.handle_escape()
+			return
+		if key == "roster" and refs.has("roster_browser") and refs.roster_browser.drawer_open:
+			refs.roster_browser.set_drawer_open(false, true)
+			return
+		if key == "codex" and view.codex_page != null and view.codex_page.has_method("handle_escape") and view.codex_page.handle_escape():
+			return
+		if key == "camp" or (key == "expedition" and view.expedition.battle_running):
+			view._return_to_camp()
+		else:
+			view._handle_back_action(true)
+		return
+	var target := ""
+	if key == "expedition":
+		target = "team" if view.expedition.viewing_team >= 0 else "map"
+	view._navigate(key, target, true)
+
+
+static func is_battle_settle_mute_conflict(view: Control, event: InputEventKey) -> bool:
+	return (
+		event.keycode == KEY_M
+		and view.management_window != null
+		and view.management_window.visible
+		and view.active_page == "expedition"
+		and is_instance_valid(view.expedition)
+		and is_instance_valid(view.expedition.battle_layer)
+		and is_instance_valid(view.expedition.battle_layer.settle_panel)
+		and view.expedition.battle_layer.settle_panel.visible
+		and is_instance_valid(view.expedition.battle_layer.settle_map_button)
+		and view.expedition.battle_layer.settle_map_button.visible
+		and not view.expedition.battle_layer.settle_map_button.disabled
+	)

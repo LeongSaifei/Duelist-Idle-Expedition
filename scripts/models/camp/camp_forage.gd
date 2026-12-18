@@ -10,6 +10,7 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 
 const CAT_NPC_ID := "pet_mikan"
@@ -188,9 +189,9 @@ static func best_gift_fish_for(state: Dictionary, npc_id: String) -> String:
 static func _weather_tag(weather_id: int) -> String:
 	if weather_id in [4, 11, 14, 16, 17, 20, 22, 24, 26]:
 		return "snow"
-	if weather_id in [5, 8, 9, 10, 21]:
+	if weather_id in [5, 8, 9, 10, 32]:
 		return "storm"
-	if weather_id in [2, 7, 15, 23]:
+	if weather_id in [2, 6, 7, 15, 23]:
 		return "rain"
 	if weather_id in [3, 13]:
 		return "fog"
@@ -481,15 +482,17 @@ static func open_coffer(model: RefCounted) -> Dictionary:
 	var mat_id := String(mat_keys[rng.randi_range(0, mat_keys.size() - 1)]) if not mat_keys.is_empty() else "wood"
 	var gold_gain := maxi(8, int(floor(float(Data.camp_gold(camp_lv)) * 0.65)))
 	var bundle := {"gold": gold_gain}
+	var mat_amount := 1
 	if mat_id == "wood":
-		bundle["wood"] = maxi(2, Data.camp_wood(camp_lv))
+		mat_amount = maxi(2, Data.camp_wood(camp_lv))
+		bundle["wood"] = mat_amount
 	else:
-		bundle["materials"] = {mat_id: 1}
+		bundle["materials"] = {mat_id: mat_amount}
 	Rewards.credit(state, model.ledger, bundle, "forage", {
 		"note": GameText.camp_ui("camp_forage.ledger.coffer"),
 		"day": day,
 	})
-	var feedback := {"kind": "coffer", "mat_id": mat_id, "gold": gold_gain}
+	var feedback := {"kind": "coffer", "mat_id": mat_id, "mat_amount": mat_amount, "gold": gold_gain}
 	_record_feedback(block, feedback)
 	model.notify_changed()
 	return {"ok": true, "code": &"", "forage": feedback}
@@ -518,50 +521,76 @@ static func release_king_fish(model: RefCounted, fid: String) -> Dictionary:
 	return {"ok": true, "code": &"", "forage": feedback}
 
 
-static func gift_fish_to_npc(model: RefCounted, raw_id: String) -> Dictionary:
-	# Format: "<npc_id>" or "<npc_id>@<fish_id>"
+static func gift_fish_availability(state: Dictionary, day: int, raw_id: String) -> Dictionary:
 	var parts := raw_id.split("@")
 	var npc_id := parts[0] if parts.size() >= 1 else ""
 	var fid := parts[1] if parts.size() >= 2 else ""
-	var state: Dictionary = model.state
-	var day: int = model.journey_day()
-	var block := ensure_state(state, day)
-	if npc_id.is_empty() or CampNpcs.npc_of(npc_id).is_empty():
-		return {"ok": false, "code": &"camp.npc_unavailable"}
+	var npc := CampNpcs.npc_of(npc_id)
+	if npc_id.is_empty() or npc.is_empty():
+		return {"ok": false, "code": &"npc.neighbor_missing", "args": [], "cost": 0, "gold_cost": 0}
+	if not CampNpcs.is_unlocked(npc_id, int(state.get("camp", 1))):
+		return {"ok": false, "code": &"npc.neighbor_level", "args": [int(npc.get("unlock_camp", 1))], "cost": 0, "gold_cost": 0}
+	var raw: Variant = state.get("camp_forage", null)
+	var read_block: Dictionary = raw if raw is Dictionary else {}
+	var day_n := maxi(1, day)
+	var gifted_map: Dictionary = read_block.get("fish_gifted_day", {}) if read_block.get("fish_gifted_day") is Dictionary else {}
+	if int(gifted_map.get(npc_id, 0)) == day_n:
+		return {"ok": false, "code": &"camp.fish_gifted_today", "args": [], "cost": 0, "gold_cost": 0}
 	if fid.is_empty():
 		fid = best_gift_fish_for(state, npc_id)
-	var bag: Dictionary = block.fish_bag
+	var bag: Dictionary = read_block.get("fish_bag", {}) if read_block.get("fish_bag") is Dictionary else {}
+	var locked: Array = read_block.get("locked_fish", []) if read_block.get("locked_fish") is Array else []
 	var have := int(bag.get(fid, 0))
 	var fish := fish_by_id(fid)
 	if fid.is_empty() or have <= 0 or fish.is_empty():
-		return {"ok": false, "code": &"camp.no_fresh_fish"}
+		return {"ok": false, "code": &"camp.no_fresh_fish", "args": [], "cost": 0, "gold_cost": 0}
+	if locked.has(fid) or bool(fish.get("is_coffer", false)):
+		return {"ok": false, "code": &"camp.fish_unavailable", "args": [], "cost": 0, "gold_cost": 0}
+	return {"ok": true, "code": &"", "args": [], "cost": 0, "gold_cost": 0, "npc_id": npc_id, "fish_id": fid}
+
+
+static func gift_fish_to_npc(model: RefCounted, raw_id: String) -> Dictionary:
+	# Format: "<npc_id>" or "<npc_id>@<fish_id>"
+	var state: Dictionary = model.state
+	var day: int = model.journey_day()
+	var block := ensure_state(state, day)
+	var gate := gift_fish_availability(state, day, raw_id)
+	if not bool(gate.ok):
+		return {"ok": false, "code": gate.code, "args": gate.args}
+	var npc_id := String(gate.npc_id)
+	var fid := String(gate.fish_id)
+	var fish := fish_by_id(fid)
+	var bag: Dictionary = block.fish_bag
+	var have := int(bag.get(fid, 0))
 	if have <= 1:
 		bag.erase(fid)
 	else:
 		bag[fid] = have - 1
 	block["fresh_fish"] = _bag_total(bag)
 	var gifted_map: Dictionary = block.fish_gifted_day
-	var first_today := int(gifted_map.get(npc_id, 0)) != day
-	var bond_gain := 0
+	gifted_map[npc_id] = day
+	if npc_id == CAT_NPC_ID:
+		block["cat_fed_day"] = day
+	var rar := String(fish.get("rarity", "common"))
+	var bond_gain := int(RARITY_BOND.get(rar, 2))
+	var arch := CampNpcs.Romance.archetype_of(npc_id)
+	if npc_id == CAT_NPC_ID or (not arch.is_empty() and String(fish.get("likes", "")) == arch):
+		bond_gain += 2
+	var nb := CampNpcs.ensure_state(state)
+	var row := CampNpcs.entry_row(state, npc_id)
+	var prev_met := bool(row.get("met", false))
+	var prev_bond := int(row.get("bond", 0))
+	var prev_level := CampNpcs.bond_level_for(prev_bond)
+	row["met"] = true
+	row["bond"] = prev_bond + bond_gain
+	var next_level := CampNpcs.bond_level_for(int(row["bond"]))
 	var rom_gain := 0
-	if first_today:
-		gifted_map[npc_id] = day
-		if npc_id == CAT_NPC_ID:
-			block["cat_fed_day"] = day
-		var rar := String(fish.get("rarity", "common"))
-		bond_gain = int(RARITY_BOND.get(rar, 2))
-		var arch := CampNpcs.Romance.archetype_of(npc_id)
-		if npc_id == CAT_NPC_ID or (not arch.is_empty() and String(fish.get("likes", "")) == arch):
-			bond_gain += 2
-		var nb := CampNpcs.ensure_state(state)
-		var row := CampNpcs.entry_row(state, npc_id)
-		row["met"] = true
-		row["bond"] = int(row.get("bond", 0)) + bond_gain
-		if CampNpcs.Romance.is_romanceable(npc_id) and CampNpcs.bond_level_for(int(row["bond"])) >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
-			rom_gain = int(RARITY_ROMANCE.get(rar, 0))
-			if rom_gain > 0:
-				row["romance"] = mini(CampNpcs.Romance.MAX_ROMANCE, int(row.get("romance", 0)) + rom_gain)
-		(nb.entries as Dictionary)[npc_id] = row
+	if CampNpcs.Romance.is_romanceable(npc_id) and next_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+		rom_gain = int(RARITY_ROMANCE.get(rar, 0))
+		if rom_gain > 0:
+			row["romance"] = mini(CampNpcs.Romance.MAX_ROMANCE, int(row.get("romance", 0)) + rom_gain)
+	(nb.entries as Dictionary)[npc_id] = row
+	Codex.record_neighbor_met(state, npc_id)
 	var feedback := {
 		"kind": "feed_cat" if npc_id == CAT_NPC_ID else "gift_fish",
 		"npc_id": npc_id,
@@ -570,12 +599,30 @@ static func gift_fish_to_npc(model: RefCounted, raw_id: String) -> Dictionary:
 		"fish_name": String(fish.get("name", "")),
 		"bond_gain": bond_gain,
 		"romance_gain": rom_gain,
-		"first_today": first_today,
+		"first_today": true,
 		"fresh_fish": int(block.fresh_fish),
 	}
 	_record_feedback(block, feedback)
+	model._check_achievements()
 	model.notify_changed()
-	return {"ok": true, "code": &"", "forage": feedback}
+	return {
+		"ok": true,
+		"code": &"",
+		"forage": feedback,
+		"npc_id": npc_id,
+		"verb": "gift",
+		"raw_verb": "gift_fish",
+		"newly_met": not prev_met,
+		"bond_delta": bond_gain,
+		"bond": int(row["bond"]),
+		"bond_level": next_level,
+		"bond_title": CampNpcs.bond_title(next_level),
+		"leveled_up": next_level > prev_level,
+		"romance_delta": rom_gain,
+		"romance": int(row.get("romance", 0)),
+		"line_day": day,
+		"line_index": int(row.get("gifts", 0)) + int(row.get("talks", 0)),
+	}
 
 
 static func execute_feed_cat(model: RefCounted) -> Dictionary:
@@ -651,6 +698,7 @@ static func snapshot(state: Dictionary, day: int) -> Dictionary:
 	var bag: Dictionary = read_block.get("fish_bag", {}) if read_block.get("fish_bag") is Dictionary else {}
 	var locked: Array = read_block.get("locked_fish", []) if read_block.get("locked_fish") is Array else []
 	var kings: Array = read_block.get("released_kings", []) if read_block.get("released_kings") is Array else []
+	var gifted_day: Dictionary = read_block.get("fish_gifted_day", {}) if read_block.get("fish_gifted_day") is Dictionary else {}
 	var fresh_cnt := _bag_total(bag)
 	return {
 		"day": day_n,
@@ -662,6 +710,7 @@ static func snapshot(state: Dictionary, day: int) -> Dictionary:
 		"fish_bag": bag.duplicate(true),
 		"locked_fish": locked.duplicate(),
 		"released_kings": kings.duplicate(),
+		"fish_gifted_day": gifted_day.duplicate(true),
 		"king_prod_bonus": float(kings.size()) * 0.02,
 		"cat_fed_today": int(read_block.get("cat_fed_day", 0)) == day_n,
 		"wish_done_today": int(read_block.get("wish_day", 0)) == day_n,

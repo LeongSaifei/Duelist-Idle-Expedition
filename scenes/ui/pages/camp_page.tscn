@@ -408,7 +408,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(154, 42)
 size_flags_horizontal = 3
 theme_type_variation = "QuietButton"
-metadata/game_action = {"method": "_navigate", "arguments": ["expedition"]}
+metadata/game_action = {"method": "_navigate", "arguments": ["expedition", "", true]}
 text = "@copy"
 
 [node name="CapacityHeading" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]

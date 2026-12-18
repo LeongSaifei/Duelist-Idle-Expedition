@@ -172,6 +172,8 @@ func _apply_plaque_lighting() -> void:
 		plaque_node.visible = focus_blend > 0.04
 		if not plaque_node.visible:
 			return
+	else:
+		plaque_node.visible = true
 	var hover_lift := roundf(-1.5 * focus_blend) if not disabled else 0.0
 	plaque_node.offset_top = plaque_base_top + hover_lift
 	plaque_node.offset_bottom = plaque_base_bottom + hover_lift
@@ -276,6 +278,23 @@ func piece_rects() -> Array[Rect2]:
 		var bounds: Rect2 = node.get_meta("camp_visible_rect",Rect2(Vector2.ZERO, node.size))
 		result.append(get_global_transform().affine_inverse() * node.get_global_transform() * bounds)
 	return result
+
+func _has_point(point: Vector2) -> bool:
+	if not Rect2(Vector2.ZERO, size).has_point(point):
+		return false
+	if plaque_node != null and plaque_node.visible and plaque_node.get_rect().has_point(point):
+		return true
+	var parent_node := get_parent()
+	if parent_node != null and parent_node.has_method("has_foreground_hotspot_at"):
+		if bool(parent_node.call("has_foreground_hotspot_at", position + point)):
+			return false
+	var pieces := piece_rects()
+	if pieces.is_empty():
+		return true
+	for rect: Rect2 in pieces:
+		if rect.has_point(point):
+			return true
+	return false
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled

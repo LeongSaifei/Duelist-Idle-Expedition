@@ -219,7 +219,7 @@ func _rebuild_texture() -> void:
 	match section:
 		0: _paint_display_px()
 		1: _paint_climate_px()
-		2: _paint_archive_px()
+		2, 5: _paint_archive_px()
 		3: _paint_controls_px()
 		4: _paint_abacus_px()
 	var img := Image.create_from_data(PW, PH, false, Image.FORMAT_RGBA8, _buf)

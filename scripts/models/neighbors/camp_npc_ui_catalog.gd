@@ -25,6 +25,11 @@ const TEA_PARTY_SPIRIT_COST := 2
 const PLAY_DEFAULT_REWARD := {"gold": 10}
 const TOAST_DEFAULT_REWARD := {"wood": 12}
 const LESSON_DEFAULT_REWARD := {"gold": 18}
+const PHENOMENON_MOMENT_REWARDS := {
+	"aurora": {"iron": 1, "gold": 22},
+	"afterglow": {"gold": 18, "wood": 12},
+	"double_rainbow": {"gold": 22, "amber": 1},
+}
 
 static var VENUES: Dictionary = Catalog.table("camp_npcs", "venues", Catalog.EMPTY_DICTIONARY)
 static var _toast_profiles: Dictionary = Catalog.table("camp_npcs", "toast_profiles", Catalog.EMPTY_DICTIONARY)
@@ -197,11 +202,11 @@ static func active_moment_for(id: String, env := {}) -> Dictionary:
 			"meteors":
 				return {"key": "meteors", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_5"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_5"), "ema_variant": "meteors"}
 			"aurora":
-				return {"key": "aurora", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_aurora"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_aurora"), "ema_variant": "meteors", "reward": {"iron": 1, "gold": 22}}
+				return {"key": "aurora", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_aurora"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_aurora"), "ema_variant": "meteors", "reward": (PHENOMENON_MOMENT_REWARDS["aurora"] as Dictionary).duplicate(true)}
 			"afterglow":
-				return {"key": "afterglow", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_afterglow"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_afterglow"), "ema_variant": "rainbow", "reward": {"gold": 18, "wood": 12}}
+				return {"key": "afterglow", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_afterglow"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_afterglow"), "ema_variant": "rainbow", "reward": (PHENOMENON_MOMENT_REWARDS["afterglow"] as Dictionary).duplicate(true)}
 			"double_rainbow":
-				return {"key": "double_rainbow", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_double_rainbow"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_double_rainbow"), "ema_variant": "rainbow", "reward": {"gold": 22, "amber": 1}}
+				return {"key": "double_rainbow", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_double_rainbow"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_double_rainbow"), "ema_variant": "rainbow", "reward": (PHENOMENON_MOMENT_REWARDS["double_rainbow"] as Dictionary).duplicate(true)}
 	var wkey := String(env.get("weather_key", ""))
 	if not wkey.is_empty() and Ext.WEATHER_MOMENTS.has(wkey):
 		var wm: Dictionary = Ext.WEATHER_MOMENTS[wkey]
@@ -237,6 +242,8 @@ static func moment_reward_for(id: String, moment_tag: String) -> Dictionary:
 		var wk := moment_tag.trim_prefix("weather:")
 		if Ext.WEATHER_MOMENTS.has(wk):
 			return (Ext.WEATHER_MOMENTS[wk].get("reward", {"gold": 16}) as Dictionary).duplicate(true)
+	elif PHENOMENON_MOMENT_REWARDS.has(moment_tag):
+		return (PHENOMENON_MOMENT_REWARDS[moment_tag] as Dictionary).duplicate(true)
 	return (Catalog.neighbor(id).get("moment_reward", {"gold": 14}) as Dictionary).duplicate(true)
 
 
@@ -628,6 +635,9 @@ static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Arra
 	var occ_now := active_festival_id(env, snap)
 	var npcs_data: Dictionary = snap.get("camp_npcs", {})
 	var cur_day := int(npcs_data.get("day", 1))
+	var forage_data: Dictionary = snap.get("camp_forage", {}) if snap.get("camp_forage") is Dictionary else {}
+	var gifted_map: Dictionary = forage_data.get("fish_gifted_day", {}) if forage_data.get("fish_gifted_day") is Dictionary else {}
+	var fish_gifted_today := int(gifted_map.get(npc_id, 0)) == cur_day
 	var is_bday := Stories.is_birthday(npc_id, cur_day)
 	for s_raw in bag.get("slots", []):
 		if not (s_raw is Dictionary):
@@ -637,7 +647,7 @@ static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Arra
 		if qty <= 0:
 			continue
 		if skind == "fish":
-			if bool(s_raw.get("locked", false)) or bool(s_raw.get("is_coffer", false)):
+			if fish_gifted_today or bool(s_raw.get("locked", false)) or bool(s_raw.get("is_coffer", false)):
 				continue
 			var frar := String(s_raw.get("rarity", "common"))
 			var ftag := "★珍鱼" if frar in ["rare", "epic", "legendary"] else "鲜鱼"

@@ -208,8 +208,9 @@ static func _make_artifact_slot(node_name: String, kind: String, variant: String
 	btn.accessibility_name = caption
 	btn.custom_minimum_size = PILL_BUTTON_SIZE
 	btn.configure(kind, variant, whisper, "", 1.0)
+	btn.action_caption = whisper
 
-	# 隐藏的语义同步节点（供无障碍与回归校验读取实时状态，画面保持零文字清爽）
+	# The sprite draws the action. These nodes retain the full status and icon metadata.
 	var icon_rect := UIIcons.make_texture_rect(icon_tex, PILL_ICON_SIZE)
 	icon_rect.visible = false
 	btn.add_child(icon_rect)
@@ -438,6 +439,15 @@ static func _refresh_team_icons(host: Control) -> void:
 			art_btn.set_fighting(fighting)
 			art_btn.set_ambient(dark, Color("e66248") if i == 0 else Color("68b4e4"))
 			art_btn.whisper_text = status_txt if fighting else Glossary.team_name(i)
+			var team_name := Glossary.team_name(i)
+			if not snap.get("settlement", {}).is_empty():
+				art_btn.action_caption = GameText.battle_ui("expedition.team_results") % team_name
+			elif snap.get("phase", "") == "deploy":
+				art_btn.action_caption = GameText.battle_ui("expedition.team_edit") % team_name
+			elif fighting:
+				art_btn.action_caption = GameText.battle_ui("expedition.team_watch") % team_name
+			else:
+				art_btn.action_caption = team_name
 			var row: Dictionary = teams[i] if i < teams.size() and teams[i] is Dictionary else {}
 			var ids: Array = row.get("ids", [])
 			var cap := mini(5, int(row.get("cap", 0)))

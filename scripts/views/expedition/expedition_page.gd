@@ -51,7 +51,6 @@ signal start_requested
 signal expand_requested
 signal stage_location_requested(id: String)
 signal abort_requested
-signal close_requested
 signal battle_pause_toggled
 signal battle_speed_requested(speed: float)
 signal deployment_move_requested(hero_id: String, cell: Vector2i)
@@ -256,7 +255,6 @@ func _ready() -> void:
 		sound_requested.emit(kind, vol))
 	arena_host.add_child(supply_slip)
 	_build_active_charm_badge()
-	_build_climate_resonance_pill()
 	training_button = Button.new()
 	training_button.name = "TeachingMaps"
 	UI.set_copy(training_button, GameText.battle_ui("training.title"))
@@ -318,6 +316,7 @@ const REGION_UI_THEMES = Specs.REGION_UI_THEMES
 const REGION_CTA_PALETTES = Specs.REGION_CTA_PALETTES
 
 var _start_button_mode := "start"
+var _resume_team := -1
 
 func _active_ui_theme() -> Dictionary:
 	if _ui_theme.is_empty():
@@ -517,12 +516,6 @@ func _on_team_card_pressed(index: int) -> void:
 	FormationPresenter._on_team_card_pressed(self, index)
 
 func _on_tab_viewed(index: int) -> void:
-	# 单队处于战前布阵态时点击「← 舆图」直接取消布阵并解锁编队，不留僵尸布阵态
-	if index == -1 and viewing_team >= 0 and team_snaps.size() == 1:
-		var cur_snap: Dictionary = team_snaps.get(viewing_team, {})
-		if String(cur_snap.get("phase", "")) == "deploy":
-			deployment_cancel_requested.emit()
-			return
 	# 切换前队伍可能已返回舆图。
 	_show_team_view(index if team_snaps.has(index) else -1)
 
@@ -541,12 +534,33 @@ func focus_team(index: int) -> void:
 		return
 	_on_tab_viewed(index)
 
-func view_team_from_camp(index: int) -> void:
-	if TeamStatus.kind(team_snaps.get(index, {})) == TeamStatus.Kind.IDLE:
+## Map navigation changes the camera only. Team snapshots remain available from their flags.
+func open_map() -> void:
+	if training_panel != null:
+		training_requested.emit("exit", {})
+	if _departing:
+		_cancel_departure()
+	close_formation()
+	close_dual_roster()
+	close_oil_slip()
+	close_supply_slip()
+	if chapter_popup != null:
+		chapter_popup.hide()
+	if viewing_team >= 0:
 		_show_team_view(-1)
-		_set_selected_team(index, true)
-	else:
+	if not _locked_preview.is_empty():
+		_locked_preview = {}
+		_show_stage()
+		_refresh_buttons()
+
+func view_team_from_camp(index: int) -> void:
+	if training_panel != null:
+		training_requested.emit("exit", {})
+	if team_snaps.has(index):
 		_show_team_view(index)
+	else:
+		open_map()
+		_set_selected_team(index, true)
 
 func _set_selected_team(index: int, announce: bool) -> void:
 	var next_team := clampi(index, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
@@ -694,6 +708,7 @@ func _set_war_letter_folded(folded: bool, animate := true) -> void:
 
 
 func _show_stage() -> void:
+	_resume_team = -1
 	map_view.set_outline_selection(str(_locked_preview.get("id", map_view.selected_id)))
 	var previewing := not _locked_preview.is_empty()
 	var entry := _locked_preview if previewing else _selected_details
@@ -743,15 +758,24 @@ func _show_stage() -> void:
 		amounts.merge(reward.get("materials", {}))
 		reward_label.set_amounts(amounts, "")
 	var assignment: Dictionary = entry.get("assignment", {})
-	if is_team_fighting(selected_team):
-		assignment = {"team": selected_team, "state": "battle"}
+	if assignment.is_empty() and team_snaps.has(selected_team):
+		var current: Dictionary = team_snaps[selected_team]
+		if is_team_fighting(selected_team):
+			assignment = {"team": selected_team, "state": "battle"}
+		elif current.get("phase", "") == "deploy":
+			assignment = {"team": selected_team, "state": "deploy"}
 	if not assignment.is_empty():
 		status.hide()
 		_start_button_mode = "occupied"
-		match assignment.state:
-			"battle": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.battle"))
+		_resume_team = int(assignment.get("team", -1))
+		var target: Dictionary = team_snaps.get(_resume_team, {})
+		var phase := str(target.get("phase", assignment.get("state", "")))
+		if not target.get("settlement", {}).is_empty():
+			phase = "countdown"
+		match phase:
 			"deploy": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.deploy"))
 			"countdown": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.countdown"))
+			_: UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.battle"))
 		_refresh_start_button_theme()
 	elif previewing:
 		status.hide()
@@ -816,13 +840,10 @@ func handle_back() -> bool:
 		_cancel_departure()
 		return true
 	if battle_running:
-		if battle_layer != null and battle_layer.has_method("is_deploying") and battle_layer.is_deploying():
-			deployment_cancel_requested.emit()
-			sound_requested.emit("paper", -18.0)
+		if battle_layer.dismiss_inspection():
 			return true
-		if battle_layer != null and battle_layer.has_method("disarm_retreat_if_armed") and battle_layer.disarm_retreat_if_armed():
-			return true
-		return false
+		open_map()
+		return true
 	if supply_slip != null and supply_slip.visible:
 		close_supply_slip()
 		sound_requested.emit("paper", -18.0)
@@ -930,7 +951,7 @@ func battle_music_context() -> Dictionary:
 	if not has_audible_battle():
 		return {}
 	var wave := int(viewed.get("wave", 0))
-	var wave_total := maxi(1, int(viewed.get("wave_count", viewed.get("total_waves", 1))))
+	var wave_total := maxi(1, int(viewed.get("waves", viewed.get("wave_count", viewed.get("total_waves", 1)))))
 	var boss := false
 	var boss_low := false
 	var ally_hp := 0.0
@@ -1003,7 +1024,9 @@ func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 		team_snaps.erase(team_index)
 	else:
 		team_snaps[team_index] = snapshot
-	if team_index == selected_team and previously_fighting != is_team_fighting(team_index):
+	if team_index in [selected_team, _resume_team] and (previously_fighting != is_team_fighting(team_index) \
+			or prior.is_empty() != snapshot.is_empty() or prior.get("phase") != snapshot.get("phase") \
+			or prior.has("settlement") != snapshot.has("settlement")):
 		_show_stage()
 		_refresh_buttons()
 	team_status_changed.emit(team_index, snapshot)
@@ -1029,7 +1052,6 @@ func _render_view() -> void:
 	var snapshot: Dictionary = team_snaps.get(viewing_team, {}) if viewing_team >= 0 else {}
 	battle_running = not snapshot.is_empty()
 	if battle_running: _cancel_departure()
-	_refresh_climate_resonance_pill()
 	battle_layer.set_snapshot(snapshot)
 	battle_layer.present_team_navigation(viewing_team, team_snaps)
 	settlement_state_changed.emit(bool(snapshot.get("finished", false)))
@@ -1212,88 +1234,6 @@ func _draw_charm_slip() -> void:
 		UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 48.0), extra, 11, Color("9a3b2e"))
 
 
-var _climate_pill: PanelContainer
-var _climate_pill_icon: TextureRect
-var _climate_pill_label: Label
-var _climate_env: Dictionary = {}
-
-func _build_climate_resonance_pill() -> void:
-	if arena_host == null or _climate_pill != null:
-		return
-	_climate_pill = PanelContainer.new()
-	_climate_pill.name = "ExpeditionClimatePill"
-	_climate_pill.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_climate_pill.offset_left = 14.0
-	_climate_pill.offset_top = 12.0
-	_climate_pill.z_index = MAP_OVERLAY_Z
-	_climate_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.set_panel_style(_climate_pill, UI.floating_slip(10.0, 10.0, 4.0))
-	_climate_pill.visible = false
-	arena_host.add_child(_climate_pill)
-
-	var row := HBoxContainer.new()
-	UI.set_spacing(row, 6)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_climate_pill.add_child(row)
-
-	_climate_pill_icon = UI.texture_rect(null, 14)
-	_climate_pill_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_climate_pill_icon)
-
-	_climate_pill_label = Label.new()
-	_climate_pill_label.theme_type_variation = "CaptionLabel"
-	_climate_pill_label.add_theme_font_size_override("font_size", 11)
-	UI.set_ink(_climate_pill_label, Color("3d3124"))
-	_climate_pill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_climate_pill_label)
-
-
-func apply_environment_context(env: Dictionary) -> void:
-	if env.is_empty():
-		return
-	_climate_env = env.duplicate(true)
-	_refresh_climate_resonance_pill()
-
-
-func _refresh_climate_resonance_pill() -> void:
-	if _climate_pill == null or _climate_pill_label == null:
-		return
-	var cond: Dictionary = _climate_env.get("conditions", {})
-	if cond.is_empty() or viewing_team >= 0:
-		_climate_pill.visible = false
-		return
-	var daylight: Vector3 = _climate_env.get("daylight", Vector3.ZERO)
-	var ctx := {
-		"day": int(cond.get("day", 1)),
-		"weather": int(cond.get("weather", 0)),
-		"is_night": daylight.x >= 0.5,
-		"spell_id": String(cond.get("spell_id", "")),
-		"prayer_active": bool(cond.get("prayer_active", false)),
-		"moon_phase_id": int(cond.get("moon_phase_id", 0)),
-		"blessing": cond.get("blessing", {}),
-	}
-	var bonus := GameCatalogView.expedition_weather_bonus(ctx)
-	if not bool(bonus.get("active", false)):
-		_climate_pill.visible = false
-		return
-	var weathers := GameCatalogView.calendar_weathers()
-	var wid := clampi(int(cond.get("weather", 0)), 0, weathers.size() - 1)
-	var bl: Dictionary = cond.get("blessing", {})
-	var btitle := String(bl.get("title", String(weathers[wid].name)))
-	var parts: Array[String] = []
-	var gp := roundi(float(bonus.get("gold_pct", 0.0)) * 100.0)
-	var wp := roundi(float(bonus.get("wood_pct", 0.0)) * 100.0)
-	if gp > 0:
-		parts.append("%s +%d%%" % [Glossary.resource_name("gold"), gp])
-	if wp > 0:
-		parts.append("%s +%d%%" % [Glossary.resource_name("wood"), wp])
-	if _climate_pill_icon != null:
-		_climate_pill_icon.texture = UIIcons.texture_at("almanac/weather_%d" % wid, 14, &"light", &"night" if daylight.x >= 0.5 else &"default")
-	UI.set_copy(_climate_pill_label, CopyFormat.meta(btitle, CopyFormat.join_meta(parts)))
-	_climate_pill.visible = not parts.is_empty()
-
-
-
 func _selected_team_locked() -> bool:
 	var teams: Array = _projection.get("teams", [])
 	return selected_team < teams.size() and bool(teams[selected_team].get("locked", false))
@@ -1308,7 +1248,10 @@ func _refresh_buttons() -> void:
 		and not _selected_details.is_empty() and not _projection.is_empty()
 		and party_entries.is_empty() and not team_locked and dual_roster != null
 	)
-	start_button.disabled = _start_button_mode == "occupied" or (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
+	if _start_button_mode == "occupied":
+		start_button.disabled = not provider_available or _departing or not team_snaps.has(_resume_team)
+	else:
+		start_button.disabled = not empty_team_guide and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
 	for card in party_cards:card.disabled=not provider_available or _departing
 
 func set_ambient_audio_enabled(value: bool) -> void:
@@ -1353,6 +1296,9 @@ func _show_loading_error(message: String) -> void:
 func _request_start() -> void:
 	if training_panel != null: return
 	if not provider_available or _departing or battle_running:return
+	if _start_button_mode == "occupied":
+		focus_team(_resume_team)
+		return
 	# 选中队伍尚未编入任何成员时，优先展开「双营点将卷」引导快速点将入营
 	if not _projection.is_empty() and party_entries.is_empty() and not _selected_team_locked() and _locked_preview.is_empty() and not _selected_details.is_empty() and dual_roster != null:
 		open_dual_roster(GameText.battle_ui("expedition_page.request_start") % Glossary.team_name(selected_team))
@@ -1426,7 +1372,7 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 					_request_start()
 					return true
 	if not battle_running:
-		if kc == KEY_F or kc == KEY_B:
+		if kc == KEY_F:
 			_toggle_formation()
 			return true
 		elif kc == KEY_C and chapter_bar != null and chapter_bar.visible:

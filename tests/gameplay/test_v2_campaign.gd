@@ -19,6 +19,8 @@ func check(condition: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	_journey()
+	_race()
 	_teaching_maps()
 	_legacy_progression()
 	_campaign_saves()
@@ -138,6 +140,39 @@ func _initialize() -> void:
 	_playback(party, roster, state.slots)
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
+
+
+func _race() -> void:
+	const Race = preload("res://scripts/models/expedition/race.gd")
+	var catalog := Race.catalog()
+	check(catalog.heroes.size() == 25 and catalog.jobs.size() == 5, "race uses all five classes")
+	var ids := ["rogue", "knight", "mage", "ranger", "cleric"]
+	var room := {"heroes": ids, "seed": 31, "stage": 17}
+	var plan := Race.default_plan(room)
+	var team := Race.formation(room, plan)
+	for hero: Dictionary in team.roster:
+		check(hero.level == 55 and hero.five.copies == 3 and hero.five.tent == 0 and hero.five.tech == 4
+			and hero.five.ult == 3 and hero.five.wl == 4 and hero.five.al == 4, "race fixes growth and excludes camp")
+	var invalid := plan.duplicate(true)
+	invalid.gear.weapon[0] = invalid.gear.weapon[1]
+	check(Race.formation(room, invalid).is_empty(), "race rejects duplicate gear")
+	invalid = plan.duplicate(true)
+	invalid.gear.trinket = [0, 1, 2, 3, 4]
+	check(Race.formation(room, invalid).is_empty(), "race enforces priest gear restriction")
+	invalid = plan.duplicate(true)
+	invalid.cells[1] = invalid.cells[0]
+	check(Race.formation(room, invalid).is_empty(), "race rejects two heroes on one tile")
+	var score := Race.run(room, plan)
+	check(score.clear and score.ticks == score.splits.reduce(func(a: int, b: int) -> int: return a+b, 0)
+		and score == Race.run(room, plan.duplicate(true)), "race scores active ticks identically")
+	var boards := {}
+	room.heroes = ["rogue", "knight", "knight3", "ranger", "cleric"]
+	for number: float in Race.RULES.data.stages:
+		room.stage = int(number)
+		var preview := Race.preview(room, Race.default_plan(room))
+		boards[preview.map.id] = true
+		check(preview.placements.size() == 5 and preview.waves == Expedition.wave_count(int(number)-1), "race deploys on production maps")
+	check(boards.size() == 6, "race has six distinct boards")
 
 
 func _monster_cast(sim: Sim, enemy: Dictionary) -> void:
@@ -444,6 +479,48 @@ func _teaching_maps() -> void:
 		check(battle.presentation().reward.is_empty(), "practice has no reward")
 		battle.close()
 		check(not battle.active(), "release practice session")
+
+
+func _journey() -> void:
+	const Storage = preload("res://scripts/services/save_store.gd")
+	const Journey = preload("res://scripts/models/expedition/journey.gd")
+	var path := "user://journey_%d.json" % Time.get_ticks_usec()
+	var store := Storage.new(path)
+	var model := Model.new()
+	var first := Provider.new(model)
+	var teams := [first, Provider.new(model, 1)]
+	for p: Provider in teams:
+		p.peers = teams
+	check(Journey.capture(teams).is_empty(), "idle teams have no encounter to resume")
+	first.stage_index = 0
+	first.request_start()
+	first.set_playback_speed(2.0)
+	first.auto_repeat = false
+	for step in 10:
+		while not first.run.has_playback_time(0.1):
+			OS.delay_usec(250)
+		first.tick(0.05)
+	first.set_paused(true)
+	var rows := Journey.capture(teams)
+	check(rows.size() == 1 and rows[0].cursor.frames == 60, "record consumed frames at double speed")
+	check(store.write_runs(model.export_state(), rows) == OK, "write encounter with progress")
+	first.reset_session()
+	model.replace_session(store.read())
+	var gold := int(model.state.gold)
+	check(not Journey.valid(model.state, [rows[0], rows[0]]), "duplicate team rejected")
+	var bad := rows.duplicate(true)
+	bad[0].cursor.frames = 5000000
+	check(not Journey.valid(model.state, bad), "unbounded cursor rejected")
+	check(Journey.restore(model, teams, store.read_runs()), "restore encounter from disk")
+	first.tick(0.1)
+	check(first.paused and not first.auto_repeat and first.playback_speed == 2.0, "restore play controls")
+	check(first.run.playback_cursor().frames == 60 and int(model.state.gold) == gold, "no duplicate playback or rewards")
+	first.reset_session()
+	check(store.write(model.export_state()) == OK and store.read_runs().is_empty(), "new progress drops old cursor")
+	teams.clear()
+	for suffix in ["", ".bak", ".runs"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 
 
 func _campaign_saves() -> void:

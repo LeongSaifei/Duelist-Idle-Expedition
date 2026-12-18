@@ -99,6 +99,17 @@ mouse_filter = 1
 mouse_default_cursor_shape = 6
 metadata/game_ref = "window_drag_strip"
 
+[node name="Home" type="Button" parent="." unique_id=402003009]
+layout_mode = 0
+offset_left = 14.0
+offset_top = -34.0
+offset_right = 120.0
+offset_bottom = 0.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+metadata/game_ref = "home"
+
 [node name="Toast" type="Label" parent="."]
 visible = false
 layout_mode = 1

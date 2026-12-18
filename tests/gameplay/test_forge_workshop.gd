@@ -18,6 +18,7 @@ func run(_tree: SceneTree, check: Callable) -> void:
 	_test_inscriptions_and_combat_mapping(check)
 	_test_doctrines_and_genzo_discount(check)
 	_test_oils_and_expedition_consumption(check)
+	_test_spouse_decree_and_override_combat(check)
 	_test_achievements_and_save_v12(check)
 
 
@@ -157,14 +158,21 @@ func _test_inscriptions_and_combat_mapping(check: Callable) -> void:
 	model.set_expedition_party_locked(0, true)
 	check.call(not model.execute("forge_equip_inscription", "%d@" % uid_wall).ok,
 		"forge: cannot unequip inscription while owner's team is on expedition")
+	var locked_unequip := model.availability("forge_unequip_inscription", str(uid_wall))
+	check.call(not locked_unequip.ok and locked_unequip.code == &"forge.owner_locked",
+		"forge #92: forge_unequip_inscription respects expedition lock")
 	check.call(not model.execute("forge_upgrade_inscription", str(uid_wall)).ok,
 		"forge: cannot upgrade inscription while owner's team is on expedition")
 	model.set_expedition_party_locked(0, false)
 
-	# 已装配时禁止熔毁；卸下后可熔毁并按 50% 返料
+	# 已装配时禁止熔毁；经契约动作 forge_unequip_inscription 卸下后可熔毁并按 50% 返料
 	check.call(not model.execute("forge_salvage_inscription", str(uid_wall)).ok,
 		"forge: cannot salvage equipped inscription")
-	check.call(model.execute("forge_equip_inscription", "%d@" % uid_wall).ok, "forge: unequips inscription back to rack")
+	var unequip_res := model.execute("forge_unequip_inscription", str(uid_wall))
+	check.call(unequip_res.ok and String(ForgeWorkshop.inscription_by_uid(model.state, uid_wall).get("owner", "")) == "",
+		"forge #92: forge_unequip_inscription unequips inscription cleanly")
+	check.call(not model.availability("forge_unequip_inscription", str(uid_wall)).ok,
+		"forge #92: forge_unequip_inscription rejects already-unequipped inscription")
 	var iron_pre := model.material_amount("iron")
 	check.call(model.execute("forge_salvage_inscription", str(uid_wall)).ok, "forge: salvages unequipped inscription")
 	check.call(model.material_amount("iron") > iron_pre, "forge: salvaging refunds materials")
@@ -287,6 +295,103 @@ func _test_oils_and_expedition_consumption(check: Callable) -> void:
 		"forge: 1-click brew-and-apply deducts gold without leaving leftover bottle")
 	check.call(String(ForgeWorkshop.team_oil_state(model.state, 1).id) == "ironwax" and int(ForgeWorkshop.team_oil_state(model.state, 1).charges) == 3,
 		"forge: 1-click brew-and-apply coats team 2 immediately with full win charges")
+
+	# Issue #91: 同款战备药油已满场次时禁止重复涂抹或直熬抹旗
+	var gold_full := int(model.state.gold)
+	var dup_brew_apply := model.execute("forge_brew_and_apply_oil", "ironwax@1")
+	check.call(not dup_brew_apply.ok and dup_brew_apply.code == &"forge.oil_already_full" and int(model.state.gold) == gold_full,
+		"forge #91: brew-and-apply rejects re-coating same full-charge oil without spending gold")
+	check.call(model.execute("forge_brew_oil", "ironwax").ok, "forge #91: brewing spare ironwax bottle into stock succeeds")
+	var stock_full := int(model.state.forge.oils.get("ironwax", 0))
+	var dup_apply := model.execute("forge_apply_oil", "ironwax@1")
+	check.call(not dup_apply.ok and dup_apply.code == &"forge.oil_already_full" and int(model.state.forge.oils.get("ironwax", 0)) == stock_full,
+		"forge #91: apply_oil rejects re-coating same full-charge oil without destroying stock")
+	# 允许换涂不同药油，也允许消耗 1 场后补满同款药油
+	check.call(model.availability("forge_brew_and_apply_oil", "whetstone@1").ok,
+		"forge #91: switching to a different oil remains allowed even at full charges")
+	model.consume_team_oil(1)
+	check.call(model.execute("forge_apply_oil", "ironwax@1").ok and int(ForgeWorkshop.team_oil_state(model.state, 1).charges) == 3,
+		"forge #91: topping up same oil after losing a charge remains allowed")
+
+
+func _test_spouse_decree_and_override_combat(check: Callable) -> void:
+	# Issue #38: Craft/Grace spouse bonuses & Martial decree must apply through real combat stats.
+	var model := Model.new()
+	var knight: Dictionary = model.member_by_id("knight")
+	var base_mods := model.combat_mods_for("knight", 0)
+	var base_precise := Data.stats_precise(knight, base_mods)
+	var base_def := StatMapper.definition("knight", knight, base_mods)
+
+	model.state.camp_hub["decree"] = "martial"
+	var martial_mods := model.combat_mods_for("knight", 0)
+	var martial_precise := Data.stats_precise(knight, martial_mods)
+	var martial_def := StatMapper.definition("knight", knight, martial_mods)
+	check.call(float(martial_precise.atk) > float(base_precise.atk) * 1.039
+		and float(martial_precise.def) > float(base_precise.def) * 1.039
+		and float(martial_def.damage) > float(base_def.damage) * 1.039
+		and float(martial_def.hp) > float(base_def.hp) * 1.039,
+		"forge #38: martial decree increases real atk/def and StatMapper damage/hp by +4%")
+
+	model.state.camp_hub["decree"] = "harvest"
+	model.state.npc_bonds["spouse_id"] = "blacksmith_genzo"
+	var craft_mods := model.combat_mods_for("knight", 0)
+	var craft_precise := Data.stats_precise(knight, craft_mods)
+	var craft_def := StatMapper.definition("knight", knight, craft_mods)
+	check.call(float(craft_precise.atk) > float(base_precise.atk) * 1.059
+		and float(craft_precise.def) > float(base_precise.def) * 1.059
+		and float(craft_def.damage) > float(base_def.damage) * 1.059
+		and float(craft_def.hp) > float(base_def.hp) * 1.059,
+		"forge #38: craft spouse increases real atk/def and StatMapper damage/hp by +6%")
+
+	model.state.npc_bonds["spouse_id"] = "shrine_kaede"
+	var grace_mods := model.combat_mods_for("knight", 0)
+	var grace_precise := Data.stats_precise(knight, grace_mods)
+	var grace_def := StatMapper.definition("knight", knight, grace_mods)
+	check.call(float(grace_precise.hp) > float(base_precise.hp) * 1.059
+		and float(grace_precise.interval) < float(base_precise.interval) * 0.96
+		and float(grace_def.hp) > float(base_def.hp) * 1.059
+		and float(grace_def.attack_interval) < float(base_def.attack_interval),
+		"forge #38: grace spouse increases real hp by +6% and speeds up attack_interval by +5%")
+
+	# Issue #61: expedition_class overrides preserve range_add and receive ember no_aoe_atk_pct when melee.
+	var ov_model := Model.new()
+	ov_model.state.camp = 8
+	ov_model.state.gold = 30000
+	ov_model.state.wood = 800
+	for mk: String in ["iron", "hide", "dust", "ash", "amber"]:
+		ov_model.state.materials[mk] = 800
+	const PALADIN := "Humans/Knight/Paladin"
+	const BULWARK := "Humans/Knight/Bulwark"
+	const BANNERET := "Humans/Knight/Banneret"
+	const ARCHON := "Humans/Warlock/Archon"
+	ov_model.state.slots["knight"] = {"archetype": "knight", "name": "誓卫", "visual": PALADIN}
+	ov_model.state.slots["cleric"] = {"archetype": "cleric", "name": "执旗官", "visual": BANNERET}
+	ov_model.state.roster = [
+		{"id": "knight", "archetype": "knight", "level": 5, "gear": 0, "spec": "", "talent": {"hp": 1.0, "atk": 1.0, "spd": 1.0}},
+		{"id": "cleric", "archetype": "cleric", "level": 5, "gear": 0, "spec": "", "talent": {"hp": 1.0, "atk": 1.0, "spd": 1.0}},
+	]
+	ov_model.state.forge.inscriptions = [
+		{"uid": 101, "kind": "farshot", "tier": 3, "owner": "knight"},
+		{"uid": 102, "kind": "ember", "tier": 3, "owner": "cleric"},
+	]
+	var pal_mods := ov_model.combat_mods_for("knight", -1)
+	var pal_def := StatMapper.expedition_definition("knight", ov_model.member_by_id("knight"), PALADIN, pal_mods)
+	var bul_def := StatMapper.expedition_definition("knight", ov_model.member_by_id("knight"), BULWARK, pal_mods)
+	check.call(is_equal_approx(float(pal_def.range), 1.35) and is_equal_approx(float(pal_def.range), float(bul_def.range)),
+		"forge #61: tank-overridden Paladin retains farshot range_add matching Bulwark")
+
+	var ban_mods := ov_model.combat_mods_for("cleric", -1)
+	var arch_mods := ForgeWorkshop.combat_mods_for(ov_model.state, "cleric", "cleric", -1, ARCHON)
+	var ban_def := StatMapper.expedition_definition("cleric", ov_model.member_by_id("cleric"), BANNERET, ban_mods)
+	var arch_def := StatMapper.expedition_definition("cleric", ov_model.member_by_id("cleric"), ARCHON, arch_mods)
+	var snap_cleric: Dictionary = ov_model.snapshot().members["cleric"]
+	check.call(is_equal_approx(float(ban_mods.aoe_radius_add), 0.0)
+		and float(ban_mods.atk_mult) > float(arch_mods.atk_mult) * 1.059
+		and float(ban_def.aoe_radius) == 0.0
+		and float(ban_def.damage) > float(arch_def.damage) * 1.059
+		and float(arch_def.aoe_radius) > 0.8 + 0.44
+		and is_equal_approx(float(snap_cleric.forge_mods.atk_mult), float(ban_mods.atk_mult)),
+		"forge #61: tank-overridden cleric receives ember no_aoe_atk_pct fallback while ranged cleric keeps aoe_radius_add")
 
 
 func _test_achievements_and_save_v12(check: Callable) -> void:

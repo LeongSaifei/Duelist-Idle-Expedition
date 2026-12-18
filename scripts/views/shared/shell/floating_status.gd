@@ -572,7 +572,7 @@ func _sync_attention_map(entries: Dictionary[String, String]) -> void:
 		_attention_map["expedition"] = 2
 	if entries.has("achievements"):
 		_attention_map["achievements"] = 1
-	if entries.has("expansion") or entries.has("neighbors") or entries.has("metals"):
+	if entries.has("festival_ritual") or entries.has("expansion") or entries.has("neighbors") or entries.has("metals"):
 		_attention_map["camp"] = 1
 	if entries.has("caravan"):
 		_attention_map["shop"] = 1
@@ -585,7 +585,7 @@ func _update_reminder_label() -> void:
 		return
 	# In-place page-name echo while hovering a dark-cedar craft charm (zero native tooltips!)
 	if not _hovered_charm_key.is_empty():
-		var name := Glossary.page_name(_hovered_charm_key)
+		var name := expedition_button.accessibility_name if _hovered_charm_key == "expedition" else Glossary.page_name(_hovered_charm_key)
 		UI.set_copy(reminder_label, name)
 		UI.set_ink(reminder_label, UI.SEAL)
 		return
@@ -609,13 +609,21 @@ func _update_reminder_label() -> void:
 	UI.set_copy(reminder_label, caption)
 
 
+func set_expedition_destination(caption: String) -> void:
+	if expedition_button.accessibility_name == caption:
+		return
+	expedition_button.accessibility_name = caption
+	if _hovered_charm_key == "expedition":
+		_update_reminder_label()
+
+
 func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	if team < 0 or team >= _team_captions.size():
 		return
 	var kind := TeamStatus.kind(snapshot)
 	_team_pies[team].present(snapshot, TeamStatus.is_fighting(snapshot))
 	var label := _team_captions[team]
-	var caption := "" if kind == TeamStatus.Kind.IDLE else TeamStatus.label(snapshot)
+	var caption := "" if snapshot.is_empty() else TeamStatus.label(snapshot)
 	if _team_kinds[team] == kind and label.text == caption:
 		return
 	var defeat_changed := (_team_kinds[team] == TeamStatus.Kind.FAILED) != (kind == TeamStatus.Kind.FAILED)
@@ -623,7 +631,7 @@ func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	UI.set_copy(label, caption)
 	UI.set_ink(label, UI.SEAL if kind == TeamStatus.Kind.FAILED else UI.INK)
 	label.accessibility_name = CopyFormat.meta(Glossary.team_name(team), caption) if not caption.is_empty() else ""
-	label.get_parent().visible = kind != TeamStatus.Kind.IDLE
+	label.get_parent().visible = not snapshot.is_empty()
 	heading.visible = not _has_team_status()
 	if defeat_changed:
 		present_reminders(_reminder_snapshot)
@@ -636,7 +644,7 @@ func clear_team_status() -> void:
 
 
 func _has_team_status() -> bool:
-	return _team_kinds.has(TeamStatus.Kind.STAGE) or _team_kinds.has(TeamStatus.Kind.FAILED)
+	return not team_a_caption.text.is_empty() or not team_b_caption.text.is_empty()
 
 
 func first_failed_team() -> int:

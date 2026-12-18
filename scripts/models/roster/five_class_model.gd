@@ -256,6 +256,12 @@ func _credit_production(seconds: float) -> Dictionary:
 	totals.gathered = gathered
 	return totals
 
+func advance_offline(start: int, end: int) -> void:
+	if end > start:
+		_produce(end - start, float(end))
+		state.last_seen = end
+		sync_profiles()
+
 func apply_offline(now: int) -> Dictionary:
 	if not state.has("five_class"):
 		return super(now)

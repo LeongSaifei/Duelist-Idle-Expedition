@@ -156,4 +156,4 @@ static func make_action_button(
 
 static func style_caption(control: Control, ink := UI.SKY_INK) -> void:
 	UI.Typography.apply(control, &"caption")
-	UI.apply_sky_ink(control, ink, FONT_SIZE, 0.42, 0.78)
+	UI.apply_sky_ink(control, ink, FONT_SIZE, 0.62, 0.90)

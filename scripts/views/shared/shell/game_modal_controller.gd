@@ -7,10 +7,26 @@ const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 
-static func show_modal(view: Control, title: String, body: String, accept := "", callback := Callable(), cancel := false, receipt := false) -> void:
+static func show_welcome(view: Control) -> void:
+	var form := preload("res://scripts/views/shared/widgets/account_form.gd").new()
+	form.name = "WelcomeAccount"
+	form.welcome = true
+	view.refs.modal_body.get_parent().add_child(form)
+	form.action.connect(view.online_requested.emit)
+	form.finished.connect(view._close_modal)
+	form.entry_changed.connect(func(ready_to_enter: bool, downloading: bool):
+		view.refs.modal_ok.disabled = downloading
+		UI.set_copy(view.refs.modal_ok, GameText.battle_ui("race.local") if ready_to_enter or downloading else GameText.battle_ui("race.exit_local")))
+	view.online_updated.connect(form.present_welcome)
+	view.online_requested.emit("welcome", {})
+	show_modal(view, GameText.battle_ui("race.welcome"), "", GameText.battle_ui("race.exit_local"), Callable(), false, false, true)
+	form.identifier.grab_focus()
+
+
+static func show_modal(view: Control, title: String, body: String, accept := "", callback := Callable(), cancel := false, receipt := false, welcome := false) -> void:
 	var refs: Dictionary = view.refs
 	refs.offline_receipt.visible = receipt
-	refs.modal_body.visible = not receipt
+	refs.modal_body.visible = not receipt and not welcome
 	UI.Typography.apply(refs.modal_title, &"heading" if receipt else &"display")
 	if receipt:
 		if is_instance_valid(view.camp_dock) and refs.offline_receipt.has_method("set_camp_context"):
@@ -99,6 +115,16 @@ static func show_modal(view: Control, title: String, body: String, accept := "",
 
 static func close_modal(view: Control) -> void:
 	var refs: Dictionary = view.refs
+	var form: Control = refs.modal_body.get_parent().get_node_or_null("WelcomeAccount")
+	if form != null:
+		if not form.confirmed or not form.can_enter():
+			view.focus_dialog()
+			return
+		refs.modal_ok.disabled = false
+		view.online_updated.disconnect(form.present_welcome)
+		form.get_parent().remove_child(form)
+		form.queue_free()
+		view.online_requested.emit("finish_welcome", {})
 	refs.offline_receipt.finish_animation()
 	view.modal.visible = false
 	view.dialog_window.hide()
@@ -123,6 +149,14 @@ static func close_modal(view: Control) -> void:
 
 
 static func accept_modal(view: Control) -> void:
+	var form: Control = view.refs.modal_body.get_parent().get_node_or_null("WelcomeAccount")
+	if form != null:
+		if view.refs.modal_ok.disabled:
+			return
+		if not form.can_enter():
+			view.quit_requested.emit()
+			return
+		form.confirmed = true
 	var callback: Callable = view.modal_action
 	close_modal(view)
 	if callback.is_valid():
@@ -209,3 +243,29 @@ static func confirm_restore(view: Control) -> void:
 		func(): view.restore_requested.emit(),
 		true
 	)
+
+
+static func present_toast_notice(view: Control, value: String, level: StringName = &"info") -> void:
+	view.events.append(value)
+	if view.events.size() > 40:
+		view.events.pop_front()
+	if view.expedition != null and view.expedition.battle_layer != null and is_instance_valid(view.expedition.battle_layer.battle_notice):
+		view.expedition.battle_layer.battle_notice.hide()
+	var refs: Dictionary = view.refs
+	if not (refs.has("toast") and is_instance_valid(refs.toast)):
+		return
+	var trimmed := value.strip_edges()
+	var in_combat: bool = view.active_page == "expedition" and view.expedition != null and view.expedition.battle_running
+	var is_critical: bool = level == NotificationService.LEVEL_CRITICAL or trimmed.contains(GameText.interface("game_view.notice.save_fail_keyword"))
+	var suppress: bool = trimmed.is_empty() or bool(view._is_idle_onboarding_notice(trimmed)) or (in_combat and not is_critical)
+	if view.management_window != null and view.management_window.visible and not suppress:
+		refs.toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		refs.toast.offset_left = -280.0
+		refs.toast.offset_right = 280.0
+		refs.toast.offset_bottom = -10.0
+		refs.toast.offset_top = -42.0
+		UI.set_copy(refs.toast, trimmed)
+		refs.toast.show()
+		refs.toast.get_node("MessageTimer").start()
+	else:
+		refs.toast.hide()

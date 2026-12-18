@@ -257,7 +257,7 @@ static func _build_hud(host: Control) -> void:
 	host.corner_left_dock.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	host.corner_left_dock.offset_left = 14
 	host.corner_left_dock.offset_top = 10
-	host.corner_left_dock.offset_right = 176
+	host.corner_left_dock.offset_right = 214
 	host.corner_left_dock.offset_bottom = 54
 	host.corner_left_dock.visible = false
 	host.add_child(host.corner_left_dock)
@@ -269,11 +269,14 @@ static func _build_hud(host: Control) -> void:
 	host.corner_left_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.corner_left_dock.add_child(host.corner_left_row)
 
-	host.map_button = _battle_artifact("BattleMapScroll", "map_scroll_corner", "normal", GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), Vector2(46, 42))
-	host.map_button.whisper_above = false
+	host.map_button = _battle_artifact("BattleMapScroll", "map_scroll_corner", "normal", GameText.battle_ui("expedition.return_map"), Vector2(108, 42))
+	host.map_button.whisper_text = ""
 	host.map_button.pressed.connect(func():
 		host.sound_requested.emit("paper", -16.5)
-		host.battle_view_requested.emit(-1))
+		if host._is_deploying:
+			host.deployment_cancel_requested.emit()
+		else:
+			host.battle_view_requested.emit(-1))
 	host.corner_left_row.add_child(host.map_button)
 
 	host.team_drawer_row = HBoxContainer.new()
@@ -820,7 +823,7 @@ static func _sync_deploy_bench(host: Control, snapshot: Dictionary) -> void:
 		card.locate_requested.connect(func(hid: String):
 			host.sound_requested.emit("plaque_tap", -17.5)
 			if host.battle_view != null:
-				for unit in host._latest.get("units", []):
+				for unit in host._last_snapshot.get("units", []):
 					if unit is Dictionary and String(unit.get("team", "")) == "red" and String(unit.get("hero_id", "")) == hid:
 						host.battle_view.set_pinned_unit(String(unit.get("id", "")))
 						break)
@@ -836,6 +839,8 @@ static func _set_deploy_commands(host: Control, deploying: bool) -> void:
 		return
 	host._disarm_retreat()
 	host._is_deploying = deploying
+	UI.set_copy(host.map_button, GameText.battle_ui("expedition_provider.request_stage_3" if deploying else "expedition.return_map"))
+	host.map_button.accessibility_name = host.map_button.text
 	UI.set_copy(host.reset_cam_button, GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_reset_button_text") if deploying else GameText.battle_ui("expedition_battle_hud.build_hud.host_reset_cam_button_text"))
 	host.pause_button.disabled = deploying
 	host.abort_button.disabled = false
@@ -856,12 +861,15 @@ static func _set_deploy_commands(host: Control, deploying: bool) -> void:
 		if host.command_drawer_row != null and host.abort_button.get_parent() != host.command_drawer_row:
 			host.abort_button.reparent(host.command_drawer_row, false)
 			host.command_drawer_row.move_child(host.abort_button, -1)
+		host.abort_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		if art_abort != null:
 			art_abort.custom_minimum_size = Vector2(44, 42)
-			art_abort.size = Vector2(44, 42)
 			art_abort.configure("bronze_gong", "calm", GameText.battle_ui("expedition_provider.request_stage_4"), "", 1.0)
 			art_abort.whisper_above = false
 			art_abort.set_armed(false)
+		host.abort_button.reset_size()
+		if host.command_drawer_row != null:
+			host.command_drawer_row.queue_sort()
 	UI.button_icon(host.abort_button, "start" if deploying else "retreat", BATTLE_CONTROL_ICON_SIZE)
 	_set_battle_control_ink(host, host.abort_button, deploying)
 	if host.hud != null:
@@ -985,7 +993,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	if host.deploy_action_dock != null:
 		host.deploy_action_dock.visible = false
 	if host.deploy_feedback_pill != null:
-		host.deploy_feedback_pill.visible = false
+		host._hide_deployment_feedback()
 	host.tug_of_war_bar.visible = true
 	host.wave_label.visible = true
 
@@ -1060,13 +1068,15 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 
 	var wave_index := int(snapshot.get("wave", 0))
 	var previous_wave := int(previous.get("wave", 0))
-	var same_encounter: bool = not previous.is_empty() \
+	var same_stage_team: bool = not previous.is_empty() \
 		and previous.get("stage_id", previous.get("stage")) == snapshot.get("stage_id", snapshot.get("stage")) \
 		and int(previous.get("team", 0)) == int(snapshot.get("team", 0))
+	var same_encounter: bool = same_stage_team \
+		and int(previous.get("encounter_id", -1)) == int(snapshot.get("encounter_id", -1))
 	var same_battle: bool = same_encounter and previous.get("phase", "combat") != "deploy"
 	if live and not snapshot.get("finished", false) and host.is_visible_in_tree() and host.get_window().visible \
 		and (DisplayServer.get_name() == "headless" or host.get_window().mode != Window.MODE_MINIMIZED):
-		if same_encounter and previous.get("phase") == "deploy" and wave_index == 0:
+		if same_stage_team and previous.get("phase") == "deploy" and wave_index == 0:
 			host.sound_requested.emit("battle_start", -15.5)
 		elif same_battle and bool(snapshot.get("paused", false)) != bool(previous.get("paused", false)):
 			host.sound_requested.emit("battle_pause" if snapshot.get("paused", false) else "battle_resume", -19.0)

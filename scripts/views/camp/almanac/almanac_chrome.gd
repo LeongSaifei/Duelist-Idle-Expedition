@@ -222,6 +222,26 @@ class ForecastDayRow extends Control:
 				right_clicked.emit()
 				accept_event()
 
+	static func weather_column_layout(w_name: String, font: Font, has_prayer: bool, has_moon: bool) -> Dictionary:
+		var name_x := 162.0
+		var col2_end := 250.0
+		var reserve_w := (18.0 if has_prayer else 0.0) + (13.0 if has_moon else 0.0)
+		var max_name_w := maxf(32.0, col2_end - name_x - reserve_w)
+		var measured_w := ceilf(Typography.text_width(font, w_name, 13)) if font != null else float(w_name.length()) * 13.0
+		var drawn_w := minf(max_name_w, measured_w)
+		var badge_x := floorf(name_x + drawn_w + 4.0)
+		var prayer_x := badge_x
+		if has_prayer:
+			badge_x += 17.0
+		return {
+			"name_x": name_x,
+			"max_name_w": max_name_w,
+			"name_end_x": name_x + drawn_w,
+			"prayer_x": prayer_x,
+			"moon_x": badge_x,
+			"col2_end": col2_end,
+		}
+
 	func _draw() -> void:
 		var s := size
 		if s.x < 240.0 or s.y < 28.0 or data.is_empty():
@@ -268,7 +288,7 @@ class ForecastDayRow extends Control:
 
 		# Position WeatherIcon cleanly in Column 2
 		if icon_node != null:
-			icon_node.position = Vector2(138.0, floorf(mid_y - 11.0))
+			icon_node.position = Vector2(134.0, floorf(mid_y - 11.0))
 			icon_node.size = Vector2(22.0, 22.0)
 
 		# Dates share the same icon-and-text row for festivals, events and solar terms.
@@ -294,22 +314,25 @@ class ForecastDayRow extends Control:
 		elif not sub_txt.is_empty():
 			Typography.draw_text(self, f_cap, Vector2(12.0, mid_y + 14.0), sub_txt, 11, INK_MUTED)
 
-		# Column 2 (x = 138..244): WeatherIcon (child) + Weather Name + Teru Teru Bozu prayer talisman + Key Moon glyph
+		# Column 2 (x = 134..250): WeatherIcon (child) + Weather Name + Teru Teru Bozu prayer talisman + Key Moon glyph
 		var w_name := String(data.get("weather_name", ""))
-		Typography.draw_text(self, f_body, Vector2(166.0, mid_y + 5.0), w_name, 13, INK_DARK)
-		if bool(data.get("prayer_active", false)):
+		var has_prayer := bool(data.get("prayer_active", false))
+		var has_moon := bool(data.get("is_key_moon", false))
+		var col2 := weather_column_layout(w_name, f_body, has_prayer, has_moon)
+		Typography.draw_bounded_text(self, f_body, Vector2(float(col2.name_x), mid_y + 5.0), w_name, HORIZONTAL_ALIGNMENT_LEFT, float(col2.max_name_w), 13, INK_DARK)
+		if has_prayer:
 			var p_tex := UIIcons.teru_bozu(String(data.get("prayer_mode", "")), 14)
-			draw_texture_rect(p_tex, Rect2(207.0, floorf(mid_y - 7.0), 14.0, 14.0), false)
-		if bool(data.get("is_key_moon", false)):
+			draw_texture_rect(p_tex, Rect2(float(col2.prayer_x), floorf(mid_y - 7.0), 14.0, 14.0), false)
+		if has_moon:
 			var m_tex := UIIcons.moon_phase(float(data.get("moon_phase", 0.5)), 10, false)
-			draw_texture_rect(m_tex, Rect2(224.0, floorf(mid_y - 5.0), 10.0, 10.0), false)
+			draw_texture_rect(m_tex, Rect2(float(col2.moon_x), floorf(mid_y - 5.0), 10.0, 10.0), false)
 
-		# Column 3 (x = 248..466): Normalized 8-day temperature range track & refined 5px silk gradient bar
+		# Column 3 (x = 252..466): Normalized 8-day temperature range track & refined 5px silk gradient bar
 		var t_lo := float(data.get("t_low", 5.0))
 		var t_hi := float(data.get("t_high", 15.0))
 		var lo_str := "%d°" % roundi(t_lo)
 		var hi_str := "%d°" % roundi(t_hi)
-		Typography.draw_bounded_text(self, f_cap, Vector2(246.0, mid_y + 4.0), lo_str, HORIZONTAL_ALIGNMENT_RIGHT, 30.0, 12, Color(INK_MUTED.r, INK_MUTED.g, INK_MUTED.b, 0.78))
+		Typography.draw_bounded_text(self, f_cap, Vector2(252.0, mid_y + 4.0), lo_str, HORIZONTAL_ALIGNMENT_RIGHT, 26.0, 12, Color(INK_MUTED.r, INK_MUTED.g, INK_MUTED.b, 0.78))
 		var bar_x0 := 284.0
 		var bar_w := 142.0
 		var bar_h := 5.0

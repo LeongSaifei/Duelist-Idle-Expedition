@@ -289,6 +289,7 @@ func _sync_social_pairs() -> void:
 	for p in wanted:
 		next_ids.append(String(p.id))
 	if prev_ids == next_ids:
+		_raise_interactive_layers()
 		_layout_dilemma_hits()
 		return
 	for d in _dilemma_hits:
@@ -316,13 +317,21 @@ func _sync_social_pairs() -> void:
 				hit.accept_event())
 		add_child(hit)
 		_dilemma_hits.append(rec)
+	_raise_interactive_layers()
+	_layout_dilemma_hits()
+
+
+func _raise_interactive_layers() -> void:
+	for d in _dilemma_hits:
+		var hit: Control = d.get("hit_ctrl")
+		if is_instance_valid(hit):
+			move_child(hit, get_child_count() - 1)
 	if is_instance_valid(_overlay):
 		move_child(_overlay, get_child_count() - 1)
 	if is_instance_valid(quick_menu):
 		move_child(quick_menu, get_child_count() - 1)
 	if is_instance_valid(dilemma_tray):
 		move_child(dilemma_tray, get_child_count() - 1)
-	_layout_dilemma_hits()
 
 
 func _layout_dilemma_hits() -> void:
@@ -471,9 +480,7 @@ func _rebuild_cast_if_needed() -> void:
 			"portrait": portrait,
 			"hit_ctrl": hit,
 		})
-	move_child(_overlay, get_child_count() - 1)
-	if is_instance_valid(quick_menu):
-		move_child(quick_menu, get_child_count() - 1)
+	_raise_interactive_layers()
 	_sync_actor_states()
 	_layout_actors()
 

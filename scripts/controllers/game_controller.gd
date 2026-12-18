@@ -1,6 +1,14 @@
 extends RefCounted
 ## Coordinates injected gameplay, view and storage; owns no gameplay formulas.
 const Actions = preload("res://scripts/controllers/game_actions.gd")
+const OnlineSession = preload("res://scripts/controllers/online_session.gd")
+const Journey = preload("res://scripts/models/expedition/journey.gd")
+var online: OnlineSession
+var teams: Array = []
+var _pending_runs := []
+var _checkpoint_clock := 0.0
+var closing := false
+var awaiting_account := false
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 signal exit_requested
 signal session_reset
@@ -56,12 +64,32 @@ func load_progress() -> void:
 			pollution_notice = (GameText.interface("game_controller.load_progress.pollution_notice") % [
 				_grouped(int(fixed.get("gold", 0))), _grouped(int(fixed.get("wood", 0))),
 				_grouped(int(model.state.gold)), _grouped(int(model.state.wood))])
+		if saves.has_method("read_runs") and saves.path == OnlineSession.Store.DEFAULT_PATH:
+			var records: Array = saves.read_runs()
+			if Journey.valid(model.state, records):
+				_pending_runs = records
 		offline_reward = model.apply_offline(int(Time.get_unix_time_from_system()))
 		if int(offline_reward.get("seconds", 0)) > 0:
 			_queue_save()
 
 	if "calendar" in model:
 		_apply_gameplay_preferences(preferences.read())
+
+
+func attach_teams(providers: Array) -> void:
+	teams = providers
+	_resume_runs(_pending_runs)
+	_pending_runs = []
+
+
+func _resume_runs(records: Array) -> void:
+	if records.is_empty() or not model.state.has("five_class"):
+		return
+	for row: Dictionary in records:
+		model.state.five_class.assignments[int(row.team)] = int(row.stage)
+	if not Journey.restore(model, teams, records):
+		model.state.five_class.assignments = [-1, -1]
+		view.show_message(GameText.battle_ui("race.resume_failed"))
 
 
 func _apply_gameplay_preferences(values: Dictionary, festival := "", event := "") -> void:
@@ -83,6 +111,8 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	if model.has_method("project_domains") and view.has_method("bind_snapshot_source"):
 		view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.action_requested.connect(request_action)
+	if view.has_signal("online_requested"):
+		view.online_requested.connect(_online_command)
 	view.save_requested.connect(save.bind(true))
 	view.new_game_requested.connect(new_game)
 	view.restore_requested.connect(restore_backup)
@@ -113,12 +143,34 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	view.show_message(GameText.interface("game_controller.attach_view"))
 	if not saves.warning.is_empty():
 		view.show_message(saves.warning)
-	elif int(offline_reward.get("seconds", 0)) >= 60:
+	elif not awaiting_account and int(offline_reward.get("seconds", 0)) >= 60:
 		view.show_offline()
 	# 洗过脏档要说出来：玩家刚看到过 9.99 亿，突然变成几十，必须知道发生了什么。
 	if not pollution_notice.is_empty():
 		view.show_message(pollution_notice)
 		pollution_notice = ""
+
+func _online_command(action: String, args: Dictionary) -> void:
+	if action == "finish_welcome":
+		if not awaiting_account or not is_instance_valid(online) or not online.signed_in():
+			return
+		online.finish_welcome()
+		awaiting_account = false
+		if preferences.mark_account_initialized() != OK:
+			view.show_message(GameText.interface("game_controller.save_preferences"))
+		if not FileAccess.file_exists(saves.path):
+			save(false)
+		if int(offline_reward.get("seconds", 0)) >= 60:
+			view.show_offline.call_deferred()
+		return
+	if not is_instance_valid(online):
+		online = OnlineSession.new()
+		online.host = weakref(self)
+		view.add_child(online)
+		online.presented.connect(view.online_updated.emit)
+		online.frame_updated.connect(view.race_frame.emit)
+	online.command(action, args)
+
 
 func _on_model_changed() -> void:
 	if _action_depth == 0:
@@ -152,6 +204,8 @@ func set_economy_test(enabled: bool) -> void:
 	refresh()
 
 func request_action(action: String, id: String) -> void:
+	if awaiting_account:
+		return
 	if view.has_active_dialog():
 		return
 	perform(action, id)
@@ -174,7 +228,7 @@ func perform(action: String, id: String) -> Dictionary:
 		refresh()
 	if result.ok and is_instance_valid(view) and view.has_method("play_action_success"):
 		view.play_action_success(action, id)
-	var has_npc_feedback := action == "npc_interact" or (action == "bag_use" and not String(result.get("npc_id", "")).is_empty())
+	var has_npc_feedback := action == "npc_interact" or ((action == "bag_use" or action == "forage_gift_fish" or action == "forage_feed_cat") and not String(result.get("npc_id", "")).is_empty())
 	if result.ok and has_npc_feedback:
 		if services != null and services.bus != null:
 			services.bus.emit_npc_feedback(result)
@@ -194,6 +248,13 @@ func tick(delta: float) -> void:
 	view.tick_display(delta)
 	model.tick(delta)
 	view.update_progress(model.progress())
+	_checkpoint_clock += delta
+	if _checkpoint_clock >= 15.0 and not teams.is_empty():
+		_checkpoint_clock = 0.0
+		if not Journey.capture(teams).is_empty():
+			_queue_save()
+	if is_instance_valid(online):
+		online.sync_tick(delta)
 	if not _save_dirty or _is_economy_test_active():
 		return
 	_save_delay -= delta
@@ -208,7 +269,10 @@ func _start_autosave() -> void:
 		return
 	_save_writer = saves.autosave_writer()
 	var snapshot: Dictionary = model.export_state()
-	_save_task = services.workers.submit(_save_writer.write_autosave.bind(snapshot), Callable(), "autosave")
+	var records: Array = []
+	if not teams.is_empty() and saves.has_method("write_runs") and saves.path == OnlineSession.Store.DEFAULT_PATH:
+		records = Journey.capture(teams).duplicate(true)
+	_save_task = services.workers.submit(_save_writer.write_autosave.bind(snapshot, records), Callable(), "autosave")
 	if _save_task < 0:
 		_save_writer = null
 		save(false)
@@ -247,7 +311,7 @@ func _clear_pending_save() -> void:
 
 func flush_pending_save() -> void:
 	_finish_autosave()
-	if _save_dirty and not _is_economy_test_active() and is_instance_valid(view):
+	if not awaiting_account and _save_dirty and not _is_economy_test_active() and is_instance_valid(view):
 		save(false)
 
 
@@ -259,11 +323,19 @@ func save(explicit: bool) -> bool:
 		view.set_save_status(GameText.interface("game_controller.save_2"), false)
 		return false
 	var was_writable: bool = saves.writable
-	var result: Error = saves.write(model.export_state())
+	var result: Error
+	if not teams.is_empty() and saves.has_method("write_runs") and saves.path == OnlineSession.Store.DEFAULT_PATH:
+		result = saves.write_runs(model.export_state(), Journey.capture(teams))
+	else:
+		result = saves.write(model.export_state())
 	return _report_save(result, explicit, was_writable, false)
 
 
 func _report_save(result: Error, explicit: bool, was_writable: bool, background: bool) -> bool:
+	if result == OK:
+		_checkpoint_clock = 0.0
+		if is_instance_valid(online):
+			online.local_saved()
 	if not saves.writable or (result == OK and not background):
 		_clear_pending_save()
 	elif result != OK and not (background and _save_dirty):
@@ -320,11 +392,13 @@ func _official_progress() -> Dictionary:
 	return state
 
 
-func _switch_session(state: Dictionary, notice: String) -> void:
+func _switch_session(state: Dictionary, notice: String, records: Array = [], catch_up := false) -> void:
+	if is_instance_valid(online):
+		online.detach_progress()
 	_action_depth += 1
 	model.replace_session(_playable_state(state))
 	_clear_pending_save()
-	offline_reward = {}
+	offline_reward = model.apply_offline(int(Time.get_unix_time_from_system())) if catch_up else {}
 	if view.has_method("prepare_session_reset"):
 		view.prepare_session_reset()
 	session_reset.emit()
@@ -333,6 +407,7 @@ func _switch_session(state: Dictionary, notice: String) -> void:
 	refresh()
 	view.reset_session()
 	view.show_message(notice)
+	_resume_runs(records)
 
 
 func new_game() -> void:
@@ -400,20 +475,35 @@ func save_preferences(values: Dictionary) -> void:
 		view.show_message(GameText.interface("game_controller.save_preferences"))
 
 func request_quit() -> void:
+	if closing:
+		return
+	if awaiting_account:
+		exit_requested.emit()
+		return
 	if view.has_active_dialog():
 		view.focus_dialog()
 		return
 	save_preferences(view.get_preferences())
 	if save(false):
-		exit_requested.emit()
+		if is_instance_valid(online) and online.upload_on_exit():
+			closing = true
+			view.show_message(GameText.battle_ui("race.handoff"))
+		else:
+			exit_requested.emit()
 	else:
 		view.show_modal(GameText.interface("game_controller.request_quit"), GameText.interface("game_controller.request_quit_2"), GameText.interface("game_controller.request_quit_3"), func(): exit_requested.emit(), true)
 
 func dispose() -> void:
 	_finish_autosave()
+	if is_instance_valid(online):
+		online.shutdown()
+		online.queue_free()
+		online = null
 	if model.changed.is_connected(_on_model_changed):
 		model.changed.disconnect(_on_model_changed)
 	if is_instance_valid(view):
+		if view.has_signal("online_requested") and view.online_requested.is_connected(_online_command):
+			view.online_requested.disconnect(_online_command)
 		if view.has_method("bind_snapshot_source"):
 			view.bind_snapshot_source(Callable())
 		if model.message.is_connected(view.show_message):

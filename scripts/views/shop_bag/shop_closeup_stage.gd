@@ -168,6 +168,7 @@ func _ready() -> void:
 	_sync_light_uniforms()
 
 	_build_washi_note()
+	_relayout()
 	resized.connect(_relayout)
 	mouse_exited.connect(_on_mouse_exited)
 	MotionGuard.bind(self, _sync_motion)
@@ -181,6 +182,7 @@ func _build_washi_note() -> void:
 	_note_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	UI.set_panel_style(_note_panel, UI.padded_ornament("f6eedb", "d8caa8", 13.0, 9.0, "panel", false, "washi_inlay"))
 	_note_panel.draw.connect(_draw_note_surface)
+	_note_panel.minimum_size_changed.connect(_sync_note_panel_size.call_deferred)
 	add_child(_note_panel)
 
 	var col := VBoxContainer.new()
@@ -221,6 +223,7 @@ func _build_washi_note() -> void:
 	_note_desc = ResourceText.description_label("", UI.MUTED, 12)
 	_note_desc.name = "OfferDescription"
 	_note_desc.role = &"body"
+	_note_desc.custom_minimum_size = Vector2(340, 0)
 	_note_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_note_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_note_desc)
@@ -233,19 +236,16 @@ func _build_washi_note() -> void:
 
 	# Row 3: Shortage/Block reason (left) + Tactile Carved Seal Button (right)
 	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_END
 	UI.set_spacing(foot, 8)
 	col.add_child(foot)
 
 	_note_reason = ResourceText.description_label("", Color("a83b28"), 11)
 	_note_reason.name = "NoteReason"
+	_note_reason.custom_minimum_size = Vector2(160, 0)
 	_note_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_note_reason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(_note_reason)
-
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.add_child(spacer)
 
 	_note_seal_btn = Button.new()
 	_note_seal_btn.name = "PrimarySeal"
@@ -734,7 +734,7 @@ func _relayout() -> void:
 	_scale_left_pan_rect = Rect2(598.0, 224.0, 156.0, 150.0)
 	_scale_right_pan_rect = Rect2(818.0, 224.0, 156.0, 150.0)
 	_curio_pouch_rect = Rect2(914.0, 366.0, 92.0, 84.0)
-	_cloth_corner_rect = Rect2(448.0, 408.0, 96.0, 60.0)
+	_cloth_corner_rect = Rect2(452.0, 420.0, 92.0, 48.0)
 
 	match station:
 		"daily":
@@ -750,8 +750,15 @@ func _relayout() -> void:
 
 	if _note_panel != null:
 		_note_panel.position = _note_rect.position
-		_note_panel.size = _note_rect.size
 		_note_panel.custom_minimum_size = _note_rect.size
+		_sync_note_panel_size()
+
+
+func _sync_note_panel_size() -> void:
+	if _note_panel == null or _note_rect.size.x <= 0.0:
+		return
+	var min_sz := _note_panel.get_combined_minimum_size()
+	_note_panel.size = Vector2(_note_rect.size.x, maxf(_note_rect.size.y, min_sz.y))
 
 
 func _rebuild_data_and_note() -> void:
@@ -822,6 +829,7 @@ func _set_note_content(title: String, owned_txt: String, desc_rt: String, seal_l
 	_note_reason.visible = show_reason
 	if show_reason:
 		_note_reason.set_description(ResourceText.mark_amounts(reason))
+	_sync_note_panel_size()
 
 
 func _populate_daily() -> void:
@@ -1001,9 +1009,9 @@ func _populate_sell() -> void:
 	var start_i := sell_page * SELL_PAGE_SIZE
 	var end_i := mini(rows.size(), start_i + SELL_PAGE_SIZE)
 	var cloth_x0 := 124.0
-	var cloth_y0 := 112.0
+	var cloth_y0 := 100.0
 	var col_w := 134.0
-	var row_h := 114.0
+	var row_h := 106.0
 	for i in range(start_i, end_i):
 		var local_i := i - start_i
 		var r: Dictionary = rows[i]
@@ -1012,10 +1020,10 @@ func _populate_sell() -> void:
 		var row_i := int(local_i / 3)
 		var cx := cloth_x0 + (float(col_i) + 0.5) * col_w
 		var cy := cloth_y0 + (float(row_i) + 0.5) * row_h
-		var rect := Rect2(cx - 56.0, cy - 48.0, 112.0, 98.0)
+		var rect := Rect2(cx - 56.0, cy - 45.0, 112.0, 92.0)
 		_item_slots.append({
 			"rect": rect,
-			"item_center": Vector2(cx, cy - 6.0),
+			"item_center": Vector2(cx, cy - 5.0),
 			"kind": "sell",
 			"idx": i,
 			"key": rkey,
@@ -1302,6 +1310,10 @@ func _sell_total_pages() -> int:
 	return maxi(1, int(ceil(float(n) / float(SELL_PAGE_SIZE))))
 
 
+func _is_cloth_corner_hit(pos: Vector2) -> bool:
+	return station == "sell" and _sell_total_pages() > 1 and _cloth_corner_rect.has_point(pos)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not visible or station.is_empty():
 		return
@@ -1340,8 +1352,9 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 				return
 
-		var next_slot := _hit_slot(pos)
-		var next_zone := "" if next_slot >= 0 else _hit_zone(pos)
+		var on_cloth_corner := _is_cloth_corner_hit(pos)
+		var next_slot := -1 if on_cloth_corner else _hit_slot(pos)
+		var next_zone := "cloth_corner" if on_cloth_corner else ("" if next_slot >= 0 else _hit_zone(pos))
 		if next_zone == "bell" and _hover_zone != "bell":
 			if motion_enabled:
 				_bell_vel += 4.2
@@ -1393,6 +1406,11 @@ func _gui_input(event: InputEvent) -> void:
 					_close_order_popover()
 				_press_pos = pos
 				_press_active = true
+				if _is_cloth_corner_hit(pos):
+					_handle_zone_click("cloth_corner")
+					_press_active = false
+					accept_event()
+					return
 				_press_slot_idx = _hit_slot(pos)
 				_press_on_bell = (station == "daily" and _bell_rect.has_point(pos))
 				if _press_slot_idx >= 0 or _press_on_bell:

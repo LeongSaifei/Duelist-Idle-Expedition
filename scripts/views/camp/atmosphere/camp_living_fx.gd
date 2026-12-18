@@ -43,7 +43,13 @@ func _ready() -> void:
 	_particle_batch.name = "ParticleBatch"
 	add_child(_particle_batch)
 	_rng.randomize()
+	MotionGuard.bind(self, _sync_process, false)
 	set_process(false)
+
+
+func _sync_process() -> void:
+	var active := motion_enabled and not Engine.is_editor_hint() and DisplayServer.get_name() != "headless" and (active_count() > 0 or not _critters.is_empty())
+	MotionGuard.sync(self, active)
 
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -127,8 +133,9 @@ static func growth_tier(camp_level: int, unlocked_achievements: int) -> int:
 func _wake() -> void:
 	if not motion_enabled or Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
 		return
-	set_process(true)
-	queue_redraw()
+	MotionGuard.sync(self, true)
+	if MotionGuard.visible(self):
+		queue_redraw()
 
 
 func _push_particle(p: Dictionary) -> void:
@@ -342,7 +349,7 @@ static func handle_dock_click(dock: Control, pos: Vector2, right_click: bool) ->
 			if is_instance_valid(dock.living_fx):
 				dock.living_fx.emit_pet_hearts(pet_pt + dock.villagers.position - dock.living_fx.position)
 			dock.scenery_audio_requested.emit("festival_kagura_bell")
-			if hit_npc == "pet_mikan" and is_instance_valid(dock.forage_layer) and dock.forage_layer.has_fresh_fish():
+			if hit_npc == "pet_mikan" and is_instance_valid(dock.forage_layer) and dock.forage_layer.can_feed_cat_today():
 				dock.forage_layer.trigger_cat_fish_toss(pet_pt + dock.villagers.position - dock.forage_layer.position)
 			else:
 				dock.npc_quick_greet_requested.emit(hit_npc)
@@ -592,6 +599,9 @@ func _spawn_festival_sky_toy(pos: Vector2, occ: String) -> String:
 
 
 func _process(delta: float) -> void:
+	if not MotionGuard.visible(self) or not motion_enabled:
+		set_process(false)
+		return
 	var dt := minf(delta, 0.05)
 	var i := _particles.size() - 1
 	while i >= 0:

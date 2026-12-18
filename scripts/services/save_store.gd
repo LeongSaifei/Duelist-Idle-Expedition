@@ -48,8 +48,8 @@ func autosave_writer() -> RefCounted:
 	return get_script().new(path, null, self)
 
 
-func write_autosave(snapshot: Dictionary) -> void:
-	_write_result = write(snapshot)
+func write_autosave(snapshot: Dictionary, records: Array = []) -> void:
+	_write_result = write_runs(snapshot, records) if not records.is_empty() else write(snapshot)
 
 
 ## Called on the main thread only after the worker has finished.
@@ -384,16 +384,30 @@ func write(state: Dictionary) -> Error:
 	return _write(state, false)
 
 
-func _write(state: Dictionary, preserve_last_seen: bool) -> Error:
+## A replay cursor is disposable. A mismatched backup or imported save must never pick it up.
+func read_runs() -> Array:
+	if not writable or not warning.is_empty() or _expected_primary == null or not FileAccess.file_exists(path + ".runs"):
+		return []
+	var data: Variant = _decode(path + ".runs")
+	if data is Dictionary and data.get("runs") is Array and data.get("digest") == _expected_primary.get_string_from_utf8().sha256_text():
+		return data.runs
+	return []
+
+
+func write_runs(state: Dictionary, records: Array) -> Error:
+	return _write(state, false, records)
+
+
+func _write(state: Dictionary, preserve_last_seen: bool, records: Array = []) -> Error:
 	var checked := _begin_write(state)
 	if checked != OK:
 		return checked
-	var result := _write_locked(state, preserve_last_seen)
+	var result := _write_locked(state, preserve_last_seen, records)
 	_release_write_lock()
 	return result
 
 
-func _write_locked(state: Dictionary, preserve_last_seen := false) -> Error:
+func _write_locked(state: Dictionary, preserve_last_seen := false, records: Array = []) -> Error:
 	var payload := _encode(state, "", preserve_last_seen)
 	last_write_phase = "stage_primary"
 	var error := _stage_file(path, payload)
@@ -418,6 +432,16 @@ func _write_locked(state: Dictionary, preserve_last_seen := false) -> Error:
 	if error == OK:
 		_expected_primary = payload
 		_last_written = payload
+		if not records.is_empty():
+			last_write_phase = "expedition"
+			var resume := {"digest": payload.get_string_from_utf8().sha256_text(), "runs": records}
+			error = _stage_file(path + ".runs", JSON.stringify(resume, "", true, true).to_utf8_buffer())
+			if error == OK:
+				error = _publish_staged_file(path + ".runs")
+			if error != OK:
+				return error
+		elif FileAccess.file_exists(path + ".runs"):
+			DirAccess.remove_absolute(path + ".runs")
 		last_write_phase = ""
 	return error
 

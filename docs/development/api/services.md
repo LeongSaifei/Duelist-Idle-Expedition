@@ -6,7 +6,7 @@
 本页由 `tools/api_doc_extractor.py` 从 `scripts/services/*.gd` 自动抽取生成，严禁手工编辑生成区块。运行 `python3 tools/sync_docs_generated.py` 同步最新签名。
 
 <!-- GENERATED:BEGIN:api_services -->
-> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **16** 份模块、**8** 个信号、**159** 个公开方法）；严禁手工修改生成区。
+> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **16** 份模块、**8** 个信号、**163** 个公开方法）；严禁手工修改生成区。
 
 跨系统基础设施均通过 `AppServices.of(self)` 获取，严禁 Autoload。持久化细分校验器（`scripts/services/save_validation/`，13 份）与版本迁移链（`scripts/services/save_migrations/`，4 份）由 `SaveStore` / `SaveSchema` 统一调度。
 
@@ -232,6 +232,8 @@
 | `static func os_prefers_reduced_motion() -> bool` | Returns true when the OS requests reduced animation (non-headless only). |
 | `static func defaults() -> Dictionary` | Returns a copy of default scalar display/audio preference values. |
 | `func read() -> Dictionary` | Reads whitelisted keys from the `[display]` section; returns `{}` when missing or unreadable. |
+| `func account_initialized() -> bool` | Keep only an installation flag, never an identity, password or session token. |
+| `func mark_account_initialized() -> Error` | — |
 | `func write(values: Dictionary) -> Error` | Writes whitelisted keys in `values` to the `[display]` section. |
 
 ### `scripts/services/save_format.gd`
@@ -257,7 +259,7 @@
 | 公开方法签名 | 说明 |
 | --- | --- |
 | `func autosave_writer() -> RefCounted` | — |
-| `func write_autosave(snapshot: Dictionary) -> void` | — |
+| `func write_autosave(snapshot: Dictionary, records: Array = []) -> void` | — |
 | `func accept_autosave(writer: RefCounted) -> Error` | Called on the main thread only after the worker has finished. |
 | `func replace_with_backup(previous: Dictionary, initial: Dictionary, progression := false) -> Error` | — |
 | `func restore_latest() -> Dictionary` | 恢复最近一次"重置前"的备份。恢复本身也可回退：write() 会先把当前主存档复制成 .bak， 所以"重置 → 恢复 → 又想回到重置后的状态"这条路没有断。 |
@@ -267,6 +269,8 @@
 | `func latest_reset_backup() -> String` | — |
 | `func read() -> Dictionary` | — |
 | `func write(state: Dictionary) -> Error` | — |
+| `func read_runs() -> Array` | A replay cursor is disposable. A mismatched backup or imported save must never pick it up. |
+| `func write_runs(state: Dictionary, records: Array) -> Error` | — |
 | `static func validate(raw: Variant) -> Dictionary` | — |
 
 ### `WorkerService` (`scripts/services/worker_service.gd`)

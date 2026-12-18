@@ -241,6 +241,7 @@ func _sync_social_pairs() -> void:
 	for p in wanted:
 		next_ids.append(String(p.id))
 	if prev_ids == next_ids:
+		_raise_interactive_layers()
 		_layout_dilemma_hits()
 		return
 	for d in _dilemma_hits:
@@ -268,13 +269,28 @@ func _sync_social_pairs() -> void:
 				hit.accept_event())
 		add_child(hit)
 		_dilemma_hits.append(rec)
+	_raise_interactive_layers()
+	_layout_dilemma_hits()
+
+
+func _raise_interactive_layers() -> void:
+	for d in _dilemma_hits:
+		var hit: Control = d.get("hit_ctrl")
+		if is_instance_valid(hit):
+			move_child(hit, get_child_count() - 1)
 	if is_instance_valid(_overlay):
 		move_child(_overlay, get_child_count() - 1)
 	if is_instance_valid(quick_menu):
 		move_child(quick_menu, get_child_count() - 1)
 	if is_instance_valid(dilemma_tray):
 		move_child(dilemma_tray, get_child_count() - 1)
-	_layout_dilemma_hits()
+
+
+func _dilemma_seal_origin(pair: Dictionary) -> Vector2:
+	var mid := (_foot_for(String(pair.a)) + _foot_for(String(pair.b))) * 0.5
+	var max_x := maxf(8.0, size.x - 28.0) if size.x > 40.0 else maxf(8.0, mid.x - 10.0)
+	var max_y := maxf(8.0, size.y - 24.0) if size.y > 40.0 else maxf(8.0, mid.y - 24.0)
+	return Vector2(clampf(floorf(mid.x - 10.0), 8.0, max_x), clampf(floorf(mid.y - 24.0), 8.0, max_y))
 
 
 func _layout_dilemma_hits() -> void:
@@ -282,8 +298,9 @@ func _layout_dilemma_hits() -> void:
 		var hit: Control = d.hit_ctrl
 		if not is_instance_valid(hit):
 			continue
-		var mid := (_foot_for(String(d.pair.a)) + _foot_for(String(d.pair.b))) * 0.5
-		hit.position = Vector2(floorf(mid.x - 16.0), floorf(mid.y - 84.0))
+		var origin := _dilemma_seal_origin(d.pair)
+		var max_hy := maxf(4.0, size.y - 34.0) if size.y > 40.0 else maxf(4.0, origin.y - 6.0)
+		hit.position = Vector2(maxf(2.0, origin.x - 6.0), clampf(origin.y - 6.0, 4.0, max_hy))
 
 
 func active_npc_ids() -> Array[String]:
@@ -512,10 +529,7 @@ func _rebuild_cast_if_needed() -> void:
 			"portrait": portrait,
 			"hit_ctrl": hit,
 		})
-	if is_instance_valid(_overlay):
-		move_child(_overlay, get_child_count() - 1)
-	if is_instance_valid(quick_menu):
-		move_child(quick_menu, get_child_count() - 1)
+	_raise_interactive_layers()
 	_sync_actor_states()
 	_layout_actors()
 
@@ -675,11 +689,11 @@ func _draw_overlay() -> void:
 			var pair: Dictionary = d.pair
 			if not has_npc(String(pair.a)) or not has_npc(String(pair.b)):
 				continue
-			var mid := (_foot_for(String(pair.a)) + _foot_for(String(pair.b))) * 0.5
-			var bob := sin(elapsed * 2.4) * 1.8 if motion_enabled else 0.0
+			var origin := _dilemma_seal_origin(pair)
+			var bob := sin(elapsed * 2.4) * 1.2 if motion_enabled else 0.0
 			var hov := bool(d.get("hovered", false))
-			var bx := floorf(mid.x - 10.0)
-			var by := floorf(mid.y - 78.0 + bob)
+			var bx := origin.x
+			var by := floorf(origin.y + bob)
 			ov.draw_rect(Rect2(bx + 1.0, by + 2.0, 20.0, 19.0), Color(0.05, 0.03, 0.01, 0.26))
 			ov.draw_rect(Rect2(bx + 2.0, by, 16.0, 19.0), Color("a84032") if hov else Color("8c362a", 0.90))
 			ov.draw_rect(Rect2(bx, by + 2.0, 20.0, 15.0), Color("a84032") if hov else Color("8c362a", 0.90))

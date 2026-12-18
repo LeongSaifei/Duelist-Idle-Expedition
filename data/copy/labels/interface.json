@@ -252,6 +252,12 @@
       "title": "开发工具",
       "tip": "经济模拟与账目流水",
       "icon": "tools"
+    },
+    {
+      "id": "account",
+      "title": "账号与云存档",
+      "tip": "登录、同步与切换账号",
+      "icon": "party"
     }
   ]
 }

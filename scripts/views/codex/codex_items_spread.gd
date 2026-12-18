@@ -760,15 +760,16 @@ func _rebuild_grid(reset_scroll: bool) -> void:
 	if reset_scroll and items_scroll != null:
 		items_scroll.scroll_vertical = 0
 
-	if not _visible_entries.is_empty():
-		if _visible_index_of(active_item_id) < 0:
-			# 优先默认展示第一件已拥有的物品，让开卷右页即现彩绘器物
-			var pick_id := String(_visible_entries[0].id)
-			for ent: Dictionary in _visible_entries:
-				if bool(ent.collected):
-					pick_id = String(ent.id)
-					break
-			active_item_id = pick_id
+	if _visible_entries.is_empty():
+		active_item_id = ""
+	elif _visible_index_of(active_item_id) < 0:
+		# 优先默认展示第一件已拥有的物品，让开卷右页即现彩绘器物
+		var pick_id := String(_visible_entries[0].id)
+		for ent: Dictionary in _visible_entries:
+			if bool(ent.collected):
+				pick_id = String(ent.id)
+				break
+		active_item_id = pick_id
 	_sync_selected_tiles()
 	_refresh_detail()
 	_last_render_sig = _compute_sig()
@@ -926,12 +927,12 @@ func _scroll_to_active_now(target_id: String) -> void:
 
 
 func _active_entry() -> Dictionary:
-	for ent: Dictionary in _entries:
+	if _visible_entries.is_empty() or active_item_id.is_empty():
+		return {}
+	for ent: Dictionary in _visible_entries:
 		if String(ent.id) == active_item_id:
 			return ent
-	if not _visible_entries.is_empty():
-		return _visible_entries[0]
-	return {}
+	return _visible_entries[0]
 
 
 func _visible_index_of(item_id: String) -> int:
@@ -949,6 +950,28 @@ func _refresh_detail() -> void:
 		UI.set_copy(name_label, GameText.codex_ui("codex_items_spread.refresh_detail.name_label_text"))
 		detail_facts.set_facts([])
 		jump_btn.hide()
+		if hanko_seal != null:
+			hanko_seal.hide()
+		if summary_bar != null:
+			summary_bar.set_items([])
+			summary_bar.hide()
+		if story_label != null:
+			UI.set_copy(story_label, "")
+			story_label.hide()
+		if drop_source_box != null:
+			drop_source_box.hide()
+		if colophon_box != null:
+			colophon_box.hide()
+		if osuzu_note_label != null:
+			UI.set_copy(osuzu_note_label, "")
+			osuzu_note_label.hide()
+		if stage_bg_rect != null:
+			stage_bg_rect.texture = null
+		if stage_icon_canvas != null:
+			stage_icon_canvas.queue_redraw()
+		if rubbing_overlay != null:
+			rubbing_overlay.configure(false, "")
+		_sync_process()
 		return
 
 	var st := String(ent.state)
@@ -1012,8 +1035,10 @@ func _refresh_detail() -> void:
 	detail_facts.set_facts(facts, notes)
 	if hanko_seal != null:
 		var seal_tone := "seal" if st == CodexContract.STATE_OWNED else ("moss" if st == CodexContract.STATE_DISCOVERED else "muted")
+		hanko_seal.show()
 		hanko_seal.set_seal(status, seal_tone)
 	if summary_bar != null:
+		summary_bar.show()
 		var rarity_col: Color = GameCatalogView.ITEM_RARITY_COLORS.get(rarity, Color("7d6b56"))
 		var clean_price := price.strip_edges()
 		if sell_u > 0:

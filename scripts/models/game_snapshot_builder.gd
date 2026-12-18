@@ -20,7 +20,7 @@ const STOCK := ["gold", "wood", "metals", "materials"]
 const PARTY := ["roster", "slots", "party", "party_b"]
 const ROSTER := PARTY + ["camp", "camp_hub", "seed", "talents", "lobby_rolled", "forge", "npc_bonds"]
 const FORGE := PARTY + STOCK + ["camp", "forge", "npc_bonds"]
-const INVENTORY := STOCK + ["camp", "inventory", "npc_bonds"]
+const INVENTORY := STOCK + ["camp", "inventory", "npc_bonds", "camp_forage"]
 const SHOP := INVENTORY + ["shop", "forge", "seed", "wins"]
 const HUB := PARTY + STOCK + ["camp", "seed", "camp_hub", "npc_bonds"]
 const ACHIEVEMENTS := PARTY + STOCK + [
@@ -264,8 +264,9 @@ static func _build_equipment(model: RefCounted, slots: Array) -> Dictionary:
 		if hero.is_empty():
 			continue
 		var archetype := String(hero.archetype)
-		var profile := ForgeWorkshop.combat_profile(state, id, archetype)
-		profile.inscription = ForgeWorkshop.member_inscription_snapshot(state, id, archetype)
+		var visual_id := String(hero.get("visual_id", ""))
+		var profile := ForgeWorkshop.combat_profile(state, id, archetype, -1, visual_id)
+		profile.inscription = ForgeWorkshop.member_inscription_snapshot(state, id, archetype, visual_id)
 		result[id] = profile
 	return result
 

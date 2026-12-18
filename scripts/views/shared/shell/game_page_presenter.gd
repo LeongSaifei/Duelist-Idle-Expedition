@@ -174,7 +174,8 @@ static func _facility_whispers(snapshot: Dictionary, hints: Dictionary, dock: Co
 	var members_dict: Dictionary = snapshot.get("members", {})
 	for mid in members_dict:
 		var mrow: Dictionary = members_dict[mid]
-		if bool(mrow.get("owned", false)) and bool((mrow.get("commands", {}) as Dictionary).get("forge", {}).get("ok", false)):
+		var member_actions: Variant = mrow.get("actions", mrow.get("commands", {}))
+		if bool(mrow.get("owned", false)) and member_actions is Dictionary and bool((member_actions.get("forge", {}) as Dictionary).get("ok", false)):
 			enhance_ready += 1
 	var camp_data: Dictionary = snapshot.get("camp", {})
 	var camp_lv := int(camp_data.get("level", 1))
@@ -230,7 +231,8 @@ static func bind_camp_signals(view: Control) -> void:
 			else:
 				view._open_forge_station("smelt", "", mat_id))
 	if camp.has_signal("frontier_expedition_requested"):
-		camp.frontier_expedition_requested.connect(func(region_idx := -1):
+		camp.frontier_expedition_requested.connect(func(region_idx: int = -1):
+			view._navigate("expedition", "map")
 			if region_idx >= 0 and view.expedition != null and view.expedition.map_view != null and view.expedition.map_view.has_method("scroll_to_region"):
 				view.expedition.map_view.scroll_to_region.call_deferred(region_idx, true)
 			elif view.expedition != null and view.expedition.has_method("_jump_to_frontier"):
@@ -268,9 +270,12 @@ static func resolve_companion_state(snapshot: Dictionary) -> Dictionary:
 	if picked.is_empty():
 		return {}
 	var forage: Dictionary = snapshot.get("camp_forage", {}) if snapshot.get("camp_forage") is Dictionary else {}
-	var best_fish := _pick_best_gift_fish(forage)
+	var pid := String(picked.get("id", ""))
+	var gifted_map: Dictionary = forage.get("fish_gifted_day", {}) if forage.get("fish_gifted_day") is Dictionary else {}
+	var already_gifted := int(gifted_map.get(pid, 0)) == int(forage.get("day", 1))
+	var best_fish := "" if already_gifted else _pick_best_gift_fish(forage)
 	return {
-		"npc_id": String(picked.get("id", "")),
+		"npc_id": pid,
 		"npc_name": String(picked.get("name", "")),
 		"is_spouse": bool(picked.get("is_spouse", false)),
 		"spouse_gift_ready": bool(picked.get("spouse_gift_ready", false)),

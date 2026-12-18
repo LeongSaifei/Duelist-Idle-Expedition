@@ -126,7 +126,7 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	elif DisplayServer.get_name() != "headless" and management_screen >= DisplayServer.get_screen_count():
 		management_screen = dock_screen
 	var dock_plan := _plan(dock_screen)
-	var manager_plan := _plan(management_screen, management_screen == dock_screen and dock_anchored and not compact and not concealed)
+	var manager_plan := _plan(management_screen, management_screen == dock_screen and dock_anchored and not concealed)
 	var resident_rect: Rect2i = dock_plan.concealed if concealed else (dock_plan.floating if compact else dock_plan.dock)
 	var full_camp := not compact and not concealed
 	var resident_canvas: Vector2i = dock_plan.dock_canvas if full_camp else (dock_plan.floating_canvas if (compact and not concealed) else Vector2i.ZERO)
@@ -138,11 +138,12 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	_update_window(management, manager_plan.management, manager_plan.management_bounds, manager_plan.management_scale, reset, management_screen, manager_plan.management_canvas)
 	var dialog_screen := management_screen if management.visible else dock_screen
 	var dialog_plan := _plan(dialog_screen, false)
-	var dialog_rect: Rect2i = dialog_plan.dialog
-	var compact_size := Vector2i(dialog_canvas * dialog_plan.scale).min(dialog_rect.size)
-	dialog_rect.position += (dialog_rect.size - compact_size) / 2
-	dialog_rect.size = compact_size
-	_update_window(dialog, dialog_rect, _usable(dialog_screen), dialog_plan.scale, reset, dialog_screen)
+	var dialog_bounds: Rect2i = dialog_plan.management_bounds
+	var req_canvas := Vector2i(maxi(1, dialog_canvas.x), maxi(1, dialog_canvas.y))
+	var dialog_scale := maxf(0.1, minf(float(dialog_plan.scale), minf(float(dialog_bounds.size.x) / req_canvas.x, float(dialog_bounds.size.y) / req_canvas.y)))
+	var desired_dialog_size := Vector2i(roundi(req_canvas.x * dialog_scale), roundi(req_canvas.y * dialog_scale))
+	var dialog_rect := Rect2i(dialog_bounds.position + (dialog_bounds.size - desired_dialog_size) / 2, desired_dialog_size)
+	_update_window(dialog, dialog_rect, _usable(dialog_screen), dialog_scale, reset, dialog_screen, req_canvas)
 	# Opening a seasonal slip calls sync_showcase before showing the native window.
 	# Avoid touching the hidden window on every desktop poll.
 	if showcase != null and (reset or showcase.visible):
@@ -154,7 +155,7 @@ func sync_showcase(dock_screen := -1) -> void:
 		return
 	var resolved_dock := dock_screen if dock_screen >= 0 else _screen(dock)
 	var showcase_screen := management_screen if management.visible else resolved_dock
-	var showcase_plan := _plan(showcase_screen, showcase_screen == resolved_dock and dock_anchored and not compact and not concealed)
+	var showcase_plan := _plan(showcase_screen, showcase_screen == resolved_dock and dock_anchored and not concealed)
 	_update_window(showcase, showcase_plan.showcase, showcase_plan.management_bounds, showcase_plan.showcase_scale, false, showcase_screen, showcase_plan.showcase_canvas)
 
 func _update_window(window: Window, desired: Rect2i, bounds: Rect2i, scale: float, reset: bool, screen: int, canvas_size := Vector2i.ZERO) -> void:
@@ -443,6 +444,8 @@ func _screen_at_position(position: Vector2i) -> int:
 	return _screen(dock)
 
 func open_management(_dock: Window, _management: Window) -> void:
+	if DisplayServer.get_name() != "headless" and management.mode == Window.MODE_MINIMIZED:
+		management.mode = Window.MODE_WINDOWED
 	refresh()
 	management.show()
 	management.call_deferred("grab_focus")

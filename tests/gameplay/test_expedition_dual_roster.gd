@@ -9,6 +9,9 @@ const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
 const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const MainShell = preload("res://scripts/main.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+const Supplies = preload("res://scripts/models/expedition/expedition_supplies.gd")
 
 var checks := 0
 var failures := 0
@@ -356,12 +359,15 @@ func _run() -> void:
 	var browse: Dictionary = prov_a.map_presentation().locations[Expedition.stage_index(1, 1)]
 	check(browse.unlocked and not browse.available, "a busy team does not relock previously unlocked destinations")
 	page.map_view.locked_preview_requested.emit(browse)
-	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22),
-		"previewing another destination while the selected team is fighting shows its battle state")
+	check(page.start_button.text == "回到战场" and not page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22),
+		"the selected team can be viewed while previewing another destination")
+	page.start_button.pressed.emit()
+	check(page.viewing_team == 0 and prov_a.stage_index == 0 and prov_a.run.active(), "returning never changes the running stage")
+	page._on_tab_viewed(-1)
 	page._set_selected_team(1, true)
 	var first: Dictionary = prov_b.map_presentation().locations[0]
 	page.map_view.locked_preview_requested.emit(first)
-	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22), "occupied preview shows the fighting team's banner and battle label")
+	check(page.start_button.text == "回到战场" and not page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22), "occupied preview offers the fighting team's battle")
 	var marker = page.map_view.marker_for(first.id)
 	check(marker != null and marker.battle_team == 0 and not page.team_tabs.visible, "occupied landmark identifies Team A without a map header")
 	var team_a_caption: Label = page._team_captions[0]
@@ -386,7 +392,10 @@ func _run() -> void:
 			break
 		prov_a.tick(1.0 / 30.0)
 	check(prov_a.team_phase() == Provider.TeamPhase.COUNTDOWN and prov_b.can_deploy(0).reason == prov_a.occupies_stage(0).reason, "real settlement transitions to countdown and updates the peer's reason")
-	check(page.start_button.text == "等待出发" and marker.battle_team == -1, "open preview follows settlement and the combat flag clears")
+	check(page.start_button.text == "查看战报" and not page.start_button.disabled and marker.battle_team == -1, "open preview offers the report and the combat flag clears")
+	page.start_button.pressed.emit()
+	check(page.viewing_team == 0 and prov_a.team_phase() == Provider.TeamPhase.COUNTDOWN and not prov_b.run.active(), "report action opens the occupying team without deploying the other team")
+	page._on_tab_viewed(-1)
 	check(team_a_caption.text == first.label, "automatic victory countdown retains the stage caption")
 	var prep := prov_a.preparation()
 	var location: Dictionary = prov_a.map_presentation().locations[0]
@@ -414,6 +423,7 @@ func _run() -> void:
 		and not model.expedition_party_locked(0) and int(model.state.gold) == gold_before_controls,
 		"confirming retreat from pause returns to the map and unlocks the team without battle rewards")
 	await _check_deployment_bench(model, page, prov_a)
+	await _check_batch_b_regressions(model, page, prov_a, prov_b, controller)
 	page.battle_layer.set_snapshot({"phase": "deploy", "team": 1, "stage_name": Expedition.stage_name_at(0)})
 	check(page.battle_layer.team_flag.texture == UIIcons.team_banner(1, 24),
 		"ui: Team B deployment shows the Team B flag before combat")
@@ -466,6 +476,278 @@ func _check_deployment_bench(model: Model, page: Control, provider: Provider) ->
 	model.state.camp = 12
 
 
+func _check_batch_b_regressions(model: Model, page: Control, prov_a: Provider, prov_b: Provider, controller: Controller) -> void:
+	var layer: Control = page.battle_layer
+	var bv: Control = layer.battle_view
+
+	# #68: ExpeditionClimatePill must be removed from the expedition map overlay
+	check(page.arena_host.find_child("ExpeditionClimatePill", true, false) == null,
+		"#68: ExpeditionClimatePill is removed from expedition map overlay")
+
+	# #36: Clicking a deployed bench card emits locate_requested and pins unit without crashing on host._latest
+	model.state.party = ["knight", "mage"]
+	model.state.party_b = ["ranger"]
+	prov_a.request_stage(Expedition.stage_id_at(0))
+	prov_a.request_deploy()
+	page.focus_team(0)
+	await _frames(3)
+	var knight_card: Button = null
+	for card in layer.deploy_bench_row.get_children():
+		if card.hero_id == "knight":
+			knight_card = card
+			break
+	bv.set_pinned_unit("")
+	check(knight_card != null and bool(knight_card.is_deployed), "#36: deployed bench card exists for knight")
+	if knight_card != null:
+		knight_card.locate_requested.emit("knight")
+		await _frames(2)
+	check(not String(bv.get_pinned_unit()).is_empty(), "#36: locate_requested pins deployed unit via _last_snapshot without crashing")
+
+	# #49 (reduced motion): deployment feedback pill schedules auto-hide timer when motion is disabled
+	layer.set_motion_enabled(false)
+	layer.show_deployment_feedback("blocked_cell_test")
+	await _frames(1)
+	check(layer.deploy_feedback_pill.visible and layer._deploy_feedback_timer != null and not layer._deploy_feedback_timer.is_stopped(),
+		"#49: reduced-motion deployment feedback schedules auto-hide timer")
+	layer._deploy_feedback_timer.timeout.emit()
+	await _frames(1)
+	check(not layer.deploy_feedback_pill.visible, "#49: reduced-motion deployment feedback hides on timer timeout")
+	layer.set_motion_enabled(true)
+
+	# #81: external party change during deployment prunes removed hero, surfaces new bench member, and guards move_deployment
+	model.state.party = ["knight", "cleric"]
+	prov_a.sync_deployment_party()
+	await _frames(2)
+	var bench_ids: Array[String] = []
+	for card in layer.deploy_bench_row.get_children():
+		bench_ids.append(String(card.hero_id))
+	check(not prov_a._deploy_cells.has("mage") and bench_ids.has("cleric") and not bench_ids.has("mage"),
+		"#81: sync_deployment_party prunes departed hero and adds new party member to bench")
+	var ghost_cell := Vector2i(0, 0)
+	for cand: Vector2i in Expedition.deployable_cells(Expedition.map_of(prov_a.stage_index)).all:
+		if not prov_a._deploy_cells.values().has(cand):
+			ghost_cell = cand
+			break
+	prov_a._deploy_cells["rogue"] = ghost_cell
+	var move_res := prov_a.move_deployment("knight", ghost_cell)
+	check(bool(move_res.get("ok", false)) and not prov_a._deploy_cells.has("rogue"),
+		"#81: move_deployment ignores and prunes ghost non-party occupants")
+
+	# #69: transitioning deploy -> combat resets abort_button anchors and width from 96px back to 44px
+	prov_a.quick_deploy_bench_hero("cleric")
+	await _frames(2)
+	var confirm_ok := prov_a.confirm_deployment()
+	await _frames(2)
+	layer._set_command_drawer_open(true, true)
+	await _frames(3)
+	check(bool(confirm_ok.get("ok", false)) and layer.abort_button.custom_minimum_size == Vector2(44, 42)
+		and is_equal_approx(layer.abort_button.size.x, 44.0)
+		and is_equal_approx(layer.abort_button.anchor_right, 0.0),
+		"#69: deploy->combat resets abort_button anchors and width from 96px back to 44px in open command drawer")
+	layer._set_command_drawer_open(false, true)
+
+	# #48 (music): battle_music_context reads real 'waves' key instead of non-existent wave_count
+	var music_w0: Dictionary = page.battle_music_context()
+	check(not bool(music_w0.get("final_wave", true)),
+		"#48: battle_music_context reports final_wave=false on wave 0 of multi-wave stage")
+	var snap_w2: Dictionary = page.team_snaps[0].duplicate(true)
+	snap_w2["wave"] = int(snap_w2.get("waves", 3)) - 1
+	page.team_snaps[0] = snap_w2
+	var music_w2: Dictionary = page.battle_music_context()
+	check(bool(music_w2.get("final_wave", false)) and float(music_w2.get("intensity", 0.0)) > float(music_w0.get("intensity", 0.0)),
+		"#48: battle_music_context ramps intensity and marks final_wave=true on last wave")
+
+	# #48 (finisher slowmo): interrupting slowmo after hitstop ended restores sprite speed_scale to 1.0
+	bv._hitstop_active = false
+	bv._finisher_slowmo = 0.14
+	for sp: AnimatedSprite2D in bv._sprites.values():
+		sp.speed_scale = 0.30
+	bv.set_motion_enabled(false)
+	var all_restored_motion := true
+	for sp: AnimatedSprite2D in bv._sprites.values():
+		if not is_equal_approx(sp.speed_scale, 1.0):
+			all_restored_motion = false
+	check(all_restored_motion and not bv._sprites.is_empty(),
+		"#48: disabling motion during finisher slowmo restores surviving sprite speed_scale to 1.0")
+	bv.set_motion_enabled(true)
+	bv._hitstop_active = false
+	bv._finisher_slowmo = 0.14
+	for sp: AnimatedSprite2D in bv._sprites.values():
+		sp.speed_scale = 0.30
+	var next_enc: Dictionary = bv.snapshot.duplicate(true)
+	next_enc["core_v2"] = false
+	next_enc["encounter_id"] = int(next_enc.get("encounter_id", 1)) + 1
+	next_enc["wave"] = 0
+	bv._hit_marks["stale_hit"] = {"age": 0.0, "life": 0.2}
+	bv._shake_amp = 3.0
+	bv.set_snapshot(next_enc)
+	var all_restored_wave := true
+	for sp: AnimatedSprite2D in bv._sprites.values():
+		if not is_equal_approx(sp.speed_scale, 1.0):
+			all_restored_wave = false
+	check(all_restored_wave, "#48: wave/encounter change during finisher slowmo restores sprite speed_scale to 1.0")
+	# #82: legacy-mode same wave with new encounter_id triggers full cleanup
+	check(not bv._hit_marks.has("stale_hit") and is_zero_approx(bv._shake_amp),
+		"#82: encounter_id change clears battle state even in legacy mode (core_v2=false)")
+
+	# #82 (HUD): new encounter_id does not emit false battle_pause SFX, while deploy->combat still emits battle_start
+	var hud_sounds: Array[String] = []
+	var sound_cb := func(kind: String, _vol: float) -> void:
+		hud_sounds.append(kind)
+	layer.sound_requested.connect(sound_cb)
+	var base_hud_snap: Dictionary = next_enc.duplicate(true)
+	base_hud_snap["phase"] = "combat"
+	base_hud_snap["paused"] = true
+	base_hud_snap["finished"] = false
+	base_hud_snap["encounter_id"] = 101
+	layer.set_snapshot(base_hud_snap)
+	hud_sounds.clear()
+	var retry_hud_snap: Dictionary = base_hud_snap.duplicate(true)
+	retry_hud_snap["paused"] = false
+	retry_hud_snap["encounter_id"] = 102
+	layer.set_snapshot(retry_hud_snap)
+	check(not hud_sounds.has("battle_resume") and not hud_sounds.has("battle_pause"),
+		"#82: HUD ignores pause-diff SFX across different encounter_id on same single-wave stage")
+	var deploy_hud_snap: Dictionary = base_hud_snap.duplicate(true)
+	deploy_hud_snap["phase"] = "deploy"
+	deploy_hud_snap.erase("encounter_id")
+	layer.set_snapshot(deploy_hud_snap)
+	hud_sounds.clear()
+	var start_hud_snap: Dictionary = base_hud_snap.duplicate(true)
+	start_hud_snap["phase"] = "combat"
+	start_hud_snap["paused"] = false
+	start_hud_snap["wave"] = 0
+	start_hud_snap["encounter_id"] = 103
+	layer.set_snapshot(start_hud_snap)
+	check(hud_sounds.has("battle_start"), "#82: deploy->combat transition still emits battle_start sound")
+	layer.sound_requested.disconnect(sound_cb)
+
+	# #83: switching between settled victory and settled defeat teams updates TriumphBackdrop active state
+	var win_snap: Dictionary = base_hud_snap.duplicate(true)
+	win_snap["finished"] = true
+	win_snap["team"] = 0
+	win_snap["settlement"] = {"won": true, "mutual": false, "first_clear": false, "wave": 1, "waves": 1, "seconds": 10, "stage": "风林 第一关", "unit_stats": []}
+	var lose_snap: Dictionary = win_snap.duplicate(true)
+	lose_snap["team"] = 1
+	lose_snap["settlement"] = {"won": false, "mutual": false, "first_clear": false, "defeat_reason": "wipe", "wave": 1, "waves": 1, "seconds": 10, "stage": "风林 第二关", "unit_stats": []}
+	layer._reset_ending()
+	layer._saw_combat = false
+	layer.set_motion_enabled(true)
+	layer.set_snapshot(win_snap)
+	await _frames(2)
+	check(layer.settle_panel.visible and bool(layer.settle_sparks.active),
+		"#83: victory settlement activates TriumphBackdrop sparks")
+	layer.set_snapshot(lose_snap)
+	await _frames(2)
+	check(layer.settle_panel.visible and not bool(layer.settle_sparks.active),
+		"#83: switching to settled defeat team disables TriumphBackdrop sparks")
+	layer.set_snapshot(win_snap)
+	await _frames(2)
+	check(bool(layer.settle_sparks.active),
+		"#83: switching back to settled victory team re-enables TriumphBackdrop sparks")
+	prov_a.abort_run()
+	await _frames(2)
+
+	# #66: Team B recalling all deployed heroes emits party_count=0, disables abort_button, and confirm_deployment returns error + feedback
+	prov_b.request_stage(Expedition.stage_id_at(1))
+	prov_b.request_deploy()
+	page.focus_team(1)
+	await _frames(3)
+	var b_captured: Array[Dictionary] = []
+	var b_cap := func(s: Dictionary) -> void:
+		b_captured.append(s)
+	prov_b.battle_changed.connect(b_cap)
+	prov_b.recall_deployed_hero("ranger")
+	await _frames(2)
+	prov_b.battle_changed.disconnect(b_cap)
+	var b_snap: Dictionary = b_captured[-1] if not b_captured.is_empty() else {}
+	check(int(b_snap.get("party_count", -1)) == 0 and layer.abort_button.disabled,
+		"#66: recalling all Team B heroes emits party_count=0 and disables start blade")
+	controller._on_deployment_confirm()
+	await _frames(2)
+	check(prov_b._deploying and layer.deploy_feedback_pill.visible and not layer.deploy_feedback_label.text.is_empty(),
+		"#66: confirm_deployment failure returns validation reason and shows deployment feedback")
+	prov_b.cancel_deployment()
+	await _frames(2)
+
+	# #49 (map inertia) & #84 (wheel factor == 0.0)
+	var map_view: Control = page.map_view
+	map_view.set_motion_enabled(true)
+	map_view.set_scroll_offset(600.0)
+	await _frames(2)
+	var map_center := map_view.get_global_rect().get_center()
+	var wheel_zero := InputEventMouseButton.new()
+	wheel_zero.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel_zero.pressed = true
+	wheel_zero.factor = 0.0
+	wheel_zero.position = map_center
+	var before_wheel: float = map_view.scroll_offset
+	map_view._input(wheel_zero)
+	check(map_view.scroll_offset > before_wheel + 1.0,
+		"#84: map mouse wheel with factor=0.0 falls back to 1.0 and scrolls map")
+
+	map_view.set_scroll_offset(600.0)
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = map_center
+	map_view._input(down)
+	var drag := InputEventMouseMotion.new()
+	drag.position = map_center - Vector2(60.0, 0.0)
+	map_view._input(drag)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = drag.position
+	map_view._input(up)
+	var release_vel: float = map_view._scroll_velocity
+	var offset_at_release: float = map_view.scroll_offset
+	map_view._process(0.05)
+	check(absf(release_vel) > 6.0 and map_view.scroll_offset > offset_at_release,
+		"#49: expedition map drag release preserves scroll velocity for inertial glide")
+	map_view._scroll_velocity = 0.0
+
+	# #85: Main._on_gameplay_action refreshes expedition preparation on shop/caravan/party actions
+	var shell := MainShell.new()
+	shell.expedition_providers = [prov_a, prov_b]
+	prov_a.request_stage(Expedition.stage_id_at(0))
+	await _frames(2)
+	BagShop.add_item(model.state, Supplies.MEDKIT, 1)
+	shell._on_gameplay_action("shop_buy_daily", "0", &"bag_shop", {"ok": true})
+	await _frames(2)
+	var sup_owned: int = int(page.team_prep.get(0, {}).get("supplies", {}).get("owned", {}).get(Supplies.MEDKIT, 0))
+	check(sup_owned >= 1 and page.supply_prep_button.visible,
+		"#85: Main._on_gameplay_action refreshes expedition supplies after shop_buy_daily")
+
+	# #58: ExpeditionDualRoster.show_feedback auto-hides under reduced motion via _feedback_timer
+	var dual: Control = page.dual_roster
+	dual.set_motion_enabled(false)
+	dual.show_feedback("test feedback")
+	check(dual.feedback_label.visible and dual._feedback_timer != null and not dual._feedback_timer.is_stopped(),
+		"#58: ExpeditionDualRoster schedules auto-hide timer in reduced-motion mode")
+	dual._feedback_timer.timeout.emit()
+	check(not dual.feedback_label.visible,
+		"#58: ExpeditionDualRoster hides feedback when reduced-motion timer fires")
+	dual.set_motion_enabled(true)
+
+	# #91: ExpeditionOilPopover disables full-charge active oil row even with stock > 0
+	model.state.forge.oils["whetstone"] = 2
+	model.state.forge.oils["ironwax"] = 2
+	model.execute("forge_apply_oil", "whetstone@0")
+	var oil_snap: Dictionary = model.snapshot().forge
+	page.oil_slip.present(oil_snap, 0)
+	var row_whet := page.oil_slip.rows_box.get_node_or_null("OilRow_whetstone") as Button
+	var row_wax := page.oil_slip.rows_box.get_node_or_null("OilRow_ironwax") as Button
+	check(row_whet != null and row_whet.disabled and row_wax != null and not row_wax.disabled,
+		"#91: ExpeditionOilPopover disables full-charge active oil row while keeping other oils clickable")
+	model.state.party = ["knight", "ranger", "mage"]
+	shell._on_gameplay_action("party_assign", "mage@0@2", &"roster", {"ok": true})
+	await _frames(2)
+	check(String(page.team_prep.get(0, {}).get("team", "")).contains("3"),
+		"#85: Main._on_gameplay_action refreshes expedition team summary after party_assign")
+	shell.free()
+
+
 func _check_paladin_contact() -> void:
 	const PALADIN := "Humans/Knight/Paladin"
 	const ARCHON := "Humans/Warlock/Archon"
@@ -489,7 +771,7 @@ func _check_paladin_contact() -> void:
 		"the default cleric appearance is ranged")
 	check(Expedition.hero_class_id("cleric", roster, slots) == "tank", "the restored Paladin uses the melee class")
 	var attack := Expedition.StatMapper.expedition_definition("knight", roster[0], PALADIN, {"range_add": 1.0})
-	check(is_equal_approx(attack.range,.45) and attack.aoe_radius == 0.0 and attack.projectile_speed == 0.0, "reach modifiers never turn the sword thrust into a projectile")
+	check(is_equal_approx(attack.range, 1.45) and attack.aoe_radius == 0.0 and attack.projectile_speed == 0.0, "reach modifiers extend melee reach without turning the sword thrust into a projectile")
 	for index in Expedition.total_stages():
 		var map := Expedition.map_of(index)
 		var fixed: Array = Expedition.deployable_cells(map).fixed

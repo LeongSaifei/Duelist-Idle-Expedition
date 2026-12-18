@@ -999,6 +999,15 @@ class CauldronTable extends ForgeCloseupBase:
 		_firebox_btn.disabled = not _can_brew
 		_firebox_btn.queue_redraw()
 
+	func _is_same_oil_full(team_idx: int) -> bool:
+		if _selected_oil.is_empty():
+			return false
+		var to: Dictionary = _team_oils[team_idx] if team_idx < _team_oils.size() else {}
+		var cur_oid := String(to.get("id", ""))
+		var charges := int(to.get("charges", 0))
+		var full_charges := int(_selected_oil.get("charges", 3))
+		return cur_oid == _selected_id and charges >= full_charges
+
 	func _trigger_banner(team_idx: int) -> void:
 		if _selected_oil.is_empty():
 			return
@@ -1007,8 +1016,9 @@ class CauldronTable extends ForgeCloseupBase:
 		var stock_n := int(_selected_oil.stock)
 		var to: Dictionary = _team_oils[team_idx] if team_idx < _team_oils.size() else {}
 		var locked := bool(to.get("locked", false))
-		var brew_direct := (not a_ok) and stock_n <= 0 and (not locked) and _can_brew
-		if a_ok or brew_direct:
+		var same_full := _is_same_oil_full(team_idx)
+		var brew_direct := (not a_ok) and (not same_full) and stock_n <= 0 and (not locked) and _can_brew
+		if (a_ok and not same_full) or brew_direct:
 			apply_team_triggered.emit(team_idx, brew_direct)
 		else:
 			sound_requested.emit("locked_thud")
@@ -1132,9 +1142,10 @@ class CauldronTable extends ForgeCloseupBase:
 		var has_oil := not active_name.is_empty() and charges > 0
 		var locked := bool(to.get("locked", false))
 		var apply_offers: Array = _selected_oil.get("apply_actions", [])
-		var can_apply := team_idx < apply_offers.size() and bool(apply_offers[team_idx].ok)
+		var same_full := _is_same_oil_full(team_idx)
+		var can_apply := (not same_full) and team_idx < apply_offers.size() and bool(apply_offers[team_idx].ok)
 		var stock_n := int(_selected_oil.get("stock", 0))
-		var brew_direct := (not can_apply) and stock_n <= 0 and (not locked) and _can_brew
+		var brew_direct := (not can_apply) and (not same_full) and stock_n <= 0 and (not locked) and _can_brew
 		var interactive := can_apply or brew_direct
 		var hov := btn.is_hovered() and interactive
 		var drag_over := _drag_active and interactive and Rect2(btn.position, btn.size).has_point(_drag_pos)
