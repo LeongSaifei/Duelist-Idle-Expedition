@@ -4,6 +4,7 @@ import hashlib
 import json
 import shutil
 import tempfile
+import time
 import unittest
 from check_asset_layout import ALMANAC_ARCHIVED_FILES, ALMANAC_AUTHORING_FILES, ALMANAC_STAMP_ARCHIVE, validate
 
@@ -30,14 +31,27 @@ class AssetLayoutTests(unittest.TestCase):
         folder.mkdir()
         self.addCleanup(lambda: shutil.rmtree(folder) if folder.exists() else None)
 
+    @staticmethod
+    def _move_icons(source: Path, target: Path) -> None:
+        # Windows can briefly keep a handle open after the fixture files close.
+        for delay in (0.025, 0.05, 0.1, 0.2):
+            try:
+                source.rename(target)
+                return
+            except PermissionError as error:
+                if getattr(error, 'winerror', None) not in (5, 32) or target.exists():
+                    raise
+                time.sleep(delay)
+        source.rename(target)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.icons = self.root / 'assets/icons'
         self.icons.parent.mkdir()
-        self.icon_tree.rename(self.icons)
-        self.addCleanup(self.icons.rename, self.icon_tree)
+        self._move_icons(self.icon_tree, self.icons)
+        self.addCleanup(self._move_icons, self.icons, self.icon_tree)
         normal = Path("assets/expedition/map/frames/layers/landmarks_normal.png")
         (self.root / normal).parent.mkdir(parents=True)
         shutil.copyfile(Path(__file__).resolve().parents[1] / normal, self.root / normal)

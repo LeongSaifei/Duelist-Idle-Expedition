@@ -6,7 +6,7 @@
 本页由 `tools/api_doc_extractor.py` 从 `scripts/services/*.gd` 自动抽取生成，严禁手工编辑生成区块。运行 `python3 tools/sync_docs_generated.py` 同步最新签名。
 
 <!-- GENERATED:BEGIN:api_services -->
-> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **16** 份模块、**8** 个信号、**163** 个公开方法）；严禁手工修改生成区。
+> 以下接口文档由 `python3 tools/sync_docs_generated.py` 直接解析源码强类型签名与 `##` 注释生成（共 **17** 份模块、**8** 个信号、**168** 个公开方法）；严禁手工修改生成区。
 
 跨系统基础设施均通过 `AppServices.of(self)` 获取，严禁 Autoload。持久化细分校验器（`scripts/services/save_validation/`，13 份）与版本迁移链（`scripts/services/save_migrations/`，4 份）由 `SaveStore` / `SaveSchema` 统一调度。
 
@@ -173,6 +173,18 @@
 | `func is_text_input_focused(viewport: Viewport) -> bool` | — |
 | `func match_action(event: InputEvent, action_name: StringName) -> bool` | — |
 | `func clear() -> void` | — |
+
+### `scripts/services/login_store.gd`
+
+- **基类**: `RefCounted` · **职责**: Stores an opaque session separately from game saves. Only the OS user can unlock it. Call read/write/erase_key on WorkerService. Never pass a token in command arguments.
+
+| 公开方法签名 | 说明 |
+| --- | --- |
+| `func exists() -> bool` | — |
+| `func forget() -> String` | Invalidate in-flight writes before removing the local handle, even while offline. |
+| `func write_task(username: String, token: String) -> Callable` | — |
+| `func read() -> Dictionary` | — |
+| `static func erase_key(handle: String) -> void` | — |
 
 ### `NotificationService` (`scripts/services/notification_service.gd`)
 

@@ -141,6 +141,8 @@ func present(data: Dictionary) -> void:
 	_cat = data.catalog
 	_room = data.room
 	var phase := str(_room.get("phase", "login" if data.user.is_empty() else "lobby"))
+	if data.get("restoring", false):
+		phase = "restoring"
 	if int(data.watch) >= 0:
 		phase = "watch"
 	_back.visible = phase != "watch"
@@ -148,7 +150,7 @@ func present(data: Dictionary) -> void:
 	if not _room.is_empty():
 		heading = CopyFormat.join_meta([_t("number") % _room.code, _cat.maps[str(int(_room.stage))], _t(phase)])
 	UI.set_copy(_title, heading)
-	UI.set_copy(_status, _t(data.message) if not data.message.is_empty() else "")
+	UI.set_copy(_status, _t(data.message) if not data.message.is_empty() and phase != "restoring" else "")
 	_refresh.visible = not data.user.is_empty()
 	var screen := str([phase, data.user, _room.get("code", ""), _room.get("bans", []), data.watch,
 		_room.get("locked", [])])
@@ -167,6 +169,7 @@ func present(data: Dictionary) -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	match phase:
+		"restoring": _label(_paper(_body), _t("auto_login"), 18, MUTED)
 		"login": _login()
 		"lobby": _lobby()
 		"wait": _wait()

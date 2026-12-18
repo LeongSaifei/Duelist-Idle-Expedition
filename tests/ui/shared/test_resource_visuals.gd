@@ -64,6 +64,17 @@ func run(tree: SceneTree,check: Callable) -> void:
   check.call(Dock.compact_amount(sample[0])==sample[1],"resource: compact stock formats "+str(sample[0]))
  var dock=game.camp_dock
  dock.size=Vector2(1280,160);dock.arrange()
+ var common: Dictionary=model.project_domains(["common"]).snapshot
+ dock.present_resources(common)
+ for entry in dock.RESOURCES:
+  var key:=String(entry.key)
+  var target: Control=game.refs[key+"_icon"] if dock.BASE_RESOURCES.has(key) else dock._materials_rows[key].button
+  target.mouse_entered.emit()
+  check.call(dock._topbar_ribbons.material_name.text==UI.Resources.display_name(key),"resource: hover identifies "+key)
+  target.mouse_exited.emit()
+  if key in model.state.materials:
+   check.call(dock._materials_rows[key].amount.text=="333","resource: dock shows "+key+" without material detail rows")
+ dock.close_ribbons()
  var stock_snapshot:=model.snapshot()
  stock_snapshot.gold=999951234;stock_snapshot.wood=10000000000;stock_snapshot.metals=2
  dock.present_resources(stock_snapshot)

@@ -321,7 +321,6 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 		"recruit_base_cost": Data.recruit_cost(state.roster.size()),
 		"lobby_rolled": int(state.get("lobby_rolled", 0)),
 		"run_seed": int(state.get("seed", 0)),
-		"iron": model.material_amount("iron"),
 		"metal_cap": Data.METAL_CAP,
 		"party": model.party_of(0),
 		"teams": model.teams_snapshot(),
@@ -367,6 +366,9 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 			"next_level_cap": ClassRules.level_cap(next_camp, 4),
 			"upgrade": {"gold": 0, "wood": upgrade_cost, "iron": 0},
 			"action": model.availability("five_build", "fire")}, true)
+	# The dock stays visible on pages that do not request the full material_rows domain.
+	for material in Data.MATERIALS:
+		common[material.id] = model.material_amount(material.id)
 	return common
 
 
