@@ -192,17 +192,19 @@ jobs:
           RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
           RELEASE_NOTES: ${{ needs.resolve.outputs.notes }}
           REPO_NAME: ${{ github.repository }}
-          OWNER_LOWER: ${{ github.repository_owner }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
-          OWNER_LC="$(printf '%s' "$OWNER_LOWER" | tr '[:upper:]' '[:lower:]')"
-          REPO_ONLY="${REPO_NAME#*/}"
-          PAGE_URL="https://${OWNER_LC}.github.io/${REPO_ONLY}/"
+          PUBLIC_HOST="${DEPLOY_HOST:-62.234.96.76}"
+          PAGE_URL="https://${PUBLIC_HOST}/download/"
+          DOWNLOAD_BASE="https://${PUBLIC_HOST}/download/releases/${RELEASE_TAG}"
           WIN_ZIP=".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-windows-x86_64.zip"
           MAC_ZIP=".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-macos-universal.zip"
           python3 tools/build_release_manifest.py manifest \
             --tag "$RELEASE_TAG" \
             --repo "$REPO_NAME" \
             --download-page-url "$PAGE_URL" \
+            --download-base-url "$DOWNLOAD_BASE" \
+            --release-url "$PAGE_URL" \
             --windows "$WIN_ZIP" \
             --macos "$MAC_ZIP" \
             --notes "$RELEASE_NOTES" \
@@ -233,3 +235,50 @@ jobs:
             fi
             gh release create "$RELEASE_TAG" "${ASSETS[@]}" "${FLAGS[@]}"
           fi
+      - name: Upload release packages and site to game server
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$DEPLOY_HOST" || -z "$DEPLOY_USER" || -z "$DEPLOY_SSH_KEY" ]]; then
+            echo "Skipping server upload: DEPLOY_HOST/DEPLOY_USER/DEPLOY_SSH_KEY secrets not configured."
+            exit 0
+          fi
+          PORT="${DEPLOY_PORT:-22}"
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          KEY_FILE="$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          SSH_OPTS=(-i "$KEY_FILE" -p "$PORT" -o BatchMode=yes -o ConnectTimeout=15)
+          SCP_OPTS=(-i "$KEY_FILE" -P "$PORT" -o BatchMode=yes -o ConnectTimeout=15)
+          if [[ -n "$DEPLOY_HOST_KEY" ]]; then
+            printf '%s\n' "$DEPLOY_HOST_KEY" > "$HOME/.ssh/known_hosts"
+            chmod 644 "$HOME/.ssh/known_hosts"
+            SSH_OPTS+=(-o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
+            SCP_OPTS+=(-o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
+          else
+            SSH_OPTS+=(-o StrictHostKeyChecking=accept-new)
+            SCP_OPTS+=(-o StrictHostKeyChecking=accept-new)
+          fi
+
+          REMOTE_ROOT="/var/www/expedition-download"
+          REMOTE_REL="${REMOTE_ROOT}/releases/${RELEASE_TAG}"
+          ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p '${REMOTE_REL}'"
+          scp "${SCP_OPTS[@]}" \
+            ".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-windows-x86_64.zip" \
+            ".local/release/dist/ExpeditionGuild-${RELEASE_TAG}-macos-universal.zip" \
+            ".local/release/dist/SHA256SUMS.txt" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_REL}/"
+          scp "${SCP_OPTS[@]}" \
+            site/index.html site/styles.css site/app.js \
+            ".local/release/dist/latest.json" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_ROOT}/"
+          echo "Uploaded ${RELEASE_TAG} packages and download site to https://${DEPLOY_HOST}/download/"

@@ -90,12 +90,14 @@ def build_manifest(
     macos_zip: Path | None,
     notes: str,
     output_dir: Path,
+    download_base_url: str = "",
+    release_url: str = "",
 ) -> dict:
     """Generate latest.json and SHA256SUMS.txt in output_dir."""
     tag, semver, _ = normalize_version(tag_or_version)
     output_dir.mkdir(parents=True, exist_ok=True)
-    release_base = f"https://github.com/{repo}/releases/download/{tag}"
-    release_url = f"https://github.com/{repo}/releases/tag/{tag}"
+    release_base = download_base_url.rstrip("/") if download_base_url.strip() else f"https://github.com/{repo}/releases/download/{tag}"
+    resolved_release_url = release_url.strip() if release_url.strip() else f"https://github.com/{repo}/releases/tag/{tag}"
 
     platforms: dict[str, dict] = {}
     checksum_lines: list[str] = []
@@ -121,7 +123,7 @@ def build_manifest(
         "published_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "notes": notes.strip(),
         "download_page_url": download_page_url.rstrip("/") + "/",
-        "release_url": release_url,
+        "release_url": resolved_release_url,
         "platforms": platforms,
     }
 
@@ -152,7 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     p_man = sub.add_parser("manifest", help="Generate latest.json and SHA256SUMS.txt.")
     p_man.add_argument("--tag", required=True)
     p_man.add_argument("--repo", default="LeongSaifei/Duelist-Idle-Expedition")
-    p_man.add_argument("--download-page-url", default="https://leongsaifei.github.io/Duelist-Idle-Expedition/")
+    p_man.add_argument("--download-page-url", default="https://62.234.96.76/download/")
+    p_man.add_argument("--download-base-url", default="")
+    p_man.add_argument("--release-url", default="")
     p_man.add_argument("--windows", type=Path, default=None)
     p_man.add_argument("--macos", type=Path, default=None)
     p_man.add_argument("--notes", default="")
@@ -176,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
             macos_zip=args.macos,
             notes=args.notes,
             output_dir=args.output_dir,
+            download_base_url=args.download_base_url,
+            release_url=args.release_url,
         )
         print(f"Generated latest.json for {manifest['tag']} ({len(manifest['platforms'])} platforms)")
         return 0

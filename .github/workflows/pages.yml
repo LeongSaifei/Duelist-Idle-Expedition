@@ -30,18 +30,17 @@ jobs:
       - name: Assemble static site and latest release manifest
         shell: bash
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO_NAME: ${{ github.repository }}
         run: |
           mkdir -p _site
           cp site/index.html site/styles.css site/app.js _site/
           touch _site/.nojekyll
-          if curl --fail --location --silent --max-time 15 \
-            "https://github.com/${REPO_NAME}/releases/latest/download/latest.json" \
-            -o _site/latest.json; then
+          if gh release download --repo "${REPO_NAME}" --pattern latest.json --dir _site --clobber; then
             echo "Bundled latest.json from latest GitHub Release."
           else
             rm -f _site/latest.json
-            echo "No latest.json release asset found yet; site will fall back to GitHub Releases API."
+            echo "No latest.json release asset found yet; site will fall back to server latest.json."
           fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -72,6 +72,23 @@ class BuildReleaseManifestTests(unittest.TestCase):
             self.assertIn(win.name, sums)
             self.assertIn(mac.name, sums)
 
+            self_hosted = brm.build_manifest(
+                tag_or_version="v0.2.0",
+                repo="LeongSaifei/Duelist-Idle-Expedition",
+                download_page_url="https://62.234.96.76/download/",
+                download_base_url="https://62.234.96.76/download/releases/v0.2.0",
+                release_url="https://62.234.96.76/download/",
+                windows_zip=win,
+                macos_zip=mac,
+                notes="Self-hosted release",
+                output_dir=out_dir / "server",
+            )
+            self.assertEqual(
+                self_hosted["platforms"]["windows"]["url"],
+                "https://62.234.96.76/download/releases/v0.2.0/ExpeditionGuild-v0.2.0-windows-x86_64.zip",
+            )
+            self.assertEqual(self_hosted["release_url"], "https://62.234.96.76/download/")
+
 
 if __name__ == "__main__":
     unittest.main()

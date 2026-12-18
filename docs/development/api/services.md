@@ -287,7 +287,7 @@
 
 ### `UpdateChecker` (`scripts/services/update_checker.gd`)
 
-- **基类**: `Node` · **职责**: Non-blocking GitHub release update checker. Queries the static latest.json manifest hosted on GitHub Pages (with fallback to GitHub Releases) and compares semver against application/config/version.
+- **基类**: `Node` · **职责**: Non-blocking game release update checker. Queries the static latest.json manifest hosted on the official game server (with fallback to GitHub Pages) and compares semver against application/config/version.
 - **信号**: `status_changed(info: Dictionary)`, `update_available(info: Dictionary)`
 
 | 公开方法签名 | 说明 |

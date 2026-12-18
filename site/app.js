@@ -1,7 +1,5 @@
 (() => {
-  const REPO = "LeongSaifei/Duelist-Idle-Expedition";
-  const GITHUB_API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
-  const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
+  const SERVER_MANIFEST_URL = "https://62.234.96.76/download/latest.json";
 
   function detectPlatform() {
     const ua = (navigator.userAgent || "").toLowerCase();
@@ -73,7 +71,6 @@
   function renderManifest(manifest) {
     const badge = document.getElementById("version-badge");
     const dateEl = document.getElementById("release-date");
-    const relLink = document.getElementById("releases-link");
     const notesEl = document.getElementById("release-notes");
     const emptyBanner = document.getElementById("empty-notice");
 
@@ -86,9 +83,6 @@
     emptyBanner.classList.add("hidden");
     badge.textContent = `最新版本 ${manifest.tag}`;
     dateEl.textContent = formatDate(manifest.published_at);
-    if (manifest.release_url) {
-      relLink.href = manifest.release_url;
-    }
 
     const platforms = manifest.platforms || {};
     for (const key of ["windows", "macos"]) {
@@ -112,67 +106,25 @@
     if (manifest.notes && manifest.notes.trim()) {
       notesEl.textContent = manifest.notes.trim();
     } else {
-      notesEl.innerHTML = `<p class="muted">请前往 <a href="${manifest.release_url || RELEASES_PAGE}" target="_blank" rel="noopener noreferrer">GitHub 发布页</a> 查看本次更新详情。</p>`;
+      notesEl.innerHTML = `<p class="muted">当前版本 ${manifest.tag} 已就绪，欢迎下载体验。</p>`;
     }
-  }
-
-  function convertGitHubRelease(data) {
-    if (!data || !data.tag_name) return null;
-    const assets = Array.isArray(data.assets) ? data.assets : [];
-    const winAsset = assets.find((a) => /windows.*\.zip$/i.test(a.name || ""));
-    const macAsset = assets.find((a) => /macos.*\.zip$/i.test(a.name || ""));
-    const platforms = {};
-    if (winAsset) {
-      platforms.windows = {
-        filename: winAsset.name,
-        url: winAsset.browser_download_url,
-        size_bytes: winAsset.size || 0,
-        sha256: "",
-      };
-    }
-    if (macAsset) {
-      platforms.macos = {
-        filename: macAsset.name,
-        url: macAsset.browser_download_url,
-        size_bytes: macAsset.size || 0,
-        sha256: "",
-      };
-    }
-    return {
-      version: String(data.tag_name).replace(/^v/i, ""),
-      tag: data.tag_name,
-      published_at: data.published_at || "",
-      notes: data.body || "",
-      release_url: data.html_url || RELEASES_PAGE,
-      platforms,
-    };
   }
 
   async function loadLatest() {
-    try {
-      const res = await fetch("./latest.json", { cache: "no-store" });
-      if (res.ok) {
-        const manifest = await res.json();
-        if (manifest && manifest.tag) {
-          renderManifest(manifest);
-          return;
+    const candidates = ["./latest.json", SERVER_MANIFEST_URL];
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) {
+          const manifest = await res.json();
+          if (manifest && manifest.tag) {
+            renderManifest(manifest);
+            return;
+          }
         }
+      } catch (_err) {
+        // Try next candidate.
       }
-    } catch (_err) {
-      // Fallback to GitHub Releases API below.
-    }
-
-    try {
-      const res = await fetch(GITHUB_API_LATEST, {
-        headers: { Accept: "application/vnd.github+json" },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        renderManifest(convertGitHubRelease(data));
-        return;
-      }
-    } catch (_err) {
-      // Fall through to empty state.
     }
 
     renderManifest(null);

@@ -1,17 +1,17 @@
 class_name UpdateChecker
 extends Node
-## Non-blocking GitHub release update checker.
-## Queries the static latest.json manifest hosted on GitHub Pages (with fallback to GitHub Releases)
-## and compares semver against application/config/version.
+## Non-blocking game release update checker.
+## Queries the static latest.json manifest hosted on the official game server
+## (with fallback to GitHub Pages) and compares semver against application/config/version.
 
+const SERVER_MANIFEST_URL := "https://62.234.96.76/download/latest.json"
 const PAGES_MANIFEST_URL := "https://leongsaifei.github.io/Duelist-Idle-Expedition/latest.json"
-const RELEASE_MANIFEST_URL := "https://github.com/LeongSaifei/Duelist-Idle-Expedition/releases/latest/download/latest.json"
-const DEFAULT_DOWNLOAD_PAGE := "https://leongsaifei.github.io/Duelist-Idle-Expedition/"
+const DEFAULT_DOWNLOAD_PAGE := "https://62.234.96.76/download/"
 
 signal status_changed(info: Dictionary)
 signal update_available(info: Dictionary)
 
-var manifest_urls: PackedStringArray = PackedStringArray([PAGES_MANIFEST_URL, RELEASE_MANIFEST_URL])
+var manifest_urls: PackedStringArray = PackedStringArray([SERVER_MANIFEST_URL, PAGES_MANIFEST_URL])
 var _http: HTTPRequest
 var _checking := false
 var _manual := false

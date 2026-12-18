@@ -121,7 +121,7 @@
 | 服务层 | `scripts/services/save_format.gd` | Current save version and numeric shape checks for decoded JSON. |
 | 服务层 | `scripts/services/save_schema.gd` | Validates the whole save through the ordered domain slices. Only a complete result is published. |
 | 服务层 | `scripts/services/save_store.gd` | Versioned JSON saves. A validated prior save is kept as a recovery copy. |
-| 服务层 | `scripts/services/update_checker.gd` | Non-blocking GitHub release update checker. |
+| 服务层 | `scripts/services/update_checker.gd` | Non-blocking game release update checker. |
 | 服务层 | `scripts/services/worker_service.gd` | Managed wrapper over Godot 4's native WorkerThreadPool. |
 | 契约层 | `scripts/contracts/achievement_contract.gd` | Canonical contract for the Achievement Hall (功绩阁): |
 | 契约层 | `scripts/contracts/almanac_contract.gd` | Canonical contract for the Camp Calendar & Almanac (历书): |
