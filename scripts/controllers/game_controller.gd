@@ -417,12 +417,18 @@ func _switch_session(state: Dictionary, notice: String, records: Array = [], cat
 
 
 func new_game() -> void:
+	reset_for_new_account(GameText.interface("game_controller.new_game"))
+
+
+func reset_for_new_account(notice: String) -> bool:
 	_finish_autosave()
 	var initial: Dictionary = model.initial_state()
 	if saves.replace_with_backup(_official_progress(), initial) != OK:
-		view.show_message(saves.warning)
-		return
-	_switch_session(initial, GameText.interface("game_controller.new_game"))
+		if is_instance_valid(view):
+			view.show_message(saves.warning)
+		return false
+	_switch_session(initial, notice)
+	return true
 
 
 func restore_backup() -> void:

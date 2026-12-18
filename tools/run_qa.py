@@ -166,6 +166,7 @@ def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> li
         ("test_font_coverage", "ui/shared/test_font_coverage", rf"FONT_COVERAGE: {CHECKS} \(.+\)$"),
         ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_update_checker", "architecture/test_update_checker", r"UPDATE_CHECKER_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
+        ("test_account_switch", "architecture/test_account_switch", r"ACCOUNT_SWITCH_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_perf_budget", "architecture/test_perf_budget", r"PERF_BUDGET_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_expedition_dual_roster", "gameplay/test_expedition_dual_roster", f"RESULT: {CHECKS}$"),
         ("test_v2_campaign", "gameplay/test_v2_campaign", f"RESULT: {CHECKS}$"),
