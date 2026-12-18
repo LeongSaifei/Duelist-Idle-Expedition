@@ -522,6 +522,17 @@
       }
     },
     {
+      "id": "camp_30",
+      "name": "长明不熄",
+      "desc": "[[term:CAMPFIRE_NAME]]扩建到 [[level:30]]",
+      "kind": "camp",
+      "goal": 30,
+      "stage": 3,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
       "id": "camp_20",
       "name": "半夜亮如白昼",
       "desc": "[[term:CAMPFIRE_NAME]]扩建到 [[level:20]]",

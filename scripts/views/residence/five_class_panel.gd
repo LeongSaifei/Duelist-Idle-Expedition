@@ -725,6 +725,18 @@ func _process(_delta: float) -> void:
 		exchange_caption = caption
 		UI.set_copy(exchange_label, caption)
 
+func _building_effect(key: String, level: int) -> String:
+	var p: Dictionary = catalog.camp_progression
+	var args := []
+	match key:
+		"fire": args = [p.wood_bonus_pct[level-1], p.gather_bonus_pct[level-1]]
+		"tavern": args = [level+2, p.free_refreshes[level], p.direct_discount_pct[level]]
+		"training": args = [p.training_slots[level], p.training_pct[level]]
+		"tent": args = [p.tent_pct[level]]
+		"forge": args = [p.forge_discount_pct[level]]
+	var effect_key := "camp.stats.%s" % key
+	return GameText.five_class(effect_key) % args
+
 func _camp() -> void:
 	var f:Dictionary=state.five_class
 	_operations(content, ["build","stock","training","supplies"], {"build":"nav.build","stock":"nav.stock","training":"nav.training","supplies":"nav.supplies"}, camp_area, _camp_area)
@@ -780,6 +792,9 @@ func _camp() -> void:
 			var limit: int = catalog.buildings[key].size() - 1
 			Dossier.label(line, "%d / %d" % [level, limit], &"section", 16, UI.GREEN)
 			_text(stack, effects[key])
+			_text(stack, _building_effect(key, level))
+			if level < limit:
+				_text(stack, GameText.five_class("camp.stats.next") % _building_effect(key, level + 1))
 			if key == "fire" and level < limit:
 				var next_effect := "camp.fire_step.%d" % (level + 1)
 				_text(stack, GameText.five_class(next_effect))

@@ -2971,13 +2971,30 @@ func _test_class_camp_progression() -> void:
 	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
 	var model := ClassModel.new()
 	model.state.gold = 500000
-	model.state.wood = 287760
+	model.state.wood = 481700
 	for resource in ["iron","hide","dust"]: model.state.materials[resource] = 4000
 	var member := model.member_by_id("rogue")
 	var development: Dictionary = model.state.five_class.members.rogue
 	var buildings: Dictionary = model.state.five_class.buildings
-	var prices := [360,720,1440,3000,9000,15600,22800,33600,48000]
-	var seats := [3,4,4,5,5,5,5,5,5]
+	var prices := [360, 920, 1480, 2040, 2600, 3160, 3720, 4280, 4840, 5400, 5960, 6520, 7080, 7640, 8200, 8760, 9320, 9880, 10440, 11000, 11560, 12120, 12680, 13240, 13800, 14360, 14920, 15480, 16040]
+	var seats: Array = [3,4,4]
+	for i in 26: seats.append(5)
+	check(prices.size() == 29 and seats.size() == 29, "camp curve covers 30 levels")
+	check(ClassModel.Rules.book.buildings.fire.size() == 31 and ClassModel.Rules.building_max("fire") == 30, "camp cap restored to 30")
+	for facility: String in ["tavern","forge","training","tent"]:
+		check(ClassModel.Rules.building_max(facility) == 10, "workshop cap is 10")
+		var row: Array = ClassModel.Rules.book.buildings[facility]
+		var previous_step := 0
+		for level in range(1, row.size()):
+			var step: int = int(row[level]) - int(row[level - 1]) if level > 1 else int(row[level])
+			check(step >= previous_step, "%s upgrade increments never decrease" % facility)
+			previous_step = step
+	var fire_row: Array = ClassModel.Rules.book.buildings.fire
+	var fire_step := 0
+	for level in range(1, fire_row.size()):
+		var step: int = int(fire_row[level]) - int(fire_row[level - 1]) if level > 1 else int(fire_row[level])
+		check(step >= fire_step, "fire upgrade increments never decrease")
+		fire_step = step
 	check(model.availability("five_build","training").code == "five.fire", "training requires fire III")
 	check(model.availability("five_build","forge").code == "five.fire", "blue forge requires fire IV")
 	model.grant_team_xp(0, 231561)
@@ -2987,6 +3004,10 @@ func _test_class_camp_progression() -> void:
 	check(model.execute("five_wear", weapon).ok, "equip white weapon")
 	check(not model.execute("five_upgrade", weapon).ok, "forge I cannot upgrade")
 	for i in prices.size():
+		var required_stage := int(ClassModel.Rules.book.camp_progression.clear_stage[int(buildings.fire)])
+		if required_stage > 0:
+			var stage_id := Data.stage_id(floori(float(required_stage - 1) / Data.STAGES_PER_REGION), (required_stage - 1) % Data.STAGES_PER_REGION + 1)
+			if stage_id not in model.state.cleared: model.state.cleared.append(stage_id)
 		check(model.availability("five_build","fire").wood == prices[i], "fire upgrade price")
 		check(model.execute("five_build","fire").ok and model.party_cap() == seats[i], "party capacity")
 		for facility: String in ["training","tavern","forge","tent"]:
@@ -3036,10 +3057,15 @@ func _test_class_camp_progression() -> void:
 			var quote := model.class_snapshot()
 			check(quote.payments.weapon[0].qty == 8 and model.execute("five_style",weapon+"@"+item).ok, "regional style payment")
 			check(bag.item_qty(model.state,item) == 0 and development.enhance.weapon == 5 and member.five.weapon == 0, "only consume the selected payment")
-	check(model.state.wood == 0 and ClassModel.Rules.all_built(model.state.five_class), "24 upgrades cost 287760 wood")
-	check(model.execute("five_enhance","rogue@weapon").ok and model.camp_at_maximum() and not model.execute("five_build","fire").ok, "fire X and forge V")
+	check(model.state.wood == 0 and ClassModel.Rules.all_built(model.state.five_class), "30 fire levels and four level-10 workshops cost 481700 wood")
+	check(ClassModel.Rules.forge_gold(model.state.five_class, 300) == 255, "forge X reduces enhancement gold by 15 percent")
+	check(model.execute("five_enhance","rogue@weapon").ok and model.camp_at_maximum() and not model.execute("five_build","fire").ok, "fire XXX and forge X")
 	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
-	check(saved.get("camp",0) == 10 and saved.roster[0].level == 100 and saved.five_class.members.rogue.enhance.weapon == 6, "maximum development round trip")
+	check(saved.get("camp",0) == 30 and saved.roster[0].level == 100 and saved.five_class.members.rogue.enhance.weapon == 6, "maximum development round trip")
+	for i in 4:
+		check(model.execute("five_refresh", "").cost == 0, "max tavern grants four free rolls")
+	check(model.availability("five_refresh", "").cost == 100, "fifth roll costs gold")
+	check(model.class_hourly_income().wood == 816, "max camp timber rate")
 	var offered := model.execute("five_craft", "rogue@armor@1")
 	check(offered.ok and model.state.five_class.inventory[offered.uid].q == 0, "craft style never inherits matching inventory ID quality")
 	var spare := "rogue@armor@" + String(offered.uid)
@@ -3099,7 +3125,8 @@ func _test_progression_wood() -> void:
 	for win in 72:
 		var reward := model.five_victory(2,1,0,false)
 		earned += int(reward.xp)
-		check(reward.materials.iron == (6 if win < 24 else 3) and reward.wood == 0, "repeat yield tiers")
+		check(reward.materials.iron == (6 if win < 24 else 3) and reward.wood == (6 if win < 24 else 3), "repeat yield tiers")
+	check(model.five_reward(2,1,false,day,1).wood == 0, "both teams share repeat wood cap")
 	check(earned == 163 and clock.wins == [72,0], "team repeat XP follows daily curve")
 	check(model.five_reward(2,1,false,day,1).materials.is_empty() and model.five_reward(2,1,false,day,1).xp == 4, "shared materials, independent XP")
 	check(model.five_reward(2,1,false,day+1).materials.iron == 6 and clock.wins[0] == 72, "daily refresh preview")

@@ -419,7 +419,7 @@ func _settlement() -> void:
 	f.repeats = 5
 	provider._settle(win.duplicate())
 	receipt = provider._last_snap.settlement
-	check(not receipt.first_clear and receipt.gold == 0 and receipt.wood == 0 and model.state.wood == expected.wood, "repeat income")
+	check(not receipt.first_clear and receipt.gold == 0 and receipt.wood == 6 and model.state.wood == expected.wood + 6, "repeat income")
 	check(receipt.oil_drop and f.oil == 1 and f.uses[0] == 0 and f.clock.wins[0] == 1, "sixth repeat oil and daily quota")
 	check(provider._last_snap.reward.wood == receipt.wood and not provider._last_snap.reward.first_clear, "repeat snapshot")
 	f.uses[0] = 2
@@ -1093,6 +1093,11 @@ func _gear_recovery() -> void:
 	sim._resolve_recovery(479)
 	sim._resolve_recovery(480)
 	check(rogue.hp == 112 and knight.hp == 0, "tent heals lowest living ratio once")
+	sim._tent_level = 10
+	sim._tent_tick = 959
+	sim._resolve_recovery(959)
+	sim._resolve_recovery(960)
+	check(rogue.hp == 148, "maximum tent heals 18 percent once")
 	check(sim.start_wave(setup, 0).is_empty() and sim._units_by_id.p3.first_hit_guard and sim._units_by_id.p1.low_hp_regen and sim._tent_tick == 479, "new wave resets gear and tent")
 	_buffer_equivalence(setup)
 

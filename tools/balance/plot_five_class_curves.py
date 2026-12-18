@@ -80,7 +80,10 @@ def value(key, slot, level, rank, index=0):
 def verify():
     assert len(STATS) == len(set(NAMES.values())) == 25
     assert len(XP) == 99 and XP_SUM[-1] == 231561
-    assert sum(map(sum, BLD.values())) == 287760
+    assert sum(map(sum, BLD.values())) == 481700
+    for row in BLD.values():
+        assert all(b - a <= c - b for a, b, c in zip(row, row[1:], row[2:]))
+    assert len(BLD["营火"]) == 30 and all(len(row) == 10 for name, row in BLD.items() if name != "营火")
     assert sum(BREAKS) == 39000 and sum(BOOK["breakthrough"]["metals"]) == 4
     assert SKILL["战技累计金币"][-1] == 47700 and SKILL["大招累计金币"][-1] == 71700
     assert sum(BOOK["enhance"]["gold"]) + sum(BOOK["gear_recipe"]["gold"]) == 27900
@@ -194,7 +197,7 @@ def draw_equipment():
     axs[1,0].set(xticks=[1,2,3],xlabel="目标星级",ylabel="累计金币",title="从零招到同一人 · 不含刷新");axs[1,0].legend()
     for i,(name,seq) in enumerate(BLD.items()):
         axs[1,1].plot(range(1,len(seq)+1),list(accumulate(seq)),ls=["-","--","-.",":","--"][i],marker=["o","s","^","D","x"][i],ms=4,color=COLORS[i],label=name)
-    axs[1,1].set(xticks=range(1,11),xlabel="建筑等级",ylabel="累计木材",title="五种建筑的累计木材");axs[1,1].legend(fontsize=8,ncol=2)
+    axs[1,1].set(xticks=[1,5,10,15,20,25,30],xlabel="建筑等级",ylabel="累计木材",title="五种建筑的累计木材");axs[1,1].legend(fontsize=8,ncol=2)
     save(fig,"other-costs.png")
 
 
