@@ -14,6 +14,19 @@ const QUEUE_LIMIT := 99
 static func exchange_seconds(fire: int) -> int:
 	return 12 - clampi(fire, 1, 10)
 
+# Bound liquidation even when buying early and redeeming at maximum production.
+static func harvest_ceiling(seconds: float, weather: float, materials: bool, values: Dictionary) -> int:
+	var c: Dictionary = book.camp_progression
+	var hours := seconds * weather * 1.5 / 3600.0
+	var gold := ceili(hours * float(book.income.gold.max()) * 1.15)
+	var wood := ceili(hours * float(book.income.wood.max()) * (1.0 + c.wood_bonus_pct.max()/100.0) * 1.10)
+	var value := 0
+	if materials:
+		for raw in RAW:
+			var rate := float(book.materials.gather.max()) * int(book.materials.yield_factor[raw])
+			value = maxi(value, ceili(hours * rate * 1.15 * (1.0 + c.gather_bonus_pct.max()/100.0)) * int(values[raw]))
+	return gold + wood * int(values.wood) + value
+
 static func forge_gold(f: Dictionary, gold: int) -> int:
 	var discounts: Array = book.camp_progression.get("forge_discount_pct", [0])
 	var level := clampi(int(f.buildings.get("forge", 0)), 0, discounts.size() - 1)

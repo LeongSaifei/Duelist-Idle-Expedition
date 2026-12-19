@@ -269,6 +269,15 @@ static func _harvest_factors(model: RefCounted, cal_ctx: Dictionary) -> Dictiona
 	}
 
 
+static func _class_harvest(model: RefCounted, seconds: float, weather: float, ctx: Dictionary) -> Dictionary:
+	var rates: Dictionary = model.class_hourly_income()
+	var bonuses: Dictionary = BagShop.curio_display_bonuses(model.state, ctx).bonuses
+	var keepsakes := CampNpcs.Keepsakes.total_bonuses(model.state)
+	var boost := minf(1.5, 1.0 + float(keepsakes.get("sandglass_bonus", 0)) + float(bonuses.get("sandglass_bonus", 0)))
+	for key in rates: rates[key] = roundi(float(rates[key]) * seconds * weather * boost / 3600.0)
+	return rates
+
+
 static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
 	var state: Dictionary = model.state
 	BagShop.remove_item(state, String(def.id), 1)
@@ -280,6 +289,11 @@ static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -
 	var mult := _harvest_factors(model, cal_ctx)
 	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * float(mult.gold)))
 	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * float(mult.wood)))
+	var harvest := {}
+	if state.has("five_class"):
+		harvest = _class_harvest(model, seconds, 1.0, cal_ctx)
+		gold_gain = harvest.gold
+		wood_gain = harvest.wood
 	state.gold = int(state.gold) + gold_gain
 	state.wood = int(state.wood) + wood_gain
 	var ledger_note := GameText.interface("bag_item_use.camp_harvest.ledger_note") if is_brew else GameText.interface("bag_item_use.camp_harvest.ledger_note_2")
@@ -297,6 +311,11 @@ static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -
 	var mat_mult := float(mult.material)
 	var m_parts: Array[String] = []
 	var lines: Dictionary = Data.material_lines(state.roster, camp)
+	if not harvest.is_empty():
+		var focus: String = state.five_class.gather
+		lines = {focus:harvest[focus]}
+		mat_ticks = 1
+		mat_mult = 1.0
 	for mid in lines:
 		if String(mid) == "wood":
 			continue
@@ -516,6 +535,10 @@ static func _weather_hearth(model: RefCounted, def: Dictionary, _target: String)
 	var boost_mult := 1.40 if boosted else 1.0
 	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * float(mult.gold) * boost_mult))
 	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * float(mult.wood) * boost_mult))
+	if state.has("five_class"):
+		var harvest := _class_harvest(model, 900.0, boost_mult, cal_ctx)
+		gold_gain = harvest.gold
+		wood_gain = harvest.wood
 	state.gold = int(state.gold) + gold_gain
 	state.wood = int(state.wood) + wood_gain
 	model._ledger("in", "camp", gold_gain, wood_gain, GameText.interface("bag_item_use.weather_hearth.ledger"))

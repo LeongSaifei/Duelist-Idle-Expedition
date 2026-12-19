@@ -464,7 +464,13 @@ static func item_buy_price(state: Dictionary, item_id: String, extra_discount_pc
 
 static func immediate_item_value(state: Dictionary, def: Dictionary) -> int:
 	var camp := int(state.get("camp", 1))
-	match String(def.get("use_kind", "")):
+	var kind := String(def.get("use_kind", ""))
+	if state.has("five_class") and kind in ["camp_harvest","seasonal_brew","weather_hearth"]:
+		var values := {}
+		for raw in ["wood","iron","hide","dust"]: values[raw] = highest_material_sale(raw, true)
+		var duration := float({"camp_harvest":SANDGLASS_SECONDS,"seasonal_brew":1200,"weather_hearth":900}[kind])
+		return preload("res://scripts/models/roster/five_class_rules.gd").harvest_ceiling(duration, 1.4 if kind == "weather_hearth" else 1.0, kind == "camp_harvest", values)
+	match kind:
 		"open_wood":
 			return effect_amount(def, camp) * highest_material_sale("wood", true)
 		"open_mats":

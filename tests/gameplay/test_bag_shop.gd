@@ -596,6 +596,8 @@ func _test_class_consumables(check: Callable) -> void:
 	var m := ClassModel.new()
 	var s := m.state
 	var f: Dictionary = s.five_class
+	BagShop.add_item(s,"sandglass",1)
+	check.call(m.execute("bag_use","sandglass").ok and s.gold == 300 and s.wood == 60 and s.materials.dust == 1 and s.materials.iron == 0, "sandglass uses selected five-class production")
 	for id in ["reroll_talisman","recruit_invite","temper_sand","war_drum_order","fortune_omamori"]:
 		BagShop.add_item(s, id, 1)
 	f.shop = []
