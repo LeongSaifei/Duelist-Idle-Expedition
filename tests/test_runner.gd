@@ -2917,13 +2917,13 @@ func _test_exchange_queue() -> void:
 	var m := ClassModel.new()
 	m.state.materials.iron = 24
 	m.state.materials.hide = 20
-	m.execute("five_exchange", "iron@dust")
-	m.tick(1)
-	check(not m.execute("five_exchange", "hide@dust").ok and not m.execute("five_exchange", "iron@hide").ok, "append: camp rejects mixed queue")
-	check(m.execute("five_exchange", "iron@dust").ok and m.state.five_class.exchange_progress > 0, "append: camp preserves progress")
-	check(m.execute("five_cancel_exchange","").ok and m.state.materials.iron == 24 and m.state.five_class.exchange_progress == 0, "append: camp interruption")
-	for i in 2: m.execute("five_exchange", "iron@dust")
-	check(m.state.materials.iron == 0 and m.state.materials.dust == 0 and not m.execute("five_exchange", "iron@dust").ok, "queue: pay before delivery")
+	m.state.gold = 20
+	check(m.execute("five_exchange", "iron@dust").ok and m.state.materials.dust == 1, "instant camp delivery")
+	check(m.execute("forge_smelt","iron@dust@1").ok and m.state.materials.dust == 2 and m.state.gold == 0, "identical price and output")
+	check(not m.execute("five_exchange","hide@dust").ok and m.state.materials.hide == 20, "insufficient gold")
+	m.state.five_class.exchange_queue = [["iron","dust"],["iron","dust"]]
+	m.state.five_class.exchange_progress = 0.0
+	m.state.materials.dust = 0
 	m.execute("five_gather", "hide")
 	m.tick(5)
 	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(m.export_state())))

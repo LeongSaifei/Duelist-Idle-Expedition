@@ -16,7 +16,9 @@ static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches :
 	if not model._spend_workshop_resources(int(quote.gold), mats, GameText.forge_ui("forge_operations.smelt") % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):
 		return false
 	var job: Dictionary = state.forge.get("smelt_job", {})
-	if job.is_empty():
+	if state.has("five_class"):
+		ForgeWorkshop.CampResources.add_material(state, to_mat, int(quote.output))
+	elif job.is_empty():
 		state.forge.smelt_job = {
 			"target": to_mat,
 			"left": batches,
@@ -38,7 +40,7 @@ static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches :
 	var block := ForgeWorkshop.ensure_state(state)
 	block.stats["smelts"] = int(block.stats.get("smelts", 0)) + 1
 	model._check_achievements()
-	model.notify_message(GameText.forge_ui("forge_operations.smelt_2" if job.is_empty() else "smelt.appended") % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
+	model.notify_message(GameText.forge_ui("smelt.done" if state.has("five_class") else ("forge_operations.smelt_2" if job.is_empty() else "smelt.appended")) % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
 	model.notify_changed()
 	return true
 
@@ -65,7 +67,7 @@ static func advance_smelt(model: RefCounted, seconds: float) -> void:
 	if amount <= 0: return
 	if job.left == 0: state.forge.erase("smelt_job")
 	Rewards.grant(model, {"materials": {key: amount}}, "workshop",
-		{"note": GameText.forge_ui("forge_operations.smelt.note") % amount, "record_daily": false, "check_achievements": false})
+		{"note": GameText.forge_ui("forge_operations.smelt.note") % [Data.material_name(key), amount], "record_daily": false, "check_achievements": false})
 	model.notify_changed()
 
 

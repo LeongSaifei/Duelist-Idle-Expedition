@@ -629,6 +629,7 @@ func install_equipment_route(callback: Callable) -> void:
 
 
 func open_station(key: String, focus_member := "", target_mat := "") -> void:
+	if _forge.get("instant", false): key = "smelt"
 	if not STATION_META.has(key):
 		return
 	_close_genzo_card()
@@ -933,6 +934,7 @@ func _sync_eave_tags() -> void:
 			UI.set_copy(nameplate_label, Glossary.page_name("forge"))
 	for key in eave_buttons:
 		var btn: Button = eave_buttons[key]
+		btn.visible = key == "smelt" or not _forge.get("instant", false)
 		var act: bool = (key == active_station)
 		CraftButtons.style_eave_tag(btn, act)
 		btn.modulate.a = 1.0 if act else 0.72
@@ -1037,6 +1039,8 @@ func _emit_forge(action: String, payload: String, fx_station: String, snd: Strin
 
 
 func _smelt_unit_ratio() -> Dictionary:
+	var pair: Dictionary = _forge.get("pair_rates", {}).get(_smelt_from + "@" + _smelt_to, {})
+	if not pair.is_empty(): return pair
 	var ratios: Dictionary = _forge.get("smelt_ratios", {})
 	if _smelt_from == "wood":
 		return ratios.get("wood_to_spec", GameCatalogView.forge_smelt_ratio("wood_to_spec"))
@@ -1051,8 +1055,7 @@ func _present_smelt_table() -> void:
 	var job: Dictionary = _forge.get("smelt_job", {})
 	var matches: bool = job.get("from", "") == _smelt_from and job.get("target", "") == _smelt_to
 	if matches:
-		var unit_in := maxi(1, roundi(float(job.cost_in) / int(job.paid)))
-		ratio = {"input":unit_in, "output":int(job.unit), "unit_in":unit_in, "unit_out":int(job.unit)}
+		matches = int(job.cost_in) == int(job.paid) * int(ratio.unit_in) and int(job.unit) == int(ratio.unit_out)
 	var mats: Dictionary = _forge.get("materials", {})
 	var have_from := int(mats.get(_smelt_from, 0))
 	var have_to := int(mats.get(_smelt_to, 0))
@@ -1076,11 +1079,11 @@ func _present_smelt_table() -> void:
 		reason = GameText.interface("trade.quantity_invalid")
 
 	var base_seconds := maxi(1, int(_forge.get("batch_seconds", 12)))
-	if not job.is_empty() and not matches:
+	if not job.is_empty() and (_forge.get("instant", false) or not matches):
 		can_smelt = false
 		reason = GameText.forge_ui("smelt.mismatch") % [Glossary.resource_name(job.from), Glossary.resource_name(job.target)] if job.has("from") else CopyCatalog.action_reason(&"forge.busy")
 	elif can_smelt:
-		reason = GameText.forge_ui("smelt.duration") % [base_seconds, base_seconds * out_amt]
+		reason = GameText.forge_ui("smelt.now") if _forge.get("instant", false) else GameText.forge_ui("smelt.duration") % [base_seconds, base_seconds * out_amt]
 	smelt_table.present_state({
 		"from_mat": _smelt_from,
 		"to_mat": _to_mat_safe(),
@@ -1099,6 +1102,7 @@ func _present_smelt_table() -> void:
 		"materials": mats,
 		"reason": reason,
 		"batch_seconds": base_seconds,
+		"instant": _forge.get("instant", false),
 		"job": job,
 	})
 	inscription_costs = smelt_table.get_cost_row()

@@ -398,7 +398,7 @@ func _save_compatibility() -> void:
 	check(state.five_class.members == after, "no repeated offline XP")
 	var gold := int(state.gold)
 	var reward := restored.five_victory(0, 1, 0, false)
-	check(reward.gold == 0 and state.gold == gold and reward.get("oil_drop", false), "reloaded victory is sixth repeat, no first gold")
+	check(reward.gold == 0 and state.gold == gold and not reward.get("oil_drop", false), "reloaded victory is sixth repeat, no first gold")
 	DirAccess.remove_absolute(store.path)
 
 
@@ -417,12 +417,12 @@ func _settlement() -> void:
 	var receipt: Dictionary = provider._last_snap.settlement
 	check(receipt.won and receipt.mutual and receipt.first_clear, "mutual victory grants first clear")
 	check(receipt.gold == expected.gold and receipt.wood == expected.wood and model.state.wood == expected.wood, "first clear credit")
-	check(receipt.xp == expected.xp and receipt.xp > 0 and f.uses[0] == 1, "first XP and oil")
+	check(receipt.xp == expected.xp and receipt.xp > 0 and f.uses[0] == 2, "first XP, retired supply untouched")
 	f.repeats = 5
 	provider._settle(win.duplicate())
 	receipt = provider._last_snap.settlement
 	check(not receipt.first_clear and receipt.gold == 0 and receipt.wood == 6 and model.state.wood == expected.wood + 6, "repeat income")
-	check(receipt.oil_drop and f.oil == 1 and f.uses[0] == 0 and f.clock.wins[0] == 1, "sixth repeat oil and daily quota")
+	check(not receipt.get("oil_drop", false) and f.oil == 0 and f.uses[0] == 2 and f.clock.wins[0] == 1, "no oil drop or consumption")
 	check(provider._last_snap.reward.wood == receipt.wood and not provider._last_snap.reward.first_clear, "repeat snapshot")
 	f.uses[0] = 2
 	var before := model.export_state().duplicate(true)

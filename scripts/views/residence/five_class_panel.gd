@@ -749,7 +749,7 @@ func _camp() -> void:
 		var targets := _row()
 		for key: String in catalog.materials.slots.values():
 			_act(targets,GameText.five_class("material.gather") % [Glossary.resource_name(key),roundi(int(catalog.materials.gather[state.band])*int(catalog.materials.yield_factor[key]) * (1.0 + perks.artisan / 100.0))],"five_gather",key)
-		_text(content,GameText.five_class("material.exchange_hint") % int(state.get("exchange_seconds", 1)))
+		_text(content,GameText.five_class("material.exchange_hint"))
 		if not f.get("exchange_queue", []).is_empty():
 			exchange_caption = ""
 			exchange_label = _text(content, "")
@@ -769,8 +769,6 @@ func _camp() -> void:
 			if key != f.gather:
 				var trade: Array = catalog.materials.exchange[key][f.gather]
 				var title := GameText.five_class("material.trade") % [CopyFormat.resource_item(key,int(trade[0])),CopyFormat.resource_item(f.gather,int(trade[1]))]
-				if not f.get("exchange_queue", []).is_empty() and f.exchange_queue[0] == [key, f.gather]:
-					title = GameText.five_class("material.append") % title
 				_act(exchange,title,"five_exchange",key+"@"+str(f.gather))
 		return
 	if camp_area == "build":
@@ -814,10 +812,6 @@ func _camp() -> void:
 				for i in 2: _act(row,[GameText.five_class("panel.camp.9"),GameText.five_class("panel.camp.10")][i],"five_train",id+"@"+str(i))
 		if count == 0: _text(content, GameText.five_class("nav.empty_training"))
 		return
-	_text(content,GameText.five_class("panel.camp.11") % f.oil)
-	var row:=_row()
-	for currency in ["gold","wood"]: _act(row,GameText.five_class("panel.camp.12"),"five_oil",currency)
-	for i in 2: _act(row,[GameText.five_class("panel.camp.13"),GameText.five_class("panel.camp.14")][i],"five_apply",str(i))
 	var decor_row:=_row()
 	for id in ["color","chime","festival"]:
 		var name_key:String={"color":GameText.five_class("camp.color"),"chime":GameText.five_class("camp.chime"),"festival":GameText.five_class("camp.festival")}[id]

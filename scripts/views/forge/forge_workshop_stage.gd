@@ -40,6 +40,7 @@ var quench_weather := false
 var genzo_bond_level := 0
 var genzo_discount_pct := 0
 var active_station := ""
+var instant := false
 var hovered_key := ""
 var motion_enabled := true
 var daylight := Vector3(0.0, 0.0, 0.0) # x=night, y=twilight, z=warm
@@ -172,6 +173,7 @@ func set_drawer_focus(station_key: String, drawer_width: float) -> void:
 
 
 func apply_snapshot(forge_snap: Dictionary) -> void:
+	instant = forge_snap.get("instant", false)
 	camp_level = maxi(1, int(forge_snap.get("camp", 1)))
 	unlocks = forge_snap.get("unlocks", unlocks)
 	rack_count = (forge_snap.get("rack", []) as Array).size()
@@ -392,6 +394,7 @@ func _pick_at(pos: Vector2) -> String:
 	if _norm_to_screen(GENZO_RECT).has_point(pos):
 		return "genzo"
 	for key: String in ["oils", "doctrines", "inscriptions", "smelt"]:
+		if instant and key != "smelt": continue
 		if _norm_to_screen(STATION_RECTS[key]).has_point(pos):
 			return key
 	return ""

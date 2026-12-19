@@ -67,7 +67,7 @@
         },
         "spec_to_wood": {
           "unit_in": 1,
-          "unit_out": 3
+          "unit_out": 2
         },
         "spec_to_spec": {
           "unit_in": 4,

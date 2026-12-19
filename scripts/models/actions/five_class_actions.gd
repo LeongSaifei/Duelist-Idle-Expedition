@@ -73,12 +73,14 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 				model.notify_changed()
 			return price(s, 0, 0, false, {})
 		"five_exchange":
-			for pair in f.get("exchange_queue", []):
-				if pair != [id, arg]: return fail(GameText.five_class("material.busy"), "busy")
-			if id not in Rules.RAW or arg not in Rules.RAW or arg == id: return fail(GameText.five_class("material.invalid"))
-			if f.get("exchange_queue", []).size() >= Rules.QUEUE_LIMIT:
-				return fail(GameText.five_class("material.full"), "full")
-			materials[id] = int(Rules.book.materials.exchange[id][arg][0])
+			if parts.size() != 2 or id not in Rules.RAW or arg not in Rules.RAW or arg == id:
+				return fail(GameText.five_class("material.invalid"))
+			var quote: Dictionary = model.availability("forge_smelt", raw)
+			if not quote.ok: return fail(quote.reason)
+			var offer := price(s, int(quote.gold_cost), 0, false, {id:int(quote.cost)})
+			if apply and not model.forge_smelt(id, arg, 1):
+				return fail(GameText.five_class("material.blocked"))
+			return offer
 		"five_first","five_buy","five_direct":
 			var key:=Rules.job(id)
 			if key=="" or int(d.get("copies",0))>=9: return fail(GameText.five_class("action.resolve.1"),"pool")
@@ -179,9 +181,6 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 	if not apply or not result.ok: return result
 	match action:
 		"five_gather": f.gather = id
-		"five_exchange":
-			if not f.has("exchange_queue"): f.exchange_queue = []
-			f.exchange_queue.append([id, arg])
 		"five_first","five_buy","five_direct":
 			if d.is_empty():
 				var level := Rules.recruit_level(s.roster)

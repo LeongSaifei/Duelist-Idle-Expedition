@@ -80,6 +80,8 @@ func execute(action: String, id := "") -> Dictionary:
 func _allowed(action: String) -> bool:
 	if not state.has("five_class"):
 		return not action.begins_with("five_")
+	if action.begins_with("forge_") and action not in ["forge_smelt", "forge_cancel_smelt"]: return false
+	if action in ["five_apply", "five_oil"]: return false
 	return action not in ["upgrade", "forge", "breakthrough", "awaken", "spec", "recruit", "talent", "camp", "lobby"]
 
 ## The isolated trial derives its calendar from persisted play time. Save timestamps stay real.
@@ -125,11 +127,6 @@ func five_victory(region: int, stage: int, team: int, mutual: bool) -> Dictionar
 	# Use the shared settlement once so news, supplies, loot and achievement progress still apply.
 	var credited := grant_expedition_reward(int(payout.gold), int(payout.wood), int(payout.metals), region, stage, mutual, payout.materials)
 	payout.merge(credited, true)
-	if not first and Rules.band(region) == Rules.band(state.unlocked):
-		state.five_class.repeats=(int(state.five_class.repeats)+1)%6
-		if state.five_class.repeats==0:
-			state.five_class.oil+=1
-			payout["oil_drop"]=true
 	grant_team_xp(team, payout.xp)
 	sync_profiles()
 	recent_loot = five_reward_text(payout)
@@ -167,20 +164,12 @@ func _grant_xp(id: String, amount: int, target: int) -> void:
 	Rules.add_xp(member, d, amount + extra, int(state.camp))
 
 func combat_mods_for(member_id: String, team := -1) -> Dictionary:
-	var mods := super(member_id, team)
-	if state.has("five_class"):
-		mods["five_oil"] = team in [0, 1] and int(state.five_class.uses[team]) > 0
-	return mods
+	if state.has("five_class"): return {}
+	return super(member_id, team)
 
 func consume_team_oil(team: int) -> Dictionary:
-	var receipt := super(team)
-	if not state.has("five_class") or int(state.five_class.uses[team]) <= 0:
-		return receipt
-	state.five_class.uses[team] -= 1
-	if receipt.is_empty():
-		return {"remaining": state.five_class.uses[team]}
-	receipt["class_remaining"] = state.five_class.uses[team]
-	return receipt
+	if state.has("five_class"): return {}
+	return super(team)
 
 func dispatch(team: int, index: int) -> void:
 	if int(state.five_class.assignments[team]) != index:

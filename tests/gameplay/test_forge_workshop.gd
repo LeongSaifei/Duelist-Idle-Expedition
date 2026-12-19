@@ -128,18 +128,15 @@ func _test_smelt_timing_and_cancel(check: Callable) -> void:
 	# 每个目标物品占用一份基准时长：Lv.0 铁→木一份产 2 木，应占用两倍时间。
 	var capped := preload("res://scripts/models/roster/five_class_model.gd").new()
 	capped.state.forge.doctrines.smelting = 5
-	capped.state.wood = 500
+	capped.state.wood = 1000
 	capped.state.gold = 5000
 	capped.state.five_class.clock.day = floori(capped.progression_time() / 86400.0)
 	capped.state.five_class.clock.seconds = 36000
-	capped.execute("forge_smelt", "wood@dust@2")
-	capped.tick(1.0)
-	check.call(capped.progress().smelt_progress == 0.5, "full forge speed even after daily income cap")
-	capped.tick(1.0)
-	check.call(capped.progress().smelt_left == 3, "one output after two seconds online")
-	capped.state.last_seen = int(capped.progression_time())
-	capped.apply_offline(capped.state.last_seen + 4)
-	check.call(capped.progress().smelt_left == 1, "two more outputs after four seconds offline")
+	capped.state.five_class.buildings.forge = 10
+	var before := int(capped.state.materials.dust)
+	check.call(capped.execute("forge_smelt", "wood@dust@4").ok and capped.state.materials.dust == before + 4 and capped.state.wood == 424, "instant four dust")
+	check.call(not capped.state.forge.has("smelt_job") and not capped.execute("forge_smelt","wood@dust@4").ok, "instant no queue or overdraft")
+	check.call(not capped.execute("forge_brew_oil","whetstone").ok and not capped.execute("forge_research","smelting").ok, "retired stations")
 	var multi := Model.new()
 	for level in range(ForgeWorkshop.MAX_DOCTRINE_LEVEL + 1):
 		multi.state.forge.doctrines.smelting = level

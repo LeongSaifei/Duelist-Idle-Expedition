@@ -167,7 +167,7 @@
   "material.cancel": "中断并退回余料",
   "material.append": "追加 %s",
   "material.time": "本份 %d%%　全部剩余 %d 秒",
-  "material.exchange_hint": "转为当前采集的原料，排队时扣料。营火升级可加速，每份 %d 秒。",
+  "material.exchange_hint": "立即换为当前采集的原料。批量兑换请前往锻造坊。",
   "material.perks": "邻里加成：居民金币 +%d%%，宠物木材 +%d%%，工匠采集 +%d%%，长者凝练 +%d%%",
   "material.full": "转料队列已满",
   "material.queue": "转料中　%s　还需 %d 秒　共 %d 份",

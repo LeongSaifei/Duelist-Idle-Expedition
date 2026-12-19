@@ -302,6 +302,7 @@ class SmeltTable extends ForgeCloseupBase:
 		_can_smelt = bool(data.can_smelt)
 		_batch_index = int(data.batch_index)
 		_smelt_level = int(data.smelt_level)
+		_doc_link.visible = not data.get("instant", false)
 		_ratio_in = maxi(1, int(data.get("unit_in", 3)))
 		_ratio_out = maxi(1, int(data.get("unit_out", 1)))
 		_materials = data.materials
