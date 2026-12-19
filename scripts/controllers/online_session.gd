@@ -10,6 +10,8 @@ const FINAL := ["done", "closed", "error"]
 
 signal presented(data: Dictionary)
 signal frame_updated(snapshot: Dictionary)
+## A manual sign-in has a playable new profile. A remembered session never starts onboarding.
+signal fresh_login(local_only: bool)
 
 var host: WeakRef
 var workers: WorkerService
@@ -180,6 +182,7 @@ func signed_in() -> bool:
 	return not _token.is_empty() and not _username.is_empty() and (_local_only or _revision >= 0) and _pending.is_empty()
 
 func finish_welcome() -> void:
+	var new_profile := _welcome and _revision == 0
 	_welcome = false
 	_visible = false
 	_http.cancel_request()
@@ -187,6 +190,8 @@ func finish_welcome() -> void:
 	_queued = {}
 	_message = ""
 	_sync_clock()
+	if new_profile:
+		fresh_login.emit(false)
 
 func _process(delta: float) -> void:
 	if _battle != null:
@@ -521,7 +526,7 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		return
 	if action in ["register", "login"]:
 		_fresh_account = not _local_only and action == "register"
-		_switched_auth = "" if _welcome or _local_only else action
+		_switched_auth = "" if _welcome else action
 		_token = data.access_token
 		_username = data.user.username
 		_save_login()
@@ -579,6 +584,7 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 					_linked = true
 					_timer = 0.0
 					_dirty = true
+					fresh_login.emit(false)
 		elif action == "info" and _revision == 0 and (_welcome or _fresh_account) and _cloud_allowed():
 			_linked = true
 			_timer = 0.0
@@ -595,6 +601,9 @@ func _completed(result: int, code: int, _headers: PackedStringArray, bytes: Pack
 		return
 	if data.has("room"):
 		_accept_room(data.room)
+		if _local_only and action == "status" and not _switched_auth.is_empty():
+			_switched_auth = ""
+			fresh_login.emit(true)
 	if changed and (not silent or _account_open):
 		_message = "saved" if action == "upload" else ("loaded" if action == "download" else "")
 		if conflict:

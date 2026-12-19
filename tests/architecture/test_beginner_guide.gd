@@ -4,6 +4,13 @@ extends SceneTree
 const BeginnerGuide = preload("res://scripts/contracts/guide/beginner_guide.gd")
 const GameModel = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
+const Preferences = preload("res://scripts/services/preferences_store.gd")
+const Controller = preload("res://scripts/controllers/game_controller.gd")
+const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
+const Provider = preload("res://scripts/models/expedition/expedition_provider.gd")
+const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+const GuideCard = preload("res://scripts/views/shared/shell/beginner_guide_card.gd")
+const View = preload("res://scenes/ui/game_view.tscn")
 
 var checks := 0
 var failures := 0
@@ -24,8 +31,79 @@ func _run() -> void:
 	_test_fresh_progression_and_reward()
 	_test_veteran_auto_hide()
 	_test_dismiss_and_save_roundtrip()
+	await _test_first_login()
 	print("BEGINNER_GUIDE_TEST_COMPLETE checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _check_target(guide: GuideCard, target: Control, label: String) -> void:
+	var box := target.get_global_rect()
+	var card := guide._card.get_global_rect()
+	_check(guide.visible and guide._card.visible and guide._spot.encloses(box)
+		and not card.intersects(box) and guide._host.refs.management_surface.get_global_rect().encloses(card)
+		and guide._shade.mouse_filter == Control.MOUSE_FILTER_IGNORE, label)
+
+
+func _test_first_login() -> void:
+	var path := "user://guide-login-%d" % Time.get_ticks_usec()
+	var view := View.instantiate()
+	root.add_child(view)
+	var model := ClassModel.new(view.services.actions)
+	var game := Controller.new(model, SaveStore.new(path + ".json"), Preferences.new(path + ".cfg"), view.services)
+	game.awaiting_account = true
+	game.attach_view(view, false)
+	var page: Control = view.expedition
+	var provider := Provider.new(model, 0)
+	var expedition := ExpeditionController.new(page, view.floating_status)
+	expedition.bind_providers([provider])
+	var guide := GuideCard.new()
+	view.management_window.add_child(guide)
+	guide.setup(game, view, view.services)
+	game.beginner_guide_requested.connect(guide.open_after_login, CONNECT_DEFERRED)
+	GameModalController.show_welcome(view)
+	view.online_requested.emit("finish_welcome", {})
+	await process_frame
+	_check(not guide.visible and game.awaiting_account, "a form or an invalid login never opens the guide")
+	# Supply a successful first login directly to the welcome form without using the network.
+	game.online._local_only = false
+	game.online._token = "test-only"
+	game.online._username = "new-player"
+	game.online._pending = "info"
+	game.online._completed(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), '{"revision":0,"stamp":0}'.to_utf8_buffer())
+	for i in 6: await process_frame
+	_check(not view.modal.visible and view.management_window.visible and view.active_page == "expedition"
+		and not provider.run.active(), "welcome closes before the first map opens without starting combat")
+	var first := str(page.map_view.locations[0].id)
+	var marker: Button = page.map_view.marker_for(first)
+	_check_target(guide, marker, "first tip points at the real first landmark")
+	guide._set_collapsed(true)
+	game._on_fresh_login(true)
+	await process_frame
+	_check(guide._pill_btn.visible and not guide._shade.visible, "a repeat local login respects collapse")
+	guide._pill_btn.pressed.emit()
+	marker.pressed.emit()
+	for i in 3: await process_frame
+	_check_target(guide, page.start_button, "selecting a stage points at departure")
+	page.start_requested.emit()
+	for i in 5: await process_frame
+	var layer_view: Control = page.battle_layer
+	_check(layer_view.is_deploying() and not provider.run.active(), "deployment is editable before confirmation")
+	var member: Button = layer_view.deploy_bench_row.get_child(0)
+	_check_target(guide, member, "a deployed starter can be located from their portrait")
+	member.locate_requested.emit(member.hero_id)
+	for i in 4: await process_frame
+	_check_target(guide, layer_view.deploy_action_button, "the tip follows the relocated fight button")
+	layer_view.deploy_action_button.pressed.emit()
+	for i in 3: await process_frame
+	_check(provider.run.active() and not guide.visible, "only the player's confirmation starts battle and clears the overlay")
+	expedition.unbind_provider()
+	provider.run.close()
+	game.dispose()
+	view.queue_free()
+	await process_frame
+	for suffix in [".cfg", ".json", ".json.bak"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 
 
 func _test_fresh_progression_and_reward() -> void:

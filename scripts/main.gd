@@ -108,6 +108,7 @@ func _ready() -> void:
 			guide.name = "BeginnerGuideCard"
 			view.management_window.add_child(guide)
 			guide.setup(controller, view, services)
+			controller.beginner_guide_requested.connect(guide.open_after_login, CONNECT_DEFERRED)
 	if not smoke and view.start_compact_enabled:
 		view._set_compact(true)
 	controller.exit_requested.connect(func(): get_tree().quit())
