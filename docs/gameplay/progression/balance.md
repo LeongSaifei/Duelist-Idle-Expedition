@@ -64,3 +64,7 @@
 | 《云顶之弈》13.23 商店与经验 | 7 级每格出四费卡的概率为 10%，8 级为 18%；升 7／8／9／10 级分别需 36／48／80／84 经验。[官方版本说明](https://teamfighttactics.leagueoflegends.com/en-sg/news/game-updates/teamfight-tactics-patch-13-23-notes/) | 招募所扩容增加可见候选数，保留指定招募。 |
 | 《多多自走棋》独角兽 | 治疗每 1.5 秒结算，单次最多三名友军、每人 25 点，持续 11 秒。[官方棋子页](https://ac.dragonest.com/zh-cn/charactor/detail/16eaba5e231) | 群疗单独规定目标数、每跳数值、时点；用实际补回的生命和单救对照。 |
 | 《云顶之弈》10.19 装备 | 石像鬼石板甲按锁定持有者的敌人数提供双抗，每敌人各加 12；朔极之矛按普攻回复固定 5 法力。[官方版本说明](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-10-19-notes/) | 同槽通过触发条件区分用途。开场能量改变第一次大招时间，持续普攻改变整场出手次数。 |
+
+## 五职业经济分支试算
+
+离线最多 168 小时，全天按全额生产。每队按有效战斗时长累计重刷额外经验、木材和原料，不共享次数上限。首通独立，胜利额外上限为基础时薪的 25%，首领按三种原料平分时间预算。额外物品寄售单列。

@@ -88,6 +88,14 @@ static func _valid_clock(f: Dictionary) -> bool:
 	for xp in clock.xp:
 		if typeof(xp) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(xp) or xp < 0 or xp >= 1: return false
 	if not clock.get("bench") is Dictionary or not clock.get("drops") is Dictionary: return false
+	if clock.has("bonus"):
+		if not clock.bonus is Array or clock.bonus.size() != 2: return false
+		for amounts in clock.bonus:
+			if not amounts is Dictionary: return false
+			for key in amounts:
+				if key not in ["xp","wood","iron","hide","dust"]: return false
+				var n: Variant = amounts[key]
+				if typeof(n) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(n) or n < 0 or n >= 1: return false
 	for id in clock.bench:
 		if not f.members.has(id) or not Format.whole(clock.bench[id],0,99): return false
 	for raw in Rules.RAW:

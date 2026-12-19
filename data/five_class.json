@@ -1816,15 +1816,14 @@
       "base": 85,
       "step": 46,
       "rate": 100,
-      "slow": 25,
-      "fullHours": 10,
+      "offlineHours": 168,
+      "extraPct": 25,
+      "winXp": 5,
       "first": [
         200,
         400,
         800
       ],
-      "repeatCeil": 300,
-      "halfWins": 60,
       "passive": 12
     }
   },

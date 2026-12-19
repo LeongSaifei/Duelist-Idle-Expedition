@@ -2856,7 +2856,7 @@ func _test_progression_saves() -> void:
 	model.five_victory(0, 1, 0, false)
 	var first_gold := int(model.state.gold)
 	model.five_victory(0, 1, 0, false)
-	check(first_gold == 300 and model.state.gold == first_gold and model.state.wins == 2 and model.state.materials.iron == 30, "first-clear reward settles once")
+	check(first_gold == 300 and model.state.gold == first_gold and model.state.wins == 2 and model.state.materials.iron == 24, "first clear pays once, zero elapsed earns no repeat materials")
 	var saved := SaveStore.validate(model.export_state())
 	check(saved.has("five_class"), "class progression round-trips through the production save schema")
 	if saved.has("five_class"):
@@ -3119,21 +3119,25 @@ func _test_progression_wood() -> void:
 	check(first.gold == 600 and first.wood == 0 and first.xp == 400, "second band first clear")
 	var clock: Dictionary = model.state.five_class.clock
 	var day := int(clock.day)
-	var preview := model.five_reward(2,1,false,day)
-	check(clock.wins == [0,0] and preview.materials.iron == 6, "preview never spends repeat budget")
+	var preview := model.five_reward(2,1,false,day,0,144.0)
+	check(clock.wins == [0,0] and preview.xp == 1 and not clock.has("bonus"), "preview never spends repeat budget")
 	var earned := 0
-	for win in 72:
-		var reward := model.five_victory(2,1,0,false)
+	var lumber := 0
+	var iron := 0
+	for win in 80:
+		var reward := model.five_victory(2,1,0,false,45.0)
 		earned += int(reward.xp)
-		check(reward.materials.iron == (6 if win < 24 else 3) and reward.wood == (6 if win < 24 else 3), "repeat yield tiers")
-	check(model.five_reward(2,1,false,day,1).wood == 0, "both teams share repeat wood cap")
-	check(earned == 163 and clock.wins == [72,0], "team repeat XP follows daily curve")
-	check(model.five_reward(2,1,false,day,1).materials.is_empty() and model.five_reward(2,1,false,day,1).xp == 4, "shared materials, independent XP")
-	check(model.five_reward(2,1,false,day+1).materials.iron == 6 and clock.wins[0] == 72, "daily refresh preview")
-	for i in 8: model.five_victory(2,1,0,false)
-	check(model.state.materials.iron == 318, "fractional drops accumulate")
+		lumber += int(reward.wood)
+		iron += int(reward.materials.get("iron", 0))
+	check(earned == 25 and lumber == 30 and iron == 3, "one hour extra cap per team")
+	check(clock.wins == [80,0] and clock.bonus[1].is_empty(), "independent teams")
+	check(model.five_reward(2,1,false,day+1,1,600.0).xp == 4 and clock.wins[0] == 80, "preview crosses midnight")
+	model.five_victory(2,1,1,false,72.0)
 	var saved := SaveStore.validate(JSON.parse_string(JSON.stringify(model.export_state())))
-	check(saved.has("five_class") and saved.five_class.clock.wins[0] == 80, "daily limits saved")
+	check(saved.has("five_class") and saved.five_class.clock.bonus[1].xp == 0.5, "fractional bonuses saved")
+	if saved.has("five_class"):
+		saved.five_class.clock.bonus[1].xp = 1.0
+		check(SaveStore.validate(saved).is_empty(), "reject forged carry")
 	var ts := day * 86400 + 15 * 3600
 	var full := model._produce(7200, float(ts))
 	model.state.last_seen = ts
@@ -3141,7 +3145,10 @@ func _test_progression_wood() -> void:
 	check(full.gold == 1200 and full.wood == 240 and full.xp == 200, "online income")
 	check(offline.gold == 4800 and offline.wood == 960 and offline.xp == 800 and model.apply_offline(ts+28800).gold == 0, "single offline credit")
 	var slow := model._produce(3600, float(ts+32400))
-	check(slow.gold == 140 and slow.xp == 25, "quarter income with 20-gold payout batches")
+	check(slow.gold == 600 and slow.xp == 100, "no daily penalty")
+	var week := model.apply_offline(ts + 28800 + 169 * 3600)
+	check(week.seconds == 168 * 3600 and week.gold == 100800 and week.xp == 16800, "seven days maximum")
+	check(model.apply_offline(ts + 28800 + 169 * 3600).gold == 0, "week cannot pay twice")
 	var previous := ClassModel.new().export_state()
 	previous.five_class.version = 5
 	previous.five_class.erase("repeat_wood_day")

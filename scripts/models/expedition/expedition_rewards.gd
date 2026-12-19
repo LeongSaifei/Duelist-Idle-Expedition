@@ -48,7 +48,7 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 	var bag_charms: Dictionary = inv.charms
 	var fortune_used := false
 	var fortune_mult := 1.0
-	if int(bag_charms.get("fortune_wins", 0)) > 0:
+	if int(bag_charms.get("fortune_wins", 0)) > 0 and (gold > 0 or wood > 0):
 		fortune_used = true
 		bag_charms["fortune_wins"] = maxi(0, int(bag_charms.fortune_wins) - 1)
 		fortune_mult = 1.0 + BagShop.FORTUNE_CHARM_BONUS

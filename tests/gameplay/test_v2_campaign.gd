@@ -421,7 +421,7 @@ func _settlement() -> void:
 	f.repeats = 5
 	provider._settle(win.duplicate())
 	receipt = provider._last_snap.settlement
-	check(not receipt.first_clear and receipt.gold == 0 and receipt.wood == 6 and model.state.wood == expected.wood + 6, "repeat income")
+	check(not receipt.first_clear and receipt.gold == 0 and receipt.wood == 0 and model.state.wood == expected.wood and f.clock.bonus[0].wood > 0, "repeat income")
 	check(not receipt.get("oil_drop", false) and f.oil == 0 and f.uses[0] == 2 and f.clock.wins[0] == 1, "no oil drop or consumption")
 	check(provider._last_snap.reward.wood == receipt.wood and not provider._last_snap.reward.first_clear, "repeat snapshot")
 	f.uses[0] = 2
@@ -663,7 +663,7 @@ func _trial_income() -> void:
 		model.tick(0.0625)
 	check(model.state.gold == reference.state.gold and model.state.wood == reference.state.wood
 		and model.state.materials == reference.state.materials and f.members == reference.state.five_class.members,
-		"trial matches 3600 normal steps, including diminished returns, XP and selected material")
+		"trial matches 3600 normal steps, including full income, XP and selected material")
 	check(f.clock.wins == [72, 2] and f.festival_until == 0, "expire effects without resetting same-day wins")
 	check(model.member_by_id("rogue").level == 20 and f.members.rogue.breaks == 0 and f.members.rogue.xp > 0,
 		"trial banks experience without buying breakthroughs")

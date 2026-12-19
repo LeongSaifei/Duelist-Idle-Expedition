@@ -99,31 +99,49 @@ static func _advance_day(clock: Dictionary, day: int) -> void:
 	clock.seconds = 0.0
 	clock.wins = [0,0]
 
-static func _repeat_xp(wins: int) -> int:
-	var rule: Dictionary = Rules.book.income.time
-	return floori(float(rule.repeatCeil) * wins / (wins + int(rule.halfWins)))
-
-func five_reward(region: int, stage: int, first: bool, day := -1, team := 0) -> Dictionary:
+func five_reward(region: int, stage: int, first: bool, day := -1, team := 0, elapsed := 0.0) -> Dictionary:
 	var clock: Dictionary = state.five_class.clock.duplicate(true)
 	_advance_day(clock, _utc_day() if day < 0 else day)
-	return _settlement(region, stage, first, clock, team)
+	return _settlement(region, stage, first, clock, team, elapsed)
 
-func _settlement(region: int, stage: int, first: bool, clock: Dictionary, team: int) -> Dictionary:
+# Keep sub-unit wins separate from passive production, including across midnight.
+static func _bonus(carry: Dictionary, key: String, hourly: float, limit: float, elapsed: float) -> int:
+	var cap := hourly * clampf(elapsed, 0.0, 600.0) * float(Rules.book.income.time.extraPct) / 360000.0
+	var total := float(carry.get(key, 0)) + minf(limit, cap)
+	var whole := floori(total + 1e-9)
+	carry[key] = maxf(0.0, total - whole)
+	return whole
+
+func _settlement(region: int, stage: int, first: bool, clock: Dictionary, team: int, elapsed: float) -> Dictionary:
 	var band := Rules.band(region)
-	var wins := int(clock.wins[team])
-	var total := int(clock.wins[0]) + int(clock.wins[1])
-	if not first: clock.wins[team] = wins + 1
-	return {
-		"gold": int(Rules.book.income["clear"][band]) if first else 0, "wood": 0 if first or total >= 72 else (2 + int(state.camp)) * (2 if total < 24 else 1), "metals": Data.DUEL_METALS if first and stage == Data.DUEL_STAGE else 0,
-		"xp": Rules.first_clear_xp(region, stage) if first else _repeat_xp(wins + 1) - _repeat_xp(wins),
-		"materials": Rules.stage_materials(region, stage, first, total, clock.drops),
-	}
+	if first:
+		return {"gold": int(Rules.book.income["clear"][band]), "wood":0,
+			"metals": Data.DUEL_METALS if stage == Data.DUEL_STAGE else 0,
+			"xp": Rules.first_clear_xp(region, stage), "materials": Rules.stage_materials(region, stage, true)}
+	if not clock.has("bonus"): clock.bonus = [{}, {}]
+	var carry: Dictionary = clock.bonus[team]
+	clock.wins[team] = mini(10000000, int(clock.wins[team]) + 1)
+	var mats := {}
+	var rates: Dictionary = Rules.book.materials
+	var boss := stage == Data.DUEL_STAGE
+	var portion := float(rates.boss_repeat[band] if boss else rates.repeat[band])
+	var focus: String = Rules.RAW[region % Rules.RAW.size() if stage == 4 else (stage - 1) % Rules.RAW.size()]
+	for raw: String in Rules.RAW:
+		if not boss and raw != focus: continue
+		var factor := int(rates.yield_factor[raw])
+		var hourly := float(rates.gather[band]) * factor * _gather_factor(state.camp, 0.0)
+		if boss: hourly /= Rules.RAW.size()
+		var earned := _bonus(carry, raw, hourly, portion * factor, elapsed)
+		if earned > 0: mats[raw] = earned
+	return {"gold":0, "metals":0, "materials":mats,
+		"wood":_bonus(carry, "wood", _wood_hourly_income(band, state.camp), 2 * (2 + int(state.camp)), elapsed),
+		"xp":_bonus(carry, "xp", Rules.book.income.time.rate, Rules.book.income.time.winXp, elapsed)}
 
-func five_victory(region: int, stage: int, team: int, mutual: bool) -> Dictionary:
+func five_victory(region: int, stage: int, team: int, mutual: bool, elapsed := 0.0) -> Dictionary:
 	var first := not expedition_cleared(Data.stage_id(region, stage))
 	var clock: Dictionary = state.five_class.clock
 	_advance_day(clock, _utc_day())
-	var payout := _settlement(region, stage, first, clock, team)
+	var payout := _settlement(region, stage, first, clock, team, elapsed)
 	# Use the shared settlement once so news, supplies, loot and achievement progress still apply.
 	var credited := grant_expedition_reward(int(payout.gold), int(payout.wood), int(payout.metals), region, stage, mutual, payout.materials)
 	payout.merge(credited, true)
@@ -212,19 +230,14 @@ func _advance_exchange(seconds: float) -> Dictionary:
 
 func _effective_seconds(seconds: float, until: float) -> float:
 	var clock: Dictionary = state.five_class.clock
-	var rules: Dictionary = Rules.book.income.time
-	var start := until - seconds
-	var value := 0.0
-	while start < until:
-		var day := floori(start / 86400.0)
-		_advance_day(clock, day)
-		var stop := minf(until, (day+1)*86400.0)
-		var span := stop - start
-		var full := clampf(float(rules.fullHours)*3600 - float(clock.seconds), 0.0, span)
-		value += full + (span - full) * float(rules.slow) / 100.0
-		clock.seconds = minf(float(rules.fullHours)*3600, float(clock.seconds)+span)
-		start = stop
-	return value
+	# Retain the old bounded counter for compatible saves. It no longer gates production.
+	var day := floori(until / 86400.0)
+	_advance_day(clock, day)
+	clock.seconds = minf(36000.0, float(clock.seconds) + minf(seconds, until - day * 86400.0))
+	return seconds
+
+func _offline_limit() -> int:
+	return int(Rules.book.income.time.offlineHours) * 3600
 
 func _produce(seconds: float, until := -1.0) -> Dictionary:
 	state.game_seconds += seconds
@@ -275,21 +288,21 @@ func _credit_production(seconds: float) -> Dictionary:
 
 func advance_offline(start: int, end: int) -> void:
 	if end > start:
-		_produce(end - start, float(end))
+		_produce(mini(end - start, _offline_limit()), float(end))
 		state.last_seen = end
 		sync_profiles()
 
 func apply_offline(now: int) -> Dictionary:
 	if not state.has("five_class"):
 		return super(now)
-	var seconds := clampi(now-int(state.last_seen),0,28800)
+	var seconds := clampi(now-int(state.last_seen),0,_offline_limit())
 	var result := _produce(seconds, float(now))
 	var lines: Array = []
 	if result.gathered > 0:
 		lines.append(CopyFormat.resource_item(state.five_class.gather, result.gathered, true))
 	for key: String in result.exchanged:
 		lines.append(CopyFormat.resource_item(key, result.exchanged[key], true))
-	result.merge({"seconds":seconds,"materials":lines})
+	result.merge({"cap_seconds":_offline_limit(),"seconds":seconds,"materials":lines})
 	for team in 2:
 		state.five_class.assignments[team] = -1
 	state.last_seen = maxi(int(state.last_seen),now)

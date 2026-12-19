@@ -1090,7 +1090,7 @@ func _settle(snap: Dictionary) -> void:
 	if won:
 		var credited: Dictionary
 		if model.state.has("five_class"):
-			credited = model.five_victory(region,stage,team,mutual)
+			credited = model.five_victory(region,stage,team,mutual,seconds)
 		else:
 			credited = model.grant_expedition_reward(int(payout.gold), int(payout.wood), int(payout.metals),region,stage,mutual)
 		payout.merge(credited, true)
