@@ -5,6 +5,8 @@
 
 ## 游戏设计
 
+[养成改版 · 经济对接、分工和复算](progression/economy/README.md)
+
 | 要查什么 | 文档 |
 | --- | --- |
 | 25 名角色的属性、技能、天赋和装备 | [五职业养成设计](gameplay/progression/design.md) |
