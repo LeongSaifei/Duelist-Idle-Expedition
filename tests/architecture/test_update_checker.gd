@@ -22,6 +22,15 @@ func _run() -> void:
 	_test_version_parsing()
 	_test_version_comparison()
 	_test_manifest_parsing()
+	if OS.has_feature("editor"):
+		_check(ProjectSettings.get_setting_with_override("application/config/name") != ProjectSettings.get_setting("application/config/name"), "source profile has a separate user directory name")
+		var checker := UpdateChecker.new()
+		checker.manifest_urls = PackedStringArray()
+		root.add_child(checker)
+		checker.check_for_updates()
+		checker.check_for_updates(true)
+		_check(not checker.has_node("UpdateHttp") and checker.latest_info().is_empty(), "source builds never mount an update client")
+		checker.free()
 	print("UPDATE_CHECKER_TEST_COMPLETE checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 

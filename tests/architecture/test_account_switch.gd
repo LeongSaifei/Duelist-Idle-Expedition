@@ -50,8 +50,8 @@ func _json_bytes(payload: Dictionary) -> PackedByteArray:
 	return JSON.stringify(payload).to_utf8_buffer()
 
 
-func _make_session(host_obj: FakeHost) -> TestSession:
-	var session := TestSession.new()
+func _make_session(host_obj: FakeHost, local_only := false) -> TestSession:
+	var session := TestSession.new(local_only)
 	session.host = weakref(host_obj)
 	root.add_child(session)
 	return session
@@ -62,8 +62,42 @@ func _run() -> void:
 	_test_settings_login_auto_downloads_cloud()
 	_test_auto_login_does_not_reset_or_force_download()
 	_test_welcome_register_keeps_welcome_contract()
+	_test_source_login()
 	print("ACCOUNT_SWITCH_TEST_COMPLETE checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _test_source_login() -> void:
+	var host_obj := FakeHost.new()
+	var session := _make_session(host_obj, true)
+	session.command("account_open", {})
+	session._pending = "login"
+	session._completed(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), _json_bytes({
+		"access_token": "test-only", "user": {"username": "test-player"},
+	}))
+	_check(session.sent.size() == 1 and session._pending == "status", "source login requests room status only")
+	session._completed(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), _json_bytes({"room": {}}))
+	_check(session.signed_in() and session._login_allowed() and not session._cloud_allowed(), "local login is independent of cloud sync")
+	session.command("upload", {})
+	session.command("download", {})
+	session.local_saved()
+	session.sync_tick(65.0)
+	_check(not session.upload_on_exit() and session.sent.size() == 1 and host_obj.reset_calls == 0, "no cloud transfer or reset on source builds")
+	session.command("open", {})
+	_check(session._pending == "status", "race lobby uses room status without cloud metadata")
+	session._completed(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), _json_bytes({"room": {}}))
+	session.command("create", {"stage": 17})
+	_check(session._pending == "create", "source login permits PvP")
+	session.queue_free()
+
+	var cached := _make_session(host_obj, true)
+	cached._cached_name = "test-player"
+	cached._token = "test-only"
+	cached.command("info", {})
+	_check(cached._pending == "status", "remembered source login never requests cloud info")
+	cached._completed(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), _json_bytes({"room": {}}))
+	_check(cached.signed_in() and cached._username == "test-player" and not cached._linked, "remembered source login validates via room status")
+	cached.queue_free()
 
 
 func _test_settings_register_resets_local_progress() -> void:

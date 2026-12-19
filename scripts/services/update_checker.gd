@@ -21,6 +21,8 @@ var _notified_tag := ""
 
 
 func _ready() -> void:
+	if OS.has_feature("editor"):
+		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_http = HTTPRequest.new()
 	_http.name = "UpdateHttp"
@@ -191,6 +193,8 @@ func check_for_updates(manual: bool = false) -> void:
 
 
 func open_download_page(url: String = "") -> void:
+	if OS.has_feature("editor"):
+		return
 	var target := url.strip_edges()
 	if target.is_empty():
 		target = String(_last_info.get("download_url", DEFAULT_DOWNLOAD_PAGE))
