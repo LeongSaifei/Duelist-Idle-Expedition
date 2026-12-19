@@ -10,6 +10,7 @@ const SaveStore = preload("res://scripts/services/save_store.gd")
 
 
 func run(check: Callable) -> void:
+	_test_class_consumables(check)
 	_test_purchase_quotes(check)
 	_test_trade_value_bounds(check)
 	_test_harvest_factor_parity(check)
@@ -587,6 +588,51 @@ func _test_weather_items_and_linkages(check: Callable) -> void:
 		and Data.Calendar.weather_resonance_matched(frost_ctx, "snow_frost")
 		and Data.Calendar.is_quench_weather(frost_ctx),
 		"weather_sync: intraday afternoon shower and overnight frost trigger weather resonance and forge quenching")
+
+
+func _test_class_consumables(check: Callable) -> void:
+	const ClassModel = preload("res://scripts/models/roster/five_class_model.gd")
+	const Workshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+	var m := ClassModel.new()
+	var s := m.state
+	var f: Dictionary = s.five_class
+	for id in ["reroll_talisman","recruit_invite","temper_sand","war_drum_order","fortune_omamori"]:
+		BagShop.add_item(s, id, 1)
+	f.shop = []
+	check.call(m.execute("bag_use","recruit_invite").ok and f.shop.size() == 3 and f.refresh_at == 0, "invite refreshes class candidates for free")
+	check.call(not m.execute("bag_use","reroll_talisman@rogue").ok and BagShop.item_qty(s,"reroll_talisman") == 1, "empty talent cannot consume a talisman")
+	check.call(not m.execute("bag_use","war_drum_order").ok and BagShop.item_qty(s,"war_drum_order") == 1, "retired items preserved")
+	s.camp = 10
+	for day in range(1, 31):
+		for row: Dictionary in BagShop.ensure_daily_offers(s, day):
+			check.call(row.kind != "oil" and not BagShop.ItemEffects.retired(s,row.target_id), "no retired daily goods")
+	m.execute("bag_use","fortune_omamori")
+	var charges := int(s.inventory.charms.fortune_wins)
+	m.grant_expedition_reward(0,0)
+	check.call(charges > 0 and s.inventory.charms.fortune_wins == charges, "no fortune spent on empty reward")
+	s.gold = 10000
+	s.materials.iron = 1000
+	m.member_by_id("rogue").level = 20
+	var uid := str(m.execute("five_craft","rogue@weapon@0").uid)
+	m.execute("five_wear","rogue@weapon@" + uid)
+	check.call(s.achievements.has("forge_inscription_first"), "equipment replaces inscription achievement")
+	var fee := int(m.availability("five_enhance","rogue@weapon").materials.iron)
+	m.execute("bag_use","temper_sand")
+	var iron := int(s.materials.iron)
+	s.gold = 0
+	check.call(not m.execute("five_enhance","rogue@weapon").ok and s.inventory.charms.temper_ready == 1, "failed upgrade preserves sand")
+	s.gold = 10000
+	check.call(m.execute("five_enhance","rogue@weapon").ok and iron-s.materials.iron == ceili(fee/2.0) and s.inventory.charms.temper_ready == 0, "sand halves actual class enhancement cost")
+	for level in 6:
+		s.five_class.buildings.forge = level * 2
+		for a: String in Workshop.SMELT_MATERIALS:
+			for b: String in Workshop.SMELT_MATERIALS:
+				if a == b: continue
+				var q := Workshop.smelt_quote(s,a,b)
+				check.call(q.input * BagShop.highest_material_sale(a, true) >= q.output * BagShop.highest_material_sale(b, true), "class conversion preserves liquidation bound")
+				if a in ClassModel.Rules.RAW and b in ClassModel.Rules.RAW:
+					var pair: Array = ClassModel.Rules.book.materials.exchange[a][b]
+					check.call(q.input == int(pair[0]) and q.output == int(pair[1]), "same class recipe in both stations")
 
 
 func _test_trade_value_bounds(check: Callable) -> void:

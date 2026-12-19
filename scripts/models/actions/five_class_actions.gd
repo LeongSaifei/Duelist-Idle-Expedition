@@ -51,6 +51,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 		var result:=gear_action(model,action,parts,apply)
 		if apply and result.ok:
 			model.sync_profiles()
+			model._check_achievements()
 			model.notify_changed()
 		return result
 	match action:
@@ -232,6 +233,7 @@ static func resolve(model: RefCounted,action: String,raw: String,apply: bool) ->
 		"five_train": f.training[id]=choice
 		"five_untrain": f.training.erase(id)
 	model.sync_profiles()
+	if action == "five_build": model._check_achievements()
 	model.notify_changed()
 	return result
 
@@ -319,8 +321,12 @@ static func gear_action(model: RefCounted,action: String,parts: PackedStringArra
 					gold = Rules.forge_gold(f,int(recipe.gold[q+1]))
 					materials[raw] = int(recipe.material[q+1]) * factor
 				_: return fail(GameText.five_class("action.resolve.25"))
+	var charms: Dictionary = s.inventory.charms
+	var temper := action in ["five_enhance", "five_upgrade"] and int(charms.temper_ready) > 0 and int(materials.get(raw, 0)) > 1
+	if temper: materials[raw] = ceili(int(materials[raw]) / 2.0)
 	var result:=price(s,gold,wood,apply,materials)
 	if not apply or not result.ok: return result
+	if temper: charms.temper_ready -= 1
 	match action:
 		"five_craft","five_gift":
 			result.uid=Rules.new_item(f,slot,style,q,Rules.job(id))

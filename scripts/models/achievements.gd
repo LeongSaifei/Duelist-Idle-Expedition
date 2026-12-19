@@ -73,6 +73,7 @@ static func _evaluate_rows(state: Dictionary, pending_ids: Array, claim_reason_f
 	for entry in Data.ACHIEVEMENTS:
 		var id := String(entry.id)
 		var goal := int(entry.goal)
+		var revised := state.has("five_class") and id in ["forge_inscription_first","forge_doctrine_5","forge_oil_win"]
 		var recorded := unlocked_list.has(id)
 		var progress := goal if recorded else _entry_progress(state, entry, ctx)
 		var unlocked := recorded or progress >= goal
@@ -87,8 +88,8 @@ static func _evaluate_rows(state: Dictionary, pending_ids: Array, claim_reason_f
 		var reward: Dictionary = entry.get("reward", {})
 		rows.append(Contract.make_row(
 			id,
-			String(entry.name),
-			String(entry.desc),
+			GameText.five_class(str("achievement.", id)) if revised else String(entry.name),
+			_class_description(entry) if state.has("five_class") else String(entry.desc),
 			int(entry.get("stage", Contract.STAGE_CAMP)),
 			secret,
 			unlocked,
@@ -143,6 +144,14 @@ static func stage_info(stage: int) -> Dictionary:
 
 
 ## 判定与面板共享同一套目标计算。ctx 仅在一次遍历内复用。
+static func _class_description(entry: Dictionary) -> String:
+	if entry.id in ["forge_inscription_first","forge_doctrine_5","forge_oil_win"]:
+		return GameText.five_class(str("achievement.", entry.id, ".desc"))
+	if entry.get("kind", "") == "any_gear":
+		return GameText.five_class("achievement.gear") % entry.goal
+	return String(entry.desc)
+
+
 static func _entry_progress(state: Dictionary, entry: Dictionary, ctx: Dictionary) -> int:
 	var metric := String(entry.get("test", entry.get("kind", "")))
 	var spec: Dictionary = Metrics.data.get(metric, {})
@@ -682,14 +691,22 @@ static func _count_forge_smelts(state: Dictionary, _ctx: Dictionary) -> int:
 
 
 static func _count_forge_inscriptions_equipped(state: Dictionary, _ctx: Dictionary) -> int:
+	if state.has("five_class"):
+		var count := 0
+		for member: Dictionary in state.five_class.members.values():
+			for uid: String in member.items.values():
+				if not uid.is_empty(): count += 1
+		return count
 	return ForgeWorkshop.equipped_inscription_count(state)
 
 
 static func _count_forge_doctrine_total(state: Dictionary, _ctx: Dictionary) -> int:
+	if state.has("five_class"): return int(state.five_class.buildings.forge)
 	return ForgeWorkshop.doctrine_total(state)
 
 
 static func _count_forge_oil_wins(state: Dictionary, _ctx: Dictionary) -> int:
+	if state.has("five_class"): return _count_forge_inscriptions_equipped(state, _ctx)
 	return int(state.get("forge", {}).get("stats", {}).get("oil_wins", 0))
 
 
@@ -734,6 +751,13 @@ static func _count_any_level(state: Dictionary, _ctx: Dictionary) -> int:
 
 
 static func _count_any_gear(state: Dictionary, _ctx: Dictionary) -> int:
+	if state.has("five_class"):
+		var peak := 0
+		for member: Dictionary in state.five_class.members.values():
+			var total := 0
+			for level in member.enhance.values(): total += int(level)
+			peak = maxi(peak, total)
+		return peak
 	return _extreme(state, "gear", true)
 
 

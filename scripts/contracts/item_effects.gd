@@ -5,6 +5,18 @@ const SOURCE = preload("res://data/item_effects.json")
 static var SPECS: Dictionary = SOURCE.data
 
 
+static func retired(state: Dictionary, id: String) -> bool:
+	return state.has("five_class") and id in ["war_drum_order", "reroll_talisman"]
+
+
+static func class_copy(state: Dictionary, entry: Dictionary, fallback: String) -> String:
+	if retired(state, entry.get("id", "")): return GameText.five_class("bag.retired")
+	if state.has("five_class") and entry.get("id","") in ["temper_sand","recruit_invite","ginger_broth"]:
+		var key := "bag.%s" % entry.id
+		return GameText.five_class(key)
+	return fallback
+
+
 static func spec(id: String) -> Dictionary:
 	return SPECS.get(id, {})
 

@@ -22,6 +22,12 @@ func _check(cond: bool, label: String) -> void:
 
 func _run() -> void:
 	_test_fresh_progression_and_reward()
+	var current := preload("res://scripts/models/roster/five_class_model.gd").new()
+	var snap := {"forge": {"instant":true, "smelt_job":{}, "stats":{}}}
+	_check(not BeginnerGuide.evaluate_snapshot(snap).steps[3].done, "empty queue cannot complete workshop")
+	current.state.gold = 10
+	current.state.materials.iron = 12
+	_check(current.execute("five_exchange","iron@dust").ok and BeginnerGuide.evaluate_state(current.state).steps[3].done, "instant conversion counts")
 	_test_veteran_auto_hide()
 	_test_dismiss_and_save_roundtrip()
 	print("BEGINNER_GUIDE_TEST_COMPLETE checks=%d failures=%d" % [checks, failures])

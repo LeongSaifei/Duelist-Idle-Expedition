@@ -6,6 +6,7 @@ const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const Codex = preload("res://scripts/models/codex/codex.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const ClassRules = preload("res://scripts/models/roster/five_class_rules.gd")
 const Recruitment = preload("res://scripts/models/roster/recruitment.gd")
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const Data = preload("res://scripts/models/game_data.gd")
@@ -50,6 +51,8 @@ static func _add_charges(state: Dictionary, item_id: String, rule: Dictionary) -
 	BagShop.remove_item(state, item_id, 1)
 	var charges := mini(int(rule.limit), int(charms.get(rule.field, 0)) + int(rule.gain))
 	charms[rule.field] = charges
+	if state.has("five_class") and rule.field == "temper_ready":
+		return {"ok":true,"note":GameText.five_class("bag.sand") % charges}
 	return {"ok": true, "note": String(rule.note) % charges}
 
 
@@ -92,6 +95,8 @@ static func _gate_display(_model: RefCounted, _entry: Dictionary, _target: Strin
 
 
 static func _gate_recruit(model: RefCounted, _entry: Dictionary, _target: String) -> Dictionary:
+	if model.state.has("five_class"):
+		return {} if not ClassRules.candidates(model.state).is_empty() else {"code": &"bag_shop.recruit_slots_full"}
 	return {} if Recruitment.has_candidates(model) else {"code": &"bag_shop.recruit_slots_full"}
 
 
@@ -127,6 +132,10 @@ static func _run_reroll(model: RefCounted, entry: Dictionary, target: String) ->
 
 
 static func _run_recruit(model: RefCounted, entry: Dictionary, _target: String) -> Dictionary:
+	if model.state.has("five_class"):
+		ClassRules.roll_shop(model.state)
+		BagShop.remove_item(model.state, String(entry.id), 1)
+		return {"ok":true,"note":GameText.five_class("bag.refreshed")}
 	return Recruitment.roll_batch(model, String(entry.id))
 
 
@@ -181,7 +190,9 @@ static func _handler(entry: Dictionary) -> Dictionary:
 static func availability(model: RefCounted, item_id: String, target: String) -> Dictionary:
 	var entry := BagShop.item_def(item_id)
 	var outcome: Dictionary
-	if entry.is_empty():
+	if ItemEffects.retired(model.state, item_id):
+		outcome = {"reason":GameText.five_class("bag.retired")}
+	elif entry.is_empty():
 		outcome = {"code": &"bag_shop.item_missing"}
 	elif BagShop.item_qty(model.state, item_id) <= 0 and not (ItemEffects.spec(String(entry.get("use_kind", ""))).get("handler", "") == "supply" and (target == "cancel" or target.ends_with(":cancel"))):
 		outcome = {"reason": CopyCatalog.FEEDBACK["item_missing"]}
@@ -510,7 +521,7 @@ static func _weather_hearth(model: RefCounted, def: Dictionary, _target: String)
 	model._ledger("in", "camp", gold_gain, wood_gain, GameText.interface("bag_item_use.weather_hearth.ledger"))
 	var charms: Dictionary = state.inventory.charms
 	var d_before := int(charms.get("drum_wins", 0))
-	charms["drum_wins"] = mini(BagShop.MAX_CHARM_WINS, d_before + 2)
+	if not state.has("five_class"): charms["drum_wins"] = mini(BagShop.MAX_CHARM_WINS, d_before + 2)
 	var d_added := int(charms.drum_wins) - d_before
 	var drum_note := (GameText.interface("bag_item_use.weather_hearth.drum_note") % d_added) if d_added > 0 else ""
 	var boost_tag := GameText.interface("bag_item_use.weather_hearth.boost_tag") if boosted else ""

@@ -1,8 +1,5 @@
 extends RefCounted
-## 行囊（背包）与商铺（商铺）纯数据与规则模型（无场景树依赖）。
-## 统一收纳资材、刀铭、药油和表驱动道具，提供常备、日替及寄售。
-## 报价兼顾折扣、容量、营历日额度和零套利下界。
-
+## 行囊、商铺与寄售。报价覆盖折扣、容量、每日额度和转料后的变现上限。
 const CampResources = preload("res://scripts/models/camp/camp_resources.gd")
 const ItemEffects = preload("res://scripts/contracts/item_effects.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
@@ -72,7 +69,6 @@ static var DAILY_MAT_PACKS: Array:
 
 const ARTISAN_NPCS := ["blacksmith_genzo", "carpenter_tatsukichi", "drummer_raizo", "watchman_tetsuzo"]
 
-
 static func is_artisan_npc(npc_id: String) -> bool:
 	if ARTISAN_NPCS.has(npc_id):
 		return true
@@ -82,7 +78,6 @@ static func is_artisan_npc(npc_id: String) -> bool:
 static var ITEMS: Array:
 	get:
 		return Catalog.table("bag_shop", "items", Catalog.EMPTY_ARRAY)
-
 
 static func default_inventory() -> Dictionary:
 	return {
@@ -104,7 +99,6 @@ static func default_inventory() -> Dictionary:
 		"expedition_prep": Supplies.default_preparations(),
 	}
 
-
 static func default_shop() -> Dictionary:
 	return {
 		"day": 0,
@@ -119,7 +113,6 @@ static func default_shop() -> Dictionary:
 			"gold_earned": 0,
 		},
 	}
-
 
 static func ensure_inventory(state: Dictionary) -> Dictionary:
 	if not state.get("inventory") is Dictionary:
@@ -147,7 +140,6 @@ static func ensure_inventory(state: Dictionary) -> Dictionary:
 	Supplies.ensure_state(state)
 	return inv
 
-
 static func ensure_shop(state: Dictionary) -> Dictionary:
 	if not state.get("shop") is Dictionary:
 		state["shop"] = default_shop()
@@ -162,17 +154,14 @@ static func ensure_shop(state: Dictionary) -> Dictionary:
 		sh["order"] = {}
 	return sh
 
-
 static func item_def(item_id: String) -> Dictionary:
 	for entry: Dictionary in ITEMS:
 		if String(entry.id) == item_id:
 			return entry
 	return {}
 
-
 static func is_known_item(item_id: String) -> bool:
 	return not item_def(item_id).is_empty()
-
 
 static func curio_defs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -181,14 +170,12 @@ static func curio_defs() -> Array[Dictionary]:
 			out.append(entry)
 	return out
 
-
 static func trinket_defs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in ITEMS:
 		if String(entry.category) == "trinkets":
 			out.append(entry)
 	return out
-
 
 static func seasonal_item_defs(season_filter := -1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -197,7 +184,6 @@ static func seasonal_item_defs(season_filter := -1) -> Array[Dictionary]:
 		if s >= 0 and (season_filter < 0 or s == season_filter):
 			out.append(entry)
 	return out
-
 
 static func seasonal_discovered_ids(state: Dictionary) -> Array[String]:
 	var inv := ensure_inventory(state)
@@ -208,7 +194,6 @@ static func seasonal_discovered_ids(state: Dictionary) -> Array[String]:
 		if disc.has(iid) or item_qty(state, iid) > 0:
 			out.append(iid)
 	return out
-
 
 static func seasonal_discovered_count(state: Dictionary) -> int:
 	return seasonal_discovered_ids(state).size()
@@ -481,11 +466,11 @@ static func immediate_item_value(state: Dictionary, def: Dictionary) -> int:
 	var camp := int(state.get("camp", 1))
 	match String(def.get("use_kind", "")):
 		"open_wood":
-			return effect_amount(def, camp) * highest_material_sale("wood")
+			return effect_amount(def, camp) * highest_material_sale("wood", true)
 		"open_mats":
 			var value := 0
 			for id: String in ["iron", "hide", "dust", "ash", "amber"]:
-				value += highest_material_sale(id)
+				value += highest_material_sale(id, true)
 			return value * effect_amount(def, camp)
 		"camp_harvest":
 			return harvest_liquidation_ceiling(camp, float(SANDGLASS_SECONDS), 1.0, true)
@@ -494,14 +479,14 @@ static func immediate_item_value(state: Dictionary, def: Dictionary) -> int:
 		"weather_hearth":
 			return harvest_liquidation_ceiling(camp, 900.0, 1.40, false)
 		"seasonal_hearth":
-			return maxi(24, roundi(wood_bundle_amount(camp) * 0.5)) * highest_material_sale("wood") + 6 * highest_material_sale("iron")
+			return maxi(24, roundi(wood_bundle_amount(camp) * 0.5)) * highest_material_sale("wood", true) + 6 * highest_material_sale("iron", true)
 		"weather_pray", "weather_talisman":
 			var best := 0
 			for tag: String in ["sunny", "rain", "snow"]:
 				var quote := weather_pray_yield(camp, tag, 2 if String(def.use_kind) == "weather_talisman" else 1)
-				var value := int(quote.gold) + int(quote.wood) * highest_material_sale("wood")
+				var value := int(quote.gold) + int(quote.wood) * highest_material_sale("wood", true)
 				for id: String in quote.mats:
-					value += int(quote.mats[id]) * highest_material_sale(id)
+					value += int(quote.mats[id]) * highest_material_sale(id, true)
 				best = maxi(best, value)
 			return best
 	return 0
@@ -522,10 +507,10 @@ static func harvest_liquidation_ceiling(camp: int, seconds: float, weather: floa
 	var harvest := (1.0 + 0.45 + float(curio_bonus.sandglass_bonus)) * weather
 	var coins_max := 1.0 + CampNpcs.BOND_BLESSING_CAP + 0.08 + 0.35 + float(curio_bonus.camp_prod) + 0.12 + 0.10 + 0.08
 	var material_bonus := 1.35 * (1.0 + ForgeWorkshop.MAX_DOCTRINE_LEVEL * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL) * (1.0 + 0.18 + 0.35 + float(curio_bonus.mat_prod) + 0.12 + 0.08) * harvest
-	var value := ceili(periods * Data.camp_gold(camp) * 1.35 * coins_max * harvest) + ceili(periods * Data.camp_wood(camp) * 1.30 * coins_max * harvest) * highest_material_sale("wood")
+	var value := ceili(periods * Data.camp_gold(camp) * 1.35 * coins_max * harvest) + ceili(periods * Data.camp_wood(camp) * 1.30 * coins_max * harvest) * highest_material_sale("wood", true)
 	if includes_materials:
 		for id: String in ["iron", "hide", "dust", "ash", "amber"]:
-			value += ceili(mat_ticks * Data.material_income(id, camp) * material_bonus) * highest_material_sale(id)
+			value += ceili(mat_ticks * Data.material_income(id, camp) * material_bonus) * highest_material_sale(id, true)
 	return value
 
 
@@ -545,8 +530,11 @@ static func record_limited_purchase(state: Dictionary, id: String, qty: int) -> 
 	purchased[id] = int(purchased.get(id, 0)) + qty
 
 
-static func highest_material_sale(id: String) -> int:
-	return _highest_sale(int(MATERIAL_SELL_BASE[id]))
+static func highest_material_sale(id: String, via_exchange := false) -> int:
+	var sale := _highest_sale(int(MATERIAL_SELL_BASE[id]))
+	if not via_exchange or id not in ["dust", "hide"]: return sale
+	# Protect pack prices even when buyers convert the contents before sale.
+	return maxi(sale, ceili(_highest_sale(int(MATERIAL_SELL_BASE.iron)) * (3.0 if id == "dust" else 1.5)))
 
 
 static func _highest_sale(base: int) -> int:
@@ -569,7 +557,7 @@ static func offer_unit_price(state: Dictionary, row: Dictionary, discount: int) 
 	var listed := buy_price_of(state, int(row.base_price), discount)
 	match String(row.kind):
 		"material":
-			return maxi(listed, int(row.qty) * highest_material_sale(target) + 1)
+			return maxi(listed, int(row.qty) * highest_material_sale(target, true) + 1)
 		"item":
 			return item_buy_price(state, target, discount)
 	return listed
@@ -684,6 +672,7 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int, ca
 	for entry: Dictionary in ITEMS:
 		var es := int(entry.get("season", -1))
 		var wb := String(entry.get("weather_bonus", ""))
+		if ItemEffects.retired(state, entry.id): continue
 		if camp < int(entry.camp) or (es >= 0 and es != cur_season):
 			continue
 		if String(entry.category) == "supplies":
@@ -719,7 +708,7 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int, ca
 			slot2_pool.append({"kind": "item", "id": String(entry.id), "base_price": int(entry.buy_base)})
 		for oil: Dictionary in ForgeWorkshop.OILS:
 			var req_camp := int(oil.get("camp", 1))
-			if camp >= req_camp:
+			if not state.has("five_class") and camp >= req_camp:
 				slot2_pool.append({"kind": "oil", "id": String(oil.id), "base_price": int(_rules.oil_base_price)})
 	var p2: Dictionary = slot2_pool[_hash_pick(seed_val, day_n, restock_n, 2, slot2_pool.size())]
 	var p2_supply := order_category == "supplies"
@@ -849,7 +838,7 @@ static func _purchase_quote(read: Dictionary, offers: Array, action: String, id 
 					remaining = _purchase_room(read, String(row.target_id), remaining)
 				price = offer_unit_price(read, row, int(row.discount_pct)) * count
 				var units := int(row.qty) * count
-				if count > remaining:
+				if count > remaining or ItemEffects.retired(read,row.target_id) or (read.has("five_class") and row.kind == "oil"):
 					code = &"bag_shop.offer_sold_out"
 				elif row.kind == "oil" and int(ForgeWorkshop._read_block(read).oils.get(row.target_id, 0)) + units > ForgeWorkshop.OIL_STOCK_CAP:
 					code = &"bag_shop.stack_full"
@@ -859,7 +848,7 @@ static func _purchase_quote(read: Dictionary, offers: Array, action: String, id 
 					code = &"bag_shop.stack_full"
 		"shop_buy_staple":
 			var def := item_def(id)
-			if def.is_empty() or not def.get("staple", false):
+			if def.is_empty() or not def.get("staple", false) or ItemEffects.retired(read,id):
 				code = &"bag_shop.staple_missing"
 			else:
 				price = item_buy_price(read, id, 0) * count
@@ -944,7 +933,7 @@ static func snapshot_bag(model: RefCounted, forge_snap: Dictionary = {}) -> Dict
 		var use_kind := String(entry.use_kind)
 		var effect := ItemEffects.spec(use_kind)
 		var use_target := String(effect.get("target", ""))
-		var desc_txt := item_description(entry, camp)
+		var desc_txt := ItemEffects.class_copy(st, entry, item_description(entry, camp))
 		if entry.category == "spoils": desc_txt += "\n" + GameText.npc_interactions("spoil.hint")
 		var item_season := int(entry.get("season", -1))
 		var is_disp := curio_disp.has(iid)
@@ -983,9 +972,9 @@ static func snapshot_bag(model: RefCounted, forge_snap: Dictionary = {}) -> Dict
 			"sell_max_qty": int(sell_chk.max_qty),
 			"sell_block_reason": String(sell_chk.reason),
 			"sell_unit": item_sell_price(st, iid),
-			"short": String(entry.short),
+			"short": ItemEffects.class_copy(st, entry, String(entry.short)),
 			"desc": desc_txt,
-			"usable": effect.get("handler", "display") != "display",
+			"usable": effect.get("handler", "display") != "display" and not ItemEffects.retired(st,iid),
 			"use_target": use_target,
 			"use_blocked": "" if use_target in ["member", "neighbor"] else String(model.availability("bag_use", iid).get("reason", "")),
 			"use_kind": use_kind,
@@ -1042,6 +1031,7 @@ static func snapshot_bag(model: RefCounted, forge_snap: Dictionary = {}) -> Dict
 
 	# 3. Forged Inscriptions (from ForgeWorkshop rack)
 	for ins: Dictionary in forge_snap.get("rack", []):
+		if st.has("five_class"): break
 		var uid := int(ins.uid)
 		var tier := int(ins.tier)
 		var owner_id := String(ins.get("owner", ""))
@@ -1073,6 +1063,7 @@ static func snapshot_bag(model: RefCounted, forge_snap: Dictionary = {}) -> Dict
 
 	# 4. Battle Oils (from ForgeWorkshop oils)
 	for oil: Dictionary in forge_snap.get("oils", []):
+		if st.has("five_class"): break
 		var stock := int(oil.stock)
 		if stock <= 0:
 			continue
@@ -1255,6 +1246,7 @@ static func snapshot_shop(model: RefCounted, forge_snap: Dictionary = {}) -> Dic
 	var daily_out: Array = []
 	for i in raw_offers.size():
 		var row: Dictionary = raw_offers[i]
+		if st.has("five_class") and (row.kind == "oil" or ItemEffects.retired(st,row.target_id)): continue
 		var kind := String(row.kind)
 		var tid := String(row.target_id)
 		var qty := int(row.qty)
@@ -1287,8 +1279,8 @@ static func snapshot_shop(model: RefCounted, forge_snap: Dictionary = {}) -> Dic
 			label = String(idef.get("name", tid))
 			icon_id = tid
 			rarity = String(idef.get("rarity", "common"))
-			short_txt = String(idef.get("short", ""))
-			desc_txt = String(idef.get("desc", ""))
+			short_txt = ItemEffects.class_copy(st, idef, String(idef.get("short", "")))
+			desc_txt = ItemEffects.class_copy(st, idef, item_description(idef, camp))
 			season_tag = season_tag_for(idef)
 		daily_out.append({
 			"slot": i,
@@ -1313,7 +1305,7 @@ static func snapshot_shop(model: RefCounted, forge_snap: Dictionary = {}) -> Dic
 	# 2. Permanent Staples Shelf
 	var staples_out: Array = []
 	for entry: Dictionary in ITEMS:
-		if not bool(entry.get("staple", false)):
+		if not bool(entry.get("staple", false)) or ItemEffects.retired(st,entry.id):
 			continue
 		var iid := String(entry.id)
 		var req_camp := int(entry.camp)
@@ -1324,7 +1316,7 @@ static func snapshot_shop(model: RefCounted, forge_snap: Dictionary = {}) -> Dic
 		var quote: Dictionary = quotes[1]
 		var price := int(quote.gold_cost)
 		var owned := item_qty(st, iid)
-		var desc_txt := item_description(entry, camp)
+		var desc_txt := ItemEffects.class_copy(st, entry, item_description(entry, camp))
 		staples_out.append({
 			"id": iid,
 			"icon_id": String(entry.get("icon_id", iid)),
@@ -1338,7 +1330,7 @@ static func snapshot_shop(model: RefCounted, forge_snap: Dictionary = {}) -> Dic
 			"day_limited": daily_purchase_limit(iid) > 0,
 			"stock_room": MAX_STACK - owned,
 			"quotes": quotes,
-			"short": String(entry.short),
+			"short": ItemEffects.class_copy(st, entry, String(entry.short)),
 			"desc": desc_txt,
 			"action": quote,
 		})
@@ -1439,6 +1431,7 @@ static func snapshot_shop(model: RefCounted, forge_snap: Dictionary = {}) -> Dic
 	if forge_snap.is_empty():
 		forge_snap = ForgeWorkshop.snapshot(model)
 	for ins: Dictionary in forge_snap.get("rack", []):
+		if st.has("five_class"): break
 		if not String(ins.get("owner", "")).is_empty():
 			continue
 		var uid := int(ins.uid)

@@ -137,9 +137,11 @@ static func _workshop_progressed_state(state: Dictionary) -> bool:
 	var forge: Variant = state.get("forge", {})
 	if forge is Dictionary:
 		var fdict: Dictionary = forge
-		if fdict.has("smelt_job"):
+		if not fdict.get("smelt_job", {}).is_empty():
 			return true
 		var stats: Variant = fdict.get("stats", {})
+		if state.has("five_class") or fdict.get("instant", false):
+			return stats is Dictionary and int(stats.get("smelts", 0)) > 0
 		if stats is Dictionary:
 			for key in ["smelts", "inscriptions_forged", "oils_brewed"]:
 				if int((stats as Dictionary).get(key, 0)) > 0:

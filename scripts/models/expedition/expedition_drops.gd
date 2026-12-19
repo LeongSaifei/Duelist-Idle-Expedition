@@ -178,6 +178,7 @@ static func roll(state: Dictionary, stage_index: int, first_clear: bool) -> Dict
 	for pool_kind: String in POOL_KINDS:
 		var pool: Array[Dictionary] = []
 		for entry: Dictionary in entries:
+			if BagShop.ItemEffects.retired(state,entry.item_id): continue
 			if String(entry.kind) == pool_kind and camp >= int(entry.get("camp", 1)):
 				pool.append(entry)
 		_roll_pool(result, state, stage_index, pool_kind, pool)
